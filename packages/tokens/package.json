@@ -1,0 +1,29 @@
+{
+  "name": "@uiuxengine/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens, themes and density modes for UI/UX Engine",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./generated/tokens.css",
+    "./dtcg/*": "./generated/dtcg/*"
+  },
+  "files": [
+    "dist",
+    "generated",
+    "!dist/**/*.test.*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuxassets/uiuxengine.git",
+    "directory": "packages/tokens"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@uiuxengine/figma-plugin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --conditions=@uiuxengine/source scripts/dev.ts",
+    "build": "node --conditions=@uiuxengine/source scripts/build.ts"
+  },
+  "dependencies": {
+    "@uiuxengine/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "1.143.0",
+    "@types/node": "26.6.11",
+    "@uiuxengine/components": "workspace:*",
+    "@uiuxicons/core": "0.8.13",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@uiuxengine/components",
+  "version": "0.1.0",
+  "description": "Framework-independent component definitions and generated CSS for UI/UX Engine",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./button.css": "./generated/button.css",
+    "./button.platform.css": "./src/button/button.platform.css",
+    "./engine.manifest.json": "./generated/engine.manifest.json"
+  },
+  "files": [
+    "dist",
+    "generated",
+    "src/**/*.css",
+    "!dist/**/*.test.*"
+  ],
+  "dependencies": {
+    "@uiuxengine/core": "workspace:*",
+    "@uiuxengine/tokens": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuxassets/uiuxengine.git",
+    "directory": "packages/components"
+  }
+}

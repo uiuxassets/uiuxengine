@@ -1,0 +1,32 @@
+{
+  "name": "@uiuxengine/core",
+  "version": "0.1.0",
+  "description": "Framework-independent component contracts, design definitions and runtime validation for UI/UX Engine",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./css": {
+      "@uiuxengine/source": "./src/css.ts",
+      "types": "./dist/css.d.ts",
+      "default": "./dist/css.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "dependencies": {
+    "@uiuxengine/tokens": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuxassets/uiuxengine.git",
+    "directory": "packages/core"
+  }
+}

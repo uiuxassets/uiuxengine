@@ -1,0 +1,175 @@
+import { defineDesign, icon, type Rule } from "@uiuxengine/core";
+import { token } from "@uiuxengine/tokens";
+
+const sizes = ["sm", "md", "lg"] as const;
+type Size = (typeof sizes)[number];
+
+const iconParts = ["spinner", "leading-icon", "trailing-icon"] as const;
+
+function sizeRule(size: Size): Rule {
+  const iconSize = { style: { size: token(`icon.size.${size}`) } };
+  return {
+    id: `size-${size}`,
+    when: { props: { size } },
+    set: {
+      root: {
+        layout: {
+          height: { fixed: token(`control.height.${size}`) },
+          padding: { x: token(`control.padding-x.${size}`) },
+          gap: token(`control.gap.${size}`),
+        },
+      },
+      label: {
+        style: {
+          fontSize: token(`control.font-size.${size}`),
+          lineHeight: token(`control.line-height.${size}`),
+        },
+      },
+      ...Object.fromEntries(iconParts.map((part) => [part, iconSize])),
+    },
+  };
+}
+
+function iconOnlyRule(size: Size): Rule {
+  return {
+    id: `icon-only-${size}`,
+    when: { props: { size }, absent: ["label"] },
+    set: {
+      root: { layout: { width: { fixed: token(`control.height.${size}`) }, padding: { x: 0 } } },
+    },
+  };
+}
+
+const variants = ["primary", "secondary", "ghost", "danger"] as const;
+
+function variantRules(variant: (typeof variants)[number]): Rule[] {
+  const action = `color.action.${variant}` as const;
+  return [
+    {
+      id: variant,
+      when: { props: { variant } },
+      set: {
+        root: {
+          style: {
+            fill: token(`${action}.bg`),
+            foreground: token(`${action}.fg`),
+            stroke:
+              variant === "secondary"
+                ? { color: token("color.action.secondary.border"), width: token("stroke.control") }
+                : "none",
+          },
+        },
+      },
+    },
+    {
+      id: `${variant}-hover`,
+      when: { props: { variant }, state: "hover" },
+      set: { root: { style: { fill: token(`${action}.bg-hover`) } } },
+    },
+    {
+      id: `${variant}-pressed`,
+      when: { props: { variant }, state: "pressed" },
+      set: { root: { style: { fill: token(`${action}.bg-pressed`) } } },
+    },
+  ];
+}
+
+export const buttonDesign = defineDesign({
+  component: "engine.button",
+  axes: ["variant", "size"],
+  states: {
+    default: { kind: "default" },
+    hover: { kind: "interaction", interaction: "hover" },
+    pressed: { kind: "interaction", interaction: "pressed" },
+    disabled: { kind: "prop", prop: "disabled" },
+    loading: { kind: "prop", prop: "loading" },
+  },
+  root: {
+    id: "root",
+    kind: "frame",
+    inline: true,
+    layout: {
+      direction: "horizontal",
+      align: "center",
+      justify: "center",
+      gap: token("control.gap.md"),
+      padding: { x: token("control.padding-x.md"), y: 0 },
+      width: "hug",
+      height: { fixed: token("control.height.md") },
+    },
+    style: {
+      radius: token("radius.control"),
+      fill: token("color.action.secondary.bg"),
+      foreground: token("color.action.secondary.fg"),
+      stroke: { color: token("color.action.secondary.border"), width: token("stroke.control") },
+    },
+    children: [
+      {
+        id: "spinner",
+        kind: "icon",
+        source: { icon: icon("spinner") },
+        visibleWhen: [{ prop: "loading", equals: true }],
+        style: { size: token("icon.size.md") },
+      },
+      {
+        id: "leading-icon",
+        kind: "icon",
+        source: { slot: "leadingIcon" },
+        placeholder: icon("plus"),
+        visibleWhen: [
+          { prop: "leadingIcon", present: true },
+          { prop: "loading", equals: false },
+        ],
+        style: { size: token("icon.size.md") },
+      },
+      {
+        id: "label",
+        kind: "text",
+        content: { prop: "label" },
+        placeholder: "Button",
+        visibleWhen: [{ prop: "label", present: true }],
+        style: {
+          fontFamily: token("font.family.ui"),
+          fontSize: token("control.font-size.md"),
+          lineHeight: token("control.line-height.md"),
+          fontWeight: token("font.weight.control"),
+        },
+      },
+      {
+        id: "trailing-icon",
+        kind: "icon",
+        source: { slot: "trailingIcon" },
+        placeholder: icon("chevron-down"),
+        visibleWhen: [{ prop: "trailingIcon", present: true }],
+        style: { size: token("icon.size.md") },
+      },
+    ],
+  },
+  rules: [
+    sizeRule("sm"),
+    sizeRule("lg"),
+    ...sizes.map(iconOnlyRule),
+    ...variants.flatMap(variantRules),
+    {
+      id: "disabled",
+      when: { state: "disabled" },
+      set: {
+        root: {
+          style: {
+            fill: token("color.action.disabled.bg"),
+            foreground: token("color.action.disabled.fg"),
+            stroke: {
+              color: token("color.action.disabled.border"),
+              width: token("stroke.control"),
+            },
+          },
+        },
+      },
+    },
+    {
+      id: "ghost-disabled",
+      when: { props: { variant: "ghost" }, state: "disabled" },
+      set: { root: { style: { fill: token("color.action.ghost.bg"), stroke: "none" } } },
+    },
+  ],
+});

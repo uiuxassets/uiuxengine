@@ -1,0 +1,269 @@
+import "../styles.css";
+import { icon } from "@uiuxengine/core";
+import { IconGear } from "@uiuxicons/react/icons/gear";
+import { IconPlay } from "@uiuxicons/react/icons/play";
+import axe from "axe-core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import { Button } from "./button.tsx";
+import { IconCatalogProvider } from "./icons.tsx";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function computed(element: Element) {
+  return getComputedStyle(element);
+}
+
+/** Resolves a CSS variable in the context of an element to its computed background color. */
+function colorOf(variable: string, within: Element) {
+  const probe = document.createElement("span");
+  probe.style.backgroundColor = `var(${variable})`;
+  within.append(probe);
+  const value = computed(probe).backgroundColor;
+  probe.remove();
+  return value;
+}
+
+describe("Button", () => {
+  it("renders a native button with the contract defaults", async () => {
+    const screen = await render(<Button label="Run analysis" />);
+    const button = screen.getByRole("button", { name: "Run analysis" });
+    await expect.element(button).toHaveAttribute("type", "button");
+    await expect.element(button).toHaveClass("ue-button");
+    await expect.element(button).toHaveAttribute("data-variant", "secondary");
+    await expect.element(button).toHaveAttribute("data-size", "md");
+    await expect.element(button).toHaveAttribute("data-has-label", "");
+  });
+
+  it("accepts children as the label", async () => {
+    const screen = await render(<Button variant="primary">Save</Button>);
+    await expect.element(screen.getByRole("button", { name: "Save" })).toBeVisible();
+  });
+
+  it("takes its height from the density tokens", async () => {
+    const heights: Record<string, number> = {};
+    for (const density of ["compact", "standard", "comfortable"]) {
+      const screen = await render(
+        <div data-density={density}>
+          <Button label="Run" />
+        </div>,
+      );
+      heights[density] = screen.getByRole("button").element().getBoundingClientRect().height;
+      await screen.unmount();
+    }
+    expect(heights).toEqual({ compact: 28, standard: 32, comfortable: 40 });
+  });
+
+  it("follows density and theme attributes on the root element", async () => {
+    const root = document.documentElement;
+    const screen = await render(<Button label="Run" />);
+    const button = screen.getByRole("button").element();
+    try {
+      root.dataset.density = "compact";
+      expect(button.getBoundingClientRect().height).toBe(28);
+      root.dataset.density = "comfortable";
+      expect(button.getBoundingClientRect().height).toBe(40);
+      const background = () => computed(button).getPropertyValue("--ue-color-action-secondary-bg");
+      root.dataset.theme = "light";
+      const light = background();
+      root.dataset.theme = "dark";
+      expect(background()).not.toBe(light);
+    } finally {
+      delete root.dataset.density;
+      delete root.dataset.theme;
+    }
+  });
+
+  it("takes its colors from the active theme", async () => {
+    const screen = await render(
+      <>
+        <div data-theme="light">
+          <Button label="Light" />
+        </div>
+        <div data-theme="dark">
+          <Button label="Dark" />
+        </div>
+      </>,
+    );
+    const light = screen.getByRole("button", { name: "Light" }).element();
+    const dark = screen.getByRole("button", { name: "Dark" }).element();
+    expect(computed(light).backgroundColor).toBe(colorOf("--ue-color-action-secondary-bg", light));
+    expect(computed(dark).backgroundColor).toBe(colorOf("--ue-color-action-secondary-bg", dark));
+    expect(computed(light).backgroundColor).not.toBe(computed(dark).backgroundColor);
+  });
+
+  it("can be forced into an interaction state for previews", async () => {
+    const screen = await render(<Button variant="primary" label="Hover" data-state="hover" />);
+    const button = screen.getByRole("button").element();
+    expect(computed(button).backgroundColor).toBe(
+      colorOf("--ue-color-action-primary-bg-hover", button),
+    );
+  });
+});
+
+describe("Button icons", () => {
+  it("renders UI/UX Icons components as line regular, hidden from assistive technology", async () => {
+    const screen = await render(
+      <>
+        <Button label="Run" leadingIcon={IconPlay} />
+        <span data-testid="line">
+          <IconPlay variant="line" weight="regular" />
+        </span>
+        <span data-testid="solid">
+          <IconPlay variant="solid" />
+        </span>
+      </>,
+    );
+    const svg = screen.container.querySelector('[data-part="leading-icon"] > svg');
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    const line = screen.getByTestId("line").element().querySelector("svg");
+    const solid = screen.getByTestId("solid").element().querySelector("svg");
+    expect(svg?.innerHTML).toBe(line?.innerHTML);
+    expect(svg?.innerHTML).not.toBe(solid?.innerHTML);
+    const box = svg?.getBoundingClientRect();
+    expect([box?.width, box?.height]).toEqual([16, 16]);
+  });
+
+  it("resolves ids and references through the catalog", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const screen = await render(
+      <>
+        <Button label="Unregistered" leadingIcon="play-unregistered" />
+        <IconCatalogProvider icons={{ play: IconPlay }}>
+          <Button label="Shorthand" leadingIcon="play" />
+          <Button label="Reference" leadingIcon={icon("play", { style: "solid" })} />
+        </IconCatalogProvider>
+      </>,
+    );
+    const iconIn = (name: string) =>
+      screen
+        .getByRole("button", { name })
+        .element()
+        .querySelector('[data-part="leading-icon"] svg');
+    expect(iconIn("Unregistered")).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown icon "play-unregistered"'));
+    expect(iconIn("Shorthand")).not.toBeNull();
+    expect(iconIn("Reference")?.innerHTML).not.toBe(iconIn("Shorthand")?.innerHTML);
+  });
+
+  it("renders icons from another library through a resolve function", async () => {
+    const screen = await render(
+      <IconCatalogProvider
+        resolve={(ref) => <svg data-testid={`custom-${ref.id}-${ref.style}-${ref.weight}`} />}
+      >
+        <Button label="Star" leadingIcon={icon("star", { weight: "bold" })} />
+      </IconCatalogProvider>,
+    );
+    await expect.element(screen.getByTestId("custom-star-line-bold")).toBeInTheDocument();
+  });
+
+  it("renders a square icon-only button named by accessibleLabel", async () => {
+    const screen = await render(<Button accessibleLabel="Settings" leadingIcon={IconGear} />);
+    const button = screen.getByRole("button", { name: "Settings" });
+    await expect.element(button).not.toHaveAttribute("data-has-label");
+    const box = button.element().getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([32, 32]);
+  });
+
+  it("reports contract violations in development", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await render(<Button leadingIcon={IconGear} />);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("A button needs a label or an accessibleLabel."),
+    );
+  });
+});
+
+describe("Button interaction", () => {
+  it("is pressed with pointer, Enter and Space", async () => {
+    const onPress = vi.fn();
+    const screen = await render(<Button label="Run" onPress={onPress} />);
+    const button = screen.getByRole("button");
+    await userEvent.click(button);
+    await userEvent.keyboard("{Tab}");
+    button.element().focus();
+    expect(document.activeElement).toBe(button.element());
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    expect(onPress).toHaveBeenCalledTimes(3);
+  });
+
+  it("is reachable with Tab", async () => {
+    const screen = await render(
+      <>
+        <input aria-label="Before" />
+        <Button label="Next" />
+      </>,
+    );
+    screen.getByRole("textbox").element().focus();
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(screen.getByRole("button").element());
+  });
+
+  it("stays focusable but ignores presses while loading", async () => {
+    const onPress = vi.fn();
+    const screen = await render(
+      <Button label="Save" loading leadingIcon={IconPlay} onPress={onPress} />,
+    );
+    const button = screen.getByRole("button", { name: "Save" });
+    await expect.element(button).toHaveAttribute("aria-disabled", "true");
+    await expect.element(button).toHaveAttribute("aria-busy", "true");
+    await expect.element(button).not.toHaveAttribute("disabled");
+    const element = button.element();
+    expect(element.querySelector('[data-part="spinner"] svg')).not.toBeNull();
+    expect(element.querySelector('[data-part="leading-icon"]')).toBeNull();
+    await userEvent.click(button, { force: true });
+    element.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it("uses the native disabled attribute", async () => {
+    const onPress = vi.fn();
+    const screen = await render(<Button label="Delete" disabled onPress={onPress} />);
+    const button = screen.getByRole("button");
+    await expect.element(button).toBeDisabled();
+    (button.element() as HTMLButtonElement).click();
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it("lets onClick cancel the press", async () => {
+    const onPress = vi.fn();
+    const screen = await render(
+      <Button label="Run" onClick={(event) => event.preventDefault()} onPress={onPress} />,
+    );
+    await userEvent.click(screen.getByRole("button"));
+    expect(onPress).not.toHaveBeenCalled();
+  });
+});
+
+describe("Button accessibility", () => {
+  for (const theme of ["light", "dark"]) {
+    it(`has no axe violations in the ${theme} theme`, async () => {
+      const screen = await render(
+        <div data-theme={theme} style={{ background: "var(--ue-color-bg-canvas)", padding: 16 }}>
+          {(["primary", "secondary", "ghost", "danger"] as const).map((variant) => (
+            <div key={variant}>
+              <Button variant={variant} label={`${variant} button`} />
+              <Button variant={variant} label="With icon" leadingIcon={IconPlay} />
+              <Button
+                variant={variant}
+                accessibleLabel={`${variant} settings`}
+                leadingIcon={IconGear}
+              />
+              <Button variant={variant} label="Loading" loading />
+              <Button variant={variant} label="Disabled" disabled />
+            </div>
+          ))}
+        </div>,
+      );
+      const results = await axe.run(screen.container, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+      });
+      expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    });
+  }
+});

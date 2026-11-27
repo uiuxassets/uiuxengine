@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.vitest-attachments/
+.vitest/
+__screenshots__/
+.DS_Store
+*.log
+apps/figma-plugin/build/
+apps/figma-plugin/icon-keys.json

@@ -1,0 +1,184 @@
+{
+  "color": {
+    "bg": {
+      "canvas": {
+        "$type": "color",
+        "$value": "{palette.neutral.950}"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{palette.neutral.900}"
+      }
+    },
+    "fg": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.neutral.50}"
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{palette.neutral.400}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{palette.neutral.500}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{palette.neutral.0}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{palette.neutral.800}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{palette.neutral.700}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{palette.blue.400}"
+      }
+    },
+    "icon": {
+      "accent": {
+        "$type": "color",
+        "$value": "{palette.violet.400}"
+      }
+    },
+    "action": {
+      "primary": {
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.blue.600}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{palette.blue.700}"
+        },
+        "bg-pressed": {
+          "$type": "color",
+          "$value": "{palette.blue.800}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.neutral.0}"
+        }
+      },
+      "secondary": {
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.neutral.900}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{palette.neutral.800}"
+        },
+        "bg-pressed": {
+          "$type": "color",
+          "$value": "{palette.neutral.700}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.neutral.50}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{palette.neutral.700}"
+        }
+      },
+      "ghost": {
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.transparent}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{palette.neutral.800}"
+        },
+        "bg-pressed": {
+          "$type": "color",
+          "$value": "{palette.neutral.700}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.neutral.50}"
+        }
+      },
+      "danger": {
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.red.600}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{palette.red.700}"
+        },
+        "bg-pressed": {
+          "$type": "color",
+          "$value": "{palette.red.800}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.neutral.0}"
+        }
+      },
+      "disabled": {
+        "bg": {
+          "$type": "color",
+          "$value": "{palette.neutral.800}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{palette.neutral.500}"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{palette.neutral.800}"
+        }
+      }
+    }
+  },
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": "{size.6}"
+    }
+  },
+  "stroke": {
+    "control": {
+      "$type": "dimension",
+      "$value": "{size.1}"
+    }
+  },
+  "font": {
+    "family": {
+      "ui": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}"
+      }
+    },
+    "weight": {
+      "control": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}"
+      }
+    }
+  },
+  "icon": {
+    "style": {
+      "$type": "string",
+      "$value": "line",
+      "$description": "Default UI/UX Icons style for every icon that doesn't set one."
+    },
+    "weight": {
+      "$type": "string",
+      "$value": "regular",
+      "$description": "Default UI/UX Icons weight for every icon that doesn't set one."
+    }
+  }
+}

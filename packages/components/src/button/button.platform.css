@@ -1,0 +1,66 @@
+/*
+ * Browser-only button behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in button.design.ts.
+ */
+
+.ue-button {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    background-color var(--ue-duration-fast) ease-out,
+    color var(--ue-duration-fast) ease-out,
+    box-shadow var(--ue-duration-fast) ease-out;
+}
+
+.ue-button:where([data-disabled]) {
+  cursor: not-allowed;
+}
+
+.ue-button:where([data-loading]) {
+  cursor: progress;
+}
+
+.ue-button:focus-visible {
+  outline-color: var(--ue-color-focus-ring);
+}
+
+.ue-button > [data-part="spinner"] > svg {
+  animation: ue-spin 800ms linear infinite;
+}
+
+@keyframes ue-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-button {
+    transition: none;
+  }
+
+  /* The spinner still signals progress, just slower. */
+  .ue-button > [data-part="spinner"] > svg {
+    animation-duration: 2400ms;
+  }
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .ue-button {
+    border: 1px solid ButtonText;
+  }
+
+  .ue-button:where([data-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

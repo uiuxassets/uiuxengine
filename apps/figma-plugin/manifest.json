@@ -1,0 +1,14 @@
+{
+  "name": "UI/UX Engine",
+  "id": "uiuxengine-sync-dev",
+  "api": "1.0.0",
+  "main": "build/code.js",
+  "ui": "build/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:5174"],
+    "reasoning": "Reads engine.manifest.json, icon keys and fallback icon SVGs from the local Engine dev server."
+  }
+}

@@ -1,0 +1,148 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`toSpecSchema > restricts components, icons and actions to the registry 1`] = `
+{
+  "$defs": {
+    "iconRef": {
+      "additionalProperties": false,
+      "description": "A reference to an icon in the host's approved catalog.",
+      "properties": {
+        "id": {
+          "enum": [
+            "check",
+            "play",
+          ],
+        },
+        "style": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
+        },
+        "type": {
+          "const": "icon",
+        },
+        "weight": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "id",
+      ],
+      "type": "object",
+    },
+    "node": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "properties": {
+                    "props": {
+                      "required": [
+                        "label",
+                      ],
+                    },
+                  },
+                  "required": [
+                    "props",
+                  ],
+                },
+                {
+                  "properties": {
+                    "slots": {
+                      "required": [
+                        "icon",
+                      ],
+                    },
+                  },
+                  "required": [
+                    "slots",
+                  ],
+                },
+              ],
+            },
+          ],
+          "properties": {
+            "component": {
+              "const": "chip",
+            },
+            "events": {
+              "additionalProperties": false,
+              "properties": {
+                "press": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "filter.apply",
+                      ],
+                    },
+                  },
+                  "required": [
+                    "action",
+                  ],
+                  "type": "object",
+                },
+              },
+              "type": "object",
+            },
+            "props": {
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "maxLength": 20,
+                  "type": "string",
+                },
+                "selected": {
+                  "type": "boolean",
+                },
+                "tone": {
+                  "default": "neutral",
+                  "enum": [
+                    "neutral",
+                    "accent",
+                  ],
+                  "type": "string",
+                },
+              },
+              "type": "object",
+            },
+            "slots": {
+              "additionalProperties": false,
+              "properties": {
+                "icon": {
+                  "$ref": "#/$defs/iconRef",
+                },
+              },
+              "type": "object",
+            },
+          },
+          "required": [
+            "component",
+          ],
+          "title": "chip",
+          "type": "object",
+        },
+      ],
+    },
+  },
+  "$id": "urn:uiuxengine:spec@1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One component instance or an array of them.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/node",
+    },
+    {
+      "items": {
+        "$ref": "#/$defs/node",
+      },
+      "type": "array",
+    },
+  ],
+  "title": "UI/UX Engine spec",
+}
+`;

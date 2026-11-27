@@ -1,0 +1,90 @@
+{
+  "control": {
+    "height": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.28}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.32}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.40}"
+      }
+    },
+    "padding-x": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.10}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.12}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.16}"
+      }
+    },
+    "gap": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.6}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.6}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.8}"
+      }
+    },
+    "font-size": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.13}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.14}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.16}"
+      }
+    },
+    "line-height": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.18}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.20}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.24}"
+      }
+    }
+  },
+  "icon": {
+    "size": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.16}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.16}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.20}"
+      }
+    }
+  }
+}

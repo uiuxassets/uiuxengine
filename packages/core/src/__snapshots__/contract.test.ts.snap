@@ -1,0 +1,93 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`toJSONSchema > describes props, slots and constraints 1`] = `
+{
+  "$defs": {
+    "iconRef": {
+      "additionalProperties": false,
+      "description": "A reference to an icon in the host's approved catalog.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
+        },
+        "style": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
+        },
+        "type": {
+          "const": "icon",
+        },
+        "weight": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "id",
+      ],
+      "type": "object",
+    },
+  },
+  "$id": "urn:uiuxengine:component:test.chip@1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "label",
+          ],
+        },
+        {
+          "required": [
+            "accessibleLabel",
+          ],
+        },
+      ],
+    },
+  ],
+  "properties": {
+    "accessibleLabel": {
+      "type": "string",
+    },
+    "count": {
+      "minimum": 0,
+      "type": "integer",
+    },
+    "icon": {
+      "$ref": "#/$defs/iconRef",
+    },
+    "kind": {
+      "enum": [
+        "a",
+        "b",
+      ],
+      "type": "string",
+    },
+    "label": {
+      "maxLength": 10,
+      "type": "string",
+    },
+    "selected": {
+      "default": false,
+      "type": "boolean",
+    },
+    "tone": {
+      "default": "neutral",
+      "enum": [
+        "neutral",
+        "accent",
+      ],
+      "type": "string",
+    },
+  },
+  "required": [
+    "kind",
+  ],
+  "title": "chip",
+  "type": "object",
+}
+`;

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 12px/16px Inter, system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        background: var(--figma-color-bg);
+        color: var(--figma-color-text);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      h2 {
+        margin: 16px 0 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--figma-color-text-secondary);
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      input[type="url"] {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 8px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 4px;
+        background: var(--figma-color-bg);
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        padding: 6px 10px;
+        border: 1px solid var(--figma-color-border);
+        border-radius: 4px;
+        background: var(--figma-color-bg);
+        color: inherit;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: transparent;
+        background: var(--figma-color-bg-brand);
+        color: var(--figma-color-text-onbrand);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .muted {
+        color: var(--figma-color-text-secondary);
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .summary div {
+        padding: 6px;
+        border-radius: 4px;
+        background: var(--figma-color-bg-secondary);
+      }
+      .summary strong {
+        display: block;
+        font-size: 16px;
+        line-height: 20px;
+      }
+      ul {
+        margin: 0;
+        padding-left: 16px;
+      }
+      li {
+        margin: 2px 0;
+      }
+      .conflict {
+        color: var(--figma-color-text-danger);
+      }
+      .error {
+        margin-top: 12px;
+        padding: 8px;
+        border-radius: 4px;
+        background: var(--figma-color-bg-danger-secondary);
+        color: var(--figma-color-text-danger);
+        white-space: pre-wrap;
+      }
+      .ok {
+        margin-top: 12px;
+        padding: 8px;
+        border-radius: 4px;
+        background: var(--figma-color-bg-success-secondary);
+      }
+      footer {
+        margin-top: 24px;
+        padding-top: 12px;
+        border-top: 1px solid var(--figma-color-border);
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>UI/UX Engine sync</h1>
+    <p class="muted">Reads engine.manifest.json and updates variables and components in place.</p>
+    <div class="row">
+      <input id="server" type="url" value="http://localhost:5174" aria-label="Dev server URL" />
+      <button type="button" id="check" class="primary">Check for changes</button>
+    </div>
+    <div class="row" style="margin-top: 6px">
+      <label class="muted">Or load a manifest file <input id="file" type="file" accept=".json,application/json" /></label>
+    </div>
+    <div id="error" class="error" hidden></div>
+    <section id="result" hidden>
+      <div class="summary">
+        <div><strong id="create">0</strong>to create</div>
+        <div><strong id="update">0</strong>to update</div>
+        <div><strong id="conflict">0</strong>edited in Figma</div>
+        <div><strong id="unchanged">0</strong>unchanged</div>
+      </div>
+      <div id="applied" class="ok" hidden></div>
+      <div id="changes-section" hidden>
+        <h2>Changes</h2>
+        <ul id="changes"></ul>
+      </div>
+      <div class="row" style="margin-top: 12px">
+        <label id="overwrite-label" hidden><input id="overwrite" type="checkbox" /> Overwrite edits made in Figma</label>
+      </div>
+      <div class="row" style="margin-top: 8px">
+        <button type="button" id="apply" class="primary">Apply sync</button>
+        <span id="apply-note" class="muted"></span>
+      </div>
+      <h2>Not synced</h2>
+      <ul id="unsupported" class="muted"></ul>
+    </section>
+    <footer>
+      <p class="muted">
+        Icons are instances of the UI/UX Icons library, found by component key. Run this once in the
+        UI/UX Icons library file to capture the keys.
+      </p>
+      <button type="button" id="capture">Capture icon keys from this file</button>
+      <div id="capture-result" class="muted" style="margin-top: 6px"></div>
+    </footer>
+    <script>
+      /*__UI_SCRIPT__*/
+    </script>
+  </body>
+</html>

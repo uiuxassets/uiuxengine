@@ -1,0 +1,156 @@
+import type { ComponentContract } from "./contract.ts";
+import type {
+  DesignDefinition,
+  DesignNode,
+  FrameNode,
+  FrameStyle,
+  IconNode,
+  IconStyle,
+  Layout,
+  PartOverride,
+  Rule,
+  TextNode,
+  TextStyle,
+  TokenRef,
+  VisibilityCondition,
+} from "./design.ts";
+import { isPresent } from "./validate.ts";
+
+/** What a design is resolved for: prop values, the active state and which props are present. */
+export interface DesignContext {
+  props: Readonly<Record<string, unknown>>;
+  state: string;
+  /** Defaults to `isPresent(props[name])`. */
+  present?: (name: string) => boolean;
+}
+
+export type ResolvedFrame = Omit<FrameNode, "children" | "style"> & {
+  style: FrameStyle;
+  children: ResolvedNode[];
+};
+export type ResolvedText = TextNode;
+export type ResolvedIcon = IconNode;
+export type ResolvedNode = ResolvedFrame | ResolvedText | ResolvedIcon;
+
+function presence(context: DesignContext) {
+  return context.present ?? ((name: string) => isPresent(context.props[name]));
+}
+
+export function ruleMatches(rule: Rule, context: DesignContext): boolean {
+  const { when } = rule;
+  for (const [name, value] of Object.entries(when.props ?? {})) {
+    if (context.props[name] !== value) return false;
+  }
+  if (when.state !== undefined && when.state !== context.state) return false;
+  const present = presence(context);
+  return (when.absent ?? []).every((name) => !present(name));
+}
+
+export function conditionHolds(condition: VisibilityCondition, context: DesignContext): boolean {
+  if ("present" in condition) return presence(context)(condition.prop) === condition.present;
+  return (context.props[condition.prop] ?? false) === condition.equals;
+}
+
+/** Whether a node renders for the given context. */
+export function isNodeVisible(node: DesignNode, context: DesignContext): boolean {
+  return (node.visibleWhen ?? []).every((condition) => conditionHolds(condition, context));
+}
+
+export function isPartVisible(design: DesignDefinition, partId: string, context: DesignContext) {
+  let visible = false;
+  const visit = (node: DesignNode): boolean => {
+    if (!isNodeVisible(node, context)) return false;
+    if (node.id === partId) {
+      visible = true;
+      return true;
+    }
+    return node.kind === "frame" && node.children.some(visit);
+  };
+  visit(design.root);
+  return visible;
+}
+
+function mergeLayout(base: Layout, override: Partial<Layout> | undefined): Layout {
+  if (!override) return base;
+  const merged = { ...base, ...override };
+  if (base.padding || override.padding) merged.padding = { ...base.padding, ...override.padding };
+  return merged;
+}
+
+/**
+ * Applies the matching rules to every node, in order, and gives text and icons the nearest
+ * foreground color when they don't set one. Visibility conditions are kept, not evaluated.
+ */
+export function resolveDesign(design: DesignDefinition, context: DesignContext): ResolvedFrame {
+  const overrides = new Map<string, PartOverride[]>();
+  for (const rule of design.rules) {
+    if (!ruleMatches(rule, context)) continue;
+    for (const [part, override] of Object.entries(rule.set)) {
+      overrides.set(part, [...(overrides.get(part) ?? []), override]);
+    }
+  }
+
+  const resolve = (node: DesignNode, foreground: TokenRef | undefined): ResolvedNode => {
+    const applied = overrides.get(node.id) ?? [];
+    if (node.kind === "frame") {
+      let layout = node.layout;
+      let style: FrameStyle = { ...node.style };
+      for (const override of applied) {
+        layout = mergeLayout(layout, override.layout);
+        style = { ...style, ...(override.style as FrameStyle | undefined) };
+      }
+      const inherited = style.foreground ?? foreground;
+      const resolved: ResolvedFrame = {
+        ...node,
+        layout,
+        style,
+        children: node.children.map((child) => resolve(child, inherited)),
+      };
+      return resolved;
+    }
+    let style: TextStyle & IconStyle = { ...node.style };
+    for (const override of applied) style = { ...style, ...override.style };
+    if (!style.color && foreground) style.color = foreground;
+    return { ...node, style } as ResolvedNode;
+  };
+
+  return resolve(design.root, undefined) as ResolvedFrame;
+}
+
+export function kebab(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/** Props whose presence a design's rules depend on, for example `label` for icon-only buttons. */
+export function presenceProps(design: DesignDefinition): string[] {
+  return [...new Set(design.rules.flatMap((rule) => rule.when.absent ?? []))];
+}
+
+/**
+ * The DOM attributes a renderer sets on the root element so the generated CSS applies:
+ * axis values, active prop states and presence flags.
+ */
+export function dataAttributes(
+  design: DesignDefinition,
+  props: Readonly<Record<string, unknown>>,
+): Record<string, string> {
+  const attributes: Record<string, string> = {};
+  for (const axis of design.axes) {
+    const value = props[axis];
+    if (typeof value === "string") attributes[`data-${kebab(axis)}`] = value;
+  }
+  for (const state of Object.values(design.states)) {
+    if (state.kind === "prop" && props[state.prop] === true) {
+      attributes[`data-${kebab(state.prop)}`] = "";
+    }
+  }
+  for (const name of presenceProps(design)) {
+    if (isPresent(props[name])) attributes[`data-has-${kebab(name)}`] = "";
+  }
+  return attributes;
+}
+
+/** The CSS class of a component's root element. */
+export function componentClass(contract: Pick<ComponentContract, "name">): string {
+  return `ue-${kebab(contract.name)}`;
+}

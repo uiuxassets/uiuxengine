@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "node_modules/.tsc",
+    "emitDeclarationOnly": true,
+    "lib": ["ES2023", "DOM"],
+    "types": ["@figma/plugin-typings", "node"]
+  },
+  "include": ["src", "scripts"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/components" }]
+}

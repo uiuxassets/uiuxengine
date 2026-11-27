@@ -1,0 +1,207 @@
+import type { PluginMessage, Preview, UiMessage } from "./messages.ts";
+import { emptyIconKeys, type IconKeyMap, iconVariantId, isIconKeyMap } from "./plan/icons.ts";
+
+const MAX_LISTED = 40;
+
+function element<T extends HTMLElement>(id: string): T {
+  const found = document.getElementById(id);
+  if (!found) throw new Error(`Missing #${id}`);
+  return found as T;
+}
+
+const ui = {
+  server: element<HTMLInputElement>("server"),
+  check: element<HTMLButtonElement>("check"),
+  file: element<HTMLInputElement>("file"),
+  error: element<HTMLDivElement>("error"),
+  result: element<HTMLElement>("result"),
+  applied: element<HTMLDivElement>("applied"),
+  changesSection: element<HTMLDivElement>("changes-section"),
+  changes: element<HTMLUListElement>("changes"),
+  overwriteLabel: element<HTMLLabelElement>("overwrite-label"),
+  overwrite: element<HTMLInputElement>("overwrite"),
+  apply: element<HTMLButtonElement>("apply"),
+  applyNote: element<HTMLSpanElement>("apply-note"),
+  unsupported: element<HTMLUListElement>("unsupported"),
+  capture: element<HTMLButtonElement>("capture"),
+  captureResult: element<HTMLDivElement>("capture-result"),
+};
+
+let preview: Preview | undefined;
+
+function send(message: UiMessage) {
+  parent.postMessage({ pluginMessage: message }, "*");
+}
+
+function showError(message: string | undefined) {
+  ui.error.hidden = !message;
+  ui.error.textContent = message ?? "";
+}
+
+function serverUrl(path: string): string {
+  return new URL(
+    path,
+    ui.server.value.endsWith("/") ? ui.server.value : `${ui.server.value}/`,
+  ).toString();
+}
+
+async function fetchJson(path: string): Promise<unknown> {
+  const response = await fetch(serverUrl(path));
+  if (!response.ok) throw new Error(`${path}: ${response.status} ${response.statusText}`);
+  return response.json();
+}
+
+async function loadIconKeys(): Promise<IconKeyMap> {
+  try {
+    const keys = await fetchJson("icon-keys.json");
+    return isIconKeyMap(keys) ? keys : emptyIconKeys();
+  } catch {
+    return emptyIconKeys();
+  }
+}
+
+function item(text: string, className?: string): HTMLLIElement {
+  const li = document.createElement("li");
+  li.textContent = text;
+  if (className) li.className = className;
+  return li;
+}
+
+function render(next: Preview) {
+  preview = next;
+  ui.result.hidden = false;
+  for (const key of ["create", "update", "conflict", "unchanged"] as const) {
+    element(key).textContent = String(next.summary[key]);
+  }
+  const changes = [...next.changes].sort((a, b) =>
+    a.status === b.status ? 0 : a.status === "conflict" ? -1 : b.status === "conflict" ? 1 : 0,
+  );
+  ui.changesSection.hidden = changes.length === 0 && next.summary.obsolete.length === 0;
+  ui.changes.replaceChildren(
+    ...changes
+      .slice(0, MAX_LISTED)
+      .map((change) =>
+        item(
+          `${change.status}: ${change.label}${change.fields.length ? ` (${change.fields.join(", ")})` : ""}`,
+          change.status === "conflict" ? "conflict" : undefined,
+        ),
+      ),
+    ...(changes.length > MAX_LISTED ? [item(`and ${changes.length - MAX_LISTED} more`)] : []),
+    ...next.summary.obsolete.map((id) => item(`no longer in the manifest, left in place: ${id}`)),
+  );
+  ui.overwriteLabel.hidden = next.summary.conflict === 0;
+  const pending = next.summary.create + next.summary.update + next.summary.conflict;
+  ui.apply.disabled = pending === 0;
+  ui.applyNote.textContent =
+    pending === 0
+      ? "Nothing to do. Figma matches the manifest."
+      : next.missingIconKeys.length > 0
+        ? `${next.missingIconKeys.length} icons have no library key and will use SVG fallbacks.`
+        : "";
+  ui.unsupported.replaceChildren(...next.unsupported.map((text) => item(text)));
+}
+
+async function check(manifest?: unknown) {
+  showError(undefined);
+  ui.applied.hidden = true;
+  ui.check.disabled = true;
+  try {
+    const source = manifest ?? (await fetchJson("manifest.json"));
+    send({ type: "preview", manifest: source, iconKeys: await loadIconKeys() });
+  } catch (error) {
+    showError(`Couldn't load the manifest. Is "pnpm figma:dev" running?\n${String(error)}`);
+    ui.check.disabled = false;
+  }
+}
+
+async function fallbackSvgs(): Promise<Record<string, string>> {
+  const svgs: Record<string, string> = {};
+  for (const icon of preview?.missingIconKeys ?? []) {
+    try {
+      const response = await fetch(serverUrl(`icons/${icon.style}-${icon.weight}/${icon.id}.svg`));
+      if (response.ok) svgs[iconVariantId(icon)] = await response.text();
+    } catch {
+      // Reported by the plugin as a missing icon.
+    }
+  }
+  return svgs;
+}
+
+ui.check.addEventListener("click", () => void check());
+
+ui.file.addEventListener("change", async () => {
+  const file = ui.file.files?.[0];
+  if (!file) return;
+  try {
+    await check(JSON.parse(await file.text()));
+  } catch (error) {
+    showError(`That file isn't valid JSON: ${String(error)}`);
+  }
+});
+
+ui.apply.addEventListener("click", async () => {
+  ui.apply.disabled = true;
+  ui.applyNote.textContent = "Applying…";
+  send({ type: "apply", overwriteConflicts: ui.overwrite.checked, svgs: await fallbackSvgs() });
+});
+
+ui.capture.addEventListener("click", () => {
+  ui.capture.disabled = true;
+  ui.captureResult.textContent = "Capturing…";
+  send({ type: "capture-icon-keys" });
+});
+
+async function saveIconKeys(keys: IconKeyMap, count: number) {
+  try {
+    const response = await fetch(serverUrl("icon-keys.json"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(keys),
+    });
+    if (!response.ok) throw new Error(`${response.status}`);
+    ui.captureResult.textContent = `Saved keys for ${count} icons to apps/figma-plugin/icon-keys.json.`;
+  } catch {
+    ui.captureResult.textContent = `Captured ${count} icons, but the dev server didn't accept them. Start "pnpm figma:dev" and try again.`;
+  }
+}
+
+window.onmessage = (event: MessageEvent<{ pluginMessage?: PluginMessage }>) => {
+  const message = event.data.pluginMessage;
+  if (!message) return;
+  ui.check.disabled = false;
+  switch (message.type) {
+    case "preview":
+      render(message.preview);
+      break;
+    case "applied": {
+      render(message.preview);
+      const { report } = message;
+      ui.applied.hidden = false;
+      ui.applied.textContent = [
+        `Applied ${report.applied} changes.`,
+        report.skippedConflicts ? `Kept ${report.skippedConflicts} items edited in Figma.` : "",
+        report.fallbackIcons.length
+          ? `SVG fallback icons: ${report.fallbackIcons.join(", ")}.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      showError(report.errors.length ? report.errors.join("\n") : undefined);
+      break;
+    }
+    case "icon-keys":
+      ui.capture.disabled = false;
+      if (message.count === 0) {
+        ui.captureResult.textContent = "No icon component sets found in this file.";
+      } else {
+        void saveIconKeys(message.keys, message.count);
+      }
+      break;
+    case "error":
+      ui.capture.disabled = false;
+      ui.apply.disabled = false;
+      ui.applyNote.textContent = "";
+      showError(message.message);
+      break;
+  }
+};

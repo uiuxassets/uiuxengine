@@ -1,0 +1,9 @@
+@import "@uiuxengine/tokens/tokens.css";
+@import "@uiuxengine/components/button.css";
+@import "@uiuxengine/components/button.platform.css";
+
+/* Duotone UI/UX Icons read their accent from this variable. */
+:root,
+[data-theme] {
+  --uiux-accent: var(--ue-color-icon-accent);
+}

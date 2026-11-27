@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/tokens" },
+    { "path": "packages/core" },
+    { "path": "packages/components" },
+    { "path": "packages/react" },
+    { "path": "apps/playground" },
+    { "path": "apps/figma-plugin" }
+  ]
+}
