@@ -1,0 +1,114 @@
+import { defineDesign, icon } from "@uiuxengine/core";
+import { token } from "@uiuxengine/tokens";
+
+const sizeRule = (size: "sm" | "md") => ({
+  id: size,
+  when: { props: { size } },
+  set: {
+    root: {
+      layout: {
+        gap: token(`control.gap.${size}`),
+        padding: { x: token(`control.padding-x.${size}`) },
+        minHeight: token(`control.height.${size}`),
+      },
+    },
+    label: {
+      style: {
+        fontSize: token(`control.font-size.${size}`),
+        lineHeight: token(`control.line-height.${size}`),
+      },
+    },
+    detail: {
+      style: {
+        fontSize: token(`control.font-size.${size}`),
+        lineHeight: token(`control.line-height.${size}`),
+      },
+    },
+    "leading-icon": { style: { size: token(`icon.size.${size}`) } },
+    chevron: { style: { size: token(`icon.size.${size}`) } },
+  },
+});
+
+export const listItemDesign = defineDesign({
+  component: "fixture.list-item",
+  axes: ["size"],
+  states: {
+    default: { kind: "default" },
+    disabled: { kind: "prop", prop: "disabled" },
+  },
+  root: {
+    id: "root",
+    kind: "frame",
+    layout: {
+      direction: "horizontal",
+      align: "center",
+      gap: token("control.gap.md"),
+      padding: { x: token("control.padding-x.md"), y: token("control.gap.md") },
+      width: "fill",
+      minWidth: 240,
+      minHeight: token("control.height.md"),
+    },
+    style: { fill: token("color.bg.surface"), foreground: token("color.fg.default") },
+    children: [
+      {
+        id: "leading-icon",
+        kind: "icon",
+        source: { slot: "leadingIcon" },
+        placeholder: icon("folder"),
+        visibleWhen: [{ prop: "leadingIcon", present: true }],
+        style: { size: token("icon.size.md") },
+      },
+      {
+        id: "text",
+        kind: "frame",
+        layout: { direction: "vertical", width: "fill" },
+        children: [
+          {
+            id: "label",
+            kind: "text",
+            content: { prop: "label" },
+            placeholder: "Item",
+            style: {
+              fontFamily: token("font.family.ui"),
+              fontSize: token("control.font-size.md"),
+              lineHeight: token("control.line-height.md"),
+              fontWeight: token("font.weight.control"),
+            },
+          },
+          {
+            id: "detail",
+            kind: "text",
+            content: { prop: "detail" },
+            placeholder: "Detail",
+            visibleWhen: [{ prop: "detail", present: true }],
+            style: {
+              fontFamily: token("font.family.ui"),
+              fontSize: token("control.font-size.md"),
+              lineHeight: token("control.line-height.md"),
+              color: token("color.fg.muted"),
+            },
+          },
+        ],
+      },
+      {
+        id: "chevron",
+        kind: "icon",
+        source: { icon: icon("chevron-right") },
+        style: { size: token("icon.size.md"), color: token("color.fg.muted") },
+      },
+    ],
+  },
+  rules: [
+    sizeRule("sm"),
+    sizeRule("md"),
+    {
+      id: "disabled",
+      when: { state: "disabled" },
+      // A generic element isn't exempt from contrast requirements the way a disabled control is.
+      set: {
+        root: { style: { fill: token("color.bg.canvas"), foreground: token("color.fg.muted") } },
+        chevron: { style: { color: token("color.fg.disabled") } },
+      },
+    },
+  ],
+});

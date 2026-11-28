@@ -1,0 +1,27 @@
+# 0009: Version policy
+
+## Status
+
+Accepted
+
+## Context
+
+Four packages will be published: `tokens`, `core`, `components` and `react`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `engine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
+
+## Decision
+
+- **One version for all published packages.** They are released together at the same version, and depend on each other at that exact version. A test fails when their versions differ. Private packages (`fixtures`, the apps) are not versioned.
+- **`ENGINE_VERSION` comes from `package.json`.** `pnpm generate` writes it from `packages/components/package.json` into `src/generated/version.ts`, and the manifest records it as `engineVersion`. `pnpm generate:check` fails when it is stale.
+- **Package versions follow semver.** Before 1.0, a minor release may break and a patch release may not. A change is breaking when it removes or renames anything in `scripts/api-surface.txt` or in a package's `exports`, or a component id, part id, prop, prop value, slot, event, token path or CSS variable. It is also breaking when it changes a default or adds a required prop, or bumps `manifestVersion` or `SPEC_VERSION`.
+- **`manifestVersion` is an integer.** It goes up when a reader of the previous format would misread the new one: a field is removed, renamed, retyped or changes meaning. New optional fields don't change it. Readers reject versions they don't know, as the Figma plugin does. Each increase comes with a migration note.
+- **`SPEC_VERSION` is an integer.** It goes up when a spec that was valid could become invalid or mean something else. New components, props and values don't change it, since `describeRuntime` lists what exists.
+- **A contract's `version` is semver for that component's API.** A major change is one that makes a valid set of props invalid or changes its meaning: removing or renaming a prop, value, slot or event, changing a default, or adding a required prop. Adding props, values, slots or events is minor. Changes to descriptions and guidelines are patch changes. Design changes don't touch the contract version; the content hash in the manifest covers them.
+- The public API is recorded in `scripts/api-surface.txt`, which a test compares with every entry point, so each change to it is visible in review.
+- No release tooling yet. Changesets or similar comes with the first publish.
+
+## Consequences
+
+- Consumers install one version of everything and never mix incompatible packages.
+- A version bump is one edit to the package versions plus `pnpm generate`. Nothing else is hand-kept.
+- Format numbers move rarely and only for real incompatibilities, so tools can rely on them.
+- A single version means a fix in one package releases all four. At this size that is cheaper than tracking compatibility between them.

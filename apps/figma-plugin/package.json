@@ -13,6 +13,7 @@
     "@figma/plugin-typings": "1.143.0",
     "@types/node": "26.6.11",
     "@uiuxengine/components": "workspace:*",
+    "@uiuxengine/fixtures": "workspace:*",
     "@uiuxicons/core": "0.8.13",
     "esbuild": "0.28.2"
   }

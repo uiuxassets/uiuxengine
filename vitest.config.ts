@@ -12,6 +12,8 @@ export default defineConfig({
         test: {
           name: "node",
           environment: "node",
+          // @uiuxicons/react uses extensionless ESM imports, which only bundlers resolve.
+          server: { deps: { inline: ["@uiuxicons/react"] } },
           include: [
             "packages/*/src/**/*.test.ts",
             "apps/figma-plugin/src/**/*.test.ts",

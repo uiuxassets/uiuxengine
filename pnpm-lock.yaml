@@ -178,6 +178,9 @@ importers:
       '@uiuxengine/core':
         specifier: workspace:*
         version: link:packages/core
+      '@uiuxengine/fixtures':
+        specifier: workspace:*
+        version: link:packages/fixtures
       '@uiuxengine/tokens':
         specifier: workspace:*
         version: link:packages/tokens
@@ -212,6 +215,9 @@ importers:
       '@uiuxengine/components':
         specifier: workspace:*
         version: link:../../packages/components
+      '@uiuxengine/fixtures':
+        specifier: workspace:*
+        version: link:../../packages/fixtures
       '@uiuxicons/core':
         specifier: 0.8.13
         version: 0.8.13
@@ -251,10 +257,10 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 6.3.0
-        version: 6.3.0(vite@8.4.0(@types/node@26.6.11))
+        version: 6.3.0(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))
       vite:
         specifier: 8.4.0
-        version: 8.4.0(@types/node@26.6.11)
+        version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
 
   packages/components:
     dependencies:
@@ -264,9 +270,22 @@ importers:
       '@uiuxengine/tokens':
         specifier: workspace:*
         version: link:../tokens
+    devDependencies:
+      '@uiuxengine/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
 
   packages/core:
     dependencies:
+      '@uiuxengine/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+
+  packages/fixtures:
+    dependencies:
+      '@uiuxengine/core':
+        specifier: workspace:*
+        version: link:../core
       '@uiuxengine/tokens':
         specifier: workspace:*
         version: link:../tokens
@@ -292,12 +311,15 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
+      '@uiuxengine/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
       '@vitejs/plugin-react':
         specifier: 6.3.0
-        version: 6.3.0(vite@8.4.0(@types/node@26.6.11))
+        version: 6.3.0(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))
       '@vitest/browser-playwright':
         specifier: 5.1.2
-        version: 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11))(vitest@5.1.2)
+        version: 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2)
       axe-core:
         specifier: 4.14.1
         version: 4.14.1
@@ -312,10 +334,10 @@ importers:
         version: 19.3.1(react@19.3.1)
       vite:
         specifier: 8.4.0
-        version: 8.4.0(@types/node@26.6.11)
+        version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.11))
+        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))
       vitest-browser-react:
         specifier: 2.3.0
         version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
@@ -1507,10 +1529,10 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@vitejs/plugin-react@6.3.0(vite@8.4.0(@types/node@26.6.11))':
+  '@vitejs/plugin-react@6.3.0(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.0(@types/node@26.6.11)
+      vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
 
   '@vitest/browser-playwright@5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2)':
     dependencies:
@@ -1519,19 +1541,6 @@ snapshots:
       playwright: 1.65.1
       tinyrainbow: 3.2.0
       vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))
-    transitivePeerDependencies:
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
-
-  '@vitest/browser-playwright@5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11))(vitest@5.1.2)':
-    dependencies:
-      '@vitest/browser': 5.1.2(vite@8.4.0(@types/node@26.6.11))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.11))
-      playwright: 1.65.1
-      tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.11))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -1556,24 +1565,6 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(vite@8.4.0(@types/node@26.6.11))(vitest@5.1.2)':
-    dependencies:
-      '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.11))
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
-      '@vitest/utils': 5.1.2
-      magic-string: 1.4.5
-      pngjs: 7.0.0
-      sirv: 3.0.2
-      tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.11))
-      ws: 8.23.0
-    transitivePeerDependencies:
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
-
   '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -1582,15 +1573,6 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
-
-  '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@26.6.11))':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.2
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      vite: 8.4.0(@types/node@26.6.11)
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -1835,18 +1817,6 @@ snapshots:
 
   undici-types@8.9.0: {}
 
-  vite@8.4.0(@types/node@26.6.11):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      rolldown: 1.3.4
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 26.6.11
-      fsevents: 2.3.3
-      napi-windows-process-start-time: 0.1.0
-
   vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
@@ -1888,29 +1858,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.11
       '@vitest/browser-playwright': 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))(vitest@5.1.2)
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.11)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.11))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.4.0
-      tinyglobby: 0.2.17
-      vite: 8.4.0(@types/node@26.6.11)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 26.6.11
-      '@vitest/browser-playwright': 5.1.2(playwright@1.65.1)(vite@8.4.0(@types/node@26.6.11))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:
       - msw

@@ -1,32 +1,49 @@
-import { createManifest, type EngineManifest } from "@uiuxengine/core";
+import { createManifest, type EngineManifest, type ManifestInput } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { collections, iconDefaults } from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
+import { ENGINE_VERSION } from "./generated/version.ts";
 
 export { buttonContract } from "./button/button.contract.ts";
 export { buttonDesign } from "./button/button.design.ts";
-
-export const ENGINE_VERSION = "0.1.0";
+export { ENGINE_VERSION } from "./generated/version.ts";
 
 /** Every Engine component, as contract and design pairs. */
 export const components = [{ contract: buttonContract, design: buttonDesign }] as const;
 
-export function buildManifest(): EngineManifest {
+export interface BuildManifestOptions {
+  /** Contract and design pairs. Defaults to every Engine component. */
+  components?: ManifestInput["components"];
+  /** Defaults to the version in `package.json`. */
+  engineVersion?: string;
+}
+
+export function buildManifest(options: BuildManifestOptions = {}): EngineManifest {
   return createManifest({
-    engineVersion: ENGINE_VERSION,
+    engineVersion: options.engineVersion ?? ENGINE_VERSION,
     collections,
     iconDefaults: iconDefaults(),
-    components,
+    components: options.components ?? components,
   });
 }
 
-/** Generated files of this package, keyed by path relative to `generated/`. */
-export function componentArtifacts(): Record<string, string> {
+/**
+ * Generated files of this package, keyed by path relative to `generated/`. Every component has
+ * `src/<name>/<name>.platform.css` next to its definition, for browser-only rules.
+ */
+export function componentArtifacts(engineVersion = ENGINE_VERSION): Record<string, string> {
   const files: Record<string, string> = {};
+  const imports: string[] = [];
   for (const { contract, design } of components) {
     files[`${contract.name}.css`] = emitCSS(contract, design);
+    imports.push(
+      `@import "./${contract.name}.css";`,
+      `@import "../src/${contract.name}/${contract.name}.platform.css";`,
+    );
   }
-  files["engine.manifest.json"] = `${JSON.stringify(buildManifest(), null, 2)}\n`;
+  files["components.css"] =
+    `/* Generated from the component registry. Do not edit. */\n\n${imports.join("\n")}\n`;
+  files["engine.manifest.json"] = `${JSON.stringify(buildManifest({ engineVersion }), null, 2)}\n`;
   return files;
 }

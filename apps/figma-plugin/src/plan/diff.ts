@@ -176,6 +176,24 @@ export interface SyncSummary {
   obsolete: string[];
 }
 
+/**
+ * Changes that still differ when the document is read back after an apply, other than the
+ * conflicts the apply was told to keep. Empty when Figma holds exactly what was applied.
+ */
+export function unverifiedChanges(
+  applied: readonly Change[],
+  after: readonly Change[],
+  options: { overwriteConflicts: boolean },
+): Change[] {
+  const key = (change: Change) => `${change.kind}:${change.id}`;
+  const kept = new Set(
+    options.overwriteConflicts
+      ? []
+      : applied.filter((change) => change.status === "conflict").map(key),
+  );
+  return after.filter((change) => change.status !== "unchanged" && !kept.has(key(change)));
+}
+
 export function summarize(changes: Change[], snapshot: DocumentSnapshot): SyncSummary {
   const summary: SyncSummary = { create: 0, update: 0, unchanged: 0, conflict: 0, obsolete: [] };
   for (const change of changes) summary[change.status] += 1;

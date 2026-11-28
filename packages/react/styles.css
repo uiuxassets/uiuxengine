@@ -1,6 +1,5 @@
 @import "@uiuxengine/tokens/tokens.css";
-@import "@uiuxengine/components/button.css";
-@import "@uiuxengine/components/button.platform.css";
+@import "@uiuxengine/components/components.css";
 
 /* Duotone UI/UX Icons read their accent from this variable. */
 :root,

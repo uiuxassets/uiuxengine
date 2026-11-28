@@ -16,9 +16,9 @@ export interface Padding {
 
 export interface Layout {
   direction: "horizontal" | "vertical";
-  /** Cross-axis alignment of children. */
+  /** Cross-axis alignment of children. Defaults to `start`; children that fill stretch. */
   align?: "start" | "center" | "end";
-  /** Main-axis distribution of children. */
+  /** Main-axis distribution of children. Defaults to `start`. */
   justify?: "start" | "center" | "end" | "space-between";
   gap?: Dimension;
   padding?: Padding;

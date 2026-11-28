@@ -22,8 +22,11 @@
   },
   "files": [
     "dist",
+    "src",
     "styles.css",
-    "!dist/**/*.test.*"
+    "!dist/**/*.test.*",
+    "!src/**/*.test.*",
+    "!src/**/__snapshots__"
   ],
   "dependencies": {
     "@uiuxengine/components": "workspace:*",
@@ -42,6 +45,7 @@
   "devDependencies": {
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@uiuxengine/fixtures": "workspace:*",
     "@vitejs/plugin-react": "6.3.0",
     "@vitest/browser-playwright": "5.1.2",
     "axe-core": "4.14.1",

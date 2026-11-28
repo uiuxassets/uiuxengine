@@ -1,8 +1,15 @@
+import type { SelfTestStep } from "./figma/selftest.ts";
 import type { Change, IconIdentity, IconKeyMap, SyncSummary } from "./plan/index.ts";
 
 export type UiMessage =
   | { type: "preview"; manifest: unknown; iconKeys: IconKeyMap }
-  | { type: "apply"; overwriteConflicts: boolean; svgs: Record<string, string> }
+  | {
+      type: "apply";
+      overwriteConflicts: boolean;
+      removeObsolete: boolean;
+      svgs: Record<string, string>;
+    }
+  | { type: "self-test"; manifest: unknown; iconKeys: IconKeyMap; svgs: Record<string, string> }
   | { type: "capture-icon-keys" };
 
 export interface Preview {
@@ -18,12 +25,17 @@ export interface Preview {
 export interface ApplyReport {
   applied: number;
   skippedConflicts: number;
+  /** Obsolete objects removed, when removal was requested. */
+  removed: number;
   fallbackIcons: string[];
   errors: string[];
+  /** Changes that did not read back as applied. Empty when the sync verified. */
+  unverified: Change[];
 }
 
 export type PluginMessage =
   | { type: "preview"; preview: Preview }
   | { type: "applied"; report: ApplyReport; preview: Preview }
+  | { type: "self-test"; steps: SelfTestStep[] }
   | { type: "icon-keys"; keys: IconKeyMap; count: number }
   | { type: "error"; message: string };

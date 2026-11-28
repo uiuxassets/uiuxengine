@@ -8,5 +8,18 @@
     "types": []
   },
   "include": ["src"],
-  "references": [{ "path": "../tokens" }, { "path": "../core" }, { "path": "../components" }]
+  "references": [
+    {
+      "path": "../tokens"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../components"
+    },
+    {
+      "path": "../fixtures"
+    }
+  ]
 }

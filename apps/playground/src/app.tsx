@@ -1,4 +1,3 @@
-import { buttonContract } from "@uiuxengine/components";
 import { Button, IconCatalogProvider } from "@uiuxengine/react";
 import { IconCheck } from "@uiuxicons/react/icons/check";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
@@ -8,8 +7,10 @@ import { IconPlay } from "@uiuxicons/react/icons/play";
 import { IconPlus } from "@uiuxicons/react/icons/plus";
 import { IconSearch } from "@uiuxicons/react/icons/search";
 import { IconX } from "@uiuxicons/react/icons/x";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AgentSpecPanel } from "./agent-spec.tsx";
+import { ComponentGallery } from "./gallery.tsx";
+import { Section } from "./section.tsx";
 
 const icons = {
   check: IconCheck,
@@ -22,8 +23,6 @@ const icons = {
   x: IconX,
 };
 
-const variants = buttonContract.props.variant.values;
-const sizes = buttonContract.props.size.values;
 const themes = ["system", "light", "dark"] as const;
 const densities = ["compact", "standard", "comfortable"] as const;
 
@@ -62,24 +61,6 @@ function Segmented<T extends string>(props: {
   );
 }
 
-function Section(props: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section className="section">
-      <h2>{props.title}</h2>
-      {props.description && <p className="muted">{props.description}</p>}
-      {props.children}
-    </section>
-  );
-}
-
-const states = [
-  { name: "default", props: {} },
-  { name: "hover", props: { "data-state": "hover" } },
-  { name: "pressed", props: { "data-state": "pressed" } },
-  { name: "disabled", props: { disabled: true } },
-  { name: "loading", props: { loading: true } },
-] as const;
-
 export function App() {
   const [theme, setTheme] = useState<Theme>("system");
   const [density, setDensity] = useState<Density>("standard");
@@ -94,66 +75,7 @@ export function App() {
         <Segmented label="Density" options={densities} value={density} onChange={setDensity} />
       </header>
       <main>
-        <Section title="Variants and sizes">
-          <table className="matrix">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="sr-only">Size</span>
-                </th>
-                {variants.map((variant) => (
-                  <th key={variant} scope="col">
-                    {variant}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sizes.map((size) => (
-                <tr key={size}>
-                  <th scope="row">{size}</th>
-                  {variants.map((variant) => (
-                    <td key={variant}>
-                      <Button variant={variant} size={size} label="Run analysis" />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
-
-        <Section
-          title="States"
-          description="Hover and pressed are forced with data-state, the same hook Figma previews use."
-        >
-          <table className="matrix">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="sr-only">Variant</span>
-                </th>
-                {states.map((state) => (
-                  <th key={state.name} scope="col">
-                    {state.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {variants.map((variant) => (
-                <tr key={variant}>
-                  <th scope="row">{variant}</th>
-                  {states.map((state) => (
-                    <td key={state.name}>
-                      <Button variant={variant} label="Save" leadingIcon="check" {...state.props} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
+        <ComponentGallery />
 
         <Section
           title="Icons"

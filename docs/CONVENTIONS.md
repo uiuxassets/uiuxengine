@@ -26,13 +26,29 @@ Part ids, component ids and token paths are identities for Figma sync and agents
 ## Definitions
 
 - Contracts, designs and tokens are plain data built with helpers (`prop.enum`, `token`, `px`). Never put functions in them.
-- A component folder contains `{name}.contract.ts`, `{name}.design.ts`, `{name}.platform.css` when needed, and tests. Don't add files a simple component doesn't need.
+- A component folder contains `{name}.contract.ts`, `{name}.design.ts`, `{name}.platform.css` and tests. Platform CSS holds what the design model can't express, such as focus rings, and is part of `components.css`.
 - After changing a definition, run `pnpm generate` and commit the generated files.
+
+## Adding a component
+
+1. Create `packages/components/src/{name}/` with the contract, the design and the platform CSS. Bind only semantic tokens, and give every text and slot part a placeholder.
+2. Add the definition to `components` in `packages/components/src/index.ts`. The manifest, `components.css`, the JSON Schema and the Figma sync read this list.
+3. Write `packages/react/src/{name}.tsx` with `useComponent` and `renderParts`. Spread the remaining props on the root element so `data-state` reaches it. Export it from `src/index.ts` and add it to `reactComponents` in `src/registry.ts`. TypeScript checks that it accepts every prop, slot and event handler a spec can contain.
+4. Run `pnpm generate` and commit the generated files.
+5. Write tests for what is specific to the component: contract constraints, keyboard behavior, accessible names. The conformance suites already check every definition and component in every axis combination and state (see [Tests](#tests)).
+6. Check it in the playground, which shows every registered component, then sync it into Figma.
 
 ## Tests
 
 - Unit tests live next to the code as `*.test.ts`. React tests run in a real browser (Vitest browser mode with Playwright) and include axe-core checks.
-- Snapshot tests cover the manifest and generated CSS, so review shows exactly what changed.
+- Conformance suites run the same checks over every shipped definition and over the test-only definitions in `@uiuxengine/fixtures`:
+  - definitions: valid contract and design, plain data, placeholders for every part, tokens that resolve in every mode, deterministic CSS (`packages/components/src/conformance.test.ts`);
+  - React: every preview case renders the designed parts, classes and data attributes, gives every part its designed fill or color, and makes parts that fill span their parent, in both themes, with no axe violations or console errors (`packages/react/src/conformance.test.tsx`);
+  - Figma planner: one variant per axis combination and state, unique node ids, no variant root that fills, only icons UI/UX Icons publishes in the placed style and weight, nothing to do right after an apply, and for fixtures nothing reported as unsupported (`apps/figma-plugin/src/plan/conformance.test.ts`).
+- The committed files in `generated/` are the golden output. `pnpm generate:check` fails when they are out of date, and review shows exactly what changed, so there are no snapshots of them.
+- Use a fixture, not a shipped component, to test a model capability that no shipped component uses yet.
+- `scripts/api-surface.txt` lists every name each package entry point exports. A test fails when the code differs; review the change against [ADR 0009](adr/0009-version-policy.md), then update the file with `pnpm test -u`.
+- `pnpm pack:check` (in CI, after `pnpm build`) packs the published packages, installs them in a new project outside the workspace, checks that every export and source map points at a shipped file, and typechecks, bundles and renders an app that uses them. Packages ship their `src` without tests, so editors go to the source.
 - Test behavior and contracts, not implementation details.
 
 ## Documentation

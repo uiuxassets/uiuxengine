@@ -14,8 +14,15 @@ export function generateArtifacts(): Map<string, string> {
   for (const [name, content] of Object.entries(emitDtcgFiles(collections))) {
     files.set(join(tokens, "dtcg", name), content);
   }
+  const { version } = JSON.parse(
+    readFileSync(join(repoRoot, "packages/components/package.json"), "utf8"),
+  ) as { version: string };
+  files.set(
+    join(repoRoot, "packages/components/src/generated/version.ts"),
+    `// Generated from package.json by pnpm generate. Do not edit.\nexport const ENGINE_VERSION = ${JSON.stringify(version)};\n`,
+  );
   const components = join(repoRoot, "packages/components/generated");
-  for (const [name, content] of Object.entries(componentArtifacts())) {
+  for (const [name, content] of Object.entries(componentArtifacts(version))) {
     files.set(join(components, name), content);
   }
   return files;

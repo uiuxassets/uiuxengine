@@ -8,7 +8,7 @@ Status markers: **Implemented**, **Planned**, **Experimental**.
 flowchart TD
   Tokens["@uiuxengine/tokens"] --> Components["@uiuxengine/components"]
   Core["@uiuxengine/core"] --> Components
-  Components -->|generates| Css["button.css"]
+  Components -->|generates| Css["components.css"]
   Components -->|generates| Manifest["engine.manifest.json"]
   ReactPkg["@uiuxengine/react"] --> Components
   ReactPkg --> Icons["@uiuxicons/react"]
@@ -29,10 +29,15 @@ The definitions are the source of truth. Generated artifacts (`generated/` folde
 | `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build | `core`, `tokens`                                            |
 | `@uiuxengine/react`      | React components, icon resolution (UI/UX Icons by default), spec renderer, action registry | `components`, `core`, `tokens`, `@uiuxicons/react`, `react` |
 
-Apps (private, not published):
+Private, not published:
 
-- `apps/playground`: Vite app for developing and testing components. **Implemented**
+- `@uiuxengine/fixtures` (`packages/fixtures`): test-only definitions that exercise the model through the conformance suites. They never ship. **Implemented**
+- `apps/playground`: Vite app that shows every registered component in every axis combination and state. **Implemented**
 - `apps/figma-plugin`: Figma plugin that syncs the manifest into a Figma file. **Implemented**
+
+## Registry (Implemented)
+
+`components` in `@uiuxengine/components` is the one list of definitions. The manifest, `components.css` (generated CSS plus platform CSS for every component) and the Figma sync are built from it. `reactComponents` in `@uiuxengine/react` pairs each contract with its React component; the spec renderer and `describeRuntime` read it, and a test fails when the two lists differ. `previewCases` (core) expands a definition into every axis combination and state, which the playground, the conformance suites and design tools share.
 
 ### Boundary rules
 
@@ -45,7 +50,8 @@ Apps (private, not published):
 
 - ESM only. Strict TypeScript. Source files import each other with `.ts` extensions, which `tsc` rewrites to `.js`.
 - Each package exports a `@uiuxengine/source` condition that points at `src/`. The workspace (TypeScript, Vite, Vitest and Node scripts) resolves that condition, so nothing needs to be built during development.
-- `pnpm generate` writes generated artifacts. `pnpm build` compiles packages to `dist/`.
+- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`. `pnpm build` compiles packages to `dist/`, and `pnpm pack:check` proves the packed packages install and work in a project outside the workspace.
+- All published packages share one version. See [ADR 0009](adr/0009-version-policy.md).
 
 ## The manifest (Implemented)
 

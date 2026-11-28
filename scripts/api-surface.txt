@@ -1,0 +1,191 @@
+@uiuxengine/components exports: . ./*.platform.css ./*.css ./engine.manifest.json
+@uiuxengine/core exports: . ./css
+@uiuxengine/react exports: . ./runtime ./styles.css
+@uiuxengine/tokens exports: . ./tokens.css ./dtcg/*
+
+@uiuxengine/components
+  buildManifest
+  type BuildManifestOptions
+  buttonContract
+  buttonDesign
+  componentArtifacts
+  components
+  ENGINE_VERSION
+
+@uiuxengine/core
+  applyDefaults
+  type BooleanPropDef
+  collectTokenRefs
+  componentClass
+  type ComponentContract
+  conditionHolds
+  type Constraint
+  contentHash
+  createManifest
+  dataAttributes
+  defineContract
+  defineDesign
+  type DesignContext
+  type DesignDefinition
+  type DesignNode
+  type Dimension
+  type EngineManifest
+  type EnumPropDef
+  event
+  type EventDef
+  type EventName
+  findNode
+  type FrameNode
+  type FrameStyle
+  icon
+  ICON_ID_PATTERN
+  type IconNode
+  type IconRef
+  iconRefProblem
+  iconRefSchema
+  type IconSlotDef
+  type IconStyle
+  type InferProps
+  isIconRef
+  isNodeVisible
+  isPartVisible
+  isPresent
+  type Issue
+  type IssueCode
+  isTokenRef
+  type JsonSchema
+  kebab
+  type Layout
+  MANIFEST_VERSION
+  type ManifestCollection
+  type ManifestComponent
+  type ManifestInput
+  type ManifestToken
+  type ManifestTokenValue
+  type NumberPropDef
+  type Padding
+  type PartOverride
+  presenceProps
+  type PreviewCase
+  previewCases
+  prop
+  type PropDef
+  propSchema
+  requireOneOf
+  type RequireOneOfConstraint
+  resolveDesign
+  type ResolvedFrame
+  type ResolvedIcon
+  type ResolvedIconRef
+  type ResolvedNode
+  type ResolvedText
+  resolveIconRef
+  type Result
+  type Rule
+  type RuleCondition
+  ruleMatches
+  type Semantics
+  type Sizing
+  slot
+  type SlotDef
+  SPEC_VERSION
+  type SpecNode
+  type SpecRegistry
+  type SpecSchemaOptions
+  stableStringify
+  type StateDef
+  type Stroke
+  type TextNode
+  type TextPropDef
+  type TextStyle
+  toJSONSchema
+  type TokenRef
+  toSpecSchema
+  validateContract
+  validateDesign
+  type ValidateDesignOptions
+  type ValidatedSpecNode
+  type ValidateOptions
+  validateProps
+  validateSpec
+  type VisibilityCondition
+  walkDesign
+
+@uiuxengine/core/css
+  emitCSS
+
+@uiuxengine/react
+  Button
+  type ButtonProps
+  type EngineIconProps
+  IconCatalogProvider
+  type IconCatalogProviderProps
+  type IconComponent
+  type IconResolver
+  type IconSource
+  reactComponents
+  type RegisteredComponent
+  useIconRenderer
+
+@uiuxengine/react/runtime
+  type ActionContext
+  type ActionDefinition
+  type ActionDescription
+  type ActionRegistry
+  type ActionSource
+  createActionRegistry
+  describeRuntime
+  type DispatchResult
+  type RuntimeDescription
+  specComponents
+  SpecRenderer
+  type SpecRendererProps
+
+@uiuxengine/tokens
+  alias
+  aliasTarget
+  type AliasValue
+  collections
+  color
+  type ColorValue
+  createTokenResolver
+  CSS_PREFIX
+  cssValue
+  cssVar
+  density
+  type DensityMode
+  type DensityTokenPath
+  type DimensionValue
+  type DurationValue
+  emitDtcgFiles
+  emitTokensCSS
+  flattenTokens
+  type FlatToken
+  fontFamily
+  fontWeight
+  iconDefaults
+  type IconDefaults
+  isAlias
+  isToken
+  type ModeSelection
+  ms
+  parseHex
+  primitives
+  type PrimitiveTokenPath
+  px
+  type ResolvedToken
+  type SameShape
+  type SemanticTokenPath
+  text
+  theme
+  type ThemeMode
+  type ThemeTokenPath
+  token
+  type Token
+  type TokenCollection
+  type TokenGroup
+  type TokenPaths
+  type TokenRef
+  type TokenResolver
+  type TokenType
+  type TokenValueByType

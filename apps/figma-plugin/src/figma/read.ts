@@ -9,6 +9,8 @@ import {
   normalizeProperties,
   type VariableValue as PlanVariableValue,
   type Rgba,
+  SIZE_LIMITS,
+  type SizeLimit,
   type Sizing,
   type TextProps,
   type Value,
@@ -136,6 +138,18 @@ function readVisible(node: SceneNode): Visibility {
   return reference ? { property: propertyBaseName(reference) } : node.visible;
 }
 
+/**
+ * Figma reports some children that fill as FIXED, for example a hidden frame with no children, but
+ * keeps the settings that make them fill: `layoutGrow` along the parent's direction and
+ * `layoutAlign` across it.
+ */
+function fillsParent(node: FrameNode | ComponentNode, axis: "horizontal" | "vertical"): boolean {
+  const parent = node.parent;
+  if (!parent || !("layoutMode" in parent) || parent.layoutMode === "NONE") return false;
+  const along = (parent.layoutMode === "HORIZONTAL") === (axis === "horizontal");
+  return along ? node.layoutGrow === 1 : node.layoutAlign === "STRETCH";
+}
+
 function readSizing(
   node: FrameNode | ComponentNode,
   axis: "horizontal" | "vertical",
@@ -143,7 +157,7 @@ function readSizing(
 ): Sizing {
   const mode = axis === "horizontal" ? node.layoutSizingHorizontal : node.layoutSizingVertical;
   if (mode === "HUG") return "hug";
-  if (mode === "FILL") return "fill";
+  if (mode === "FILL" || fillsParent(node, axis)) return "fill";
   const field = axis === "horizontal" ? "width" : "height";
   return { fixed: resolveValue(readValue(node, field, node[field]), handles) };
 }
@@ -152,6 +166,11 @@ function readFrame(node: FrameNode | ComponentNode, handles: Handles): FrameProp
   const value = (field: string, literal: number) =>
     resolveValue(readValue(node, field, literal), handles);
   const strokes = node.strokes;
+  const limits: Pick<FrameProps, SizeLimit> = {};
+  for (const limit of SIZE_LIMITS) {
+    const literal = node[limit];
+    if (literal !== null) limits[limit] = value(limit, literal);
+  }
   return {
     kind: "frame",
     name: node.name,
@@ -170,6 +189,7 @@ function readFrame(node: FrameNode | ComponentNode, handles: Handles): FrameProp
         : { value: Number.NaN },
     width: readSizing(node, "horizontal", handles),
     height: readSizing(node, "vertical", handles),
+    ...limits,
     fill: readPaint(node.fills, handles),
     stroke:
       strokes.length === 0

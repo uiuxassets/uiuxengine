@@ -8,3 +8,4 @@ export {
   type IconSource,
   useIconRenderer,
 } from "./icons.tsx";
+export { type RegisteredComponent, reactComponents } from "./registry.ts";

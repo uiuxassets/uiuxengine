@@ -1,4 +1,4 @@
-import { applySync } from "./figma/apply.ts";
+import { applySync, removeObjects } from "./figma/apply.ts";
 import {
   captureIconKeys,
   createIconIdentifier,
@@ -6,6 +6,7 @@ import {
   prepareIcons,
 } from "./figma/icons.ts";
 import { readDocument } from "./figma/read.ts";
+import { runSelfTest } from "./figma/selftest.ts";
 import type { PluginMessage, Preview, UiMessage } from "./messages.ts";
 import {
   type Change,
@@ -17,6 +18,7 @@ import {
   planSync,
   type SyncPlan,
   summarize,
+  unverifiedChanges,
 } from "./plan/index.ts";
 
 figma.showUI(__html__, { width: 440, height: 600, themeColors: true });
@@ -40,13 +42,18 @@ async function preview(plan: SyncPlan, keys: IconKeyMap): Promise<Preview> {
   };
 }
 
-async function apply(overwriteConflicts: boolean, svgs: Record<string, string>) {
+async function apply(options: {
+  overwriteConflicts: boolean;
+  removeObsolete: boolean;
+  svgs: Record<string, string>;
+}) {
   if (!current) throw new Error("Check for changes before applying.");
   const { plan, keys } = current;
+  const { overwriteConflicts } = options;
   const { snapshot, handles } = await readDocument(createIconIdentifier(keys));
   const changes = diffSync(plan, snapshot);
   const page = figma.root.children.find((p) => p.name === "Components") ?? figma.currentPage;
-  const icons = await prepareIcons(plan.icons, keys, svgs, page);
+  const icons = await prepareIcons(plan.icons, keys, options.svgs, page);
   if (icons.errors.length > 0 && icons.components.size < plan.icons.length) {
     throw new Error(icons.errors.join("\n"));
   }
@@ -54,21 +61,36 @@ async function apply(overwriteConflicts: boolean, svgs: Record<string, string>) 
     overwriteConflicts,
     icons: icons.components,
   });
+  const removal = options.removeObsolete
+    ? removeObjects(summarize(changes, snapshot).obsolete, handles)
+    : { removed: 0, errors: [] };
   const after = await preview(plan, keys);
+  const unverified = unverifiedChanges(changes, after.changes, { overwriteConflicts });
+  const leftovers = options.removeObsolete ? after.summary.obsolete : [];
   post({
     type: "applied",
     report: {
       applied: result.applied,
       skippedConflicts: result.skippedConflicts,
+      removed: removal.removed,
       fallbackIcons: icons.fallback,
-      errors: [...icons.errors, ...result.errors],
+      errors: [
+        ...icons.errors,
+        ...result.errors,
+        ...removal.errors,
+        ...(removal.errors.length === 0 ? leftovers.map((id) => `Couldn't remove ${id}.`) : []),
+      ],
+      unverified,
     },
     preview: after,
   });
   figma.notify(
-    result.skippedConflicts > 0
-      ? `Engine sync applied. ${result.skippedConflicts} edited items were kept.`
-      : "Engine sync applied.",
+    unverified.length > 0
+      ? `Engine sync applied, but ${unverified.length} items did not read back as applied.`
+      : result.skippedConflicts > 0
+        ? `Engine sync applied and verified. ${result.skippedConflicts} edited items were kept.`
+        : "Engine sync applied and verified.",
+    unverified.length > 0 ? { error: true } : undefined,
   );
 }
 
@@ -82,8 +104,19 @@ figma.ui.onmessage = async (message: UiMessage) => {
         break;
       }
       case "apply":
-        await apply(message.overwriteConflicts, message.svgs);
+        await apply(message);
         break;
+      case "self-test": {
+        const plan = planSync(parseManifest(message.manifest));
+        const keys = isIconKeyMap(message.iconKeys) ? message.iconKeys : emptyIconKeys();
+        const steps = await runSelfTest(plan, keys, message.svgs);
+        post({ type: "self-test", steps });
+        figma.notify(
+          steps.every((step) => step.ok) ? "Engine self-test passed." : "Engine self-test failed.",
+          steps.every((step) => step.ok) ? undefined : { error: true },
+        );
+        break;
+      }
       case "capture-icon-keys": {
         const keys = await captureIconKeys();
         post({ type: "icon-keys", keys, count: Object.keys(keys.icons).length });

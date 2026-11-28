@@ -1,14 +1,14 @@
 import { buildManifest } from "@uiuxengine/components";
 import type { EngineManifest } from "@uiuxengine/core";
+import { fixtures } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
 import {
-  collectionState,
-  componentSetState,
-  type DocumentSnapshot,
+  type Change,
   diffSync,
+  emptyIconKeys,
   emptySnapshot,
-  flattenNodes,
   iconComponentKey,
+  isIconKeyMap,
   type NodePlan,
   normalizeIconName,
   normalizeVariantName,
@@ -17,8 +17,9 @@ import {
   reverseIconKeys,
   type SyncPlan,
   summarize,
-  variableState,
+  unverifiedChanges,
 } from "./index.ts";
+import { appliedSnapshot } from "./testing.ts";
 
 const manifest = buildManifest();
 const plan = planSync(manifest);
@@ -35,29 +36,6 @@ function part(root: NodePlan, name: string) {
   const found = root.children.find((child) => child.props.name === name);
   if (!found) throw new Error(`No part ${name}`);
   return found.props;
-}
-
-/** A snapshot of a document where `plan` was applied and nothing was edited since. */
-function appliedSnapshot(applied: SyncPlan): DocumentSnapshot {
-  const snapshot = emptySnapshot();
-  for (const collection of applied.collections) {
-    const state = collectionState(collection);
-    snapshot.collections[collection.id] = { actual: state, applied: state };
-    for (const variable of collection.variables) {
-      const value = variableState(variable);
-      snapshot.variables[variable.path] = { actual: value, applied: value };
-    }
-  }
-  for (const set of applied.componentSets) {
-    const state = componentSetState(set);
-    snapshot.componentSets[set.id] = { actual: state, applied: state };
-    for (const v of set.variants) {
-      for (const node of flattenNodes(v.root)) {
-        snapshot.nodes[node.id] = { actual: node.props, applied: node.props };
-      }
-    }
-  }
-  return snapshot;
 }
 
 function withDesignChange(change: (m: EngineManifest) => void): SyncPlan {
@@ -219,6 +197,74 @@ describe("component set", () => {
   });
 });
 
+describe("layouts beyond the Button", () => {
+  const fixtureManifest = buildManifest({ components: fixtures });
+  const fixturePlan = planSync(fixtureManifest);
+  const setOf = (id: string, target = fixturePlan) => {
+    const found = target.componentSets.find((set) => set.id === id);
+    if (!found) throw new Error(`No component set ${id}`);
+    return found;
+  };
+  const nested = (root: NodePlan, path: string[]) =>
+    path.reduce((node, name) => {
+      const child = node.children.find((candidate) => candidate.props.name === name);
+      if (!child) throw new Error(`No part ${name}`);
+      return child;
+    }, root).props;
+
+  it("gives a root that fills a fixed size from its limit, and keeps the limit", () => {
+    const card = setOf("fixture.card").variants[0]?.root;
+    expect(card?.props).toMatchObject({
+      width: { fixed: { value: 320 } },
+      maxWidth: { value: 320 },
+    });
+    const item = setOf("fixture.list-item").variants[0]?.root;
+    expect(item?.props).toMatchObject({
+      width: { fixed: { value: 240 } },
+      minWidth: { value: 240 },
+      minHeight: { variable: "control.height.sm" },
+    });
+  });
+
+  it("lets nested frames fill their parent", () => {
+    const item = setOf("fixture.list-item").variants[0]?.root;
+    if (!item) throw new Error("No list item variant");
+    expect(nested(item, ["text"])).toMatchObject({ direction: "VERTICAL", width: "fill" });
+    expect(nested(item, ["text", "detail"]).visible).toEqual({ property: "showDetail" });
+  });
+
+  it("hugs and reports a root that fills without a limit", () => {
+    const changed = structuredClone(fixtureManifest);
+    const card = changed.components.find((component) => component.id === "fixture.card");
+    if (card) {
+      const { maxWidth: _maxWidth, ...layout } = card.design.root.layout;
+      card.design.root.layout = layout;
+    }
+    const set = setOf("fixture.card", planSync(changed));
+    expect(set.variants[0]?.root.props).toMatchObject({ width: "hug" });
+    expect(set.unsupported).toEqual([
+      expect.stringContaining("The root fills its container's width"),
+    ]);
+  });
+
+  it("maps a boolean prop that shows a part to a BOOLEAN property with its default", () => {
+    const card = setOf("fixture.card");
+    expect(card.properties).toContainEqual({ name: "divided", type: "BOOLEAN", default: false });
+    const root = card.variants[0]?.root;
+    if (!root) throw new Error("No card variant");
+    expect(nested(root, ["divider"]).visible).toEqual({ property: "divided" });
+    expect(nested(root, ["footer"]).visible).toEqual({ property: "showMeta" });
+  });
+
+  it("plans a component with no axes as one variant per state", () => {
+    expect(setOf("fixture.card").variants.map((variant) => variant.name)).toEqual([
+      "state=default",
+      "state=hover",
+      "state=selected",
+    ]);
+  });
+});
+
 describe("diffSync", () => {
   it("creates everything in an empty document", () => {
     const summary = summarize(diffSync(plan, emptySnapshot()), emptySnapshot());
@@ -315,6 +361,22 @@ describe("icon keys", () => {
     icons: { plus: { set: "set-plus", variants: { "style=line, weight=regular": "k-plus-lr" } } },
   };
 
+  it("accepts only well-formed key maps", () => {
+    expect(isIconKeyMap(keys)).toBe(true);
+    expect(isIconKeyMap(emptyIconKeys())).toBe(true);
+    for (const bad of [
+      null,
+      [],
+      { icons: {} },
+      { ...keys, icons: [] },
+      { ...keys, icons: { "../x": keys.icons.plus } },
+      { ...keys, icons: { plus: { set: "s", variants: { "style=line, weight=regular": 1 } } } },
+      { ...keys, icons: { plus: { variants: {} } } },
+    ]) {
+      expect(isIconKeyMap(bad), JSON.stringify(bad)).toBe(false);
+    }
+  });
+
   it("normalizes names captured from the library file", () => {
     expect(normalizeIconName("Icons / Chevron Down")).toBe("chevron-down");
     expect(normalizeVariantName("Weight=Regular, Style=Line")).toBe("style=line, weight=regular");
@@ -343,5 +405,37 @@ describe("parseManifest", () => {
       /Unsupported manifest version/,
     );
     expect(() => parseManifest("nope")).toThrow();
+  });
+});
+
+describe("unverifiedChanges", () => {
+  const change = (id: string, status: Change["status"], fields: string[] = []): Change => ({
+    kind: "node",
+    id,
+    label: id,
+    status,
+    fields,
+  });
+
+  it("is empty when everything reads back as applied", () => {
+    expect(
+      unverifiedChanges([change("a", "update", ["radius"])], [change("a", "unchanged")], {
+        overwriteConflicts: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it("expects kept conflicts to remain, but not overwritten ones", () => {
+    const before = [change("a", "conflict", ["radius"])];
+    const after = [change("a", "conflict", ["radius"])];
+    expect(unverifiedChanges(before, after, { overwriteConflicts: false })).toEqual([]);
+    expect(unverifiedChanges(before, after, { overwriteConflicts: true })).toEqual(after);
+  });
+
+  it("reports anything else that still differs", () => {
+    const after = [change("a", "update", ["fill"]), change("b", "create")];
+    expect(
+      unverifiedChanges([change("a", "update", ["fill"])], after, { overwriteConflicts: false }),
+    ).toEqual(after);
   });
 });

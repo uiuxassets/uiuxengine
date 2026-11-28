@@ -12,5 +12,10 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0006](0006-dtcg-tokens-as-css-variables.md)                 | DTCG-shaped tokens emitted as CSS variables and Figma variables | Accepted |
 | [0007](0007-npm-for-components-registry-for-compositions.md) | npm for components, source registry for compositions            | Proposed |
 | [0008](0008-one-serializable-manifest.md)                    | One serializable manifest for Figma, runtime and agents         | Accepted |
+| [0009](0009-version-policy.md)                               | One version for all packages, rules for format versions         | Accepted |
+| [0010](0010-composition.md)                                  | Components inside components, in designs, specs and Figma       | Proposed |
+| [0011](0011-state-model.md)                                  | Focus as design data, independent state groups, ARIA states     | Proposed |
+| [0012](0012-rename-identity.md)                              | Recorded renames keep Figma nodes and bindings alive            | Proposed |
+| [0013](0013-composite-tokens.md)                             | Typography and shadow tokens as Figma text and effect styles    | Proposed |
 
 New records use the next number and the same headings: Status, Context, Decision, Consequences.

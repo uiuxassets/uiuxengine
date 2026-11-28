@@ -85,6 +85,10 @@
       }
       li {
         margin: 2px 0;
+        white-space: pre-wrap;
+      }
+      #self-test-result {
+        margin-top: 8px;
       }
       .conflict {
         color: var(--figma-color-text-danger);
@@ -139,6 +143,9 @@
       <div class="row" style="margin-top: 12px">
         <label id="overwrite-label" hidden><input id="overwrite" type="checkbox" /> Overwrite edits made in Figma</label>
       </div>
+      <div class="row" style="margin-top: 4px">
+        <label id="remove-label" hidden><input id="remove" type="checkbox" /> Remove objects no longer in the manifest</label>
+      </div>
       <div class="row" style="margin-top: 8px">
         <button type="button" id="apply" class="primary">Apply sync</button>
         <span id="apply-note" class="muted"></span>
@@ -153,6 +160,12 @@
       </p>
       <button type="button" id="capture">Capture icon keys from this file</button>
       <div id="capture-result" class="muted" style="margin-top: 6px"></div>
+      <p class="muted">
+        The self-test syncs test-only components onto a scratch page, checks updates, overrides,
+        conflicts and removal against Figma, then removes the page. Sync the Engine manifest first.
+      </p>
+      <button type="button" id="self-test">Run self-test</button>
+      <ul id="self-test-result"></ul>
     </footer>
     <script>
       /*__UI_SCRIPT__*/

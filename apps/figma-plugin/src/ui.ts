@@ -1,5 +1,12 @@
+import type { EngineManifest } from "@uiuxengine/core";
 import type { PluginMessage, Preview, UiMessage } from "./messages.ts";
-import { emptyIconKeys, type IconKeyMap, iconVariantId, isIconKeyMap } from "./plan/icons.ts";
+import {
+  emptyIconKeys,
+  type IconIdentity,
+  type IconKeyMap,
+  iconVariantId,
+  isIconKeyMap,
+} from "./plan/icons.ts";
 
 const MAX_LISTED = 40;
 
@@ -20,11 +27,15 @@ const ui = {
   changes: element<HTMLUListElement>("changes"),
   overwriteLabel: element<HTMLLabelElement>("overwrite-label"),
   overwrite: element<HTMLInputElement>("overwrite"),
+  removeLabel: element<HTMLLabelElement>("remove-label"),
+  remove: element<HTMLInputElement>("remove"),
   apply: element<HTMLButtonElement>("apply"),
   applyNote: element<HTMLSpanElement>("apply-note"),
   unsupported: element<HTMLUListElement>("unsupported"),
   capture: element<HTMLButtonElement>("capture"),
   captureResult: element<HTMLDivElement>("capture-result"),
+  selfTest: element<HTMLButtonElement>("self-test"),
+  selfTestResult: element<HTMLUListElement>("self-test-result"),
 };
 
 let preview: Preview | undefined;
@@ -87,10 +98,16 @@ function render(next: Preview) {
         ),
       ),
     ...(changes.length > MAX_LISTED ? [item(`and ${changes.length - MAX_LISTED} more`)] : []),
-    ...next.summary.obsolete.map((id) => item(`no longer in the manifest, left in place: ${id}`)),
+    ...next.summary.obsolete.map((id) => item(`no longer in the manifest: ${id}`)),
   );
   ui.overwriteLabel.hidden = next.summary.conflict === 0;
-  const pending = next.summary.create + next.summary.update + next.summary.conflict;
+  ui.removeLabel.hidden = next.summary.obsolete.length === 0;
+  if (ui.removeLabel.hidden) ui.remove.checked = false;
+  const pending =
+    next.summary.create +
+    next.summary.update +
+    next.summary.conflict +
+    (ui.remove.checked ? next.summary.obsolete.length : 0);
   ui.apply.disabled = pending === 0;
   ui.applyNote.textContent =
     pending === 0
@@ -114,9 +131,9 @@ async function check(manifest?: unknown) {
   }
 }
 
-async function fallbackSvgs(): Promise<Record<string, string>> {
+async function fetchSvgs(icons: readonly IconIdentity[]): Promise<Record<string, string>> {
   const svgs: Record<string, string> = {};
-  for (const icon of preview?.missingIconKeys ?? []) {
+  for (const icon of icons) {
     try {
       const response = await fetch(serverUrl(`icons/${icon.style}-${icon.weight}/${icon.id}.svg`));
       if (response.ok) svgs[iconVariantId(icon)] = await response.text();
@@ -139,10 +156,49 @@ ui.file.addEventListener("change", async () => {
   }
 });
 
+ui.remove.addEventListener("change", () => {
+  if (preview) render(preview);
+});
+
 ui.apply.addEventListener("click", async () => {
   ui.apply.disabled = true;
   ui.applyNote.textContent = "Applying…";
-  send({ type: "apply", overwriteConflicts: ui.overwrite.checked, svgs: await fallbackSvgs() });
+  send({
+    type: "apply",
+    overwriteConflicts: ui.overwrite.checked,
+    removeObsolete: ui.remove.checked,
+    svgs: await fetchSvgs(preview?.missingIconKeys ?? []),
+  });
+});
+
+/** The icons a manifest references, in its default style and weight. */
+function referencedIcons(manifest: unknown): IconIdentity[] {
+  const icons = (manifest as Partial<EngineManifest> | null)?.icons;
+  if (!icons) return [];
+  const { style, weight } = icons.defaults;
+  return icons.referenced.map((id) => ({ id, style, weight }));
+}
+
+ui.selfTest.addEventListener("click", async () => {
+  ui.selfTest.disabled = true;
+  ui.selfTestResult.replaceChildren(item("Running…"));
+  try {
+    const manifest = await fetchJson("fixtures.manifest.json");
+    send({
+      type: "self-test",
+      manifest,
+      iconKeys: await loadIconKeys(),
+      svgs: await fetchSvgs(referencedIcons(manifest)),
+    });
+  } catch (error) {
+    ui.selfTest.disabled = false;
+    ui.selfTestResult.replaceChildren(
+      item(
+        `Couldn't load the fixture manifest. Is "pnpm figma:dev" running?\n${String(error)}`,
+        "conflict",
+      ),
+    );
+  }
 });
 
 ui.capture.addEventListener("click", () => {
@@ -183,12 +239,33 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: PluginMessage }>) => {
         report.fallbackIcons.length
           ? `SVG fallback icons: ${report.fallbackIcons.join(", ")}.`
           : "",
+        report.unverified.length ? "" : "Verified: Figma reads back as applied.",
       ]
         .filter(Boolean)
         .join(" ");
-      showError(report.errors.length ? report.errors.join("\n") : undefined);
+      const problems = [
+        ...report.errors,
+        ...report.unverified.map(
+          (change) => `Did not read back as applied: ${change.label} (${change.fields.join(", ")})`,
+        ),
+      ];
+      showError(problems.length ? problems.join("\n") : undefined);
       break;
     }
+    case "self-test":
+      ui.selfTest.disabled = false;
+      ui.selfTestResult.replaceChildren(
+        ...message.steps.map((step) =>
+          item(
+            `${step.ok ? "passed" : "failed"}: ${step.name}${step.detail ? `\n${step.detail}` : ""}`,
+            step.ok ? undefined : "conflict",
+          ),
+        ),
+        ...(message.steps.every((step) => step.ok)
+          ? [item("Self-test passed. The scratch page was removed.")]
+          : []),
+      );
+      break;
     case "icon-keys":
       ui.capture.disabled = false;
       if (message.count === 0) {
@@ -199,6 +276,7 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: PluginMessage }>) => {
       break;
     case "error":
       ui.capture.disabled = false;
+      ui.selfTest.disabled = false;
       ui.apply.disabled = false;
       ui.applyNote.textContent = "";
       showError(message.message);

@@ -19,7 +19,10 @@
   },
   "files": [
     "dist",
-    "!dist/**/*.test.*"
+    "src",
+    "!dist/**/*.test.*",
+    "!src/**/*.test.*",
+    "!src/**/__snapshots__"
   ],
   "dependencies": {
     "@uiuxengine/tokens": "workspace:*"

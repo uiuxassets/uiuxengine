@@ -44,6 +44,7 @@ export {
   type VisibilityCondition,
   walkDesign,
 } from "./design.ts";
+export { type PreviewCase, previewCases } from "./design-preview.ts";
 export {
   componentClass,
   conditionHolds,

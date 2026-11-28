@@ -1,0 +1,18 @@
+{
+  "name": "@uiuxengine/fixtures",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Definitions used only to test that UI/UX Engine's pipelines are generic. Never published.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@uiuxengine/core": "workspace:*",
+    "@uiuxengine/tokens": "workspace:*"
+  }
+}

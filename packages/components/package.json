@@ -13,15 +13,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./button.css": "./generated/button.css",
-    "./button.platform.css": "./src/button/button.platform.css",
+    "./*.platform.css": "./src/*/*.platform.css",
+    "./*.css": "./generated/*.css",
     "./engine.manifest.json": "./generated/engine.manifest.json"
   },
   "files": [
     "dist",
     "generated",
-    "src/**/*.css",
-    "!dist/**/*.test.*"
+    "src",
+    "!dist/**/*.test.*",
+    "!src/**/*.test.*",
+    "!src/**/__snapshots__"
   ],
   "dependencies": {
     "@uiuxengine/core": "workspace:*",
@@ -31,5 +33,8 @@
     "type": "git",
     "url": "git+https://github.com/uiuxassets/uiuxengine.git",
     "directory": "packages/components"
+  },
+  "devDependencies": {
+    "@uiuxengine/fixtures": "workspace:*"
   }
 }

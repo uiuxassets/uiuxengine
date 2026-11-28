@@ -1,16 +1,9 @@
 import { buttonContract, buttonDesign } from "@uiuxengine/components";
-import {
-  applyDefaults,
-  componentClass,
-  dataAttributes,
-  type InferProps,
-  isPresent,
-  validateProps,
-} from "@uiuxengine/core";
-import { type ComponentPropsWithRef, type MouseEvent, type ReactNode, useEffect } from "react";
-import { isDev } from "./dev.ts";
+import { type InferProps, isPresent } from "@uiuxengine/core";
+import type { ComponentPropsWithRef, MouseEvent, ReactNode } from "react";
 import { type IconSource, toIconRef, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
+import { useComponent } from "./use-component.ts";
 
 type ContractProps = InferProps<typeof buttonContract>;
 
@@ -26,25 +19,8 @@ export interface ButtonProps
   type?: "button" | "submit" | "reset";
 }
 
-const className = componentClass(buttonContract);
-
 function hasContent(node: ReactNode): boolean {
   return node !== undefined && node !== null && node !== false && node !== "";
-}
-
-function definedEntries(record: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
-}
-
-function useContractWarnings(input: Record<string, unknown>) {
-  const message = isDev
-    ? validateProps(buttonContract, definedEntries(input))
-        .issues.map((issue) => `<Button> ${issue.path}: ${issue.message}`)
-        .join("\n")
-    : "";
-  useEffect(() => {
-    if (message) console.error(`[uiuxengine] ${message}`);
-  }, [message]);
 }
 
 export function Button({
@@ -60,16 +36,17 @@ export function Button({
   onPress,
   onClick,
   type = "button",
-  className: extraClassName,
+  className,
   ...rest
 }: ButtonProps) {
   const renderIcon = useIconRenderer();
   const content = hasContent(children) ? children : label;
   const labelled = hasContent(children) || isPresent(label);
 
-  const props = applyDefaults(
+  const { props, rootProps } = useComponent(
     buttonContract,
-    definedEntries({
+    buttonDesign,
+    {
       variant,
       size,
       label: labelled ? (typeof content === "string" ? content : "label") : undefined,
@@ -78,9 +55,9 @@ export function Button({
       loading,
       leadingIcon: leadingIcon === undefined ? undefined : toIconRef(leadingIcon),
       trailingIcon: trailingIcon === undefined ? undefined : toIconRef(trailingIcon),
-    }),
+    },
+    className,
   );
-  useContractWarnings(props);
 
   const isLoading = props.loading === true;
   const isDisabled = props.disabled === true;
@@ -97,14 +74,14 @@ export function Button({
 
   return (
     <button
-      {...dataAttributes(buttonDesign, props)}
+      {...rootProps}
       aria-label={accessibleLabel}
       aria-disabled={isLoading && !isDisabled ? true : undefined}
       aria-busy={isLoading ? true : undefined}
       {...rest}
       type={type}
       disabled={isDisabled}
-      className={extraClassName ? `${className} ${extraClassName}` : className}
+      className={rootProps.className}
       onClick={handleClick}
     >
       {renderParts(

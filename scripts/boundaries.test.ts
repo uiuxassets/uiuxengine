@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { components } from "@uiuxengine/components";
 import { collections, emitTokensCSS } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { repoRoot } from "./artifacts.ts";
 
-const frameworkFree = ["tokens", "core", "components"];
+const frameworkFree = ["tokens", "core", "components", "fixtures"];
 const forbidden = /^(react|react-dom|@uiuxicons\/|@figma\/|vue|svelte|solid-js)/;
 
 function manifestOf(name: string) {
@@ -32,13 +33,15 @@ describe("package boundaries", () => {
 });
 
 describe("platform CSS", () => {
-  it("references only variables that tokens.css defines", () => {
-    const defined = new Set(emitTokensCSS(collections).match(/--ue-[a-z0-9-]+(?=:)/g));
+  const defined = new Set(emitTokensCSS(collections).match(/--ue-[a-z0-9-]+(?=:)/g));
+  const names = components.map(({ contract }) => contract.name);
+
+  it.each(names)("%s exists and references only variables that tokens.css defines", (name) => {
     const css = readFileSync(
-      join(repoRoot, "packages/components/src/button/button.platform.css"),
+      join(repoRoot, `packages/components/src/${name}/${name}.platform.css`),
       "utf8",
     );
     const used = [...new Set(css.match(/--ue-[a-z0-9-]+/g))];
-    expect(used.filter((name) => !defined.has(name))).toEqual([]);
+    expect(used.filter((variable) => !defined.has(variable))).toEqual([]);
   });
 });

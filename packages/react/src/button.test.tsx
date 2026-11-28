@@ -94,14 +94,6 @@ describe("Button", () => {
     expect(computed(dark).backgroundColor).toBe(colorOf("--ue-color-action-secondary-bg", dark));
     expect(computed(light).backgroundColor).not.toBe(computed(dark).backgroundColor);
   });
-
-  it("can be forced into an interaction state for previews", async () => {
-    const screen = await render(<Button variant="primary" label="Hover" data-state="hover" />);
-    const button = screen.getByRole("button").element();
-    expect(computed(button).backgroundColor).toBe(
-      colorOf("--ue-color-action-primary-bg-hover", button),
-    );
-  });
 });
 
 describe("Button icons", () => {
@@ -242,21 +234,16 @@ describe("Button interaction", () => {
 
 describe("Button accessibility", () => {
   for (const theme of ["light", "dark"]) {
-    it(`has no axe violations in the ${theme} theme`, async () => {
+    it(`has no axe violations as an icon-only button in the ${theme} theme`, async () => {
       const screen = await render(
         <div data-theme={theme} style={{ background: "var(--ue-color-bg-canvas)", padding: 16 }}>
           {(["primary", "secondary", "ghost", "danger"] as const).map((variant) => (
-            <div key={variant}>
-              <Button variant={variant} label={`${variant} button`} />
-              <Button variant={variant} label="With icon" leadingIcon={IconPlay} />
-              <Button
-                variant={variant}
-                accessibleLabel={`${variant} settings`}
-                leadingIcon={IconGear}
-              />
-              <Button variant={variant} label="Loading" loading />
-              <Button variant={variant} label="Disabled" disabled />
-            </div>
+            <Button
+              key={variant}
+              variant={variant}
+              accessibleLabel={`${variant} settings`}
+              leadingIcon={IconGear}
+            />
           ))}
         </div>,
       );

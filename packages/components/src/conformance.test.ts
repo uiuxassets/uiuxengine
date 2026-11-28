@@ -1,0 +1,124 @@
+import {
+  applyDefaults,
+  type ComponentContract,
+  collectTokenRefs,
+  type DesignDefinition,
+  isTokenRef,
+  previewCases,
+  resolveDesign,
+  toJSONSchema,
+  validateContract,
+  validateDesign,
+  validateProps,
+  walkDesign,
+} from "@uiuxengine/core";
+import { emitCSS } from "@uiuxengine/core/css";
+import { fixtures } from "@uiuxengine/fixtures";
+import { collections, createTokenResolver, emitTokensCSS } from "@uiuxengine/tokens";
+import { describe, expect, it } from "vitest";
+import { componentArtifacts, components } from "./index.ts";
+
+const resolver = createTokenResolver(collections);
+const definedVariables = new Set(emitTokensCSS(collections).match(/--ue-[a-z0-9-]+(?=:)/g));
+const modeSelections = collections.flatMap((collection) =>
+  collection.modes.map((mode) => ({ [collection.id]: mode })),
+);
+
+const definitions: { contract: ComponentContract; design: DesignDefinition; shipped: boolean }[] = [
+  ...components.map((definition) => ({ ...definition, shipped: true })),
+  ...fixtures.map((definition) => ({ ...definition, shipped: false })),
+];
+
+function tokenPaths(value: unknown, paths = new Set<string>()): Set<string> {
+  if (isTokenRef(value)) paths.add(value.token);
+  else if (typeof value === "object" && value !== null) {
+    for (const child of Object.values(value)) tokenPaths(child, paths);
+  }
+  return paths;
+}
+
+describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
+  it("has a valid contract and a design that binds only to semantic tokens", () => {
+    expect(validateContract(contract)).toEqual([]);
+    expect(
+      validateDesign(design, contract, {
+        hasToken: (path) => {
+          const collection = resolver.collectionOf(path);
+          return collection !== undefined && collection.id !== "primitives";
+        },
+      }),
+    ).toEqual([]);
+  });
+
+  it("is plain data", () => {
+    expect(JSON.parse(JSON.stringify(contract))).toStrictEqual(contract);
+    expect(JSON.parse(JSON.stringify(design))).toStrictEqual(design);
+    expect(JSON.parse(JSON.stringify(toJSONSchema(contract)))).toStrictEqual(
+      toJSONSchema(contract),
+    );
+  });
+
+  it("renders every slot through a part with a placeholder for design tools", () => {
+    const rendered = new Map<string, boolean>();
+    walkDesign(design.root, (node) => {
+      if (node.kind === "icon" && "slot" in node.source) {
+        rendered.set(node.source.slot, node.placeholder !== undefined);
+      }
+    });
+    for (const slot of Object.keys(contract.slots ?? {})) {
+      expect(rendered.get(slot), `slot "${slot}"`).toBe(true);
+    }
+  });
+
+  const cases = previewCases(contract, design);
+
+  it("has preview props that satisfy the contract in every case", () => {
+    for (const { axes, state, props } of cases) {
+      expect(validateProps(contract, props).issues, `${JSON.stringify(axes)} ${state}`).toEqual([]);
+    }
+  });
+
+  it("resolves every axis value and state to tokens that exist in every mode", () => {
+    for (const { axes, state, props } of cases) {
+      const resolved = resolveDesign(design, { props: applyDefaults(contract, props), state });
+      for (const path of tokenPaths(resolved)) {
+        for (const modes of modeSelections) {
+          expect(
+            () => resolver.resolve(path, modes),
+            `${JSON.stringify(axes)} ${state}`,
+          ).not.toThrow();
+        }
+      }
+    }
+    for (const path of collectTokenRefs(design)) {
+      for (const modes of modeSelections) expect(() => resolver.resolve(path, modes)).not.toThrow();
+    }
+  });
+
+  it("generates CSS that is deterministic and uses only variables tokens.css defines", () => {
+    const css = emitCSS(contract, design);
+    expect(emitCSS(contract, design)).toBe(css);
+    const used = new Set(css.match(/--ue-[a-z0-9-]+/g));
+    expect([...used].filter((name) => !definedVariables.has(name))).toEqual([]);
+  });
+
+  it.runIf(shipped)("is in components.css with its platform CSS", () => {
+    const entry = componentArtifacts()["components.css"];
+    expect(entry).toContain(`@import "./${contract.name}.css";`);
+    expect(entry).toContain(`@import "../src/${contract.name}/${contract.name}.platform.css";`);
+  });
+});
+
+describe("component registry", () => {
+  it("has unique ids, names and CSS classes", () => {
+    const ids = definitions.map(({ contract }) => contract.id);
+    const names = definitions.map(({ contract }) => contract.name);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("ships no fixtures", () => {
+    const shipped = new Set<ComponentContract>(components.map(({ contract }) => contract));
+    for (const { contract } of fixtures) expect(shipped.has(contract)).toBe(false);
+  });
+});

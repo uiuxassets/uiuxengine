@@ -1,25 +1,13 @@
-import { buttonContract } from "@uiuxengine/components";
-import { type Issue, type ValidatedSpecNode, validateSpec } from "@uiuxengine/core";
+import { type Issue, validateSpec } from "@uiuxengine/core";
 import { type ReactNode, useEffect, useMemo } from "react";
-import { Button, type ButtonProps } from "../button.tsx";
 import { useCatalogHasIcon } from "../icons.tsx";
+import { eventProp, reactComponents } from "../registry.ts";
 import type { ActionRegistry } from "./actions.ts";
 
-type Renderer = (
-  node: ValidatedSpecNode,
-  press: (() => void) | undefined,
-  key: number,
-) => ReactNode;
-
-const renderers: Record<string, Renderer> = {
-  button: (node, press, key) => {
-    const props = { ...node.props, ...node.slots } as ButtonProps;
-    return <Button key={key} {...props} {...(press ? { onPress: press } : {})} />;
-  },
-};
+const byName = new Map(reactComponents.map((entry) => [entry.contract.name, entry.component]));
 
 /** Contracts the spec renderer can render. */
-export const specComponents = [buttonContract] as const;
+export const specComponents = reactComponents.map((entry) => entry.contract);
 
 export interface SpecRendererProps {
   /** An untrusted spec: one node or an array of nodes. */
@@ -56,11 +44,13 @@ export function SpecRenderer({ spec, actions, hasIcon, fallback, onIssues }: Spe
 
   if (!result.ok) return fallback ? fallback(result.issues) : null;
   return result.value.map((node, index) => {
-    const binding = node.events.press;
-    const press = binding
-      ? () => void actions.dispatch(binding.action, { source: "human" })
-      : undefined;
-    const render = renderers[node.component];
-    return render ? render(node, press, index) : null;
+    const Component = byName.get(node.component);
+    if (!Component) return null;
+    const handlers: Record<string, () => void> = {};
+    for (const [event, binding] of Object.entries(node.events)) {
+      handlers[eventProp(event)] = () => void actions.dispatch(binding.action, { source: "human" });
+    }
+    // biome-ignore lint/suspicious/noArrayIndexKey: a spec is rendered whole; nodes have no identity.
+    return <Component key={index} {...node.props} {...node.slots} {...handlers} />;
   });
 }

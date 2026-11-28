@@ -114,7 +114,7 @@ function baseDeclarations(node: DesignNode, parent: FrameNode | undefined): Decl
       return [
         ["display", node.inline ? "inline-flex" : "flex"],
         ["box-sizing", "border-box"],
-        ...layoutDeclarations(node.layout, parent),
+        ...layoutDeclarations({ align: "start", ...node.layout }, parent),
         ...frameStyleDeclarations(node.style ?? {}),
       ];
     case "text":

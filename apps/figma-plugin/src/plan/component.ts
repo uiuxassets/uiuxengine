@@ -20,6 +20,7 @@ import type {
   FrameProps,
   IconProps,
   NodePlan,
+  SizeLimit,
   Sizing,
   TextProps,
   Value,
@@ -39,6 +40,8 @@ const fontStyles: Record<number, string> = {
   800: "Extra Bold",
   900: "Black",
 };
+
+export const SIZE_LIMITS: readonly SizeLimit[] = ["minWidth", "maxWidth", "minHeight", "maxHeight"];
 
 const align = { start: "MIN", center: "CENTER", end: "MAX" } as const;
 const justify = { ...align, "space-between": "SPACE_BETWEEN" } as const;
@@ -79,6 +82,8 @@ interface Context {
   resolver: ReturnType<typeof createManifestResolver>;
   design: DesignContext;
   staticProps: Set<string>;
+  /** Boolean props that show parts. Each is a Figma BOOLEAN property of the same name. */
+  toggles: Set<string>;
   unsupported: Set<string>;
 }
 
@@ -96,6 +101,25 @@ function sizing(input: DesignSizing | undefined, context: Context): Sizing {
   return { fixed: value(input.fixed, 0, context) };
 }
 
+/**
+ * A component can't fill a container in Figma, because it has none. A root that fills gets its
+ * maximum size (or else its minimum) as a fixed size, and instances can be set to fill.
+ */
+function rootSizing(
+  input: DesignSizing | undefined,
+  axis: "width" | "height",
+  limits: { min?: Dimension | undefined; max?: Dimension | undefined },
+  context: Context,
+): Sizing {
+  if (input !== "fill") return sizing(input, context);
+  const size = limits.max ?? limits.min;
+  if (size !== undefined) return { fixed: value(size, 0, context) };
+  context.unsupported.add(
+    `The root fills its container's ${axis}. A Figma component can't, so it hugs its content; set a min or max ${axis} to give it a size.`,
+  );
+  return "hug";
+}
+
 function visibility(
   conditions: readonly VisibilityCondition[] | undefined,
   context: Context,
@@ -106,14 +130,22 @@ function visibility(
       if (!conditionHolds(condition, context.design)) return false;
       continue;
     }
-    if ("present" in condition && condition.present) {
+    const name =
+      "present" in condition
+        ? condition.present
+          ? visibilityProperty(condition.prop)
+          : undefined
+        : condition.equals === true && context.toggles.has(condition.prop)
+          ? condition.prop
+          : undefined;
+    if (name) {
       if (property) {
         context.unsupported.add(
           `A part depends on more than one optional prop; Figma shows it with "${property}" only.`,
         );
         continue;
       }
-      property = visibilityProperty(condition.prop);
+      property = name;
       continue;
     }
     context.unsupported.add(
@@ -132,7 +164,7 @@ function node(
   const id = `${parentId}/${resolved.id}`;
   const visible = visibility(source.visibleWhen, context);
   if (resolved.kind === "frame") {
-    const props: FrameProps = frameProps(resolved, resolved.id, visible, context);
+    const props: FrameProps = frameProps(resolved, resolved.id, visible, false, context);
     const sources = source.kind === "frame" ? source.children : [];
     return {
       id,
@@ -191,11 +223,12 @@ function frameProps(
   frame: ResolvedFrame,
   name: string,
   visible: Visibility,
+  root: boolean,
   context: Context,
 ): FrameProps {
   const { layout, style } = frame;
   const stroke = style.stroke && style.stroke !== "none" ? style.stroke : undefined;
-  return {
+  const props: FrameProps = {
     kind: "frame",
     name,
     visible,
@@ -205,12 +238,26 @@ function frameProps(
     gap: value(layout.gap, 0, context),
     paddingX: value(layout.padding?.x, 0, context),
     paddingY: value(layout.padding?.y, 0, context),
-    width: sizing(layout.width, context),
-    height: sizing(layout.height, context),
+    width: root
+      ? rootSizing(layout.width, "width", { min: layout.minWidth, max: layout.maxWidth }, context)
+      : sizing(layout.width, context),
+    height: root
+      ? rootSizing(
+          layout.height,
+          "height",
+          { min: layout.minHeight, max: layout.maxHeight },
+          context,
+        )
+      : sizing(layout.height, context),
     fill: style.fill?.token ?? null,
     stroke: stroke ? { color: stroke.color.token, weight: value(stroke.width, 1, context) } : null,
     radius: value(style.radius, 0, context),
   };
+  for (const limit of SIZE_LIMITS) {
+    const dimension = layout[limit];
+    if (dimension !== undefined) props[limit] = value(dimension, 0, context);
+  }
+  return props;
 }
 
 /** Plans the Figma component set for a component: one variant per axis value and state. */
@@ -244,10 +291,16 @@ export function planComponentSet(
   properties.push({ name: "state", type: "VARIANT", values: stateNames, default: "default" });
 
   const presence = new Set<string>();
+  const toggles = new Set<string>();
   const represented = new Set<string>([...staticProps]);
   walkDesign(design.root, (part) => {
     for (const condition of part.visibleWhen ?? []) {
-      if ("present" in condition && !staticProps.has(condition.prop)) presence.add(condition.prop);
+      if (staticProps.has(condition.prop)) continue;
+      if ("present" in condition) presence.add(condition.prop);
+      else if (condition.equals === true && contract.props[condition.prop]?.kind === "boolean") {
+        toggles.add(condition.prop);
+        represented.add(condition.prop);
+      }
     }
     if (part.kind === "text") {
       represented.add(part.content.prop);
@@ -266,6 +319,14 @@ export function planComponentSet(
   for (const prop of presence) {
     const isText = contract.props[prop]?.kind === "text";
     properties.push({ name: visibilityProperty(prop), type: "BOOLEAN", default: isText });
+  }
+  for (const prop of toggles) {
+    const def = contract.props[prop];
+    properties.push({
+      name: prop,
+      type: "BOOLEAN",
+      default: def?.kind === "boolean" && def.default === true,
+    });
   }
 
   for (const name of Object.keys(contract.props)) {
@@ -294,13 +355,14 @@ export function planComponentSet(
         resolver,
         design: designContext,
         staticProps,
+        toggles,
         unsupported,
       };
       const resolved = resolveDesign(design, designContext);
       const rootId = `${component.id}/${variantKey(values)}`;
       const root: NodePlan = {
         id: rootId,
-        props: frameProps(resolved, variantName(values), true, context),
+        props: frameProps(resolved, variantName(values), true, true, context),
         children: resolved.children.map((child, index) => {
           const source = design.root.children[index];
           if (!source) throw new Error(`Part "${child.id}" has no source node.`);

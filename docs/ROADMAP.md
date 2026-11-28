@@ -13,6 +13,7 @@ Done: a change in `button.design.ts` appears in the playground and, after one Sy
 
 ## Next
 
+0. **Model extensions.** Composition, the state model, identity across renames and composite tokens, as proposed in ADRs [0010](adr/0010-composition.md) to [0013](adr/0013-composite-tokens.md). The ones chosen are implemented against test-only fixtures before the first new component.
 1. **Interaction SDK and components.** Select, then the components a dense application shell needs. Introduce behavior primitives (focus, keyboard navigation, selection, collections) when a component needs them.
 2. **Agent foundation.** Runtime state and data bindings, catalog discovery from `uiuxicons.json`, protocol adapters (MCP, AG-UI, A2UI) where they fit.
 3. **Open-source distribution.** Docs site, CLI, public registry, npm publishing.

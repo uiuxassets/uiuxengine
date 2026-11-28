@@ -6,5 +6,15 @@
     "types": []
   },
   "include": ["src"],
-  "references": [{ "path": "../tokens" }, { "path": "../core" }]
+  "references": [
+    {
+      "path": "../tokens"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../fixtures"
+    }
+  ]
 }

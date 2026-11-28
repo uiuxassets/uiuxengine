@@ -195,10 +195,10 @@ export function validateProps<C extends ComponentContract>(
 }
 
 /** Fills in contract defaults for props that aren't set. */
-export function applyDefaults<C extends ComponentContract, P extends Partial<InferProps<C>>>(
-  contract: C,
-  props: P,
-): P & InferProps<C> {
+export function applyDefaults<
+  C extends ComponentContract,
+  P extends Readonly<Record<string, unknown>>,
+>(contract: C, props: P): P & InferProps<C> {
   const result: Record<string, unknown> = { ...props };
   for (const [name, def] of Object.entries(contract.props)) {
     if (result[name] === undefined && def.default !== undefined) result[name] = def.default;

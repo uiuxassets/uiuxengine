@@ -64,7 +64,7 @@ export const buttonDesign = defineDesign({
 ```
 
 - **Parts** have stable ids (`root`, `spinner`, `leading-icon`, `label`, `trailing-icon`). Ids appear in the DOM as `data-part` and in Figma as plugin data, so tools can rely on them.
-- **Layout** uses a vocabulary that maps to both flexbox and Figma auto layout: direction, align, justify, gap, padding, sizing (`hug`, `fill`, `{ fixed }`), and min and max sizes.
+- **Layout** uses a vocabulary that maps to both flexbox and Figma auto layout: direction, align, justify, gap, padding, sizing (`hug`, `fill`, `{ fixed }`), and min and max sizes. Frames nest. `align` and `justify` default to `start` on every platform, and a child that fills stretches across its parent's direction.
 - **Styles** bind to semantic tokens: fill, stroke, radius and foreground for frames; font family, size, line height and weight for text; size for icons. Text and icons inherit the nearest foreground.
 - **Rules** are ordered conditional overrides, like a cascade. A rule applies when its prop values, state and absent props match. Later rules win.
 - **Visibility** (`visibleWhen`) depends on prop presence or boolean props, for example the spinner shows only while loading.
@@ -94,7 +94,9 @@ A renderer maps contract props onto native platform elements, spreads `dataAttri
 | States                                    | A `state` VARIANT property                                       |
 | Text props bound to a text part (`label`) | TEXT property                                                    |
 | Icon slots                                | INSTANCE_SWAP property plus a BOOLEAN visibility property        |
-| Layout                                    | Auto layout                                                      |
+| Boolean props that show a part            | BOOLEAN property of the same name, with the contract default     |
+| Layout, including min and max sizes       | Auto layout                                                      |
+| A root that fills its container           | Fixed at its max size, or else its min size; instances can fill  |
 | Token bindings                            | Variable bindings                                                |
 | Part ids, component ids                   | Shared plugin data                                               |
 

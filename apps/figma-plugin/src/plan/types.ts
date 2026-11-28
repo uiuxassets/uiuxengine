@@ -56,10 +56,17 @@ export interface FrameProps {
   paddingY: Value;
   width: Sizing;
   height: Sizing;
+  /** Present only when the design sets them, so frames without limits keep their state. */
+  minWidth?: Value;
+  maxWidth?: Value;
+  minHeight?: Value;
+  maxHeight?: Value;
   fill: string | null;
   stroke: { color: string; weight: Value } | null;
   radius: Value;
 }
+
+export type SizeLimit = "minWidth" | "maxWidth" | "minHeight" | "maxHeight";
 
 export interface TextProps {
   kind: "text";

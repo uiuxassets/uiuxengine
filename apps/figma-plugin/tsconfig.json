@@ -8,5 +8,15 @@
     "types": ["@figma/plugin-typings", "node"]
   },
   "include": ["src", "scripts"],
-  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/components" }]
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/components"
+    },
+    {
+      "path": "../../packages/fixtures"
+    }
+  ]
 }

@@ -9,6 +9,7 @@ import {
   type IconProps,
   iconVariantId,
   type NodePlan,
+  SIZE_LIMITS,
   type Sizing,
   type SyncPlan,
   type TextProps,
@@ -24,6 +25,8 @@ export interface ApplyOptions {
   overwriteConflicts: boolean;
   /** Icon components by `id/style/weight`, imported from the library or created from SVG. */
   icons: Map<string, ComponentNode>;
+  /** Where new component sets go. Defaults to the "Components" page, or the current page. */
+  page?: PageNode;
 }
 
 class Applier {
@@ -215,6 +218,17 @@ class Applier {
     });
     this.sizing(node, "horizontal", props.width);
     this.sizing(node, "vertical", props.height);
+    for (const limit of SIZE_LIMITS) {
+      const value = props[limit];
+      if (value) {
+        this.bind(node, limit, value, (n) => {
+          node[limit] = n;
+        });
+      } else if (node[limit] !== null) {
+        if (node.boundVariables?.[limit]) node.setBoundVariable(limit, null);
+        node[limit] = null;
+      }
+    }
     this.paint(node, "fills", props.fill);
     if (props.stroke) {
       this.paint(node, "strokes", props.stroke.color);
@@ -366,12 +380,17 @@ class Applier {
   }
 
   private targetPage(): PageNode {
-    return figma.root.children.find((page) => page.name === "Components") ?? figma.currentPage;
+    return (
+      this.options.page ??
+      figma.root.children.find((page) => page.name === "Components") ??
+      figma.currentPage
+    );
   }
 
   async applyComponentSet(plan: ComponentSetPlan): Promise<void> {
     let set = this.handles.componentSets.get(plan.id);
     const components: ComponentNode[] = [];
+    let addedVariants = false;
     for (const variant of plan.variants) {
       let component = this.handles.nodes.get(variant.root.id);
       if (!component) {
@@ -380,6 +399,7 @@ class Applier {
         this.handles.nodes.set(variant.root.id, component);
         this.status.set(variant.root.id, "create");
         if (set) set.appendChild(component);
+        addedVariants = true;
       }
       if (component.type !== "COMPONENT") throw new Error(`${variant.root.id} isn't a component.`);
       component.name = variant.name;
@@ -390,6 +410,7 @@ class Applier {
       const page = this.targetPage();
       await page.loadAsync();
       set = figma.combineAsVariants(components, page);
+      placeBelowContent(set, page);
       this.handles.componentSets.set(plan.id, set);
       this.status.set(plan.id, "create");
     }
@@ -403,27 +424,104 @@ class Applier {
       const component = components[index];
       if (component) await this.syncTree(component, variant.root);
     }
-    if (created) layoutVariants(set, plan);
+    if (created || addedVariants) layoutVariants(set, plan, components);
     markApplied(set, plan.id, componentSetState(plan));
   }
 }
 
-/** Places variants in a grid: one row per variant and size, one column per state. */
-function layoutVariants(set: ComponentSetNode, plan: ComponentSetPlan): void {
+/**
+ * Places variants in a grid: one column per value of the last variant property (the state), one
+ * row per combination of the others. Positions come from variant values, so variants added later
+ * land in their own cell.
+ */
+function layoutVariants(
+  set: ComponentSetNode,
+  plan: ComponentSetPlan,
+  components: ComponentNode[],
+): void {
   const gap = 24;
-  const columns = plan.properties.find((p) => p.type === "VARIANT" && p.name === "state");
-  const columnCount = columns && columns.type === "VARIANT" ? columns.values.length : 1;
-  const children = set.children as ComponentNode[];
-  const columnWidth = Math.max(...children.map((child) => child.width)) + gap * 2;
-  const rowHeight = Math.max(...children.map((child) => child.height)) + gap;
-  children.forEach((child, index) => {
-    child.x = gap + (index % columnCount) * columnWidth;
-    child.y = gap + Math.floor(index / columnCount) * rowHeight;
+  const variantProperties = plan.properties.filter((property) => property.type === "VARIANT");
+  const column = variantProperties[variantProperties.length - 1];
+  const columnValues = column?.type === "VARIANT" ? column.values : [];
+  const rowKey = (values: Record<string, string>) =>
+    variantProperties
+      .filter((property) => property !== column)
+      .map((property) => values[property.name])
+      .join(",");
+  const rows = [...new Set(plan.variants.map((variant) => rowKey(variant.values)))];
+  const columnCount = Math.max(columnValues.length, 1);
+  const columnWidth = Math.max(...components.map((component) => component.width)) + gap * 2;
+  const rowHeight = Math.max(...components.map((component) => component.height)) + gap;
+  plan.variants.forEach((variant, index) => {
+    const component = components[index];
+    if (!component) return;
+    const columnIndex = Math.max(columnValues.indexOf(variant.values[column?.name ?? ""] ?? ""), 0);
+    component.x = gap + columnIndex * columnWidth;
+    component.y = gap + rows.indexOf(rowKey(variant.values)) * rowHeight;
   });
   set.resizeWithoutConstraints(
     gap + columnCount * columnWidth,
-    gap + Math.ceil(children.length / columnCount) * rowHeight + gap,
+    gap + rows.length * rowHeight + gap,
   );
+}
+
+/** Moves a new component set below everything else on its page, so sets never overlap. */
+function placeBelowContent(set: ComponentSetNode, page: PageNode): void {
+  const others = page.children.filter((child) => child !== set);
+  if (others.length === 0) return;
+  set.x = Math.min(...others.map((child) => child.x));
+  set.y = Math.max(...others.map((child) => child.y + child.height)) + 120;
+}
+
+/**
+ * Removes Engine objects by id, and returns how many went. Only the topmost of nested nodes is
+ * removed: Figma refuses to remove a node whose ancestor is already gone, and doesn't mark it as
+ * removed. Variables go before their collections.
+ */
+export function removeObjects(
+  ids: readonly string[],
+  handles: Handles,
+): { removed: number; errors: string[] } {
+  const errors: string[] = [];
+  const remove = (id: string, describe: string, target: { remove(): void }): boolean => {
+    try {
+      target.remove();
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`Couldn't remove ${id} (${describe}): ${message}`);
+      return false;
+    }
+  };
+
+  const nodes = ids.flatMap((id): [string, SceneNode][] => {
+    const node = handles.componentSets.get(id) ?? handles.nodes.get(id);
+    return node && !node.removed ? [[id, node]] : [];
+  });
+  const targets = new Set(nodes.map(([, node]) => node.id));
+  const topmost = (node: BaseNode): BaseNode => {
+    let top = node;
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (targets.has(parent.id)) top = parent;
+    }
+    return top;
+  };
+  const gone = new Set<string>();
+  for (const [id, node] of nodes) {
+    if (topmost(node) !== node) continue;
+    if (remove(id, `${node.type} in ${node.parent?.type ?? "nothing"}`, node)) gone.add(node.id);
+  }
+  let removed = nodes.filter(([, node]) => gone.has(topmost(node).id)).length;
+
+  for (const id of ids) {
+    const variable = handles.variables.get(id);
+    if (variable && remove(id, "variable", variable)) removed += 1;
+  }
+  for (const id of ids) {
+    const collection = handles.collections.get(id);
+    if (collection && remove(id, "collection", collection)) removed += 1;
+  }
+  return { removed, errors };
 }
 
 export async function applySync(

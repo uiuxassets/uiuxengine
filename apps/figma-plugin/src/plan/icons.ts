@@ -1,3 +1,5 @@
+import { ICON_ID_PATTERN } from "@uiuxengine/core";
+
 /** Component keys of the UI/UX Icons Figma library, captured once from the library file. */
 export interface IconKeyMap {
   source: string;
@@ -61,11 +63,28 @@ export function reverseIconKeys(map: IconKeyMap): Map<string, IconIdentity> {
   return reverse;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isKeyEntry(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.set === "string" &&
+    isRecord(value.variants) &&
+    Object.values(value.variants).every((key) => typeof key === "string")
+  );
+}
+
+/** Checks the whole shape, since icon keys arrive from the plugin UI and from disk. */
 export function isIconKeyMap(value: unknown): value is IconKeyMap {
   return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as IconKeyMap).icons === "object" &&
-    (value as IconKeyMap).icons !== null
+    isRecord(value) &&
+    typeof value.source === "string" &&
+    typeof value.capturedAt === "string" &&
+    isRecord(value.icons) &&
+    Object.entries(value.icons).every(
+      ([id, entry]) => ICON_ID_PATTERN.test(id) && isKeyEntry(entry),
+    )
   );
 }
