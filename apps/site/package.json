@@ -1,0 +1,29 @@
+{
+  "name": "@uiuxengine/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "site:build": "node --conditions=@uiuxengine/source scripts/build.ts",
+    "live-check": "node --conditions=@uiuxengine/source scripts/live-check.ts"
+  },
+  "dependencies": {
+    "@uiuxengine/cli": "workspace:*",
+    "@uiuxengine/components": "workspace:*",
+    "@uiuxengine/core": "workspace:*",
+    "@uiuxengine/react": "workspace:*",
+    "@uiuxengine/tokens": "workspace:*",
+    "@uiuxicons/react": "^0.8.13",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "highlight.js": "11.12.0",
+    "markdown-it": "15.0.3",
+    "vite": "8.4.0"
+  }
+}

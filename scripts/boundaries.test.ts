@@ -56,6 +56,7 @@ describe("package boundaries", () => {
 
   const outsiders = [
     "packages/fixtures/src",
+    "apps/site/src",
     ...readdirSync(join(repoRoot, "registry/blocks")).map((block) => `registry/blocks/${block}`),
   ];
   it.each(outsiders)(

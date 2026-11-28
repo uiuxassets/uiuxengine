@@ -1,0 +1,3 @@
+# figma
+
+Stub for figma.

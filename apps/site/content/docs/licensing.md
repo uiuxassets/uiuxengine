@@ -1,0 +1,3 @@
+# licensing
+
+Stub for licensing.

@@ -1,0 +1,3 @@
+# installation
+
+Stub for installation.

@@ -33,6 +33,9 @@
     },
     {
       "path": "apps/figma-plugin"
+    },
+    {
+      "path": "apps/site"
     }
   ]
 }

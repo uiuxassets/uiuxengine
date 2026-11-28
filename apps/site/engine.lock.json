@@ -1,0 +1,19 @@
+{
+  "lockVersion": 1,
+  "items": {
+    "engine.empty-state": {
+      "name": "empty-state",
+      "version": "0.1.0",
+      "hash": "768a1f719c204f4481682231f6a619e796ce3accc54a3dff06c135ac3f635c18",
+      "source": "../../registry/generated/empty-state.json",
+      "engine": "0.1.0",
+      "contract": "src/blocks/empty-state/empty-state.contract.ts",
+      "design": "src/blocks/empty-state/empty-state.design.ts",
+      "files": {
+        "src/blocks/empty-state/empty-state.contract.ts": "a57e5a0f1870d658f563e57a27cce33400ae9fe306234ad57bcd4d479816db17",
+        "src/blocks/empty-state/empty-state.design.ts": "e17f9d5eeaa91f26d993c7bd1e7adeb2ce4bb5dc5fd1b33f4bfa5f184c92f354",
+        "src/blocks/empty-state/empty-state.tsx": "db5ac0fc930cec2e05d450dbf75453627b46e28696b6989dc5cb53571693864a"
+      }
+    }
+  }
+}

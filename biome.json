@@ -12,7 +12,8 @@
       "!**/dist",
       "!apps/figma-plugin/build",
       "!**/__snapshots__",
-      "!registry/releases"
+      "!registry/releases",
+      "!apps/site/src/engine"
     ]
   },
   "formatter": {

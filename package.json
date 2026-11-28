@@ -19,6 +19,9 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "site:build": "pnpm --filter @uiuxengine/site site:build",
+    "site:preview": "pnpm --filter @uiuxengine/site site:build --preview",
+    "site:live-check": "pnpm --filter @uiuxengine/site live-check",
     "figma:dev": "pnpm --filter @uiuxengine/figma-plugin dev",
     "figma:build": "pnpm --filter @uiuxengine/figma-plugin build",
     "clean": "rm -rf packages/*/dist apps/*/dist apps/figma-plugin/build packages/*/tsconfig.tsbuildinfo apps/*/tsconfig.tsbuildinfo"

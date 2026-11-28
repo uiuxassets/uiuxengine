@@ -1,0 +1,194 @@
+/**
+ * Builds uiuxengine.com into `apps/site/dist` (ADR 0021): every page as static HTML with its
+ * islands prerendered, the client bundle that hydrates them, the registry snapshots at `/r/`, and
+ * `llms.txt`, the sitemap, `robots.txt`, `404.html` and `CNAME`.
+ *
+ *   pnpm site:build              from the latest release's registry snapshot
+ *   pnpm site:build --preview    from registry/generated, before a release; never deployed
+ */
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import type { AgentIndex, RegistryIndex, RegistryItem } from "@uiuxengine/cli";
+import { ENGINE_VERSION } from "@uiuxengine/components";
+import { build } from "vite";
+import { SITE_URL } from "../src/config.ts";
+import type { Assets, RenderedPage } from "../src/render.tsx";
+import type { SiteData } from "../src/site.ts";
+
+export const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(siteRoot, "../..");
+export const dist = join(siteRoot, "dist");
+const releases = join(repoRoot, "registry/releases");
+
+/** What a registry snapshot holds, and what `/r/` serves in a preview. */
+const SNAPSHOT_FILE = /^(registry|agents|hashes|[a-z0-9-]+)\.json$|^llms\.txt$/;
+
+const compare = (a: string, b: string) => {
+  const [x, y] = [a, b].map((version) => version.split(".").map(Number));
+  for (let index = 0; index < 3; index++) {
+    const difference = (x?.[index] ?? 0) - (y?.[index] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+};
+
+/** Released versions with a snapshot, oldest first. */
+export function releasedVersions(): string[] {
+  if (!existsSync(releases)) return [];
+  return readdirSync(releases)
+    .filter((name) => /^\d+\.\d+\.\d+$/.test(name))
+    .sort(compare);
+}
+
+const readJson = <T>(path: string) => JSON.parse(readFileSync(path, "utf8")) as T;
+
+function readRegistry(folder: string): SiteData["registry"] {
+  const index = readJson<RegistryIndex>(join(folder, "registry.json"));
+  const items = index.items.map(({ name }) => readJson<RegistryItem>(join(folder, `${name}.json`)));
+  return { index, items, agents: readJson<AgentIndex>(join(folder, "agents.json")) };
+}
+
+function readContent(): Record<string, string> {
+  const content: Record<string, string> = {
+    changelog: readFileSync(join(repoRoot, "CHANGELOG.md"), "utf8"),
+    pro: readFileSync(join(siteRoot, "content/pro.md"), "utf8"),
+  };
+  for (const file of readdirSync(join(siteRoot, "content/docs"))) {
+    if (file.endsWith(".md")) {
+      content[`docs/${file.slice(0, -3)}`] = readFileSync(
+        join(siteRoot, "content/docs", file),
+        "utf8",
+      );
+    }
+  }
+  return content;
+}
+
+/** The registry's `llms.txt`, followed by the site's guides, so agents find both in one file. */
+function llmsTxt(
+  registryLlms: string,
+  pages: readonly RenderedPage[],
+  titles: Map<string, string>,
+): string {
+  const guides = pages
+    .filter(({ path }) => path.startsWith("/docs/"))
+    .map(({ path }) => `- [${titles.get(path)}](${SITE_URL}${path})`);
+  return `${registryLlms.trimEnd()}
+
+## Docs
+
+${guides.join("\n")}
+
+## Registry
+
+- [Index](${SITE_URL}/r/registry.json): every block, without file contents
+- [Agent index](${SITE_URL}/r/agents.json): every definition's JSON Schema and example spec
+- Snapshots of each release: ${SITE_URL}/r/v/<version>/
+`;
+}
+
+function sitemap(pages: readonly RenderedPage[]): string {
+  const urls = pages
+    .filter(({ hidden }) => !hidden)
+    .map(({ path }) => `  <url><loc>${SITE_URL}${path}</loc></url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`;
+}
+
+export async function buildSite(options: { preview: boolean }): Promise<void> {
+  const released = releasedVersions();
+  const latest = released.at(-1);
+  if (!options.preview) {
+    if (!latest) throw new Error("Nothing is released yet. Build a preview with --preview.");
+    if (latest !== ENGINE_VERSION) {
+      throw new Error(`The packages are ${ENGINE_VERSION}, but the latest release is ${latest}.`);
+    }
+  }
+  const registryFolder =
+    options.preview || !latest ? join(repoRoot, "registry/generated") : join(releases, latest);
+  const data: SiteData = {
+    version: ENGINE_VERSION,
+    released,
+    registry: readRegistry(registryFolder),
+    content: readContent(),
+    preview: options.preview,
+  };
+
+  const configFile = join(siteRoot, "vite.config.ts");
+  rmSync(dist, { recursive: true, force: true });
+  await build({
+    configFile,
+    root: siteRoot,
+    logLevel: "warn",
+    build: {
+      outDir: dist,
+      manifest: true,
+      rollupOptions: { input: join(siteRoot, "src/client.tsx") },
+    },
+  });
+  const manifest = readJson<Record<string, { file: string; css?: string[] }>>(
+    join(dist, ".vite/manifest.json"),
+  );
+  const entry = manifest["src/client.tsx"];
+  if (!entry) throw new Error("The client build has no entry for src/client.tsx.");
+  const assets: Assets = {
+    scripts: [`/${entry.file}`],
+    styles: (entry.css ?? []).map((file) => `/${file}`),
+  };
+  rmSync(join(dist, ".vite"), { recursive: true });
+
+  const server = join(siteRoot, "node_modules/.site-server");
+  await build({
+    configFile,
+    root: siteRoot,
+    logLevel: "warn",
+    build: { ssr: join(siteRoot, "src/render.tsx"), outDir: server, emptyOutDir: true },
+  });
+  const { renderSite, sitePages, fileOf } = (await import(
+    pathToFileURL(join(server, "render.js")).href
+  )) as typeof import("../src/render.tsx");
+
+  const pages = renderSite(data, assets);
+  for (const page of pages) {
+    const file = join(dist, fileOf(page.path));
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, page.html);
+  }
+  const titles = new Map(sitePages(data).map((page) => [page.path, page.title]));
+
+  const r = join(dist, "r");
+  mkdirSync(r, { recursive: true });
+  for (const file of readdirSync(registryFolder)) {
+    if (SNAPSHOT_FILE.test(file)) cpSync(join(registryFolder, file), join(r, file));
+  }
+  for (const version of released) {
+    cpSync(join(releases, version), join(r, "v", version), { recursive: true });
+  }
+
+  const registryLlms = readFileSync(join(registryFolder, "llms.txt"), "utf8");
+  writeFileSync(join(dist, "llms.txt"), llmsTxt(registryLlms, pages, titles));
+  writeFileSync(join(dist, "sitemap.xml"), sitemap(pages));
+  writeFileSync(
+    join(dist, "robots.txt"),
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+  );
+  writeFileSync(join(dist, "CNAME"), `${new URL(SITE_URL).hostname}\n`);
+  writeFileSync(join(dist, ".nojekyll"), "");
+  console.log(
+    `Built ${pages.length} pages into apps/site/dist${options.preview ? " as a preview" : ""}, with the registry of ${options.preview || !latest ? "registry/generated" : latest}.`,
+  );
+}
+
+if (import.meta.main) await buildSite({ preview: process.argv.includes("--preview") });
