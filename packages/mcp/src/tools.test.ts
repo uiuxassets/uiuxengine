@@ -1,0 +1,250 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { add, loadConfig } from "@uiuxengine/cli";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readProject } from "./project.ts";
+import { createServer } from "./server.ts";
+import { tools } from "./tools.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const registry = join(here, "../../../registry/generated");
+
+/**
+ * Projects inside this package's `node_modules`, so installed blocks resolve the workspace's
+ * Engine. `fresh` has only the registry configured; `installed` also added the Empty State.
+ */
+let fresh: string;
+let installed: string;
+
+function project(): string {
+  const cache = join(here, "../node_modules/.cache");
+  mkdirSync(cache, { recursive: true });
+  const root = mkdtempSync(join(cache, "project-"));
+  writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
+  writeFileSync(
+    join(root, "engine.config.ts"),
+    `export default { registry: ${JSON.stringify(registry)} };\n`,
+  );
+  return root;
+}
+
+function run(root: string, name: string, args: Record<string, unknown> = {}) {
+  const tool = tools.find((candidate) => candidate.name === name);
+  if (!tool) throw new Error(name);
+  return readProject(root).then((state) => tool.run(state, args) as Record<string, unknown>);
+}
+
+/** Every file under a folder with its content hash. */
+function snapshot(root: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else
+        files[relative(root, path)] = createHash("sha256").update(readFileSync(path)).digest("hex");
+    }
+  };
+  walk(root);
+  return files;
+}
+
+beforeAll(async () => {
+  fresh = project();
+  installed = project();
+  await add(installed, await loadConfig(installed), "empty-state");
+});
+
+afterAll(() => {
+  rmSync(fresh, { recursive: true, force: true });
+  rmSync(installed, { recursive: true, force: true });
+});
+
+describe("list_definitions", () => {
+  it("separates what the project has from what only its registry has", async () => {
+    const before = (await run(fresh, "list_definitions")).definitions;
+    expect(before).toEqual([
+      expect.objectContaining({ id: "engine.button", source: "npm", status: "installed" }),
+      expect.objectContaining({
+        id: "engine.empty-state",
+        source: "registry",
+        status: "available",
+        access: "free",
+        install: `engine add empty-state --registry ${registry}`,
+      }),
+    ]);
+    const after = (await run(installed, "list_definitions")).definitions;
+    expect(after).toEqual([
+      expect.objectContaining({ id: "engine.button", status: "installed" }),
+      expect.objectContaining({
+        id: "engine.empty-state",
+        source: "registry",
+        status: "installed",
+      }),
+    ]);
+  });
+});
+
+describe("get_definition", () => {
+  it("returns the installed definition by alias, with its edits", async () => {
+    const definition = await run(installed, "get_definition", { id: "empty-state" });
+    expect(definition).toMatchObject({
+      id: "engine.empty-state",
+      status: "installed",
+      className: "ue-empty-state",
+      installedVersion: "0.1.0",
+      editedFiles: [],
+    });
+    const file = join(installed, "src/blocks/empty-state/empty-state.tsx");
+    const original = readFileSync(file, "utf8");
+    writeFileSync(file, `${original}// edited\n`);
+    try {
+      expect(await run(installed, "get_definition", { id: "engine.empty-state" })).toMatchObject({
+        editedFiles: ["src/blocks/empty-state/empty-state.tsx"],
+      });
+    } finally {
+      writeFileSync(file, original);
+    }
+  });
+
+  it("describes an available definition from the registry's agent index, and says to install it", async () => {
+    const definition = await run(fresh, "get_definition", { id: "engine.empty-state" });
+    expect(definition).toMatchObject({
+      id: "engine.empty-state",
+      status: "available",
+      example: { component: "engine.empty-state" },
+      install: `engine add empty-state --registry ${registry}`,
+    });
+    expect(definition.note).toContain("Install it");
+  });
+
+  it("rejects an id neither has", async () => {
+    await expect(run(fresh, "get_definition", { id: "acme.chart" })).rejects.toThrow("acme.chart");
+  });
+});
+
+describe("registry items", () => {
+  it("lists items with their installed state", async () => {
+    expect((await run(fresh, "list_registry_items")).items).toEqual([
+      expect.objectContaining({ name: "empty-state", status: "available" }),
+    ]);
+    expect((await run(installed, "list_registry_items")).items).toEqual([
+      expect.objectContaining({
+        name: "empty-state",
+        status: "installed",
+        installedVersion: "0.1.0",
+        upgradeAvailable: false,
+      }),
+    ]);
+  });
+
+  it("gets an item's files and metadata", async () => {
+    const item = await run(installed, "get_registry_item", { name: "empty-state" });
+    expect(item).toMatchObject({
+      name: "empty-state",
+      meta: { id: "engine.empty-state", license: "MIT", access: "free" },
+      status: "installed",
+      editedFiles: [],
+    });
+    expect(item.dependencies).toContain("@uiuxengine/react");
+  });
+});
+
+describe("validate_spec", () => {
+  it("accepts a valid spec, by full id or alias", async () => {
+    const definition = await run(installed, "get_definition", { id: "engine.empty-state" });
+    expect(await run(installed, "validate_spec", { spec: definition.example })).toEqual({
+      ok: true,
+      components: ["engine.empty-state"],
+    });
+    expect(
+      await run(installed, "validate_spec", {
+        spec: { component: "button", props: { label: "Go" } },
+      }),
+    ).toEqual({ ok: true, components: ["engine.button"] });
+  });
+
+  it("rejects unknown icons and unregistered actions", async () => {
+    const spec = {
+      component: "engine.button",
+      props: { label: "Go" },
+      slots: { leadingIcon: { type: "icon", id: "not-an-icon" } },
+      events: { press: { action: "analysis.run" } },
+    };
+    const result = await run(installed, "validate_spec", { spec, actions: ["other"] });
+    expect(result.ok).toBe(false);
+    expect(result.issues).toEqual([
+      expect.objectContaining({ code: "unknown_icon" }),
+      expect.objectContaining({ code: "unknown_action" }),
+    ]);
+  });
+
+  it("rejects a definition the project hasn't installed, and says how to get it", async () => {
+    const result = await run(fresh, "validate_spec", {
+      spec: { component: "engine.empty-state", props: { title: "Nothing yet" } },
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [
+        {
+          code: "unknown_component",
+          hint: `Available in the registry: engine add empty-state --registry ${registry}`,
+        },
+      ],
+    });
+  });
+});
+
+describe("the server", () => {
+  async function connect(root: string) {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await createServer({ root, version: "0.0.0" }).connect(serverTransport);
+    const client = new Client({ name: "test", version: "0.0.0" });
+    await client.connect(clientTransport);
+    return client;
+  }
+
+  it("offers only read-only tools", async () => {
+    const client = await connect(installed);
+    const { tools: listed } = await client.listTools();
+    expect(listed.map(({ name }) => name)).toEqual(tools.map(({ name }) => name));
+    for (const tool of listed) {
+      expect(tool.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+    }
+    await client.close();
+  });
+
+  it("answers tool calls, and reports errors as tool errors", async () => {
+    const client = await connect(installed);
+    const result = await client.callTool({
+      name: "validate_spec",
+      arguments: { spec: { component: "button", props: { label: "Go" } } },
+    });
+    expect(result.structuredContent).toEqual({ ok: true, components: ["engine.button"] });
+    const missing = await client.callTool({ name: "get_registry_item", arguments: { name: "x" } });
+    expect(missing.isError).toBe(true);
+    await client.close();
+  });
+
+  it("changes no file in the project, whatever it is asked", async () => {
+    const before = snapshot(installed);
+    const client = await connect(installed);
+    const calls: Record<string, Record<string, unknown>> = {
+      list_definitions: {},
+      get_definition: { id: "engine.empty-state" },
+      list_registry_items: {},
+      get_registry_item: { name: "empty-state" },
+      validate_spec: { spec: { component: "engine.empty-state", props: { title: "Hi" } } },
+    };
+    for (const { name } of tools) {
+      const result = await client.callTool({ name, arguments: calls[name] ?? {} });
+      expect(result.isError ?? false).toBe(false);
+    }
+    await client.close();
+    expect(snapshot(installed)).toEqual(before);
+  });
+});

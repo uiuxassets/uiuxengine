@@ -1,8 +1,10 @@
 import {
   createManifest,
+  type DefinitionSet,
+  ENGINE_NAMESPACE,
   type EngineManifest,
   type IdentityRecord,
-  type ManifestInput,
+  mergeDefinitionSets,
 } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { collections, iconDefaults, tokenRecords } from "@uiuxengine/tokens";
@@ -26,24 +28,29 @@ export const componentRecords: readonly IdentityRecord[] = [];
 /** Every rename and removal record: tokens, then components. */
 export const records: readonly IdentityRecord[] = [...tokenRecords, ...componentRecords];
 
+/** The Engine's definitions: its components, its token collections and their records. */
+export const engineSet: DefinitionSet = {
+  namespace: ENGINE_NAMESPACE,
+  components,
+  collections,
+  records,
+};
+
 export interface BuildManifestOptions {
-  /** Contract and design pairs. Defaults to every Engine component. */
-  components?: ManifestInput["components"];
-  /** Token collections. Defaults to the Engine collections. */
-  collections?: ManifestInput["collections"];
-  /** Defaults to the Engine records. */
-  records?: readonly IdentityRecord[];
+  /** Definition sets to add to the Engine's: blocks, other packages, a project's components. */
+  sets?: readonly DefinitionSet[];
+  /** Replaces the Engine set, for tests of the Engine's own changes. */
+  engine?: DefinitionSet;
   /** Defaults to the version in `package.json`. */
   engineVersion?: string;
 }
 
+/** The manifest of the Engine set and any added sets (ADR 0015). */
 export function buildManifest(options: BuildManifestOptions = {}): EngineManifest {
   return createManifest({
     engineVersion: options.engineVersion ?? ENGINE_VERSION,
-    collections: options.collections ?? collections,
     iconDefaults: iconDefaults(),
-    components: options.components ?? components,
-    records: options.records ?? records,
+    ...mergeDefinitionSets([options.engine ?? engineSet, ...(options.sets ?? [])]),
   });
 }
 

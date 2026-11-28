@@ -11,7 +11,7 @@ import type { Issue } from "./issues.ts";
 export type IdentityKind = "token" | "component" | "part" | "prop" | "value" | "slot";
 
 /**
- * Where a component record applies, by current names: `component` is the component's name for
+ * Where a component record applies, by current names: `component` is the component's id for
  * parts, props, slots and values, and `prop` is the prop's name for values.
  */
 interface RecordScope {
@@ -28,7 +28,7 @@ export type ComponentRecord =
 /**
  * A rename or removal, as compatibility metadata for code: CSS aliases and validation messages.
  * Identity in design tools comes from keys, never from these records (ADR 0012). Names are the
- * ones consumers write: token paths, component names, part ids, prop, slot and value names.
+ * ones consumers write: token paths, component ids, part ids, prop, slot and value names.
  */
 export type IdentityRecord = TokenRecord | ComponentRecord;
 
@@ -78,7 +78,7 @@ export function identityEntries(input: IdentityInput): IdentityEntry[] {
   }
   for (const { contract, design } of input.components) {
     const key = componentKey(contract);
-    const component = contract.name;
+    const component = contract.id;
     entries.push({ kind: "component", scope: "components", key, name: component });
     walkDesign(design.root, (node) => {
       entries.push({ kind: "part", scope: key, key: partKey(node), name: node.id, component });

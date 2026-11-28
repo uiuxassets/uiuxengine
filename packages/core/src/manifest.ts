@@ -16,10 +16,10 @@ import { dependencies, orderByDependency } from "./composition.ts";
 import type { ComponentContract } from "./contract.ts";
 import type { DesignDefinition } from "./design.ts";
 import { walkDesign } from "./design.ts";
-import { componentClass } from "./design-resolve.ts";
 import { validateDesign } from "./design-validate.ts";
 import { contentHash } from "./hash.ts";
 import { type IdentityRecord, identityEntries, identityIssues } from "./identity.ts";
+import { componentClass, NAMESPACE_PATTERN, namespaceOf } from "./ids.ts";
 import { type JsonSchema, toJSONSchema } from "./json-schema.ts";
 import { validateContract } from "./validate.ts";
 
@@ -71,6 +71,8 @@ export interface ManifestCollection {
 
 export interface ManifestComponent {
   id: string;
+  /** Who publishes it: the first segment of the id. */
+  namespace: string;
   name: string;
   version: string;
   /** Hash of the contract and design. Changes whenever either changes. */
@@ -94,6 +96,70 @@ export interface EngineManifest {
   components: ManifestComponent[];
   /** Renamed and removed names, for tools that explain them. Identity comes from keys. */
   records: IdentityRecord[];
+}
+
+/**
+ * Definitions from one publisher: components whose ids start with the namespace, the token
+ * collections they add, and records for their own renames. The Engine's components are the
+ * `engine` set; each block, other package and a project's own components are sets of their own.
+ * Sets may share a namespace, as the Engine's components and blocks do, and ids stay unique.
+ */
+export interface DefinitionSet {
+  namespace: string;
+  components: readonly { contract: ComponentContract; design: DesignDefinition }[];
+  collections?: readonly TokenCollection[];
+  records?: readonly IdentityRecord[];
+}
+
+/**
+ * Combines definition sets into manifest input, in order. Throws when two sets define a collection,
+ * or a set has a component or a record outside its namespace. `createManifest` then checks ids,
+ * classes and dependencies across all of them.
+ */
+export function mergeDefinitionSets(
+  sets: readonly DefinitionSet[],
+): Pick<ManifestInput, "components" | "collections" | "records"> {
+  const problems: string[] = [];
+  const collections = new Map<string, string>();
+  for (const set of sets) {
+    if (!NAMESPACE_PATTERN.test(set.namespace)) {
+      problems.push(`"${set.namespace}" isn't a namespace: one lowercase id segment.`);
+    }
+    for (const { contract } of set.components) {
+      if (namespaceOf(contract.id) !== set.namespace) {
+        problems.push(`${contract.id} is in the "${set.namespace}" set but not its namespace.`);
+      }
+    }
+    for (const collection of set.collections ?? []) {
+      const owner = collections.get(collection.id);
+      if (owner) {
+        problems.push(
+          `The "${set.namespace}" and "${owner}" sets both have a "${collection.id}" collection.`,
+        );
+      }
+      collections.set(collection.id, set.namespace);
+    }
+    for (const record of set.records ?? []) {
+      const subjects =
+        record.kind === "token"
+          ? []
+          : record.kind === "component"
+            ? [record.from, "to" in record ? record.to : record.from]
+            : [record.component ?? ""];
+      const outside = subjects.find((id) => namespaceOf(id) !== set.namespace);
+      if (outside !== undefined) {
+        problems.push(
+          `A record of the "${set.namespace}" set is about ${outside || "no component"}.`,
+        );
+      }
+    }
+  }
+  if (problems.length > 0) throw new Error(`Invalid definition sets:\n${problems.join("\n")}`);
+  return {
+    components: sets.flatMap((set) => set.components),
+    collections: sets.flatMap((set) => set.collections ?? []),
+    records: sets.flatMap((set) => set.records ?? []),
+  };
 }
 
 export interface ManifestInput {
@@ -147,6 +213,15 @@ export function createManifest(input: ManifestInput): EngineManifest {
   const problems: string[] = [];
   const referenced = new Set<string>();
   const contracts = new Map(input.components.map(({ contract }) => [contract.id, contract]));
+  const classes = new Map<string, string>();
+  for (const { contract } of input.components) {
+    const className = componentClass(contract);
+    const owner = classes.get(className);
+    if (owner === contract.id) problems.push(`${contract.id} is defined twice.`);
+    else if (owner)
+      problems.push(`${contract.id} and ${owner} both have the class "${className}".`);
+    classes.set(className, contract.id);
+  }
   const { ordered, cycles } = orderByDependency(input.components, ({ contract, design }) =>
     dependencies(contract, design),
   );
@@ -179,6 +254,7 @@ export function createManifest(input: ManifestInput): EngineManifest {
     });
     const component: ManifestComponent = {
       id: contract.id,
+      namespace: namespaceOf(contract.id),
       name: contract.name,
       version: contract.version,
       hash: contentHash({ contract, design }),

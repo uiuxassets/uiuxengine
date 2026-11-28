@@ -1,0 +1,146 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type DefinitionSet, defineContract, defineDesign, prop } from "@uiuxengine/core";
+import { token } from "@uiuxengine/tokens";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { loadConfig, type ResolvedConfig } from "./config.ts";
+import { generate, projectArtifacts } from "./generate.ts";
+import { add } from "./install.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const registry = join(here, "../../../registry/generated");
+
+const noticeContract = defineContract({
+  id: "acme.notice",
+  name: "notice",
+  version: "1.0.0",
+  props: { message: prop.text({ required: true }) },
+  semantics: { role: "status" },
+});
+
+const acme: DefinitionSet = {
+  namespace: "acme",
+  components: [
+    {
+      contract: noticeContract,
+      design: defineDesign({
+        component: "acme.notice",
+        axes: [],
+        states: {},
+        root: {
+          id: "root",
+          kind: "frame",
+          layout: { direction: "horizontal", padding: { x: token("control.padding-x.md") } },
+          style: { fill: token("color.bg.surface") },
+          children: [
+            {
+              id: "message",
+              kind: "text",
+              content: { prop: "message" },
+              placeholder: "Saved",
+              style: { typography: token("text.body.md") },
+            },
+          ],
+        },
+        rules: [],
+      }),
+    },
+  ],
+};
+
+/**
+ * A project inside this package's `node_modules`, so the installed block's imports resolve to the
+ * workspace's Engine, as they would to an installed one.
+ */
+let root: string;
+let config: ResolvedConfig;
+
+beforeAll(async () => {
+  const cache = join(here, "../node_modules/.cache");
+  mkdirSync(cache, { recursive: true });
+  root = mkdtempSync(join(cache, "project-"));
+  writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
+  config = { ...(await loadConfig(root)), sets: [acme] };
+  await add(root, config, "empty-state", { registry });
+});
+
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+describe("generate", () => {
+  it("builds the manifest from the Engine, the installed copies of blocks and the project's sets", async () => {
+    const { manifest } = await projectArtifacts(root, config);
+    expect(manifest.components.map(({ id }) => id)).toEqual([
+      "engine.button",
+      "engine.empty-state",
+      "acme.notice",
+    ]);
+  });
+
+  it("emits CSS for blocks and the project's components, not the Engine's", async () => {
+    const { files } = await projectArtifacts(root, config);
+    const css = files.get("src/engine/engine.css") ?? "";
+    expect(css).toContain(".ue-empty-state");
+    expect(css).toContain(".ue-acme_notice");
+    expect(css).not.toContain(".ue-button");
+  });
+
+  it("follows edits to the installed definition", async () => {
+    const contract = join(root, "src/blocks/empty-state/empty-state.contract.ts");
+    const original = readFileSync(contract, "utf8");
+    writeFileSync(contract, original.replace("maxLength: 60", "maxLength: 80"));
+    try {
+      const { manifest } = await projectArtifacts(root, config);
+      const block = manifest.components.find(({ id }) => id === "engine.empty-state");
+      expect(block?.contract.props.title).toMatchObject({ maxLength: 80 });
+    } finally {
+      writeFileSync(contract, original);
+    }
+  });
+
+  it("writes deterministic files once, and --check finds them current", async () => {
+    const first = await generate(root, config);
+    expect(first.written).toEqual(["src/engine/engine.manifest.json", "src/engine/engine.css"]);
+    const bytes = readFileSync(join(root, "src/engine/engine.manifest.json"), "utf8");
+    expect((await generate(root, config)).written).toEqual([]);
+    expect(readFileSync(join(root, "src/engine/engine.manifest.json"), "utf8")).toBe(bytes);
+    expect((await generate(root, config, { check: true })).stale).toEqual([]);
+    writeFileSync(join(root, "src/engine/engine.css"), "stale");
+    expect((await generate(root, config, { check: true })).stale).toEqual([
+      "src/engine/engine.css",
+    ]);
+  });
+
+  it("rejects a project set that redefines an installed block's id", async () => {
+    const clash: DefinitionSet = {
+      namespace: "engine",
+      components: acme.components.map(({ design }) => ({
+        contract: { ...noticeContract, id: "engine.empty-state" },
+        design: { ...design, component: "engine.empty-state" },
+      })),
+    };
+    await expect(projectArtifacts(root, { ...config, sets: [clash] })).rejects.toThrow(
+      "engine.empty-state",
+    );
+  });
+});
+
+describe("loadConfig", () => {
+  it("reads engine.config.ts, with defaults for what it leaves out", async () => {
+    const project = mkdtempSync(join(here, "../node_modules/.cache/config-"));
+    try {
+      writeFileSync(
+        join(project, "engine.config.ts"),
+        'export default { blocks: "app/blocks" };\n',
+      );
+      expect(await loadConfig(project)).toEqual({
+        blocks: "app/blocks",
+        output: "src/engine",
+        registry: undefined,
+        sets: [],
+      });
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+});

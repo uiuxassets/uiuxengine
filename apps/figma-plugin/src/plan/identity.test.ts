@@ -1,11 +1,11 @@
-import { buildManifest, components } from "@uiuxengine/components";
+import { buildManifest } from "@uiuxengine/components";
 import { fixtureRevisions } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
 import { type Change, diffSync, flattenNodes, planSync, type SyncPlan } from "./index.ts";
 import { appliedSnapshot } from "./testing.ts";
 
 const [first, second, third] = fixtureRevisions.map((revision) =>
-  planSync(buildManifest({ ...revision, components: [...components, ...revision.components] })),
+  planSync(buildManifest({ sets: [revision] })),
 );
 if (!first || !second || !third) throw new Error("Expected three fixture revisions.");
 

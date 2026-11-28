@@ -149,17 +149,17 @@ describe("state dimensions", () => {
     const css = emitCSS(contract, design, collections);
     const disabled = "[data-disabled]";
     expect(css).toContain(
-      `.ue-row:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not(${disabled})) {`,
+      `.ue-test_row:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not(${disabled})) {`,
     );
     expect(css).toContain(
-      `.ue-row:where(:is(:active, [data-pointer="pressed"]):not(${disabled})) {`,
+      `.ue-test_row:where(:is(:active, [data-pointer="pressed"]):not(${disabled})) {`,
     );
-    const selected = ".ue-row:where([data-selected]) {";
-    const selectedHover = `.ue-row:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not(${disabled})[data-selected]) {`;
+    const selected = ".ue-test_row:where([data-selected]) {";
+    const selectedHover = `.ue-test_row:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not(${disabled})[data-selected]) {`;
     expect(css).toContain(selected);
     expect(css.indexOf(selectedHover)).toBeGreaterThan(css.indexOf(selected));
     expect(css).toContain(
-      `.ue-row:where(:is(:focus-visible, [data-focus]):not(${disabled})) {\n  outline: 2px solid var(--ue-ring);\n  outline-offset: var(--ue-gap);\n}`,
+      `.ue-test_row:where(:is(:focus-visible, [data-focus]):not(${disabled})) {\n  outline: 2px solid var(--ue-ring);\n  outline-offset: var(--ue-gap);\n}`,
     );
   });
 

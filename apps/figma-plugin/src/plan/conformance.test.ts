@@ -5,7 +5,8 @@ import {
   stateCombinations,
   walkDesign,
 } from "@uiuxengine/core";
-import { fixtures } from "@uiuxengine/fixtures";
+import { fixtureSet, fixtures } from "@uiuxengine/fixtures";
+import { blockSets, blocks } from "@uiuxengine/registry";
 import catalog from "@uiuxicons/core/uiuxicons.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { diffSync, flattenNodes, planSync } from "./index.ts";
@@ -14,8 +15,9 @@ import { appliedSnapshot } from "./testing.ts";
 const definitions: { contract: ComponentContract; design: DesignDefinition; shipped: boolean }[] = [
   ...components.map((definition) => ({ ...definition, shipped: true })),
   ...fixtures.map((definition) => ({ ...definition, shipped: false })),
+  ...blocks.map(({ contract, design }) => ({ contract, design, shipped: false })),
 ];
-const manifest = buildManifest({ components: definitions });
+const manifest = buildManifest({ sets: [fixtureSet, ...blockSets] });
 const plan = planSync(manifest);
 
 describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped }) => {

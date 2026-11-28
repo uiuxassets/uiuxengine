@@ -115,6 +115,7 @@ figma.ui.onmessage = async (message: UiMessage) => {
           revisions,
           message.fixtures.scratchCollections,
           message.fixtures.engineSets,
+          message.fixtures.block,
           keys,
           message.svgs,
         );

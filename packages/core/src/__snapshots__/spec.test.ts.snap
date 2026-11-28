@@ -67,7 +67,7 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
           ],
           "properties": {
             "component": {
-              "const": "chip",
+              "const": "test.chip",
             },
             "events": {
               "additionalProperties": false,

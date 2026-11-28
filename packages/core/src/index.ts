@@ -58,6 +58,7 @@ export {
   type StateValues,
   type Stroke,
   stateDimensions,
+  type TextLayout,
   type TextNode,
   type TextStyle,
   type TokenRef,
@@ -66,7 +67,6 @@ export {
 } from "./design.ts";
 export { type PreviewCase, previewCases } from "./design-preview.ts";
 export {
-  componentClass,
   conditionHolds,
   type DesignContext,
   dataAttributes,
@@ -109,10 +109,20 @@ export {
   resolveRename,
   valueKey,
 } from "./identity.ts";
+export {
+  COMPONENT_ID_PATTERN,
+  componentAlias,
+  componentClass,
+  ENGINE_NAMESPACE,
+  NAMESPACE_PATTERN,
+  namespaceOf,
+  resolveComponentId,
+} from "./ids.ts";
 export type { Issue, IssueCode, Result } from "./issues.ts";
 export { iconRefSchema, type JsonSchema, propSchema, toJSONSchema } from "./json-schema.ts";
 export {
   createManifest,
+  type DefinitionSet,
   type EngineManifest,
   MANIFEST_VERSION,
   type ManifestCollection,
@@ -121,6 +131,7 @@ export {
   type ManifestInput,
   type ManifestToken,
   type ManifestTokenValue,
+  mergeDefinitionSets,
 } from "./manifest.ts";
 export {
   SPEC_VERSION,

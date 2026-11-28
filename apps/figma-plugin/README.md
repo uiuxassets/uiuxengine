@@ -24,7 +24,16 @@ Status: **Implemented.** Validated in Figma: in-place updates keep instance over
 3. Open the target file and run **Plugins → Development → UI/UX Engine**.
 4. Click **Check for changes**, read the preview, then **Apply sync**.
 
-Without the dev server, use **Or load a manifest file** with a copy of `engine.manifest.json`. Icons without library keys then fail, because their fallback SVGs come from the dev server.
+Without the dev server, use **Or import a bundle** with a file from `engine figma`, below. A bare `engine.manifest.json` works too, but icons without library keys then fail, because their fallback SVGs come from a server.
+
+## Sync any project
+
+The plugin syncs any project that uses the Engine, not only this repo. The Engine CLI gives it the project's manifest: the Engine, the blocks the project installed, and its own definitions ([DISTRIBUTION.md](../../docs/DISTRIBUTION.md)).
+
+- **A bundle file, no network.** `engine figma` writes `engine.figma.json`: the manifest and the SVG of every icon it references. In the plugin, choose it under **Or import a bundle**, then **Apply sync**. `--icon-keys <file>` adds UI/UX Icons library keys, so icons become library instances instead of fallbacks.
+- **A localhost server.** `engine figma --serve` serves the project on `http://localhost:5174`, the same paths as the dev server, and rebuilds the manifest from the project's definitions on every check. `--icon-keys <file>` serves keys and saves captured ones there.
+
+Both read installed blocks from the project's own files, so a block edited in the project syncs as edited.
 
 ## Icon keys
 
@@ -80,7 +89,7 @@ Facts about the Figma API that the planner relies on, from the plugin typings an
 
 ## Self-test
 
-**Run self-test** checks the sync against the real Figma API, which unit tests can't reach. It loads the test-only fixture definitions (Badge, ListItem, List and Card, in several revisions) from `/fixtures.manifest.json` on the dev server, syncs them onto a scratch page and checks that:
+**Run self-test** checks the sync against the real Figma API, which unit tests can't reach. It loads the test-only fixture definitions (Badge, ListItem, List and Card, in several revisions) and the Empty State block from `/fixtures.manifest.json` on the dev server, syncs them onto a scratch page and checks that:
 
 - they read back exactly as applied, including nested and vertical frames, parts that fill, min and max sizes, boolean properties and a component with no axes, and a re-check reports nothing to do;
 - text and effect styles bind every field, styled parts use them, and they follow explicit modes on a frame;
@@ -89,7 +98,10 @@ Facts about the Figma API that the planner relies on, from the plugin typings an
 - a design change updates every variant in place, and a placed instance stays linked, keeps its text override and picks up the change;
 - a manual edit is reported as a conflict, kept by a normal sync and restored by overwrite;
 - an obsolete variant is kept by default and deleted only on request, and a variant added later gets its own place in the grid;
-- renames of tokens, props, values and parts, including a chained rename, a swap and a reused former name, apply in place, keep instance overrides under the renamed property, and give the same result for a file two renames behind as step by step.
+- renames of tokens, props, values and parts, including a chained rename, a swap and a reused former name, apply in place, keep instance overrides under the renamed property, and give the same result for a file two renames behind as step by step;
+- the Empty State follows a revision of its title placeholder and text gap in place: its placed instance stays linked and keeps its title, its Button keeps its label override, every text color stays bound, and the Button shows its focus ring bound to the ring color.
+
+The self-test syncs the Empty State as `fixture.empty-state`, so it never writes the file's own `engine.empty-state`.
 
 The token renames run on a scratch collection, `Fixture`, that the self-test creates. Card contains the Engine Button, so the self-test also needs the Engine's components. It refuses to run until the Engine variables, styles and components are synced, writes none of them, and records each Engine set's variant count. Afterwards it removes the scratch page and the scratch collection. Run it after changing anything in `src/figma/`.
 

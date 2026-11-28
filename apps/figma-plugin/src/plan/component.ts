@@ -23,6 +23,7 @@ import {
   stableStringify,
   stateCombinations,
   stateDimensions,
+  type TextLayout,
   type VisibilityCondition,
   valueKey,
   walkDesign,
@@ -356,6 +357,7 @@ function node(
       default: resolved.placeholder,
     };
     const fill = color(resolved.style.color, context);
+    const layout = textLayout(resolved.layout ?? {}, context);
     if (resolved.style.typography) {
       const textStyle = context.resolver.id(resolved.style.typography.token);
       const props: TextProps = {
@@ -365,6 +367,7 @@ function node(
         characters,
         textStyle,
         fill,
+        ...layout,
       };
       return { id, props, children: [] };
     }
@@ -388,6 +391,7 @@ function node(
       fontSize: value(resolved.style.fontSize, 14, context),
       lineHeight: value(resolved.style.lineHeight, 20, context),
       fill,
+      ...layout,
     };
     return { id, props, children: [] };
   }
@@ -408,6 +412,24 @@ function node(
     color: color(resolved.style.color, context),
   };
   return { id, props, children: [] };
+}
+
+/**
+ * A text's size and truncation in Figma terms. Figma wraps any text with a set width, so only a text
+ * that wraps or truncates gets one (ADR 0014); validation keeps every other text hugging.
+ */
+function textLayout(
+  layout: TextLayout,
+  context: Context,
+): Pick<TextProps, "width" | "minWidth" | "maxWidth" | "maxLines"> {
+  const props: Pick<TextProps, "width" | "minWidth" | "maxWidth" | "maxLines"> = {};
+  if (layout.wrap === "words" || layout.truncate === "end") {
+    props.width = sizing(layout.width, context);
+  }
+  if (layout.minWidth !== undefined) props.minWidth = value(layout.minWidth, 0, context);
+  if (layout.maxWidth !== undefined) props.maxWidth = value(layout.maxWidth, 0, context);
+  if (layout.truncate === "end") props.maxLines = layout.maxLines ?? 1;
+  return props;
 }
 
 function frameProps(

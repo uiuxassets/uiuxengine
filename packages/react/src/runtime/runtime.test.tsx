@@ -1,10 +1,27 @@
 import "../../styles.css";
+import { buttonContract } from "@uiuxengine/components";
+import { defineContract, prop } from "@uiuxengine/core";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { IconCatalogProvider } from "../icons.tsx";
+import { componentsById, defineReactComponent } from "../registry.ts";
 import { createActionRegistry, describeRuntime, SpecRenderer } from "./index.ts";
+
+const noticeContract = defineContract({
+  id: "acme.notice",
+  name: "notice",
+  version: "1.0.0",
+  props: { message: prop.text({ required: true }) },
+  semantics: { role: "status" },
+});
+
+/** A host's own component, registered the way a block or another package registers one. */
+const notice = defineReactComponent({
+  contract: noticeContract,
+  component: ({ message }) => <p role="status">{message}</p>,
+});
 
 const briefSpec = {
   component: "button",
@@ -104,6 +121,53 @@ describe("SpecRenderer", () => {
     await render(<SpecRenderer spec={briefSpec} actions={actions} onIssues={onIssues} />);
     expect(onIssues).toHaveBeenCalledWith([
       expect.objectContaining({ code: "unknown_icon", path: "slots.leadingIcon.id" }),
+    ]);
+  });
+});
+
+describe("host components", () => {
+  const hosted = [notice];
+
+  it("render from specs by id, next to the Engine's", async () => {
+    const { actions } = setup();
+    const screen = await render(
+      <SpecRenderer
+        spec={[
+          { component: "acme.notice", props: { message: "Saved" } },
+          { component: "button", props: { label: "Undo" } },
+        ]}
+        actions={actions}
+        components={hosted}
+      />,
+    );
+    await expect.element(screen.getByRole("status")).toHaveTextContent("Saved");
+    await expect.element(screen.getByRole("button", { name: "Undo" })).toBeVisible();
+  });
+
+  it("have no short alias, and may not reuse an id", async () => {
+    const { actions } = setup();
+    const onIssues = vi.fn();
+    await render(
+      <SpecRenderer
+        spec={{ component: "notice", props: { message: "Saved" } }}
+        actions={actions}
+        components={hosted}
+        onIssues={onIssues}
+      />,
+    );
+    expect(onIssues).toHaveBeenCalledWith([
+      expect.objectContaining({ code: "unknown_component", path: "component" }),
+    ]);
+    const copy = defineReactComponent({ contract: buttonContract, component: () => null });
+    expect(() => componentsById([copy])).toThrow("engine.button is registered twice.");
+  });
+
+  it("are described with their ids, and Engine components with their aliases", () => {
+    const { actions } = setup();
+    const description = describeRuntime({ actions, icons: [], components: hosted });
+    expect(description.components.map(({ id, alias }) => [id, alias])).toEqual([
+      ["engine.button", "button"],
+      ["acme.notice", undefined],
     ]);
   });
 });

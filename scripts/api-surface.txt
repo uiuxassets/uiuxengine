@@ -1,7 +1,63 @@
+@uiuxengine/cli exports: .
 @uiuxengine/components exports: . ./*.platform.css ./*.css ./engine.manifest.json
 @uiuxengine/core exports: . ./css
+@uiuxengine/mcp exports: .
 @uiuxengine/react exports: . ./runtime ./styles.css
 @uiuxengine/tokens exports: . ./tokens.css ./dtcg/*
+
+@uiuxengine/cli
+  type Access
+  add
+  AGENT_INDEX_VERSION
+  type AgentDefinition
+  agentIndex
+  type AgentIndex
+  type AgentIndexOptions
+  type BuildItemOptions
+  buildRegistryItem
+  CONFIG_FILE
+  defineConfig
+  type DefinitionSource
+  type EngineConfig
+  exampleSpec
+  FIGMA_BUNDLE_VERSION
+  figmaBundle
+  type FigmaBundle
+  type FigmaServerOptions
+  type FileChange
+  fileHash
+  type FileStatus
+  generate
+  type IconKeys
+  iconSvg
+  type IndexedItem
+  installedEngine
+  installedSets
+  type InstallOptions
+  type InstallReport
+  ITEM_FORMAT
+  itemHash
+  itemLocation
+  llmsTxt
+  loadConfig
+  LOCK_FILE
+  LOCK_VERSION
+  type LockedItem
+  type Lockfile
+  projectArtifacts
+  readItem
+  readLockfile
+  readRegistryIndex
+  type RegistryEntry
+  type RegistryFile
+  registryIndex
+  type RegistryIndex
+  type RegistryItem
+  type Reply
+  type ResolvedConfig
+  satisfies
+  serveFigma
+  upgrade
 
 @uiuxengine/components
   buildManifest
@@ -12,6 +68,7 @@
   componentRecords
   components
   ENGINE_VERSION
+  engineSet
   records
 
 @uiuxengine/core
@@ -24,6 +81,8 @@
   checkIdentity
   type ChildSizing
   collectTokenRefs
+  COMPONENT_ID_PATTERN
+  componentAlias
   componentClass
   type ComponentContract
   componentKey
@@ -37,6 +96,7 @@
   dataAttributes
   defineContract
   defineDesign
+  type DefinitionSet
   dependencies
   type DesignContext
   type DesignDefinition
@@ -44,6 +104,7 @@
   type Dimension
   dimensionValues
   effectiveStates
+  ENGINE_NAMESPACE
   type EngineManifest
   type EnumPropDef
   event
@@ -89,6 +150,9 @@
   type ManifestInput
   type ManifestToken
   type ManifestTokenValue
+  mergeDefinitionSets
+  NAMESPACE_PATTERN
+  namespaceOf
   type NumberPropDef
   orderByDependency
   type Padding
@@ -105,6 +169,7 @@
   propSchema
   requireOneOf
   type RequireOneOfConstraint
+  resolveComponentId
   resolveDesign
   type ResolvedFrame
   type ResolvedIcon
@@ -139,6 +204,7 @@
   type StateValues
   type Stroke
   suppressorsOf
+  type TextLayout
   type TextNode
   type TextPropDef
   type TextStyle
@@ -159,17 +225,36 @@
 @uiuxengine/core/css
   emitCSS
 
+@uiuxengine/mcp
+  createServer
+  type ProjectOptions
+  type ProjectState
+  readProject
+  SERVER_NAME
+  type ServerOptions
+  type Status
+  type Tool
+  tools
+
 @uiuxengine/react
   Button
   type ButtonProps
+  type ComponentRoot
+  componentsById
+  defineReactComponent
   type EngineIconProps
   IconCatalogProvider
   type IconCatalogProviderProps
   type IconComponent
   type IconResolver
   type IconSource
+  type PartContent
   reactComponents
   type RegisteredComponent
+  renderParts
+  type SpecProps
+  toIconRef
+  useComponent
   useIconRenderer
 
 @uiuxengine/react/runtime

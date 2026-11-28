@@ -1,0 +1,44 @@
+# UI/UX Engine
+
+> Framework-independent interface components. One serializable definition per component drives React, Figma and declarative specs.
+
+Engine 0.1.0. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
+
+## Components
+
+### engine.button (alias `button`)
+
+Triggers an action. Renders a native button.
+
+- Use primary for the single most important action in a view, secondary for other actions, ghost in dense toolbars, danger for destructive actions.
+- Labels are short verbs or verb phrases, for example 'Run analysis'.
+- Icon-only buttons need an accessibleLabel that says what the button does.
+- Use loading while the action runs. The button stays focusable and ignores presses.
+- Size is local to the button. Density comes from the surrounding application, never from a prop.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.button","props":{"label":"Button"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
+```
+
+## Blocks
+
+### engine.empty-state (alias `empty-state`)
+
+Says that a view has nothing to show yet, and offers the action that fills it.
+
+- Use it in place of a list, table or result that is empty, not for errors or loading.
+- The title says what is missing, for example 'No reports yet'. The description says why, or what to do next.
+- Offer at most one action: the one that fills the view, as a primary button.
+- Use size sm inside panels, table cells and sidebars, and md for a whole page or view.
+
+Install: `engine add empty-state`
+
+Example spec:
+
+```json
+{"component":"engine.empty-state","props":{"title":"No items yet","description":"Items you create appear here."},"slots":{"icon":{"type":"icon","id":"inbox"},"action":{"component":"engine.button","props":{"variant":"primary","label":"Create item"}}}}
+```

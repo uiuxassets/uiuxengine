@@ -103,7 +103,10 @@ export interface ComponentContract {
   id: string;
   /** Identity in design tools when it differs from the id. Set it to the old id when renaming. */
   key?: string;
-  /** Short name used in specs and CSS classes, for example `button`. */
+  /**
+   * Display name in code and design tools, for example `button`: the React component and the Figma
+   * component set are named after it. Not an identity; the id is.
+   */
   name: string;
   version: string;
   description?: string;

@@ -234,7 +234,7 @@ function readVisible(node: SceneNode, keyOf: PropertyKeyOf): Visibility {
  * `layoutAlign` across it.
  */
 function fillsParent(
-  node: FrameNode | ComponentNode | InstanceNode,
+  node: FrameNode | ComponentNode | InstanceNode | TextNode,
   axis: "horizontal" | "vertical",
 ): boolean {
   const parent = node.parent;
@@ -338,7 +338,14 @@ function readText(node: TextNode, handles: Handles, keyOf: PropertyKeyOf): TextP
     },
   } as const;
   const textStyle = node.textStyleId === figma.mixed ? "mixed" : styleOf(node.textStyleId, handles);
-  if (textStyle) return { ...base, textStyle, fill: readPaint(node.fills, handles) };
+  if (textStyle) {
+    return {
+      ...base,
+      textStyle,
+      fill: readPaint(node.fills, handles),
+      ...readTextLayout(node, handles),
+    };
+  }
   const font = node.fontName === figma.mixed ? { family: "mixed", style: "mixed" } : node.fontName;
   const lineHeight =
     node.lineHeight !== figma.mixed && node.lineHeight.unit === "PIXELS"
@@ -354,7 +361,30 @@ function readText(node: TextNode, handles: Handles, keyOf: PropertyKeyOf): TextP
     ),
     lineHeight: resolveValue(readValue(node, "lineHeight", lineHeight), handles),
     fill: readPaint(node.fills, handles),
+    ...readTextLayout(node, handles),
   };
+}
+
+/** The fields of `TextProps` that are present only when a text wraps or truncates. */
+function readTextLayout(
+  node: TextNode,
+  handles: Handles,
+): Pick<TextProps, "width" | "minWidth" | "maxWidth" | "maxLines"> {
+  const props: Pick<TextProps, "width" | "minWidth" | "maxWidth" | "maxLines"> = {};
+  if (node.textAutoResize !== "WIDTH_AND_HEIGHT") {
+    props.width =
+      node.layoutSizingHorizontal === "FILL" || fillsParent(node, "horizontal")
+        ? "fill"
+        : node.layoutSizingHorizontal === "HUG"
+          ? "hug"
+          : { fixed: resolveValue(readValue(node, "width", node.width), handles) };
+  }
+  for (const limit of ["minWidth", "maxWidth"] as const) {
+    const literal = node[limit];
+    if (literal !== null) props[limit] = resolveValue(readValue(node, limit, literal), handles);
+  }
+  if (node.textTruncation === "ENDING") props.maxLines = node.maxLines ?? Number.NaN;
+  return props;
 }
 
 /** The Engine component set a component is a variant of, if any. Icons belong to none. */

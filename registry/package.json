@@ -1,0 +1,23 @@
+{
+  "name": "@uiuxengine/registry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Blocks distributed as source: Engine definitions plus React. Installed into projects with the Engine CLI, never published as a package.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "@uiuxengine/source": "./react-blocks.ts",
+      "types": "./dist/react-blocks.d.ts",
+      "default": "./dist/react-blocks.js"
+    }
+  },
+  "dependencies": {
+    "@uiuxengine/core": "workspace:*",
+    "@uiuxengine/tokens": "workspace:*"
+  }
+}

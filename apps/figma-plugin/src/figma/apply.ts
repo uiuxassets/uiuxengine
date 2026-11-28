@@ -384,7 +384,7 @@ class Applier {
 
   private async writeText(node: TextNode, props: TextProps): Promise<void> {
     node.name = props.name;
-    node.textAutoResize = "WIDTH_AND_HEIGHT";
+    this.textLayout(node, props);
     if (props.textStyle) {
       // Node bindings would override the style's.
       for (const field of ["fontSize", "lineHeight"] as const) {
@@ -412,6 +412,37 @@ class Applier {
       characters: name,
     };
     this.visibility(node, props.visible);
+  }
+
+  /**
+   * A text with a width gets an automatic height, then the width: setting the resize mode after
+   * the sizing would reset it. Truncation goes before the line count, which needs it.
+   */
+  private textLayout(node: TextNode, props: TextProps): void {
+    const { width } = props;
+    if (width === undefined || width === "hug") {
+      node.textAutoResize = "WIDTH_AND_HEIGHT";
+    } else {
+      node.textAutoResize = "HEIGHT";
+      if (width === "fill") node.layoutSizingHorizontal = "FILL";
+      else {
+        node.layoutSizingHorizontal = "FIXED";
+        this.bind(node, "width", width.fixed, (n) => node.resize(n, node.height));
+      }
+    }
+    for (const limit of ["minWidth", "maxWidth"] as const) {
+      const value = props[limit];
+      if (value) {
+        this.bind(node, limit, value, (n) => {
+          node[limit] = n;
+        });
+      } else if (node[limit] !== null) {
+        if (node.boundVariables?.[limit]) node.setBoundVariable(limit, null);
+        node[limit] = null;
+      }
+    }
+    node.textTruncation = props.maxLines === undefined ? "DISABLED" : "ENDING";
+    node.maxLines = props.maxLines ?? null;
   }
 
   private iconComponent(icon: IconIdentity): ComponentNode {

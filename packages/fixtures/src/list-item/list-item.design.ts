@@ -68,6 +68,7 @@ export const listItemDesign = defineDesign({
             kind: "text",
             content: { prop: "label" },
             placeholder: "Item",
+            layout: { truncate: "end", width: "fill" },
             style: {
               fontFamily: token("font.family.ui"),
               fontSize: token("control.font-size.md"),

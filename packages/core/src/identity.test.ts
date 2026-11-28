@@ -51,20 +51,27 @@ const design = defineDesign({
 });
 
 const records: IdentityRecord[] = [
-  { kind: "component", from: "chip", to: "tag", since: "1.1.0" },
-  { kind: "prop", component: "tag", from: "label", to: "text", since: "1.1.0" },
-  { kind: "prop", component: "tag", from: "text", to: "caption", since: "1.2.0" },
-  { kind: "value", component: "tag", prop: "tone", from: "accent", to: "brand", since: "1.1.0" },
-  { kind: "slot", component: "tag", from: "icon", to: "glyph", since: "1.1.0" },
+  { kind: "component", from: "test.chip", to: "test.tag", since: "1.1.0" },
+  { kind: "prop", component: "test.tag", from: "label", to: "text", since: "1.1.0" },
+  { kind: "prop", component: "test.tag", from: "text", to: "caption", since: "1.2.0" },
+  {
+    kind: "value",
+    component: "test.tag",
+    prop: "tone",
+    from: "accent",
+    to: "brand",
+    since: "1.1.0",
+  },
+  { kind: "slot", component: "test.tag", from: "icon", to: "glyph", since: "1.1.0" },
 ];
 
 const input = { collections, components: [{ contract, design }] };
 
 describe("rename records", () => {
   it("follow chains to the current name", () => {
-    expect(resolveRename(records, "prop", "label", { component: "tag" })).toBe("caption");
-    expect(resolveRename(records, "prop", "caption", { component: "tag" })).toBeUndefined();
-    expect(resolveRename(records, "prop", "label", { component: "other" })).toBeUndefined();
+    expect(resolveRename(records, "prop", "label", { component: "test.tag" })).toBe("caption");
+    expect(resolveRename(records, "prop", "caption", { component: "test.tag" })).toBeUndefined();
+    expect(resolveRename(records, "prop", "label", { component: "test.other" })).toBeUndefined();
   });
 
   it("explain renamed props, slots and values instead of calling them unknown", () => {
@@ -78,20 +85,20 @@ describe("rename records", () => {
 
   it("explain a renamed component in a spec", () => {
     const result = validateSpec(
-      { component: "chip" },
+      { component: "test.chip" },
       { components: [contract], hasIcon: () => true, hasAction: () => true, records },
     );
-    expect(result.issues[0]?.message).toBe('"chip" was renamed to "tag".');
+    expect(result.issues[0]?.message).toBe('"test.chip" was renamed to "test.tag".');
   });
 
   it("are rejected when the old name is still in use or the new one doesn't exist", () => {
     const issues = identityIssues(identityEntries(input), [
-      { kind: "prop", component: "tag", from: "caption", to: "label", since: "1.0.0" },
-      { kind: "prop", component: "tag", from: "title", to: "heading", since: "1.0.0" },
+      { kind: "prop", component: "test.tag", from: "caption", to: "label", since: "1.0.0" },
+      { kind: "prop", component: "test.tag", from: "title", to: "heading", since: "1.0.0" },
     ]);
     expect(issues.map((issue) => issue.message)).toEqual([
-      'prop "caption" of tag is still in use. A record\'s "from" must be a former name.',
-      'prop "title" of tag is renamed to "heading", which doesn\'t exist.',
+      'prop "caption" of test.tag is still in use. A record\'s "from" must be a former name.',
+      'prop "title" of test.tag is renamed to "heading", which doesn\'t exist.',
     ]);
   });
 });
@@ -183,7 +190,7 @@ describe("the baseline guard", () => {
     ]);
     const removal: IdentityRecord = {
       kind: "prop",
-      component: "tag",
+      component: "test.tag",
       from: "caption",
       removed: true,
       since: "2.0.0",
@@ -194,7 +201,7 @@ describe("the baseline guard", () => {
   it("covers everything inside a removed component with the component's record", () => {
     const removal: IdentityRecord = {
       kind: "component",
-      from: "tag",
+      from: "test.tag",
       removed: true,
       since: "2.0.0",
     };

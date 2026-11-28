@@ -1,5 +1,6 @@
+import { fixtureSet } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
-import { buildManifest, components } from "./index.ts";
+import { buildManifest, components, engineSet } from "./index.ts";
 
 describe("manifest", () => {
   const manifest = buildManifest();
@@ -23,5 +24,28 @@ describe("manifest", () => {
       defaults: { style: "line", weight: "regular" },
       referenced: ["chevron-down", "plus", "spinner"],
     });
+  });
+
+  it("adds other sets after the Engine's, each in its namespace", () => {
+    const merged = buildManifest({ sets: [fixtureSet] });
+    expect(merged.components.map(({ id, namespace }) => `${namespace} ${id}`)).toEqual([
+      "engine engine.button",
+      "fixture fixture.badge",
+      "fixture fixture.list-item",
+      "fixture fixture.list",
+      "fixture fixture.card",
+    ]);
+  });
+
+  it("rejects a set whose components need a set that isn't there", () => {
+    expect(() =>
+      buildManifest({ engine: { ...engineSet, components: [] }, sets: [fixtureSet] }),
+    ).toThrow('fixture.card nodes.action: Unknown component "engine.button".');
+  });
+
+  it("rejects a set that redefines another set's component", () => {
+    expect(() =>
+      buildManifest({ sets: [{ namespace: "acme", components: [...components] }] }),
+    ).toThrow('engine.button is in the "acme" set but not its namespace.');
   });
 });

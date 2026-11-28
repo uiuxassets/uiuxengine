@@ -21,6 +21,7 @@ import {
 } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { fixtures } from "@uiuxengine/fixtures";
+import { blocks } from "@uiuxengine/registry";
 import {
   type ColorValue,
   collections,
@@ -102,11 +103,13 @@ const entries: Entry[] = [
     if (!definition) throw new Error(`No definition for ${contract.id}`);
     return { contract, design: definition.design, component };
   }),
-  ...fixtures.map((definition) => ({
-    ...definition,
-    component: Fixture as ComponentType<AnyProps>,
-    fixed: { definition },
-  })),
+  ...[...fixtures, ...blocks.map(({ contract, design }) => ({ contract, design }))].map(
+    (definition) => ({
+      ...definition,
+      component: Fixture as ComponentType<AnyProps>,
+      fixed: { definition },
+    }),
+  ),
 ];
 
 function entryById(): Map<string, Entry> {
@@ -136,7 +139,7 @@ function ownParts(root: HTMLElement): HTMLElement[] {
 
 const fixtureStyle = document.createElement("style");
 beforeAll(() => {
-  fixtureStyle.textContent = fixtures
+  fixtureStyle.textContent = [...fixtures, ...blocks]
     .map(({ contract, design }) => emitCSS(contract, design, collections))
     .join("\n");
   document.head.append(fixtureStyle);
@@ -229,7 +232,7 @@ describe("composite tokens in React", () => {
             <Fixture definition={card} title="Title" selected />
           </div>,
         );
-        const [root, selected] = screen.container.querySelectorAll<HTMLElement>(".ue-card");
+        const [root, selected] = screen.container.querySelectorAll<HTMLElement>(".ue-fixture_card");
         const title = root?.querySelector<HTMLElement>('[data-part="title"]');
         const description = root?.querySelector<HTMLElement>('[data-part="description"]');
         if (!root || !title || !description) throw new Error("Card didn't render");
@@ -415,10 +418,27 @@ describe.each(entries)(
                 const childElement = partOf.get(child.id);
                 if (childElement) visit(child, childElement, node);
               }
-            } else if (node.style.color) {
-              expect(style.color, `${label} color`).toBe(
-                colorOf(cssVar(node.style.color.token), root),
-              );
+            } else {
+              if (node.kind === "text") {
+                const layout = node.layout ?? {};
+                const wraps = layout.wrap === "words";
+                expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
+                if (layout.truncate === "end") {
+                  expect(style.overflow, `${label} truncate`).toBe("hidden");
+                  expect(style.textOverflow, `${label} truncate`).toBe("ellipsis");
+                }
+                if (wraps && layout.maxLines !== undefined) {
+                  expect(style.webkitLineClamp, `${label} lines`).toBe(String(layout.maxLines));
+                }
+                if (parent && layout.width === "fill") {
+                  expect(fillGap(element, "width", parent), `${label} fills its parent`).toBe(0);
+                }
+              }
+              if (node.style.color) {
+                expect(style.color, `${label} color`).toBe(
+                  colorOf(cssVar(node.style.color.token), root),
+                );
+              }
             }
           };
           visit(resolved, root);
@@ -436,6 +456,46 @@ describe.each(entries)(
     }
   },
 );
+
+describe("text layout in React", () => {
+  const card = fixtures.find((definition) => definition.contract.id === "fixture.card");
+  const listItem = fixtures.find((definition) => definition.contract.id === "fixture.list-item");
+  if (!card || !listItem) throw new Error("Missing fixtures");
+  const long = Array.from({ length: 80 }, (_, index) => `word${index}`).join(" ");
+
+  it("wraps the card's description at the card's width and stops at three lines", async () => {
+    const screen = await render(
+      <div data-theme="light" style={{ width: 600 }}>
+        <Fixture definition={card} title="Title" description={long} />
+      </div>,
+    );
+    const root = screen.container.querySelector<HTMLElement>(".ue-fixture_card");
+    const description = root?.querySelector<HTMLElement>('[data-part="description"]');
+    if (!root || !description) throw new Error("Card didn't render");
+    expect(root.getBoundingClientRect().width).toBe(320);
+    const lineHeight = Number.parseFloat(getComputedStyle(description).lineHeight);
+    expect(description.getBoundingClientRect().height).toBe(lineHeight * 3);
+    expect(description.scrollHeight).toBeGreaterThan(description.clientHeight);
+  });
+
+  it("truncates a list item's label to one line inside its row", async () => {
+    const screen = await render(
+      <div data-theme="light" style={{ width: 240 }}>
+        <Fixture definition={listItem} label={long} />
+      </div>,
+    );
+    const root = screen.container.querySelector<HTMLElement>(".ue-fixture_list-item");
+    const label = root?.querySelector<HTMLElement>('[data-part="label"]');
+    if (!root || !label) throw new Error("List item didn't render");
+    const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
+    expect(label.getBoundingClientRect().height).toBe(lineHeight);
+    expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+      root.getBoundingClientRect().right,
+    );
+    expect(root.getBoundingClientRect().width).toBe(240);
+  });
+});
 
 describe("composed CSS", () => {
   const listItem = fixtures.find((definition) => definition.contract.id === "fixture.list-item");
@@ -529,11 +589,12 @@ describe("composed CSS", () => {
           </div>
         </IconCatalogProvider>,
       );
-      const [nested, alone] = screen.container.querySelectorAll<HTMLElement>(".ue-list-item");
+      const [nested, alone] =
+        screen.container.querySelectorAll<HTMLElement>(".ue-fixture_list-item");
       if (!nested || !alone) throw new Error("List items didn't render");
       expect(nested.dataset.part).toBe("item");
       expect(styles(nested)).toEqual(styles(alone));
-      const shellRoot = screen.container.querySelector<HTMLElement>(".ue-shell");
+      const shellRoot = screen.container.querySelector<HTMLElement>(".ue-fixture_shell");
       const heading =
         shellRoot && ownParts(shellRoot).find((part) => part.dataset.part === "label");
       expect(heading && getComputedStyle(heading).fontSize).toBe("28px");

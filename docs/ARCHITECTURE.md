@@ -13,8 +13,15 @@ flowchart TD
   ReactPkg["@uiuxengine/react"] --> Components
   ReactPkg --> Icons["@uiuxicons/react"]
   Css --> ReactPkg
+  Blocks["registry/blocks"] -->|generates| Items["registry items, agents.json, llms.txt"]
+  Items -->|engine add| Project["a project: Engine, installed blocks, own sets"]
+  Components --> Project
+  Cli["@uiuxengine/cli"] -->|engine generate| ProjectManifest["the project's manifest and CSS"]
+  Project --> Cli
   Manifest --> Figma["apps/figma-plugin"]
-  Manifest --> Agents["agents and tools"]
+  ProjectManifest -->|engine figma| Figma
+  ProjectManifest --> Mcp["@uiuxengine/mcp"]
+  Items --> Mcp
   ReactPkg --> Runtime["spec renderer"]
 ```
 
@@ -22,20 +29,23 @@ The definitions are the source of truth. Generated artifacts (`generated/` folde
 
 ## Packages (Implemented)
 
-| Package                  | Responsibility                                                                             | May depend on                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `@uiuxengine/tokens`     | Token sources (DTCG shape), themes, density modes, CSS and DTCG emitters                   | nothing                                                     |
-| `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references      | `tokens` (types and data)                                   |
-| `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build | `core`, `tokens`                                            |
-| `@uiuxengine/react`      | React components, icon resolution (UI/UX Icons by default), spec renderer, action registry | `components`, `core`, `tokens`, `@uiuxicons/react`, `react` |
+| Package                  | Responsibility                                                                             | May depend on                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `@uiuxengine/tokens`     | Token sources (DTCG shape), themes, density modes, CSS and DTCG emitters                   | nothing                                                       |
+| `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references      | `tokens` (types and data)                                     |
+| `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build | `core`, `tokens`                                              |
+| `@uiuxengine/react`      | React components, icon resolution (UI/UX Icons by default), spec renderer, action registry | `components`, `core`, `tokens`, `@uiuxicons/react`, `react`   |
+| `@uiuxengine/cli`        | `engine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index     | `components`, `core`, `tokens`, `@uiuxicons/core`             |
+| `@uiuxengine/mcp`        | Read-only MCP server over a project's definitions, lockfile and registry                   | `cli`, `core`, `@uiuxicons/core`, `@modelcontextprotocol/sdk` |
 
 Private, not published:
 
 - `@uiuxengine/fixtures` (`packages/fixtures`): test-only definitions that exercise the model through the conformance suites. They never ship. **Implemented**
+- `@uiuxengine/registry` (`registry/`): blocks as source, and the registry `pnpm generate` writes from them. Projects install its items with the CLI; it is never published as a package. **Implemented**
 - `apps/playground`: Vite app that shows every registered component in every axis combination and state. **Implemented**
 - `apps/figma-plugin`: Figma plugin that syncs the manifest into a Figma file. **Implemented**
 
-## Registry (Implemented)
+## Component lists (Implemented)
 
 `components` in `@uiuxengine/components` is the one list of definitions. The manifest, `components.css` (generated CSS plus platform CSS for every component) and the Figma sync are built from it. `reactComponents` in `@uiuxengine/react` pairs each contract with its React component; the spec renderer and `describeRuntime` read it, and a test fails when the two lists differ. `previewCases` (core) expands a definition into every axis combination and state, which the playground, the conformance suites and design tools share.
 
@@ -44,13 +54,14 @@ Private, not published:
 - `core`, `tokens` and `components` are pure TypeScript with no DOM, React, Figma or icon-library dependency. A test enforces this.
 - Contracts, design definitions and tokens are pure data. They must survive `JSON.parse(JSON.stringify(x))` unchanged.
 - Renderers (React today) interpret definitions. They never redefine props, variants or styles.
-- Packages are split only when a responsibility is clear. `runtime`, `figma`, `agent`, `registry` and `cli` packages are **Planned**, not created.
+- `tokens`, `core`, `components` and `react` depend on neither the CLI nor the MCP server, and no package depends on the registry. Blocks and fixtures import only public entry points, the ones in `scripts/api-surface.txt`, as a third party or Engine Pro would. Tests enforce all three.
+- Packages are split only when a responsibility is clear. Separate `runtime`, `figma` and `agent` packages are **Planned**, not created.
 
 ## Source and build
 
 - ESM only. Strict TypeScript. Source files import each other with `.ts` extensions, which `tsc` rewrites to `.js`.
 - Each package exports a `@uiuxengine/source` condition that points at `src/`. The workspace (TypeScript, Vite, Vitest and Node scripts) resolves that condition, so nothing needs to be built during development.
-- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`. `pnpm build` compiles packages to `dist/`, and `pnpm pack:check` proves the packed packages install and work in a project outside the workspace.
+- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`. `pnpm build` compiles packages to `dist/`. `pnpm pack:check` proves the packed packages install and work in a project outside the workspace, and `pnpm block:check` proves the Empty State through the CLI, generation, rendering, MCP, the Figma bundle and an upgrade in one ([DISTRIBUTION.md](DISTRIBUTION.md#checked-outside-the-workspace)).
 - All published packages share one version. See [ADR 0009](adr/0009-version-policy.md).
 
 ## The manifest (Implemented)
@@ -73,3 +84,11 @@ One-way sync from the manifest to a Figma file, triggered explicitly in a plugin
 - `SpecRenderer` (`@uiuxengine/react/runtime`) renders only validated specs, with the same production components.
 - `createActionRegistry` holds the host's actions. Human clicks and agent dispatches reach the same handler, and agents can call only actions marked `allowAgent`.
 - `describeRuntime` tells an agent what it may use: components with their schemas, actions, icons and the spec schema.
+
+## Blocks and the CLI (Implemented)
+
+A block is a definition plus React source that a project copies and owns ([ADR 0016](adr/0016-blocks.md)). `pnpm generate` writes a registry item per block, with its files, dependencies, Engine range, content hash, license and access ([ADR 0017](adr/0017-registry-items.md)). The CLI installs items, records them in `engine.lock.json`, upgrades them three ways, and generates the project's manifest and CSS from the Engine, the installed blocks and the project's own definition sets. The Figma plugin syncs that manifest, from a bundle file or a localhost server. See [DISTRIBUTION.md](DISTRIBUTION.md).
+
+## Agents (Implemented)
+
+The agent index and `llms.txt` are derived from the manifest and registry items: ids, schemas, guidelines, example specs and install commands. `@uiuxengine/mcp` serves the same over stdio, read-only, and tells installed definitions from those only the registry has. See [ADR 0018](adr/0018-agent-access.md).

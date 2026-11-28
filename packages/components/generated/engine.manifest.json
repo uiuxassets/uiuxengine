@@ -1799,6 +1799,7 @@
   "components": [
     {
       "id": "engine.button",
+      "namespace": "engine",
       "name": "button",
       "version": "0.1.0",
       "hash": "0758d263ede815",

@@ -1,0 +1,38 @@
+{
+  "name": "@uiuxengine/mcp",
+  "version": "0.1.0",
+  "description": "A read-only local MCP server that shows coding agents a UI/UX Engine project's definitions, registry items and spec validation",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "engine-mcp": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/**/*.test.*",
+    "!src/**/*.test.*",
+    "!src/**/__snapshots__"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@uiuxengine/cli": "workspace:*",
+    "@uiuxengine/core": "workspace:*",
+    "@uiuxicons/core": "^0.8.13"
+  },
+  "devDependencies": {
+    "@uiuxengine/tokens": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuxassets/uiuxengine.git",
+    "directory": "packages/mcp"
+  }
+}

@@ -1,0 +1,180 @@
+import { components as engineComponents } from "@uiuxengine/components";
+import {
+  componentAlias,
+  type EngineManifest,
+  type IconRef,
+  isPropBinding,
+  type JsonSchema,
+  type ManifestComponent,
+  type SpecNode,
+  walkDesign,
+} from "@uiuxengine/core";
+import type { Access, RegistryItem } from "./registry-item.ts";
+
+/** Format of agent indexes. Goes up when a reader of the previous format would misread one. */
+export const AGENT_INDEX_VERSION = 1;
+
+/**
+ * Where a definition comes from: an npm package, a registry item a project copies, or the
+ * project's own definitions.
+ */
+export type DefinitionSource = "npm" | "registry" | "project";
+
+/** What an agent needs to know about one definition. Every field is derived, none is written. */
+export interface AgentDefinition {
+  id: string;
+  /** The short name specs may use, for Engine components only. */
+  alias?: string;
+  name: string;
+  version: string;
+  source: DefinitionSource;
+  description: string;
+  guidelines: string[];
+  className: string;
+  /** JSON Schema of the props. */
+  schema: JsonSchema;
+  /** A valid spec built from the design's placeholders. */
+  example: SpecNode;
+  /** How a project gets it, when it doesn't have it already. */
+  install?: string;
+  access?: Access;
+}
+
+export interface AgentIndex {
+  agentIndexVersion: typeof AGENT_INDEX_VERSION;
+  engineVersion: string;
+  definitions: AgentDefinition[];
+}
+
+/** Item fields the index reads, so a registry index entry without file contents is enough. */
+export type IndexedItem = Pick<RegistryItem, "name" | "meta">;
+
+const npmIds = new Set<string>(engineComponents.map(({ contract }) => contract.id));
+
+/**
+ * A spec of the component as its design previews it: text props and slots get the design's
+ * placeholders, and content slots get the placeholder items, so agents see a realistic, valid use.
+ */
+export function exampleSpec(component: ManifestComponent): SpecNode {
+  const { contract, design } = component;
+  const props: Record<string, unknown> = {};
+  const slots: Record<string, IconRef | SpecNode | SpecNode[]> = {};
+  const textProp = (name: string) => contract.props[name]?.kind === "text";
+  walkDesign(design.root, (node) => {
+    if (node.kind === "text" && node.placeholder && textProp(node.content.prop)) {
+      props[node.content.prop] ??= node.placeholder;
+    }
+    if (node.kind === "instance") {
+      for (const binding of Object.values(node.props)) {
+        if (isPropBinding(binding) && binding.placeholder !== undefined && textProp(binding.prop)) {
+          props[binding.prop] ??= binding.placeholder;
+        }
+      }
+    }
+    if (node.kind === "icon" && "slot" in node.source && node.placeholder) {
+      slots[node.source.slot] = { type: "icon", id: node.placeholder.id };
+    }
+    if (node.kind === "slot" && node.placeholder?.length) {
+      const slot = contract.slots?.[node.source.slot];
+      const items = node.placeholder.map((item) => ({
+        component: item.component,
+        props: { ...item.props },
+      }));
+      slots[node.source.slot] =
+        slot?.kind === "content" && slot.multiple ? items : (items[0] ?? []);
+    }
+  });
+  return {
+    component: contract.id,
+    ...(Object.keys(props).length > 0 ? { props } : {}),
+    ...(Object.keys(slots).length > 0 ? { slots } : {}),
+  };
+}
+
+export interface AgentIndexOptions {
+  /** The registry the install commands name, when it isn't the project's default. */
+  registry?: string;
+}
+
+/**
+ * The agent index of a manifest. A definition with a registry item is a `registry` definition,
+ * one of the Engine's npm components is `npm`, and anything else is the project's own.
+ */
+export function agentIndex(
+  manifest: EngineManifest,
+  items: readonly IndexedItem[] = [],
+  options: AgentIndexOptions = {},
+): AgentIndex {
+  const byId = new Map(items.map((item) => [item.meta.id, item]));
+  const registry = options.registry ? ` --registry ${options.registry}` : "";
+  return {
+    agentIndexVersion: AGENT_INDEX_VERSION,
+    engineVersion: manifest.engineVersion,
+    definitions: manifest.components.map((component) => {
+      const { contract } = component;
+      const item = byId.get(component.id);
+      const alias = componentAlias(contract.id);
+      const source: DefinitionSource = item
+        ? "registry"
+        : npmIds.has(component.id)
+          ? "npm"
+          : "project";
+      const install =
+        source === "registry" && item
+          ? `engine add ${item.name}${registry}`
+          : source === "npm"
+            ? "npm install @uiuxengine/react"
+            : undefined;
+      return {
+        id: component.id,
+        ...(alias ? { alias } : {}),
+        name: contract.name,
+        version: component.version,
+        source,
+        description: contract.description ?? "",
+        guidelines: [...(contract.guidelines ?? [])],
+        className: component.className,
+        schema: component.schema,
+        example: exampleSpec(component),
+        ...(install ? { install } : {}),
+        ...(item ? { access: item.meta.access } : {}),
+      };
+    }),
+  };
+}
+
+const sections: Record<DefinitionSource, string> = {
+  npm: "Components",
+  registry: "Blocks",
+  project: "Project components",
+};
+
+/** The index as an `llms.txt`: a summary, then each definition with its guidelines and example. */
+export function llmsTxt(index: AgentIndex): string {
+  const lines = [
+    "# UI/UX Engine",
+    "",
+    "> Framework-independent interface components. One serializable definition per component drives React, Figma and declarative specs.",
+    "",
+    `Engine ${index.engineVersion}. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.`,
+  ];
+  for (const source of ["npm", "registry", "project"] as const) {
+    const definitions = index.definitions.filter((definition) => definition.source === source);
+    if (definitions.length === 0) continue;
+    lines.push("", `## ${sections[source]}`);
+    for (const definition of definitions) {
+      lines.push(
+        "",
+        `### ${definition.id}${definition.alias ? ` (alias \`${definition.alias}\`)` : ""}`,
+        "",
+        definition.description,
+      );
+      if (definition.guidelines.length > 0) {
+        lines.push("", ...definition.guidelines.map((guideline) => `- ${guideline}`));
+      }
+      if (definition.install) lines.push("", `Install: \`${definition.install}\``);
+      lines.push("", "Example spec:", "", "```json", JSON.stringify(definition.example), "```");
+    }
+  }
+  return `${lines.join("\n")}\n`;
+}

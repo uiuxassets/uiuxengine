@@ -20,11 +20,12 @@ import {
   type Sizing,
   type StateDimension,
   type Stroke,
+  type TextLayout,
   type TextStyle,
   type TokenRef,
   walkDesign,
 } from "./design.ts";
-import { componentClass } from "./design-resolve.ts";
+import { componentClass } from "./ids.ts";
 import { kebab } from "./kebab.ts";
 import { restValue, suppressorsOf } from "./states.ts";
 
@@ -176,6 +177,47 @@ function textStyleDeclarations(style: Partial<TextStyle>, expand: Composites): D
   return out;
 }
 
+/**
+ * How a text wraps and truncates. The base always sets `white-space`; an override sets only the
+ * groups it changes, each in full, so the cascade can combine rules.
+ */
+function textLayoutDeclarations(
+  layout: TextLayout,
+  parent: Container | undefined,
+  base: boolean,
+  wraps: boolean,
+): Declarations {
+  const out: Declarations = [];
+  if (layout.wrap === "words") {
+    out.push(["white-space", "normal"], ["overflow-wrap", "anywhere"]);
+  } else if (base) out.push(["white-space", "nowrap"]);
+  else if (layout.wrap === "none") out.push(["white-space", "nowrap"], ["overflow-wrap", "normal"]);
+  if (layout.truncate === "end") {
+    out.push(["overflow", "hidden"], ["text-overflow", "ellipsis"]);
+  } else if (layout.truncate === "none" && !base) {
+    out.push(["overflow", "visible"], ["text-overflow", "clip"]);
+  }
+  if (layout.maxLines !== undefined && wraps) {
+    out.push(
+      ["display", "-webkit-box"],
+      ["-webkit-box-orient", "vertical"],
+      ["-webkit-line-clamp", String(layout.maxLines)],
+    );
+  }
+  const { width, minWidth, maxWidth } = layout;
+  out.push(
+    ...layoutDeclarations(
+      {
+        ...(width ? { width } : {}),
+        ...(minWidth !== undefined ? { minWidth } : {}),
+        ...(maxWidth !== undefined ? { maxWidth } : {}),
+      },
+      parent,
+    ),
+  );
+  return out;
+}
+
 function iconStyleDeclarations(style: Partial<IconStyle>): Declarations {
   const out: Declarations = [];
   if (style.size !== undefined) {
@@ -200,7 +242,10 @@ function baseDeclarations(
         ...frameStyleDeclarations(node.style ?? {}, expand, composed ? "base" : undefined),
       ];
     case "text":
-      return [["white-space", "nowrap"], ...textStyleDeclarations(node.style, expand)];
+      return [
+        ...textLayoutDeclarations(node.layout ?? {}, parent, true, node.layout?.wrap === "words"),
+        ...textStyleDeclarations(node.style, expand),
+      ];
     case "icon":
       return [["display", "inline-flex"], ["flex", "none"], ...iconStyleDeclarations(node.style)];
     case "instance":
@@ -229,7 +274,15 @@ function overrideDeclarations(
         ...frameStyleDeclarations(style, expand, composed ? "override" : undefined),
       ];
     case "text":
-      return textStyleDeclarations(style, expand);
+      return [
+        ...textLayoutDeclarations(
+          override.layout ?? {},
+          parent,
+          false,
+          (override.layout?.wrap ?? node.layout?.wrap) === "words",
+        ),
+        ...textStyleDeclarations(style, expand),
+      ];
     case "icon":
       return iconStyleDeclarations(style);
     case "instance": {

@@ -1,27 +1,129 @@
 # Distribution
 
-Status: **Planned.** Nothing is published yet. Publishing requires explicit approval.
+Status: **Implemented locally.** Nothing is published yet. Publishing requires explicit approval.
 
 ## Two channels
 
-| Channel               | Contents                                              | Why                                                                                                                                      |
-| --------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| npm (`@uiuxengine/*`) | Tokens, core, component definitions, React components | Foundational components must stay identical to their contract and Figma representation. Customization happens through tokens and themes. |
-| Source registry       | Blocks, workspaces, templates, examples               | Compositions are meant to be owned and edited. They import the npm components.                                                           |
+| Channel               | Contents                                                               | Why                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| npm (`@uiuxengine/*`) | Tokens, core, component definitions, React components, CLI, MCP server | Foundational components must stay identical to their contract and Figma representation. Customization happens through tokens and themes. |
+| Source registry       | Blocks, later workspaces and templates                                 | Compositions are meant to be owned and edited. They import the npm components.                                                           |
 
 Copying foundational components into projects (`add button`) would break contract and Figma parity, so it is not the default. An explicit "eject" may be offered later. See [ADR 0007](adr/0007-npm-for-components-registry-for-compositions.md).
 
-## Registry (Planned)
+## Registry
 
-- Free and premium resources share one item format and one install workflow.
-- Items declare: id, version, npm dependencies (installed) versus files (copied), destinations, Engine and framework compatibility, icon dependencies, metadata for agents, access requirements and license.
-- The format should be compatible with the shadcn registry item schema where practical, so existing tooling can install free items.
-- Installation never overwrites customer changes silently.
-- Premium access is enforced by the registry server, not the CLI. Downloaded code works without an active connection.
+A registry is a folder of JSON files, served from disk or over HTTP. This repo's is `registry/generated/`, written by `pnpm generate` from `registry/blocks/` ([ADR 0017](adr/0017-registry-items.md)):
 
-## Versioning (Planned)
+- `<name>.json`: one item per block, with its files' contents.
+- `registry.json`: the index, every item without file contents.
+- `blocks.css` and `engine.manifest.json`: the CSS and manifest of the Engine with every block, for tools in this repo.
+- `agents.json` and `llms.txt`: what agents need to know about every definition, so they can see a block before a project installs it ([ADR 0018](adr/0018-agent-access.md)).
 
-- Packages follow semver and are released together while pre-1.0.
+An item is a shadcn registry item. The Engine's fields are in `meta`: the definition id, version, content hash, Engine range, icons, license and access. Free and Pro items share the format, and access never changes an id, class, hash or Figma node. Enforcing access is a registry server's job, and downloaded files work offline.
+
+## Engine CLI
+
+`@uiuxengine/cli` installs blocks into a project and generates the project's CSS and manifest. It installs no npm packages and reports the ones a block imports that the project lacks.
+
+```sh
+engine add empty-state --registry ../uiuxengine/registry/generated
+engine upgrade empty-state
+engine generate
+engine generate --check
+engine figma
+engine figma --serve
+```
+
+- **`add <item>`** copies the item's files into the blocks folder and records them in `engine.lock.json`. `<item>` is a name in the registry, a path to an item file, or a URL. It refuses an item that is installed, one whose Engine range excludes the project's `@uiuxengine/core`, and files that exist with other content.
+- **`upgrade <item>`** reads the new version from the same source, or `--registry`. It exits with 1 while conflicts remain.
+- **`generate`** writes `engine.manifest.json` and `engine.css` to the output folder, from the Engine set, the installed blocks as the project's files now define them, and the project's own sets. `--check` writes nothing and fails when the files are stale. The Engine's own CSS stays in `@uiuxengine/react/styles.css`.
+- **`figma`** writes `engine.figma.json`, the project's manifest with the SVG of every icon it uses, which the Figma plugin imports without a network. `--serve` serves the same to the plugin on `localhost:5174` and follows edits. Either way the plugin syncs the project's own definitions and installed blocks, not just the Engine's ([apps/figma-plugin/README.md](../apps/figma-plugin/README.md)).
+
+An upgrade compares three states of each file: its hash in the lockfile, the file now, and the new item.
+
+| You edited it | The item changed it | Result                                              |
+| ------------- | ------------------- | --------------------------------------------------- |
+| no            | yes                 | `updated`                                           |
+| yes           | no                  | `kept`: your edit stays                             |
+| yes           | yes                 | `conflict`: left alone, unless `--overwrite <file>` |
+| no            | removed it          | `removed`                                           |
+| yes           | removed it          | `kept`, and no longer tracked                       |
+
+The lockfile records new hashes only for files the upgrade wrote, so a conflict stays a conflict until it is resolved.
+
+### `engine.config.ts`
+
+```ts
+import { defineConfig } from "@uiuxengine/cli";
+import { acme } from "./src/acme/index.ts";
+
+export default defineConfig({
+  blocks: "src/blocks", // where add puts blocks
+  output: "src/engine", // where generate writes
+  registry: "http://localhost:4400/r", // default for add and upgrade
+  sets: [acme], // the project's own definitions, in their own namespace
+});
+```
+
+Every field is optional. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
+
+### `engine.lock.json`
+
+```json
+{
+  "lockVersion": 1,
+  "items": {
+    "engine.empty-state": {
+      "name": "empty-state",
+      "version": "0.1.0",
+      "hash": "768a1f…",
+      "source": "../uiuxengine/registry/generated/empty-state.json",
+      "engine": "0.1.0",
+      "contract": "src/blocks/empty-state/empty-state.contract.ts",
+      "design": "src/blocks/empty-state/empty-state.design.ts",
+      "files": { "src/blocks/empty-state/empty-state.tsx": "3f0c…" }
+    }
+  }
+}
+```
+
+Items are keyed by definition id. `source` is where the item came from, and `engine` the project's Engine version when the files were written. `lockVersion` follows the same rules as `manifestVersion` ([ADR 0009](adr/0009-version-policy.md)).
+
+## Agents
+
+`@uiuxengine/mcp` is a read-only MCP server over stdio. Coding agents add it to their MCP config:
+
+```json
+{ "mcpServers": { "uiuxengine": { "command": "npx", "args": ["engine-mcp", "--cwd", "."] } } }
+```
+
+It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)).
+
+## Checked outside the workspace
+
+`pnpm block:check`, run in CI after `pnpm build`, packs every package and proves the Empty State in a new project built from the tarballs:
+
+- an item for another Engine version is refused, and writes nothing;
+- `engine add` installs it, and a duplicate id or a component outside its set's namespace fails `engine generate`, while same-named components in two namespaces get distinct classes;
+- two runs of `engine generate` write the same bytes, `--check` passes, and the project's own component is in the manifest and CSS;
+- the installed block, the project's component and an app typecheck, bundle and render, directly and from specs by full id, and an unknown id renders nothing;
+- the MCP server reports what is installed, and `engine figma` writes a bundle with the project's components and icons;
+- an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote.
+
+## Shadcn as an extra channel
+
+Checked with shadcn 4.23.1 on the Empty State item, in a project outside the workspace:
+
+- `shadcn add ./empty-state.json` reads the item, and writes its three files byte for byte to their `target` paths, `src/blocks/empty-state/`.
+- It then installs `dependencies` from npm. Until the Engine is published that step fails with a 404, and with dependencies removed from a copy of the item the install completes.
+- Installs through shadcn aren't in `engine.lock.json`, so `engine upgrade` doesn't know them and can't protect their edits. `engine generate` doesn't see them either.
+
+Nothing depends on shadcn. It is a way to try a block, and the Engine CLI is the supported path.
+
+## Versioning
+
+- Packages follow semver and are released together at one version ([ADR 0009](adr/0009-version-policy.md)).
 - Contracts carry their own `version`. Figma components store the version and hash they were synced from.
-- Registry items declare the Engine version range they support.
+- Registry items declare the Engine range they support, and the CLI refuses items outside it.
 - UI/UX Icons keeps its own release cycle. Engine declares a compatible range of `@uiuxicons/*`.

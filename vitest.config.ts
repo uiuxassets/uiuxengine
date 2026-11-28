@@ -18,10 +18,12 @@ export default defineConfig({
             "packages/*/src/**/*.test.ts",
             "apps/figma-plugin/src/**/*.test.ts",
             "scripts/**/*.test.ts",
+            "registry/**/*.test.ts",
           ],
         },
       },
       "packages/*/vitest.config.ts",
+      "registry/vitest.config.ts",
     ],
   },
 });

@@ -258,8 +258,8 @@ describe("manifests with composition", () => {
       collections,
     );
     const selectors = [...css.matchAll(/^([^{}\n@]+)\{/gm)].map((match) => match[1]?.trim() ?? "");
-    expect(selectors).toContain('.ue-card > [data-part="body"] > [data-part="items"] > *');
-    expect(selectors).toContain('.ue-card > [data-part="action"]');
+    expect(selectors).toContain('.ue-test_card > [data-part="body"] > [data-part="items"] > *');
+    expect(selectors).toContain('.ue-test_card > [data-part="action"]');
     for (const selector of selectors) {
       expect(selector.replace(/\[[^\]]*\]/g, "").replace(/ > /g, ">"), selector).not.toMatch(
         /\S \S/,
@@ -280,9 +280,9 @@ describe("specs with content", () => {
     );
   /** Boxes in boxes, built without recursion so that the depth can exceed the stack. */
   const nested = (depth: number): unknown => {
-    let node: Record<string, unknown> = { component: "box" };
+    let node: Record<string, unknown> = { component: "test.box" };
     for (let level = 1; level < depth; level += 1) {
-      node = { component: "box", slots: { inner: node } };
+      node = { component: "test.box", slots: { inner: node } };
     }
     return node;
   };
@@ -290,14 +290,14 @@ describe("specs with content", () => {
   it("validates nested nodes and keeps them in the result", () => {
     const result = validateSpec(
       {
-        component: "card",
+        component: "test.card",
         props: { title: "Folders" },
         slots: {
           items: [
-            { component: "item", props: { label: "One" } },
-            { component: "item", props: { label: "Two" } },
+            { component: "test.item", props: { label: "One" } },
+            { component: "test.item", props: { label: "Two" } },
           ],
-          extra: { component: "button", props: { label: "More" } },
+          extra: { component: "test.button", props: { label: "More" } },
         },
       },
       registry,
@@ -313,11 +313,11 @@ describe("specs with content", () => {
   it("rejects content a slot doesn't accept, and a list in a single slot", () => {
     expect(
       codes({
-        component: "card",
+        component: "test.card",
         props: { title: "Folders" },
         slots: {
-          items: [{ component: "button", props: { label: "No" } }],
-          extra: [{ component: "button", props: { label: "A" } }],
+          items: [{ component: "test.button", props: { label: "No" } }],
+          extra: [{ component: "test.button", props: { label: "A" } }],
         },
       }),
     ).toMatchSnapshot();
@@ -330,10 +330,13 @@ describe("specs with content", () => {
     expect(() => validateSpec(nested(20000), registry)).not.toThrow();
     expect(codes(nested(20000))).toHaveLength(1);
     const many = {
-      component: "card",
+      component: "test.card",
       props: { title: "Many" },
       slots: {
-        items: Array.from({ length: 50 }, () => ({ component: "item", props: { label: "x" } })),
+        items: Array.from({ length: 50 }, () => ({
+          component: "test.item",
+          props: { label: "x" },
+        })),
       },
     };
     expect(codes(many, { maxNodes: 10 })).toEqual([

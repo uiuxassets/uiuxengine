@@ -13,6 +13,7 @@
     "generate": "node --conditions=@uiuxengine/source scripts/generate.ts",
     "generate:check": "node --conditions=@uiuxengine/source scripts/generate.ts --check",
     "pack:check": "node scripts/pack-check.ts",
+    "block:check": "node scripts/block-check.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
@@ -24,14 +25,25 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@uiuxengine/cli": "workspace:*",
     "@uiuxengine/components": "workspace:*",
     "@uiuxengine/core": "workspace:*",
     "@uiuxengine/fixtures": "workspace:*",
+    "@uiuxengine/mcp": "workspace:*",
+    "@uiuxengine/react": "workspace:*",
+    "@uiuxengine/registry": "workspace:*",
     "@uiuxengine/tokens": "workspace:*",
+    "@vitejs/plugin-react": "6.3.0",
     "@vitest/browser-playwright": "5.1.2",
+    "axe-core": "4.14.1",
     "playwright": "1.65.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "7.0.2",
     "vite": "8.4.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "vitest-browser-react": "2.3.0"
   }
 }

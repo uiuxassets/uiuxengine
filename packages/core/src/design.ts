@@ -97,12 +97,32 @@ export interface FrameNode extends NodeBase {
   children: readonly DesignNode[];
 }
 
+/**
+ * How a text part takes space (ADR 0014). Without any of these, the text is one line that hugs
+ * its content. Text that wraps or truncates needs a width its container decides: `fill` or fixed.
+ */
+export interface TextLayout {
+  /** `words` breaks between words, and inside a word longer than the line. Defaults to `none`. */
+  wrap?: "none" | "words";
+  /**
+   * `end` cuts the text with an ellipsis: on its one line, or on line `maxLines` when it wraps.
+   * Defaults to `none`.
+   */
+  truncate?: "none" | "end";
+  /** The most lines a wrapping text shows. Requires `truncate: "end"`. */
+  maxLines?: number;
+  width?: Sizing;
+  minWidth?: Dimension;
+  maxWidth?: Dimension;
+}
+
 export interface TextNode extends NodeBase {
   kind: "text";
   /** The text prop that provides the content. */
   content: { prop: string };
   /** Text shown in design tools when the prop has no value. */
   placeholder: string;
+  layout?: TextLayout;
   style: TextStyle;
 }
 
@@ -185,8 +205,8 @@ export interface RuleCondition {
 }
 
 export interface PartOverride {
-  /** For an owned instance, only its sizing. */
-  layout?: Partial<Layout>;
+  /** For an owned instance, only its sizing. For a text, its text layout. */
+  layout?: Partial<Layout> & TextLayout;
   style?: Partial<FrameStyle & TextStyle & IconStyle>;
 }
 

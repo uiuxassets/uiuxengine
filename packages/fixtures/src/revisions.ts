@@ -1,10 +1,11 @@
 import type {
   ComponentContract,
+  DefinitionSet,
   DesignDefinition,
   DesignNode,
   IdentityRecord,
 } from "@uiuxengine/core";
-import { alias, collections, type TokenCollection, withKey } from "@uiuxengine/tokens";
+import { alias, type TokenCollection, withKey } from "@uiuxengine/tokens";
 import { badgeContract } from "./badge/badge.contract.ts";
 import { badgeDesign } from "./badge/badge.design.ts";
 import { cardContract } from "./card/card.contract.ts";
@@ -14,12 +15,15 @@ import { listDesign } from "./list/list.design.ts";
 import { listItemContract } from "./list-item/list-item.contract.ts";
 import { listItemDesign } from "./list-item/list-item.design.ts";
 
-/** One version of the fixture definitions, shaped like the arguments of `buildManifest`. */
-export interface FixtureRevision {
+/** One version of the fixture set, for `buildManifest({ sets: [revision] })`. */
+export interface FixtureRevision extends DefinitionSet {
+  namespace: typeof FIXTURE_NAMESPACE;
   collections: readonly TokenCollection[];
-  components: readonly { contract: ComponentContract; design: DesignDefinition }[];
   records: readonly IdentityRecord[];
 }
+
+/** The namespace of the fixture components, which are a definition set like any other package's. */
+export const FIXTURE_NAMESPACE = "fixture";
 
 /**
  * A collection only revisions use, so that a token rename can be tested in Figma without
@@ -97,8 +101,8 @@ function changedOthers(): FixtureRevision["components"] {
 
 function revision1(): FixtureRevision {
   return {
+    namespace: FIXTURE_NAMESPACE,
     collections: [
-      ...collections,
       scratchCollection({
         fixture: {
           outline: alias("color", "palette.neutral.300"),
@@ -143,8 +147,8 @@ function revision2(): FixtureRevision {
 
   strokes(design, "fixture.outline", "fixture.emphasis");
   return {
+    namespace: FIXTURE_NAMESPACE,
     collections: [
-      ...collections,
       scratchCollection({
         fixture: {
           outline: alias("color", "palette.neutral.300"),
@@ -155,17 +159,17 @@ function revision2(): FixtureRevision {
     components: [{ contract, design }, ...changedOthers()],
     records: [
       { kind: "token", from: "fixture.highlight", to: "fixture.emphasis", since: "0.0.2" },
-      { kind: "part", component: "badge", from: "label", to: "text", since: "0.0.2" },
-      { kind: "prop", component: "badge", from: "label", to: "caption", since: "0.0.2" },
+      { kind: "part", component: "fixture.badge", from: "label", to: "text", since: "0.0.2" },
+      { kind: "prop", component: "fixture.badge", from: "label", to: "caption", since: "0.0.2" },
       {
         kind: "value",
-        component: "badge",
+        component: "fixture.badge",
         prop: "tone",
         from: "accent",
         to: "brand",
         since: "0.0.2",
       },
-      { kind: "slot", component: "badge", from: "icon", to: "glyph", since: "0.0.2" },
+      { kind: "slot", component: "fixture.badge", from: "icon", to: "glyph", since: "0.0.2" },
     ],
   };
 }
@@ -188,8 +192,8 @@ function revision3(): FixtureRevision {
   });
   strokes(design, "fixture.emphasis", "fixture.outline");
   return {
+    namespace: FIXTURE_NAMESPACE,
     collections: [
-      ...collections,
       scratchCollection({
         fixture: {
           emphasis: withKey(alias("color", "palette.neutral.300"), "fixture.outline"),
@@ -200,7 +204,7 @@ function revision3(): FixtureRevision {
     components: [{ contract, design }, ...changedOthers()],
     records: [
       ...records.filter((record) => record.kind !== "token" && record.kind !== "slot"),
-      { kind: "part", component: "badge", from: "text", to: "caption", since: "0.0.3" },
+      { kind: "part", component: "fixture.badge", from: "text", to: "caption", since: "0.0.3" },
     ],
   };
 }

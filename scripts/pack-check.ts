@@ -6,7 +6,6 @@
  *   node scripts/pack-check.ts           keeps nothing
  *   node scripts/pack-check.ts --keep    keeps the project and prints its path
  */
-import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -19,42 +18,17 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { repoRoot } from "./artifacts.ts";
+import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
 
 const published = ["tokens", "core", "components", "react"];
-
-function readJson(path: string): Record<string, Record<string, string>> {
-  return JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-}
-
-function run(command: string, args: string[], cwd: string): string {
-  return execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-}
-
-function assertIncludes(label: string, text: string, expected: string[]): void {
-  const missing = expected.filter((part) => !text.includes(part));
-  if (missing.length > 0) throw new Error(`${label} is missing: ${missing.join(", ")}`);
-}
 
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
 const plugin = readJson("apps/figma-plugin/package.json");
-const version = (deps: Record<string, string> | undefined, name: string): string => {
-  const found = deps?.[name];
-  if (!found) throw new Error(`No version for ${name}`);
-  return found;
-};
 
 const project = mkdtempSync(join(tmpdir(), "uiuxengine-consumer-"));
 try {
-  const tarballs = join(project, "tarballs");
-  mkdirSync(tarballs);
-  const files: Record<string, string> = {};
-  for (const name of published) {
-    run("pnpm", ["pack", "--pack-destination", tarballs], join(repoRoot, "packages", name));
-    const tarball = readdirSync(tarballs).find((file) => file.startsWith(`uiuxengine-${name}-`));
-    if (!tarball) throw new Error(`pnpm pack produced no tarball for ${name}`);
-    files[`@uiuxengine/${name}`] = `file:./tarballs/${tarball}`;
-  }
+  const files = packPackages(published, project);
 
   writeFileSync(
     join(project, "package.json"),

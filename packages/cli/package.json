@@ -1,0 +1,35 @@
+{
+  "name": "@uiuxengine/cli",
+  "version": "0.1.0",
+  "description": "Installs and upgrades UI/UX Engine blocks as owned source, and generates a project's CSS and manifest",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "engine": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/**/*.test.*",
+    "!src/**/*.test.*",
+    "!src/**/__snapshots__"
+  ],
+  "dependencies": {
+    "@uiuxengine/components": "workspace:*",
+    "@uiuxengine/core": "workspace:*",
+    "@uiuxengine/tokens": "workspace:*",
+    "@uiuxicons/core": "^0.8.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuxassets/uiuxengine.git",
+    "directory": "packages/cli"
+  }
+}

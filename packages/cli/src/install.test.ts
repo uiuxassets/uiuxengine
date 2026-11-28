@@ -1,0 +1,197 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buttonContract, buttonDesign } from "@uiuxengine/components";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { ResolvedConfig } from "./config.ts";
+import { add, upgrade } from "./install.ts";
+import { readLockfile } from "./lockfile.ts";
+import { buildRegistryItem, fileHash } from "./registry-item.ts";
+
+const config: ResolvedConfig = {
+  blocks: "src/blocks",
+  output: "src/engine",
+  registry: "registry",
+  sets: [],
+};
+
+const v1 = {
+  "button.contract.ts": "export const contract = 1;\n",
+  "button.design.ts": "export const design = 1;\n",
+  "button.tsx": 'import { useComponent } from "@uiuxengine/react";\nexport const view = 1;\n',
+};
+
+let root: string;
+
+function publish(files: Record<string, string>, engine = "^0.1.0", version = "0.1.0"): void {
+  const item = buildRegistryItem(
+    {
+      folder: "button",
+      title: "Button",
+      license: "MIT",
+      access: "free",
+      contract: { ...buttonContract, version },
+      design: buttonDesign,
+    },
+    { files, engine },
+  );
+  mkdirSync(join(root, "registry"), { recursive: true });
+  writeFileSync(join(root, "registry/button.json"), JSON.stringify(item));
+}
+
+const file = (name: string) => join(root, "src/blocks/button", name);
+const read = (name: string) => readFileSync(file(name), "utf8");
+const statuses = (report: { files: { path: string; status: string }[] }) =>
+  Object.fromEntries(report.files.map(({ path, status }) => [path.split("/").pop(), status]));
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "engine-cli-"));
+  mkdirSync(join(root, "node_modules/@uiuxengine/core"), { recursive: true });
+  writeFileSync(
+    join(root, "node_modules/@uiuxengine/core/package.json"),
+    JSON.stringify({ version: "0.1.2" }),
+  );
+  writeFileSync(
+    join(root, "package.json"),
+    JSON.stringify({ dependencies: { "@uiuxengine/core": "0.1.2" } }),
+  );
+  publish(v1);
+});
+
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe("add", () => {
+  it("copies the files and records their hashes, the source and the Engine version", async () => {
+    const report = await add(root, config, "button");
+    expect(statuses(report)).toEqual({
+      "button.contract.ts": "added",
+      "button.design.ts": "added",
+      "button.tsx": "added",
+    });
+    expect(report.missingDependencies).toEqual(["@uiuxengine/react"]);
+    expect(read("button.tsx")).toBe(v1["button.tsx"]);
+    const locked = readLockfile(root).items["engine.button"];
+    expect(locked).toMatchObject({
+      name: "button",
+      version: "0.1.0",
+      source: "registry/button.json",
+      engine: "0.1.2",
+      contract: "src/blocks/button/button.contract.ts",
+      design: "src/blocks/button/button.design.ts",
+    });
+    expect(locked?.files["src/blocks/button/button.tsx"]).toBe(fileHash(v1["button.tsx"]));
+    expect(JSON.parse(readFileSync(join(root, "engine.lock.json"), "utf8")).lockVersion).toBe(1);
+  });
+
+  it("refuses an item whose Engine range excludes the project's Engine", async () => {
+    publish(v1, "^0.2.0");
+    await expect(add(root, config, "button")).rejects.toThrow(
+      "engine.button 0.1.0 needs Engine ^0.2.0; this project has 0.1.2.",
+    );
+    expect(readLockfile(root).items).toEqual({});
+  });
+
+  it("refuses an item that is installed already", async () => {
+    await add(root, config, "button");
+    await expect(add(root, config, "button")).rejects.toThrow("installed already");
+  });
+
+  it("writes nothing when a file exists with other content", async () => {
+    mkdirSync(join(root, "src/blocks/button"), { recursive: true });
+    writeFileSync(file("button.tsx"), "mine\n");
+    await expect(add(root, config, "button")).rejects.toThrow("src/blocks/button/button.tsx");
+    expect(read("button.tsx")).toBe("mine\n");
+    expect(() => read("button.contract.ts")).toThrow();
+  });
+
+  it("refuses an item format it doesn't know", async () => {
+    writeFileSync(join(root, "registry/button.json"), JSON.stringify({ meta: { itemFormat: 2 } }));
+    await expect(add(root, config, "button")).rejects.toThrow("itemFormat 2, expected 1");
+  });
+
+  it("reads items from a localhost URL", async () => {
+    const body = readFileSync(join(root, "registry/button.json"), "utf8");
+    const server = createServer((request, response) => {
+      response.writeHead(request.url === "/r/button.json" ? 200 : 404).end(body);
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+    try {
+      const registry = `http://127.0.0.1:${port}/r`;
+      await add(root, config, "button", { registry });
+      expect(readLockfile(root).items["engine.button"]?.source).toBe(`${registry}/button.json`);
+    } finally {
+      server.close();
+    }
+  });
+});
+
+describe("upgrade", () => {
+  beforeEach(async () => {
+    await add(root, config, "button");
+  });
+
+  it("updates untouched files, keeps edits the item doesn't touch, and reports conflicts", async () => {
+    writeFileSync(file("button.design.ts"), "export const design = 'mine';\n");
+    writeFileSync(file("button.tsx"), "export const view = 'mine';\n");
+    publish(
+      {
+        "button.contract.ts": "export const contract = 2;\n",
+        "button.design.ts": v1["button.design.ts"],
+        "button.tsx": "export const view = 2;\n",
+      },
+      "^0.1.0",
+      "0.2.0",
+    );
+    const report = await upgrade(root, config, "button");
+    expect(report.from).toBe("0.1.0");
+    expect(report.version).toBe("0.2.0");
+    expect(statuses(report)).toEqual({
+      "button.contract.ts": "updated",
+      "button.design.ts": "kept",
+      "button.tsx": "conflict",
+    });
+    expect(read("button.contract.ts")).toBe("export const contract = 2;\n");
+    expect(read("button.design.ts")).toBe("export const design = 'mine';\n");
+    expect(read("button.tsx")).toBe("export const view = 'mine';\n");
+    const locked = readLockfile(root).items["engine.button"];
+    expect(locked?.version).toBe("0.2.0");
+    expect(locked?.files["src/blocks/button/button.contract.ts"]).toBe(
+      fileHash("export const contract = 2;\n"),
+    );
+    expect(locked?.files["src/blocks/button/button.tsx"]).toBe(fileHash(v1["button.tsx"]));
+
+    const again = await upgrade(root, config, "engine.button");
+    expect(statuses(again)["button.tsx"]).toBe("conflict");
+    const resolved = await upgrade(root, config, "button", {
+      overwrite: ["src/blocks/button/button.tsx"],
+    });
+    expect(statuses(resolved)["button.tsx"]).toBe("overwritten");
+    expect(read("button.tsx")).toBe("export const view = 2;\n");
+  });
+
+  it("adds new files and removes untouched files the item dropped", async () => {
+    const { "button.tsx": _view, ...rest } = v1;
+    publish({ ...rest, "button.view.tsx": "export const view = 2;\n" });
+    const report = await upgrade(root, config, "button");
+    expect(statuses(report)).toMatchObject({ "button.view.tsx": "added", "button.tsx": "removed" });
+    expect(() => read("button.tsx")).toThrow();
+    expect(Object.keys(readLockfile(root).items["engine.button"]?.files ?? {})).not.toContain(
+      "src/blocks/button/button.tsx",
+    );
+  });
+
+  it("refuses an Engine the new version doesn't support, and changes nothing", async () => {
+    publish({ ...v1, "button.tsx": "export const view = 2;\n" }, "^0.2.0");
+    const before = readFileSync(join(root, "engine.lock.json"), "utf8");
+    await expect(upgrade(root, config, "button")).rejects.toThrow("needs Engine ^0.2.0");
+    expect(read("button.tsx")).toBe(v1["button.tsx"]);
+    expect(readFileSync(join(root, "engine.lock.json"), "utf8")).toBe(before);
+  });
+
+  it("refuses an item that isn't installed", async () => {
+    await expect(upgrade(root, config, "card")).rejects.toThrow('"card" isn\'t installed');
+  });
+});

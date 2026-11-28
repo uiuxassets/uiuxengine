@@ -1,12 +1,13 @@
-import { buildManifest, components } from "@uiuxengine/components";
+import { buildManifest } from "@uiuxengine/components";
 import type { EngineManifest } from "@uiuxengine/core";
-import { fixtures } from "@uiuxengine/fixtures";
+import { fixtureSet } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
 import {
   type Change,
   diffSync,
   emptyIconKeys,
   emptySnapshot,
+  flattenNodes,
   iconComponentKey,
   isIconKeyMap,
   type NodePlan,
@@ -246,7 +247,7 @@ describe("component set", () => {
 });
 
 describe("layouts beyond the Button", () => {
-  const fixtureManifest = buildManifest({ components: [...components, ...fixtures] });
+  const fixtureManifest = buildManifest({ sets: [fixtureSet] });
   const fixturePlan = planSync(fixtureManifest);
   const setOf = (id: string, target = fixturePlan) => {
     const found = target.componentSets.find((set) => set.id === id);
@@ -401,7 +402,7 @@ describe("layouts beyond the Button", () => {
 });
 
 describe("composition in Figma", () => {
-  const fixturePlan = planSync(buildManifest({ components: [...components, ...fixtures] }));
+  const fixturePlan = planSync(buildManifest({ sets: [fixtureSet] }));
   const setOf = (id: string) => {
     const found = fixturePlan.componentSets.find((set) => set.id === id);
     if (!found) throw new Error(`No component set ${id}`);
@@ -420,6 +421,21 @@ describe("composition in Figma", () => {
     return found;
   };
   const card = variantOf("fixture.card", { pointer: "rest", focus: "false", selected: "false" });
+
+  it("gives wrapping and truncating text a width and a line limit, and other text neither", () => {
+    expect(part(card.root, "description").props).toMatchObject({ width: "fill", maxLines: 3 });
+    const title = part(part(card.root, "header"), "title").props;
+    expect(title).not.toHaveProperty("width");
+    expect(title).not.toHaveProperty("maxLines");
+    const item = variantOf("fixture.list-item", { size: "md", pointer: "rest", disabled: "false" });
+    expect(part(part(item.root, "text"), "label").props).toMatchObject({
+      width: "fill",
+      maxLines: 1,
+    });
+    for (const node of flattenNodes(button.variants[0]?.root as NodePlan)) {
+      expect(node.props).not.toHaveProperty("maxLines");
+    }
+  });
 
   it("plans components after the components they contain", () => {
     const order = fixturePlan.componentSets.map((set) => set.id);

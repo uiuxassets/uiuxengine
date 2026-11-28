@@ -61,6 +61,7 @@ export const cardDesign = defineDesign({
         content: { prop: "description" },
         placeholder: "Supporting text",
         visibleWhen: [{ prop: "description", present: true }],
+        layout: { wrap: "words", truncate: "end", maxLines: 3, width: "fill" },
         style: { typography: token("text.body.md"), color: token("color.fg.muted") },
       },
       {

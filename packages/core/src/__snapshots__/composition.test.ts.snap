@@ -32,7 +32,7 @@ exports[`slot nodes > name a content slot and take accepted placeholders with va
 
 exports[`specs with content > rejects content a slot doesn't accept, and a list in a single slot 1`] = `
 [
-  "unknown_component slots.items.0.component: The slot doesn't take "button".",
+  "unknown_component slots.items.0.component: The slot doesn't take "test.button".",
   "invalid_type slots.extra: Expected one node, not a list.",
 ]
 `;

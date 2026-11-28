@@ -45,6 +45,13 @@ export const buttonContract = defineContract({
 - `semantics.label` names a text prop that becomes `aria-label`, for components such as a listbox that have no visible label.
 - `semantics.states` maps boolean props to ARIA states, such as `{ selected: "aria-selected" }`. `validateContract` checks each attribute against the role, and `ariaAttributes(contract, props)` gives renderers the role and the attributes. See [ADR 0011](adr/0011-state-model.md).
 
+## Identity and definition sets
+
+- A definition's `id` is canonical: `namespace.name`, such as `engine.button` or `acme.notice`. The namespace says who publishes it. Specs, the manifest, Figma plugin data and the lockfile all use the full id.
+- Engine definitions also have an alias, their name without `engine.`, so `button` in a spec means `engine.button`. Other namespaces have no aliases.
+- The CSS class is one-to-one with the id: `ue-button` for `engine.button`, and `ue-acme_notice` for `acme.notice`, since ids can't contain `_`. Two definitions with the same name in different namespaces never share a class.
+- A `DefinitionSet` is one publisher's definitions: `{ namespace, components, collections?, records? }`. The Engine's components are the `engine` set, each block is a set of one, and a project or another package adds its own. `buildManifest({ sets })` merges them, and rejects a component outside its set's namespace, a duplicate id or class, a collection two sets define, and a component that contains one no set defines. `SpecRenderer` and `describeRuntime` take the host's React components for its sets. See [ADR 0015](adr/0015-canonical-identity.md).
+
 ## Design definition
 
 ```ts
@@ -91,6 +98,21 @@ export const buttonDesign = defineDesign({
 ## Renderers
 
 A renderer maps contract props onto native platform elements, spreads `dataAttributes`, renders the parts that are visible, and resolves icons. `renderParts` renders owned instances and slot items through a `component` callback, with props that core resolves; slot items that are already React nodes render as they are. `useComponent` applies `ariaAttributes`, so the role and ARIA states come from the contract. The React Button uses a native `<button>`, `aria-label` for `accessibleLabel`, `aria-busy` from `semantics.states` and `aria-disabled` while loading (so it stays focusable), and fires `onPress` for the `press` event.
+
+## Blocks and ownership
+
+A block, such as the Empty State in `registry/blocks/empty-state/`, is a component distributed as source: a contract, a design and a React file that a project copies and then owns. It uses the same model as a component and composes Engine components through instances and content slots. See [ADR 0016](adr/0016-blocks.md).
+
+| What                            | Source of truth          | How it changes                               |
+| ------------------------------- | ------------------------ | -------------------------------------------- |
+| Generated CSS, manifest entry   | The definition           | Edit the definition, then regenerate         |
+| Figma component                 | The definition           | Edit the definition, regenerate, then sync   |
+| React structure                 | The definition           | Rendered by `useComponent` and `renderParts` |
+| React behavior, wiring and copy | The installed React file | The project edits it freely                  |
+
+React edits that leave the definition's structure stay in code. Nothing reads React source back into a definition or into Figma, so React and Figma agree on what the definition describes and nothing more. A structural change, such as a new part, belongs in the definition.
+
+Once installed with `engine add`, the project's copy is the definition: `engine generate` builds the project's manifest and CSS from the installed files, `engine figma` syncs them, and the MCP server describes them to agents. `engine upgrade` brings in a new revision without overwriting the project's edits ([DISTRIBUTION.md](DISTRIBUTION.md#engine-cli)).
 
 ## Figma mapping
 

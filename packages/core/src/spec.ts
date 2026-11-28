@@ -1,6 +1,7 @@
 import type { ComponentContract, ContentSlotDef } from "./contract.ts";
 import type { IconRef } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
+import { resolveComponentId } from "./ids.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
 import { iconRefSchema, type JsonSchema, propSchema } from "./json-schema.ts";
 import { validateProps } from "./validate.ts";
@@ -9,9 +10,10 @@ export const SPEC_VERSION = 1;
 
 /**
  * A declarative description of one component instance, as an agent writes it:
- * `{ component: "button", props: { label: "Run" }, slots: { leadingIcon: { type: "icon", id: "play" } },
+ * `{ component: "engine.button", props: { label: "Run" }, slots: { leadingIcon: { type: "icon", id: "play" } },
  *    events: { press: { action: "analysis.run" } } }`. Content slots take a node, or a list of
- * nodes when they take several.
+ * nodes when they take several. `component` is an id; an Engine component may be named by its
+ * alias, `button`.
  */
 export interface SpecNode {
   component: string;
@@ -22,6 +24,7 @@ export interface SpecNode {
 
 /** A spec node that passed validation. Contains only declared, checked values. */
 export interface ValidatedSpecNode {
+  /** The component's id, also when the spec used an alias. */
   component: string;
   contract: ComponentContract;
   props: Record<string, unknown>;
@@ -67,7 +70,7 @@ function validateEvents(
       issues.push({
         code: "unknown_event",
         path: at,
-        message: `"${contract.name}" has no event "${name}".`,
+        message: `"${contract.id}" has no event "${name}".`,
       });
       continue;
     }
@@ -140,20 +143,16 @@ function validateNode(
     }
   }
 
-  const contract = registry.components.find(
-    (candidate) => candidate.name === input.component || candidate.id === input.component,
-  );
+  const id = typeof input.component === "string" ? resolveComponentId(input.component) : undefined;
+  const contract = registry.components.find((candidate) => candidate.id === id);
   if (!contract) {
-    const current =
-      typeof input.component === "string"
-        ? resolveRename(registry.records ?? [], "component", input.component)
-        : undefined;
+    const current = id ? resolveRename(registry.records ?? [], "component", id) : undefined;
     issues.push({
       code: "unknown_component",
       path: joinPath(path, "component"),
       message: current
         ? `"${input.component}" was renamed to "${current}".`
-        : `Unknown component. Available: ${registry.components.map((c) => `"${c.name}"`).join(", ")}.`,
+        : `Unknown component. Available: ${registry.components.map((c) => `"${c.id}"`).join(", ")}.`,
     });
     return undefined;
   }
@@ -161,7 +160,7 @@ function validateNode(
     issues.push({
       code: "unknown_component",
       path: joinPath(path, "component"),
-      message: `The slot doesn't take "${contract.name}".`,
+      message: `The slot doesn't take "${contract.id}".`,
     });
     return undefined;
   }
@@ -193,14 +192,14 @@ function validateNode(
         });
       } else if (group === "slots" && !isSlot) {
         const current = resolveRename(registry.records ?? [], "slot", key, {
-          component: contract.name,
+          component: contract.id,
         });
         issues.push({
           code: "unknown_slot",
           path: joinPath(path, `slots.${key}`),
           message: current
             ? `"${key}" was renamed to "${current}".`
-            : `"${contract.name}" has no slot "${key}".`,
+            : `"${contract.id}" has no slot "${key}".`,
         });
       } else {
         merged[key] = entry;
@@ -247,7 +246,7 @@ function validateNode(
 
   const events = validateEvents(contract, input.events, joinPath(path, "events"), registry, issues);
   if (issues.length > before) return undefined;
-  return { component: contract.name, contract, props, slots, events };
+  return { component: contract.id, contract, props, slots, events };
 }
 
 function validateContent(
@@ -324,7 +323,7 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
     if (def.kind === "content") {
       const names = options.components
         .filter((candidate) => def.accepts.includes(candidate.id))
-        .map((candidate) => candidate.name);
+        .map((candidate) => candidate.id);
       const item = {
         allOf: [{ $ref: "#/$defs/node" }, { properties: { component: { enum: names } } }],
       };
@@ -366,7 +365,7 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
     ...(contract.description ? { description: contract.description } : {}),
     type: "object",
     properties: {
-      component: { const: contract.name },
+      component: { const: contract.id },
       props: object(props, requiredProps),
       slots: object(slots, requiredSlots),
       events: object(events, []),

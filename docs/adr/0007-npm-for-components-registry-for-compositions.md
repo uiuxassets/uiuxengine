@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted. The Empty State ships as a registry item that the Engine CLI installs, and the Button stays an npm component ([ADR 0016](0016-blocks.md), [ADR 0017](0017-registry-items.md)).
 
 ## Context
 

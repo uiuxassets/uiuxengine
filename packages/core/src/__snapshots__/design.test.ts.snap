@@ -3,7 +3,7 @@
 exports[`emitCSS > is stable 1`] = `
 "/* Generated from the test.tag design definition. Do not edit. */
 
-.ue-tag {
+.ue-test_tag {
   display: inline-flex;
   box-sizing: border-box;
   flex-direction: row;
@@ -16,60 +16,60 @@ exports[`emitCSS > is stable 1`] = `
   color: var(--ue-fg);
 }
 
-.ue-tag > [data-part="icon"] {
+.ue-test_tag > [data-part="icon"] {
   display: inline-flex;
   flex: none;
   width: 16px;
   height: 16px;
 }
 
-.ue-tag > [data-part="icon"] > svg {
+.ue-test_tag > [data-part="icon"] > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.ue-tag > [data-part="spinner"] {
+.ue-test_tag > [data-part="spinner"] {
   display: inline-flex;
   flex: none;
   width: 16px;
   height: 16px;
 }
 
-.ue-tag > [data-part="spinner"] > svg {
+.ue-test_tag > [data-part="spinner"] > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.ue-tag > [data-part="label"] {
+.ue-test_tag > [data-part="label"] {
   white-space: nowrap;
   font-size: 12px;
 }
 
 /* accent */
-.ue-tag:where([data-tone="accent"]) {
+.ue-test_tag:where([data-tone="accent"]) {
   background-color: var(--ue-accent);
 }
 
 /* accent-hover */
-.ue-tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {
+.ue-test_tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {
   background-color: var(--ue-accent-hover);
 }
 
 /* disabled */
-.ue-tag:where([data-disabled]) {
+.ue-test_tag:where([data-disabled]) {
   background-color: var(--ue-muted);
   color: var(--ue-fg-muted);
 }
 
 /* icon-only */
-.ue-tag:where(:not([data-has-label])) {
+.ue-test_tag:where(:not([data-has-label])) {
   padding-inline: 0;
 }
 
 /* icon-only */
-.ue-tag:where(:not([data-has-label])) > [data-part="icon"] {
+.ue-test_tag:where(:not([data-has-label])) > [data-part="icon"] {
   width: 20px;
   height: 20px;
 }

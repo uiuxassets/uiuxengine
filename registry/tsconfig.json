@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": []
+  },
+  "include": ["index.ts", "blocks/**/*.contract.ts", "blocks/**/*.design.ts"],
+  "references": [{ "path": "../packages/tokens" }, { "path": "../packages/core" }]
+}

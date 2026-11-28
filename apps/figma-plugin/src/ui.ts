@@ -1,5 +1,6 @@
 import type { EngineManifest } from "@uiuxengine/core";
 import type { PluginMessage, Preview, UiMessage } from "./messages.ts";
+import { type ImportedFile, readImportedFile } from "./plan/bundle.ts";
 import {
   emptyIconKeys,
   type IconIdentity,
@@ -39,6 +40,8 @@ const ui = {
 };
 
 let preview: Preview | undefined;
+/** The imported bundle or manifest file, until the next check against the server. */
+let imported: ImportedFile | undefined;
 
 function send(message: UiMessage) {
   parent.postMessage({ pluginMessage: message }, "*");
@@ -118,21 +121,40 @@ function render(next: Preview) {
   ui.unsupported.replaceChildren(...next.unsupported.map((text) => item(text)));
 }
 
-async function check(manifest?: unknown) {
+async function check(file?: ImportedFile) {
   showError(undefined);
   ui.applied.hidden = true;
   ui.check.disabled = true;
+  imported = file;
   try {
-    const source = manifest ?? (await fetchJson("manifest.json"));
+    if (file?.svgs) {
+      send({
+        type: "preview",
+        manifest: file.manifest,
+        iconKeys: file.iconKeys ?? emptyIconKeys(),
+      });
+      return;
+    }
+    const source = file?.manifest ?? (await fetchJson("manifest.json"));
     send({ type: "preview", manifest: source, iconKeys: await loadIconKeys() });
   } catch (error) {
-    showError(`Couldn't load the manifest. Is "pnpm figma:dev" running?\n${String(error)}`);
+    showError(
+      `Couldn't load the manifest. Is "engine figma --serve" or "pnpm figma:dev" running? Or import a bundle.\n${String(error)}`,
+    );
     ui.check.disabled = false;
   }
 }
 
 async function fetchSvgs(icons: readonly IconIdentity[]): Promise<Record<string, string>> {
   const svgs: Record<string, string> = {};
+  const bundled = imported?.svgs;
+  if (bundled) {
+    for (const icon of icons) {
+      const svg = bundled[iconVariantId(icon)];
+      if (svg) svgs[iconVariantId(icon)] = svg;
+    }
+    return svgs;
+  }
   for (const icon of icons) {
     try {
       const response = await fetch(serverUrl(`icons/${icon.style}-${icon.weight}/${icon.id}.svg`));
@@ -149,11 +171,14 @@ ui.check.addEventListener("click", () => void check());
 ui.file.addEventListener("change", async () => {
   const file = ui.file.files?.[0];
   if (!file) return;
+  let parsed: ImportedFile;
   try {
-    await check(JSON.parse(await file.text()));
+    parsed = readImportedFile(JSON.parse(await file.text()));
   } catch (error) {
-    showError(`That file isn't valid JSON: ${String(error)}`);
+    showError(`That file isn't a bundle or manifest: ${String(error)}`);
+    return;
   }
+  await check(parsed);
 });
 
 ui.remove.addEventListener("change", () => {
@@ -187,6 +212,7 @@ ui.selfTest.addEventListener("click", async () => {
       revisions: unknown[];
       scratchCollections: string[];
       engineSets: string[];
+      block: string;
     };
     const icons = new Map(
       fixtures.revisions.flatMap(referencedIcons).map((icon) => [iconVariantId(icon), icon]),
@@ -224,7 +250,7 @@ async function saveIconKeys(keys: IconKeyMap, count: number) {
     if (!response.ok) throw new Error(`${response.status}`);
     ui.captureResult.textContent = `Saved keys for ${count} icons to apps/figma-plugin/icon-keys.json.`;
   } catch {
-    ui.captureResult.textContent = `Captured ${count} icons, but the dev server didn't accept them. Start "pnpm figma:dev" and try again.`;
+    ui.captureResult.textContent = `Captured ${count} icons, but the server didn't accept them. Start "pnpm figma:dev", or "engine figma --serve --icon-keys <file>", and try again.`;
   }
 }
 

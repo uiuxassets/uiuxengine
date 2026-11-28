@@ -26,6 +26,7 @@ const PAGE_NAME = "Engine self-test";
 const PAGE_ROLE = "self-test";
 const OVERRIDE = "Self-test override";
 const NESTED_OVERRIDE = "Nested override";
+const BLOCK_OVERRIDE = "Self-test title";
 const LONG_TEXT = "with more words than fit on one line";
 
 class StepFailed extends Error {}
@@ -186,14 +187,17 @@ function engineIds(plan: SyncPlan): Set<string> {
  * real Figma API: creation reads back as applied, updates keep nodes and instance overrides,
  * manual edits are kept as conflicts until overwritten, removal is opt-in, added variants get
  * their own place, renames edit objects in place, and overrides on nested instances survive
- * updates to the parent and the child. Removes the page and the scratch collections afterwards.
- * Writes no Engine variables, styles or component sets: they must already be synced, and the
- * fixtures contain the Engine's components.
+ * updates to the parent and the child. The revisions include a block, the Empty State under a
+ * fixture id, whose placed instance must follow its revision in place with its overrides and its
+ * Button's focus ring bound. Removes the page and the scratch collections afterwards. Writes no
+ * Engine variables, styles or component sets: they must already be synced, and the fixtures
+ * contain the Engine's components.
  */
 export async function runSelfTest(
   revisions: readonly SyncPlan[],
   scratchCollections: readonly string[],
   engineSets: readonly string[],
+  block: string,
   keys: IconKeyMap,
   svgs: Record<string, string>,
 ): Promise<SelfTestStep[]> {
@@ -545,6 +549,75 @@ export async function runSelfTest(
       sizes.join("; "),
     );
 
+    // Text layout
+    const laidOut = plan.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .flatMap((node) =>
+        node.props.kind === "text" && node.props.width !== undefined
+          ? [{ node, props: node.props }]
+          : [],
+      );
+    const textProblems = laidOut.flatMap(({ node, props }) => {
+      const figmaNode = styled.nodes.get(node.id);
+      if (figmaNode?.type !== "TEXT") return [`${node.id} is missing`];
+      const problems: string[] = [];
+      if (figmaNode.textAutoResize !== "HEIGHT") {
+        problems.push(`${node.id}: resizes ${figmaNode.textAutoResize}`);
+      }
+      if (props.width === "fill" && figmaNode.layoutSizingHorizontal !== "FILL") {
+        problems.push(`${node.id}: ${figmaNode.layoutSizingHorizontal} instead of FILL`);
+      }
+      if (
+        props.maxLines !== undefined &&
+        (figmaNode.textTruncation !== "ENDING" || figmaNode.maxLines !== props.maxLines)
+      ) {
+        problems.push(`${node.id}: ${figmaNode.textTruncation}, ${figmaNode.maxLines} lines`);
+      }
+      return problems;
+    });
+    step(
+      `${laidOut.length} texts that wrap or truncate have a set width, an automatic height and their line limit`,
+      laidOut.length > 0 && textProblems.length === 0,
+      textProblems.join("\n"),
+    );
+    /** Places a set's first variant, fills one text part with long text and counts its lines. */
+    const linesOfLongText = async (setId: string, part: string) => {
+      const variant = plan.componentSets.find((set) => set.id === setId)?.variants[0];
+      const component = variant && styled.nodes.get(variant.root.id);
+      if (component?.type !== "COMPONENT") throw new Error(`${setId} has no variant.`);
+      const placed = component.createInstance();
+      page.appendChild(placed);
+      placed.y = -1400;
+      await loadInstanceFonts(placed);
+      const text = placed.findOne((node) => node.type === "TEXT" && node.name === part);
+      const names = Object.keys(placed.componentProperties);
+      const content = names.find(
+        (name) =>
+          placed.componentProperties[name]?.type === "TEXT" && propertyBaseName(name) === part,
+      );
+      const show = names.find(
+        (name) => propertyBaseName(name) === `show${part.charAt(0).toUpperCase()}${part.slice(1)}`,
+      );
+      if (!text || !content) throw new Error(`${setId} has no text "${part}".`);
+      const line = text.height;
+      const width = placed.width;
+      placed.setProperties({
+        [content]: Array.from({ length: 12 }, () => LONG_TEXT).join(" "),
+        ...(show ? { [show]: true } : {}),
+      });
+      const result = { lines: Math.round(text.height / line), keepsWidth: placed.width === width };
+      placed.remove();
+      return result;
+    };
+    const description = await linesOfLongText("fixture.card", "description");
+    const label = await linesOfLongText("fixture.list-item", "label");
+    step(
+      "Long text wraps to three lines in the card and truncates to one in the list item, and neither grows wider",
+      description.lines === 3 && label.lines === 1 && description.keepsWidth && label.keepsWidth,
+      `description: ${JSON.stringify(description)}, label: ${JSON.stringify(label)}`,
+    );
+
     // Composition
     const instanceParts = plan.componentSets
       .flatMap((set) => set.variants)
@@ -584,7 +657,20 @@ export async function runSelfTest(
     const nestedPlacements = [
       await placeNested("fixture.card", "action"),
       await placeNested("fixture.list", "items-1"),
+      await placeNested(block, "action"),
     ];
+    const placedBlock = nestedPlacements[2]?.placed;
+    const blockMain = await placedBlock?.getMainComponentAsync();
+    const titleProperty =
+      placedBlock &&
+      Object.keys(placedBlock.componentProperties).find(
+        (name) => propertyBaseName(name) === "title",
+      );
+    if (!placedBlock || !blockMain || !titleProperty) {
+      throw new Error(`${block} has no title property.`);
+    }
+    await loadInstanceFonts(placedBlock);
+    placedBlock.setProperties({ [titleProperty]: BLOCK_OVERRIDE });
     const nestedOverrides = () =>
       nestedPlacements.flatMap(({ placed, part }) => {
         const nested = nestedInstance(placed, part);
@@ -755,6 +841,59 @@ export async function runSelfTest(
       [
         ...nestedOverrides(),
         `list item padding: ${nestedItem?.boundVariables?.paddingTop?.id ?? "unbound"}, expected ${listPadding}`,
+      ].join("\n"),
+    );
+    const blockTitle = second.componentSets
+      .find((set) => set.id === block)
+      ?.properties.find((property) => property.name === "title")?.default;
+    const textGap = renamed.after.handles.variables.get("control.gap.md")?.id;
+    const blockText = placedBlock.findOne((node) => node.type === "FRAME" && node.name === "text");
+    const mainTitle = blockMain.findOne((node) => node.type === "TEXT" && node.name === "title");
+    const unboundTexts = blockMain
+      .findAllWithCriteria({ types: ["TEXT"] })
+      .filter((text) => {
+        const [fill] = text.fills === figma.mixed ? [] : text.fills;
+        return fill?.type !== "SOLID" || !fill.boundVariables?.color;
+      })
+      .map((text) => text.name);
+    const linkedBlock = (await placedBlock.getMainComponentAsync())?.id === blockMain.id;
+    step(
+      "The block follows its revision in place: its placed instance stays linked and keeps its title, and the component takes the new placeholder and gap with every text color bound",
+      linkedBlock &&
+        placedBlock.componentProperties[titleProperty]?.value === BLOCK_OVERRIDE &&
+        mainTitle?.type === "TEXT" &&
+        mainTitle.characters === blockTitle &&
+        blockText !== null &&
+        "boundVariables" in blockText &&
+        blockText.boundVariables?.itemSpacing?.id === textGap &&
+        unboundTexts.length === 0,
+      [
+        `linked: ${linkedBlock}, title: ${String(placedBlock.componentProperties[titleProperty]?.value)}`,
+        `main title: ${mainTitle?.type === "TEXT" ? mainTitle.characters : "missing"}, expected ${String(blockTitle)}`,
+        `text gap: ${blockText && "boundVariables" in blockText ? blockText.boundVariables?.itemSpacing?.id : "missing"}, expected ${textGap}`,
+        `unbound text colors: ${unboundTexts.join(", ") || "none"}`,
+      ].join("\n"),
+    );
+    const blockButton = nestedInstance(placedBlock, "action");
+    const focus =
+      blockButton &&
+      Object.keys(blockButton.componentProperties).find(
+        (name) => propertyBaseName(name) === "focus",
+      );
+    if (!blockButton || !focus) throw new Error(`${block}'s action shows no Button.`);
+    blockButton.setProperties({ [focus]: "true" });
+    const blockRing = blockButton.findOne((node) => node.name === "focus-ring");
+    const [ringStroke] = blockRing && "strokes" in blockRing ? blockRing.strokes : [];
+    const ringColor = renamed.after.handles.variables.get("color.focus.ring")?.id;
+    const ringBound =
+      ringStroke?.type === "SOLID" && ringStroke.boundVariables?.color?.id === ringColor;
+    blockButton.setProperties({ [focus]: "false" });
+    step(
+      "The block's Button shows its focus ring, bound to the ring color, and keeps its label",
+      ringBound && nestedOverrides().length === 0,
+      [
+        `ring: ${blockRing ? "present" : "missing"}, bound: ${ringBound}`,
+        ...nestedOverrides(),
       ].join("\n"),
     );
     const resolved = await sync(second, { overwriteConflicts: true });

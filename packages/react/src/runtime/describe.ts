@@ -1,13 +1,23 @@
-import { type JsonSchema, SPEC_VERSION, toJSONSchema, toSpecSchema } from "@uiuxengine/core";
+import {
+  componentAlias,
+  type JsonSchema,
+  SPEC_VERSION,
+  toJSONSchema,
+  toSpecSchema,
+} from "@uiuxengine/core";
 import { iconDefaults } from "@uiuxengine/tokens";
+import { componentsById, type RegisteredComponent } from "../registry.ts";
 import type { ActionDescription, ActionRegistry } from "./actions.ts";
-import { specComponents } from "./spec-renderer.tsx";
 
 export interface RuntimeDescription {
   specVersion: number;
   components: {
-    name: string;
+    /** What a spec's `component` takes. */
     id: string;
+    /** A shorter name a spec may use instead, for Engine components only. */
+    alias?: string;
+    /** The display name of the React component. */
+    name: string;
     version: string;
     description?: string;
     guidelines?: readonly string[];
@@ -24,24 +34,31 @@ export interface RuntimeDescription {
 export function describeRuntime(options: {
   actions: ActionRegistry;
   icons: readonly string[];
+  /** The host's own components, as passed to `SpecRenderer`. */
+  components?: readonly RegisteredComponent[];
 }): RuntimeDescription {
   const actions = options.actions.describe();
   const icons = [...options.icons].sort();
+  const contracts = [...componentsById(options.components).values()].map((entry) => entry.contract);
   return {
     specVersion: SPEC_VERSION,
-    components: specComponents.map((contract) => ({
-      name: contract.name,
-      id: contract.id,
-      version: contract.version,
-      ...(contract.description ? { description: contract.description } : {}),
-      ...(contract.guidelines ? { guidelines: contract.guidelines } : {}),
-      events: Object.keys(contract.events ?? {}),
-      schema: toJSONSchema(contract),
-    })),
+    components: contracts.map((contract) => {
+      const alias = componentAlias(contract.id);
+      return {
+        id: contract.id,
+        ...(alias ? { alias } : {}),
+        name: contract.name,
+        version: contract.version,
+        ...(contract.description ? { description: contract.description } : {}),
+        ...(contract.guidelines ? { guidelines: contract.guidelines } : {}),
+        events: Object.keys(contract.events ?? {}),
+        schema: toJSONSchema(contract),
+      };
+    }),
     actions,
     icons: { defaults: iconDefaults(), available: icons },
     specSchema: toSpecSchema({
-      components: specComponents,
+      components: contracts,
       icons,
       actions: actions.map((action) => action.name),
     }),

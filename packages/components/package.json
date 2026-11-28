@@ -35,6 +35,7 @@
     "directory": "packages/components"
   },
   "devDependencies": {
-    "@uiuxengine/fixtures": "workspace:*"
+    "@uiuxengine/fixtures": "workspace:*",
+    "@uiuxengine/registry": "workspace:*"
   }
 }

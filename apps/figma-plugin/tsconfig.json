@@ -16,7 +16,13 @@
       "path": "../../packages/components"
     },
     {
+      "path": "../../packages/cli"
+    },
+    {
       "path": "../../packages/fixtures"
+    },
+    {
+      "path": "../../registry"
     }
   ]
 }

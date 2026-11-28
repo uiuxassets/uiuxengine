@@ -148,6 +148,15 @@ export interface TextProps {
   fontSize?: Value;
   lineHeight?: Value;
   fill: string | null;
+  /**
+   * Present only for a text that wraps or truncates, which has a fixed or filling width and an
+   * automatic height. Any other text sizes to its content.
+   */
+  width?: Sizing;
+  minWidth?: Value;
+  maxWidth?: Value;
+  /** The lines shown before an ellipsis. Present only for a text that truncates. */
+  maxLines?: number;
 }
 
 export interface IconProps {

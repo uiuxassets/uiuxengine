@@ -9,6 +9,6 @@
   "networkAccess": {
     "allowedDomains": ["none"],
     "devAllowedDomains": ["http://localhost:5174"],
-    "reasoning": "Reads engine.manifest.json, icon keys and fallback icon SVGs from the local Engine dev server."
+    "reasoning": "Reads a project's manifest, icon keys and fallback icon SVGs from a local Engine server. Bundle files need no network."
   }
 }

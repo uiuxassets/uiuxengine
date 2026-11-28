@@ -1,4 +1,3 @@
-import type { ComponentContract } from "./contract.ts";
 import type {
   DesignDefinition,
   DesignNode,
@@ -12,6 +11,7 @@ import type {
   Rule,
   SlotNode,
   StateValues,
+  TextLayout,
   TextNode,
   TextStyle,
   TokenRef,
@@ -143,13 +143,42 @@ export function resolveDesign(design: DesignDefinition, input: DesignContext): R
       }
       return { ...node, ...(Object.keys(layout).length > 0 ? { layout } : {}) };
     }
-    let style: TextStyle & IconStyle = { ...node.style };
+    if (node.kind === "text") {
+      let layout: TextLayout | undefined = node.layout;
+      let style: TextStyle = { ...node.style };
+      for (const override of applied) {
+        if (override.layout) layout = { ...layout, ...pickTextLayout(override.layout) };
+        style = { ...style, ...(override.style as TextStyle | undefined) };
+      }
+      if (!style.color && foreground) style.color = foreground;
+      return { ...node, ...(layout ? { layout } : {}), style };
+    }
+    let style: IconStyle = { ...node.style };
     for (const override of applied) style = { ...style, ...override.style };
     if (!style.color && foreground) style.color = foreground;
-    return { ...node, style } as ResolvedNode;
+    return { ...node, style };
   };
 
   return resolve(design.root, undefined) as ResolvedFrame;
+}
+
+/** Every field of a text layout. */
+export const TEXT_LAYOUT_KEYS = [
+  "wrap",
+  "truncate",
+  "maxLines",
+  "width",
+  "minWidth",
+  "maxWidth",
+] as const satisfies readonly (keyof TextLayout)[];
+
+/** The text layout fields of a layout override. */
+export function pickTextLayout(layout: Partial<Layout> & TextLayout): TextLayout {
+  const picked: Record<string, unknown> = {};
+  for (const key of TEXT_LAYOUT_KEYS) {
+    if (layout[key] !== undefined) picked[key] = layout[key];
+  }
+  return picked as TextLayout;
 }
 
 /** Props whose presence a design's rules depend on, for example `label` for icon-only buttons. */
@@ -179,9 +208,4 @@ export function dataAttributes(
     if (isPresent(props[name])) attributes[`data-has-${kebab(name)}`] = "";
   }
   return attributes;
-}
-
-/** The CSS class of a component's root element. */
-export function componentClass(contract: Pick<ComponentContract, "name">): string {
-  return `ue-${kebab(contract.name)}`;
 }

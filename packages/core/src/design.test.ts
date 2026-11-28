@@ -179,12 +179,12 @@ describe("emitCSS", () => {
   const css = emitCSS(contract, design, collections);
 
   it("wraps conditions in :where() so rule order is the cascade", () => {
-    expect(css).toContain('.ue-tag:where([data-tone="accent"]) {');
+    expect(css).toContain('.ue-test_tag:where([data-tone="accent"]) {');
     expect(css).toContain(
-      '.ue-tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {',
+      '.ue-test_tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {',
     );
-    expect(css).toContain(".ue-tag:where([data-disabled]) {");
-    expect(css).toContain('.ue-tag:where(:not([data-has-label])) > [data-part="icon"] {');
+    expect(css).toContain(".ue-test_tag:where([data-disabled]) {");
+    expect(css).toContain('.ue-test_tag:where(:not([data-has-label])) > [data-part="icon"] {');
   });
 
   it("emits strokes as inset shadows and tokens as variables", () => {

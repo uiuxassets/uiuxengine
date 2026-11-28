@@ -14,6 +14,7 @@ import {
 } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { fixtures } from "@uiuxengine/fixtures";
+import { blocks } from "@uiuxengine/registry";
 import { collections, createTokenResolver, emitTokensCSS } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { componentArtifacts, components } from "./index.ts";
@@ -27,6 +28,7 @@ const modeSelections = collections.flatMap((collection) =>
 const definitions: { contract: ComponentContract; design: DesignDefinition; shipped: boolean }[] = [
   ...components.map((definition) => ({ ...definition, shipped: true })),
   ...fixtures.map((definition) => ({ ...definition, shipped: false })),
+  ...blocks.map(({ contract, design }) => ({ contract, design, shipped: false })),
 ];
 
 function tokenPaths(value: unknown, paths = new Set<string>()): Set<string> {
@@ -118,8 +120,8 @@ describe("component registry", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("ships no fixtures", () => {
+  it("ships no fixtures and no blocks, which are installed as source", () => {
     const shipped = new Set<ComponentContract>(components.map(({ contract }) => contract));
-    for (const { contract } of fixtures) expect(shipped.has(contract)).toBe(false);
+    for (const { contract } of [...fixtures, ...blocks]) expect(shipped.has(contract)).toBe(false);
   });
 });

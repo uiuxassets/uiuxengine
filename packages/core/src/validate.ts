@@ -2,10 +2,10 @@ import { ariaStateProblem } from "./aria.ts";
 import type { ComponentContract, InferProps, PropDef } from "./contract.ts";
 import { iconRefProblem } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
+import { COMPONENT_ID_PATTERN as ID } from "./ids.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
 
 const NAME = /^[a-z][a-zA-Z0-9]*$/;
-const ID = /^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -171,7 +171,7 @@ export function validateProps<C extends ComponentContract>(
   const slots = contract.slots ?? {};
 
   const records = options.records ?? [];
-  const scope = { component: contract.name };
+  const scope = { component: contract.id };
   for (const key of Object.keys(input)) {
     if (!Object.hasOwn(contract.props, key) && !Object.hasOwn(slots, key)) {
       if (!options.allowUnknown) {
@@ -182,7 +182,7 @@ export function validateProps<C extends ComponentContract>(
           path: joinPath(path, key),
           message: current
             ? `"${key}" was renamed to "${current}".`
-            : `"${contract.name}" has no prop or slot "${key}".`,
+            : `"${contract.id}" has no prop or slot "${key}".`,
         });
       }
     }

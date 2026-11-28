@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. Nothing is implemented. This is the next architectural milestone before production components ([ROADMAP.md](../ROADMAP.md)).
+Accepted. Core, CSS and React tests verify it, including real wrapping and truncation in a browser. The Figma projection is implemented and covered by planner tests and by the self-test, which checks it in Figma desktop.
 
 ## Context
 
@@ -16,53 +16,66 @@ Production components need wrapping body text, labels that truncate in narrow co
 
 Typography tokens hold type properties only ([ADR 0013](0013-composite-tokens.md)). Wrapping and truncation belong to the part, because the same text style wraps in a card and truncates in a row.
 
-## Decision (proposed)
+## Decision
 
 ### Model
 
-A text node gains optional layout fields. Leaving them out keeps today's behavior:
+A text node takes an optional `layout`. Leaving it out keeps one line that hugs its content:
 
 ```ts
 {
   kind: "text",
   id: "description",
   content: { prop: "description" },
-  wrap: "words",            // "none" (default) or "words"
-  maxLines: 2,              // with wrap "words"; 1 with wrap "none" means a single truncated line
-  truncate: "end",          // "none" (default) or "end", an ellipsis where the text is cut
-  layout: { width: "fill", minWidth: 0 },
+  layout: {
+    wrap: "words",     // "none" (default) or "words"
+    truncate: "end",   // "none" (default) or "end", an ellipsis where the text is cut
+    maxLines: 3,       // with truncate "end"; more than 1 needs wrap "words"
+    width: "fill",     // hug (default), fill or { fixed }, plus minWidth and maxWidth
+  },
 }
 ```
 
 - `wrap: "words"` breaks between words. A word longer than the line breaks anywhere, so text can't push its container wider.
-- `maxLines` limits the lines shown. Without `truncate: "end"` the rest is clipped, which is rarely wanted, so validation may require `truncate` with `maxLines`.
-- Text sizing uses the frame vocabulary: `hug`, `fill` or `{ fixed }`, and min and max widths. A text part that wraps or truncates needs a width that its container decides: `fill`, `fixed` or a `maxWidth`. Validation reports a wrapping text that hugs inside a parent that hugs, because nothing limits its width.
-- Frames gain `clip: true` for content that must not draw outside them. It is separate from text truncation.
-- Rules can change all of these, like any other override.
+- `truncate: "end"` cuts the text with an ellipsis: on its one line when it doesn't wrap, or on line `maxLines` when it does.
+- Rules change these through `layout`, like any other override: `set: { body: { layout: { maxLines: 2 } } }`.
+
+### Validation
+
+Each rule is checked against the layout it produces, so the result means the same on every platform:
+
+- Text that wraps or truncates needs a width its container decides: `fill` or fixed.
+- Text that neither wraps nor truncates hugs: no `fill`, fixed or maximum width. Figma wraps any text with a set width, so such a text would wrap in Figma and overflow in CSS.
+- `maxLines` is a whole number of at least 1 and needs `truncate: "end"`. More than one line needs `wrap: "words"`, and a text that wraps and truncates needs `maxLines`.
 
 ### Projections
 
-| Model                  | CSS                                                                     | Figma                                                  |
-| ---------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------ |
-| `wrap: "none"`         | `white-space: nowrap`                                                   | `textAutoResize = "WIDTH_AND_HEIGHT"`                  |
-| `wrap: "words"`        | `white-space: normal; overflow-wrap: anywhere`                          | `textAutoResize = "HEIGHT"` with a fill or fixed width |
-| One truncated line     | `overflow: hidden; text-overflow: ellipsis`, and `min-width: 0` on fill | `textTruncation = "ENDING"`, `maxLines = 1`            |
-| `maxLines: n` with end | `-webkit-line-clamp: n` with `display: -webkit-box`, or `line-clamp`    | `textTruncation = "ENDING"`, `maxLines = n`            |
-| Text sizing            | Flex item sizing, as for frames                                         | `layoutSizingHorizontal`, `minWidth`, `maxWidth`       |
-| Frame `clip`           | `overflow: hidden`                                                      | `clipsContent = true`                                  |
+| Model                   | CSS                                                                         | Figma                                                   |
+| ----------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------- |
+| No layout               | `white-space: nowrap`                                                       | `textAutoResize = "WIDTH_AND_HEIGHT"`                   |
+| `wrap: "words"`         | `white-space: normal; overflow-wrap: anywhere`                              | `textAutoResize = "HEIGHT"` with a fill or fixed width  |
+| `truncate: "end"`       | `overflow: hidden; text-overflow: ellipsis`                                 | `textTruncation = "ENDING"`, `maxLines = 1` unless set  |
+| `maxLines: n`, wrapping | `display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: n` | `maxLines = n`                                          |
+| `width`, limits         | flex item sizing, as for frames; `fill` along the row adds `min-width: 0`   | `layoutSizingHorizontal`, `minWidth`, `maxWidth`, bound |
 
-- Specs carry content only. A spec can't change how a part wraps, because layout is design data. `maxLength` stays the contract's content limit. `describeRuntime` already reports it in each component's schema, so agents can write text that fits.
+- An override sets only the groups it changes (wrapping, truncation, line clamp, sizing), each in full, so rules combine through the cascade.
+- In the plugin, a text's width, limits and line count are present only when the design sets them, so existing text nodes read back unchanged and files synced before this change show no updates.
+- Specs carry content only. A spec can't change how a part wraps, because layout is design data. `maxLength` stays the contract's content limit, and `describeRuntime` reports it in each component's schema, so agents can write text that fits.
 - Figma's sample text is the placeholder, so a design can set a long placeholder to show wrapping.
 
-### To verify before acceptance
+### Deferred
 
-- In Figma: whether a text that fills inside an auto layout frame that hugs and has a `maxWidth` wraps at that width; whether `maxLines` truncates text bound to a TEXT component property after an instance overrides it; and how truncated text reads back.
-- In CSS: that a filling text in a flex row truncates only with `min-width: 0`, and that line clamping matches the line height of the typography token in every density.
-- A fixture: the Card's description wraps at the card's maximum width and stops at 3 lines, and a list item's label truncates to one line in a narrow list. The three conformance suites compare them, and the self-test checks the Figma side.
+Frame `clip` is not part of this decision. Figma frames clip by default and the plugin doesn't manage clipping today, so adding it would change the state of every existing frame. It comes with the first component that needs it.
+
+### Tests
+
+- Core: CSS for each projection, overrides, resolution and every validation rule.
+- React: every text part in every preview case has the computed wrapping, truncation, line clamp and fill its design describes. With long text, the fixture Card's description wraps at the card's 320px width and stops at three lines, and the fixture list item's label stays on one truncated line inside a 240px row.
+- Figma: the planner gives only those two texts a width and a line limit. The self-test checks their resize mode, sizing and truncation in Figma, and that long text gives three lines in the card and one in the list item without making either wider.
 
 ## Consequences
 
 - The new fields are optional and default to today's behavior, so the manifest version stays 1 ([ADR 0009](0009-version-policy.md)) and existing designs don't change.
-- `white-space: nowrap` becomes the explicit default of `wrap: "none"` rather than a fixed rule in the CSS generator.
+- `white-space: nowrap` becomes the explicit default of a text without layout rather than a fixed rule in the CSS generator.
 - Measuring text is still the platform's job. Core decides what may wrap and where it may stop, never where lines break.
 - Hyphenation, balanced wrapping, vertical text and right-to-left layout are out of scope until a component needs them.

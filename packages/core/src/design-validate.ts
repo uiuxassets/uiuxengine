@@ -12,9 +12,11 @@ import {
   isTokenRef,
   type PointerState,
   type StateDimension,
+  type TextLayout,
   type TextStyle,
   walkDesign,
 } from "./design.ts";
+import { pickTextLayout, TEXT_LAYOUT_KEYS } from "./design-resolve.ts";
 import { iconRefProblem } from "./icon.ts";
 import type { Issue } from "./issues.ts";
 import { dimensionValues } from "./states.ts";
@@ -144,8 +146,11 @@ export function validateDesign(
       if (!known(condition.prop))
         problem(path, `visibleWhen uses unknown prop "${condition.prop}".`);
     }
-    if (node.kind === "text" && props[node.content.prop]?.kind !== "text") {
-      problem(path, `Content "${node.content.prop}" must be a text prop.`);
+    if (node.kind === "text") {
+      if (props[node.content.prop]?.kind !== "text") {
+        problem(path, `Content "${node.content.prop}" must be a text prop.`);
+      }
+      for (const message of textLayoutProblems(node.layout ?? {})) problem(path, message);
     }
     if (node.kind === "icon") {
       if ("slot" in node.source) {
@@ -219,7 +224,14 @@ export function validateDesign(
         problem(path, `Unknown part "${partId}".`);
         continue;
       }
-      if (override.layout && node.kind !== "frame" && node.kind !== "slot") {
+      if (override.layout && node.kind === "text") {
+        const allowed: readonly string[] = TEXT_LAYOUT_KEYS;
+        for (const key of Object.keys(override.layout)) {
+          if (!allowed.includes(key)) problem(path, `"${partId}" is a text; it can't set ${key}.`);
+        }
+        const merged = { ...node.layout, ...pickTextLayout(override.layout) };
+        for (const message of textLayoutProblems(merged)) problem(`${path}.${partId}`, message);
+      } else if (override.layout && node.kind !== "frame" && node.kind !== "slot") {
         const sizing = node.kind === "instance" ? ["width", "height"] : [];
         for (const key of Object.keys(override.layout)) {
           if (!sizing.includes(key)) {
@@ -279,6 +291,40 @@ export function validateDesign(
     }
   }
   return issues;
+}
+
+/**
+ * What makes a text layout mean different things on different platforms. Figma wraps any text with
+ * a set width, so a text that neither wraps nor truncates must hug.
+ */
+function textLayoutProblems(layout: TextLayout): string[] {
+  const problems: string[] = [];
+  const { wrap = "none", truncate = "none", maxLines, width } = layout;
+  if (wrap !== "none" && wrap !== "words") problems.push(`wrap "${wrap}" isn't "none" or "words".`);
+  if (truncate !== "none" && truncate !== "end") {
+    problems.push(`truncate "${truncate}" isn't "none" or "end".`);
+  }
+  const wraps = wrap === "words";
+  const truncates = truncate === "end";
+  if (maxLines !== undefined) {
+    if (!Number.isInteger(maxLines) || maxLines < 1) {
+      problems.push("maxLines must be a whole number of at least 1.");
+    }
+    if (!truncates) problems.push('maxLines needs truncate: "end".');
+    if (maxLines > 1 && !wraps) problems.push('More than one line needs wrap: "words".');
+  } else if (wraps && truncates) {
+    problems.push("A wrapping text that truncates needs maxLines.");
+  }
+  const sized = width === "fill" || (typeof width === "object" && width !== null);
+  if ((wraps || truncates) && !sized) {
+    problems.push("A text that wraps or truncates needs a width: fill or fixed.");
+  }
+  if (!wraps && !truncates && (sized || layout.maxWidth !== undefined)) {
+    problems.push(
+      "A text that neither wraps nor truncates hugs its content. Let it wrap or truncate.",
+    );
+  }
+  return problems;
 }
 
 /** Whether a child prop can follow a parent prop: the same kind, and no enum values it lacks. */

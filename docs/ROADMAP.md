@@ -15,14 +15,23 @@ Done: a change in `button.design.ts` appears in the playground and, after one Sy
 
 Composition, independent state dimensions with focus rings and ARIA states, identity across renames, and typography and shadow tokens, in ADRs [0010](adr/0010-composition.md) to [0013](adr/0013-composite-tokens.md). Each is implemented in core, CSS, React, specs and the Figma plugin, proven on test-only fixtures (Badge, ListItem, List and Card) by the three conformance suites and the Figma self-test, and Button is on the new state model.
 
+## Milestone 3: one block through every channel (implemented locally, not published)
+
+The Empty State is the one reference block, a definition plus React source in `registry/blocks/empty-state/`:
+
+- Full ids are canonical and definition sets own namespaces ([ADR 0015](adr/0015-canonical-identity.md)), and text wraps and truncates the same in CSS, React, specs and Figma ([ADR 0014](adr/0014-text-layout.md)).
+- `pnpm generate` writes its CSS, manifest entry, registry item and agent index ([ADR 0016](adr/0016-blocks.md), [ADR 0017](adr/0017-registry-items.md)).
+- `@uiuxengine/cli` installs it with a lockfile, upgrades it without overwriting edits, and generates a project's manifest and CSS. The Figma plugin syncs that manifest from a bundle or localhost.
+- `@uiuxengine/mcp` shows it to coding agents, read-only, and it renders from a validated spec ([ADR 0018](adr/0018-agent-access.md)).
+- `pnpm block:check` proves all of it in a project outside the workspace, in CI. Access is registry metadata only, and a test proves it changes nothing else ([COMMERCIAL.md](COMMERCIAL.md)).
+
 ## Next
 
-0. **Text layout.** Wrapping, truncation and max lines, text sizing and overflow across CSS, Figma and specs, as proposed in [ADR 0014](adr/0014-text-layout.md). It comes before production components, which all need it.
 1. **Interaction SDK and components.** Select, then the components a dense application shell needs. Introduce behavior primitives (focus, keyboard navigation, selection, collections) when a component needs them.
-2. **Agent foundation.** Runtime state and data bindings, catalog discovery from `uiuxicons.json`, protocol adapters (MCP, AG-UI, A2UI) where they fit.
-3. **Open-source distribution.** Docs site, CLI, public registry, npm publishing.
-4. **Professional application experiences.** Data grids, trees, virtualized collections, resizable and dockable panels, command palettes, a reference application.
-5. **Engine Pro.** A small number of high-value resources with Figma counterparts.
+2. **Agent foundation.** Runtime state and data bindings, catalog discovery from `uiuxicons.json`, protocol adapters (AG-UI, A2UI) where they fit.
+3. **Open-source distribution.** Docs site, a hosted public registry, npm publishing.
+4. **Professional application experiences.** Data grids, trees, virtualized collections, resizable and dockable panels, command palettes, a reference application, and more blocks.
+5. **Engine Pro.** A small number of high-value blocks with Figma counterparts, in the same format with `access: "pro"`.
 6. **Advanced agentic applications and Engine Cloud**, only when there is demand.
 
 ## Not now

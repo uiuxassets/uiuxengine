@@ -6,6 +6,15 @@ export {
   type IconComponent,
   type IconResolver,
   type IconSource,
+  toIconRef,
   useIconRenderer,
 } from "./icons.tsx";
-export { type RegisteredComponent, reactComponents } from "./registry.ts";
+export { type PartContent, renderParts } from "./parts.tsx";
+export {
+  componentsById,
+  defineReactComponent,
+  type RegisteredComponent,
+  reactComponents,
+  type SpecProps,
+} from "./registry.ts";
+export { type ComponentRoot, useComponent } from "./use-component.ts";

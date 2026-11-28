@@ -11,7 +11,12 @@ export type UiMessage =
     }
   | {
       type: "self-test";
-      fixtures: { revisions: unknown[]; scratchCollections: string[]; engineSets: string[] };
+      fixtures: {
+        revisions: unknown[];
+        scratchCollections: string[];
+        engineSets: string[];
+        block: string;
+      };
       iconKeys: IconKeyMap;
       svgs: Record<string, string>;
     }

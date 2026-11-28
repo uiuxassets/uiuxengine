@@ -12,16 +12,16 @@
 
 | Thing           | Convention                                    | Example                              |
 | --------------- | --------------------------------------------- | ------------------------------------ |
-| Component id    | `engine.{name}`                               | `engine.button`                      |
+| Component id    | `{namespace}.{name}`, `engine` for the Engine | `engine.button`, `acme.data-grid`    |
 | Part id         | kebab-case, stable forever                    | `leading-icon`                       |
 | Token path      | dot-separated, kebab-case segments            | `color.action.primary.bg-hover`      |
 | CSS variable    | `--ue-` plus the token path with dashes       | `--ue-color-action-primary-bg-hover` |
-| CSS class       | `ue-{name}`                                   | `ue-button`                          |
+| CSS class       | `ue-{name}`, or `ue-{namespace}_{name}`       | `ue-button`, `ue-acme_data-grid`     |
 | Data attributes | `data-{prop}`, `data-part`, `data-has-{prop}` | `data-variant="primary"`             |
 | Icon id         | the UI/UX Icons name                          | `chevron-down`                       |
 | Action id       | dot-separated, host-defined                   | `analysis.run`                       |
 
-Part ids, component ids and token paths are identities for Figma sync and agents. Renaming one is a breaking change.
+Part ids, component ids and token paths are identities for Figma sync and agents. Renaming one is a breaking change. A component's full id is its identity everywhere; specs may call an `engine` component by its short name, which is only an alias ([ADR 0015](adr/0015-canonical-identity.md)).
 
 ## Definitions
 

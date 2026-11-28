@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "engine",
+  "homepage": "https://github.com/uiuxassets/uiuxengine",
+  "items": [
+    {
+      "name": "empty-state",
+      "type": "registry:block",
+      "title": "Empty State",
+      "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
+      "dependencies": [
+        "@uiuxengine/core",
+        "@uiuxengine/react",
+        "@uiuxengine/tokens",
+        "react"
+      ],
+      "registryDependencies": [],
+      "meta": {
+        "itemFormat": 1,
+        "id": "engine.empty-state",
+        "version": "0.1.0",
+        "hash": "768a1f719c204f4481682231f6a619e796ce3accc54a3dff06c135ac3f635c18",
+        "engine": "^0.1.0",
+        "icons": [
+          "inbox"
+        ],
+        "contract": "empty-state.contract.ts",
+        "design": "empty-state.design.ts",
+        "license": "MIT",
+        "access": "free"
+      },
+      "files": [
+        {
+          "path": "blocks/empty-state/empty-state.contract.ts",
+          "type": "registry:file",
+          "target": "src/blocks/empty-state/empty-state.contract.ts"
+        },
+        {
+          "path": "blocks/empty-state/empty-state.design.ts",
+          "type": "registry:file",
+          "target": "src/blocks/empty-state/empty-state.design.ts"
+        },
+        {
+          "path": "blocks/empty-state/empty-state.tsx",
+          "type": "registry:file",
+          "target": "src/blocks/empty-state/empty-state.tsx"
+        }
+      ]
+    }
+  ]
+}

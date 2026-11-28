@@ -1,8 +1,23 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { componentArtifacts, components, records } from "@uiuxengine/components";
+import {
+  agentIndex,
+  buildRegistryItem,
+  llmsTxt,
+  type RegistryItem,
+  registryIndex,
+} from "@uiuxengine/cli";
+import {
+  buildManifest,
+  componentArtifacts,
+  components,
+  ENGINE_VERSION,
+  records,
+} from "@uiuxengine/components";
 import { checkIdentity, type IdentityEntry, identityEntries } from "@uiuxengine/core";
+import { emitCSS } from "@uiuxengine/core/css";
+import { blockSets, blocks } from "@uiuxengine/registry";
 import { collections, emitDtcgFiles, emitTokensCSS, tokenRecords } from "@uiuxengine/tokens";
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,7 +47,45 @@ export function generateArtifacts(): Map<string, string> {
   for (const [name, content] of Object.entries(componentArtifacts(version))) {
     files.set(join(components, name), content);
   }
+  const registry = join(repoRoot, "registry/generated");
+  const items = registryItems(version);
+  for (const item of items) files.set(join(registry, `${item.name}.json`), json(item));
+  files.set(
+    join(registry, "registry.json"),
+    json(registryIndex("engine", "https://github.com/uiuxassets/uiuxengine", items)),
+  );
+  files.set(
+    join(registry, "blocks.css"),
+    `/* Generated from the block definitions. Do not edit. */\n\n${blocks
+      .map(({ contract, design }) => emitCSS(contract, design, collections))
+      .join("\n")}`,
+  );
+  const manifest = buildManifest({ engineVersion: version, sets: blockSets });
+  files.set(join(registry, "engine.manifest.json"), json(manifest));
+  const agents = agentIndex(manifest, items);
+  files.set(join(registry, "agents.json"), json(agents));
+  files.set(join(registry, "llms.txt"), llmsTxt(agents));
   return files;
+}
+
+function json(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+/**
+ * The registry item of every block, from its definition and its folder's files, tests excluded.
+ * Items work with the Engine's current minor version and later patches.
+ */
+export function registryItems(version = ENGINE_VERSION): RegistryItem[] {
+  return blocks.map((block) => {
+    const folder = join(repoRoot, "registry/blocks", block.folder);
+    const files: Record<string, string> = {};
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      if (!entry.isFile() || /\.test\.tsx?$/.test(entry.name)) continue;
+      files[entry.name] = readFileSync(join(folder, entry.name), "utf8");
+    }
+    return buildRegistryItem(block, { files, engine: `^${version}` });
+  });
 }
 
 /** Keys that disappeared and names that changed without a record, against the baseline. */
