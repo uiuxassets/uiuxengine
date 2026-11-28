@@ -67,6 +67,12 @@ export function visibilityProperty(prop: string): string {
   return `show${capitalize(prop)}`;
 }
 
+/**
+ * The one variant of a component with no axes and no states. A component set needs a variant
+ * property, so this one exists only in Figma, and node ids leave it out.
+ */
+const SINGLE_VARIANT: Readonly<Record<string, string>> = { state: "default" };
+
 /** Figma variant name: `variant=primary, size=md, state=default`. */
 export function variantName(values: Record<string, string>): string {
   return Object.entries(values)
@@ -538,6 +544,11 @@ export function planComponentSet(
     const values = dimensionValues(dimension).map(String);
     properties.push({ name, type: "VARIANT", values, default: values[0] ?? "" });
   }
+  const single = axes.length === 0 && dimensions.length === 0;
+  if (single) {
+    const [[name, value]] = Object.entries(SINGLE_VARIANT) as [[string, string]];
+    properties.push({ name, type: "VARIANT", values: [value], default: value });
+  }
 
   const presence = new Set<string>();
   const toggles = new Set<string>();
@@ -665,9 +676,10 @@ export function planComponentSet(
       };
       const resolved = resolveDesign(design, designContext);
       const rootId = `${componentKey(contract)}/${variantKey(contract, values, stateKeys)}`;
+      const named = single ? SINGLE_VARIANT : values;
       const root: NodePlan = {
         id: rootId,
-        props: frameProps(resolved, variantName(values), true, true, context),
+        props: frameProps(resolved, variantName(named), true, true, context),
         children: [
           ...resolved.children.map((child, index) => {
             const source = design.root.children[index];
@@ -677,7 +689,7 @@ export function planComponentSet(
           ...ringNode(resolved, rootId, context),
         ],
       };
-      variants.push({ name: variantName(values), values, root });
+      variants.push({ name: variantName(named), values: named, root });
     }
   }
   if (variants.length > VARIANT_WARNING) {

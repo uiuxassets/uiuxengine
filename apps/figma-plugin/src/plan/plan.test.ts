@@ -1,5 +1,5 @@
 import { buildManifest } from "@uiuxengine/components";
-import type { EngineManifest } from "@uiuxengine/core";
+import { defineContract, defineDesign, type EngineManifest, prop } from "@uiuxengine/core";
 import { fixtureSet } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
 import {
@@ -350,6 +350,49 @@ describe("layouts beyond the Button", () => {
     }
     expect(fixturePlan.collections.map((collection) => collection.id)).not.toContain("styles");
     expect(button.variants[0]?.root.props).not.toHaveProperty("shadow");
+  });
+
+  it("gives a component with no axes or states one named variant, which node ids leave out", () => {
+    const noticeContract = defineContract({
+      id: "acme.notice",
+      name: "notice",
+      version: "1.0.0",
+      props: { message: prop.text({ required: true }) },
+      semantics: { role: "status" },
+    });
+    const noticeDesign = defineDesign({
+      component: "acme.notice",
+      axes: [],
+      states: {},
+      root: {
+        id: "root",
+        kind: "frame",
+        layout: { direction: "horizontal" },
+        children: [
+          {
+            id: "message",
+            kind: "text",
+            content: { prop: "message" },
+            placeholder: "Saved",
+            style: { typography: { token: "text.body.md" } },
+          },
+        ],
+      },
+      rules: [],
+    });
+    const notice = planSync(
+      buildManifest({
+        sets: [
+          { namespace: "acme", components: [{ contract: noticeContract, design: noticeDesign }] },
+        ],
+      }),
+    ).componentSets.find(({ id }) => id === "acme.notice");
+    expect(notice?.properties.filter(({ type }) => type === "VARIANT")).toEqual([
+      { name: "state", type: "VARIANT", values: ["default"], default: "default" },
+    ]);
+    expect(notice?.variants.map(({ name, root }) => [name, root.id, root.props.name])).toEqual([
+      ["state=default", "acme.notice/", "state=default"],
+    ]);
   });
 
   it("plans a VARIANT per state dimension and a variant per combination", () => {

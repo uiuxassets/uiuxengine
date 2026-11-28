@@ -485,6 +485,17 @@ export async function readNode(
   return undefined;
 }
 
+/** A set's property definitions, which Figma refuses to give for a set it flags as broken. */
+function definitionsOf(set: ComponentSetNode): ComponentPropertyDefinitions {
+  try {
+    return set.componentPropertyDefinitions;
+  } catch {
+    throw new Error(
+      `Figma reports errors in the "${set.name}" component set, such as variants with the same name or none. Fix or delete it on the canvas, then check again.`,
+    );
+  }
+}
+
 async function readProperties(
   set: ComponentSetNode,
   identify: (component: ComponentNode) => IconIdentity | undefined,
@@ -495,7 +506,7 @@ async function readProperties(
   );
   const properties: ComponentPropertyPlan[] = [];
   const keyOf = propertyKeyOf(set);
-  for (const [fullName, definition] of Object.entries(set.componentPropertyDefinitions)) {
+  for (const [fullName, definition] of Object.entries(definitionsOf(set))) {
     const name = propertyBaseName(fullName);
     const key = keyOf(fullName);
     const withKey = key === name ? {} : { key };
