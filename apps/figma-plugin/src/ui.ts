@@ -61,6 +61,9 @@ function serverUrl(path: string): string {
 
 async function fetchJson(path: string): Promise<unknown> {
   const response = await fetch(serverUrl(path));
+  if (response.status === 404 && !/\/[0-9a-f]{32}\/?$/.test(ui.server.value)) {
+    throw new Error("The server URL needs the secret path the server printed when it started.");
+  }
   if (!response.ok) throw new Error(`${path}: ${response.status} ${response.statusText}`);
   return response.json();
 }
@@ -135,6 +138,7 @@ async function check(file?: ImportedFile) {
       });
       return;
     }
+    if (!file) send({ type: "save-server", url: ui.server.value });
     const source = file?.manifest ?? (await fetchJson("manifest.json"));
     send({ type: "preview", manifest: source, iconKeys: await loadIconKeys() });
   } catch (error) {
@@ -259,6 +263,9 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: PluginMessage }>) => {
   if (!message) return;
   ui.check.disabled = false;
   switch (message.type) {
+    case "server":
+      ui.server.value = message.url;
+      break;
     case "preview":
       render(message.preview);
       break;

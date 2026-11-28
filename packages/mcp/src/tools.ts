@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type AgentDefinition, fileHash, type RegistryIndex } from "@uiuxengine/cli";
+import { type AgentDefinition, addCommand, fileHash, type RegistryIndex } from "@uiuxengine/cli";
 import { type Issue, type JsonSchema, resolveComponentId, validateSpec } from "@uiuxengine/core";
 import catalog from "@uiuxicons/core/uiuxicons.json" with { type: "json" };
 import type { ProjectState } from "./project.ts";
@@ -29,7 +29,7 @@ function registryItems(state: ProjectState): IndexEntry[] {
 }
 
 function installCommand(state: ProjectState, item: IndexEntry): string {
-  return `engine add ${item.name}${state.registry ? ` --registry ${state.registry.location}` : ""}`;
+  return addCommand(item.name, state.registry?.location);
 }
 
 /** Files of an installed item that differ from what the CLI wrote, relative to the project. */

@@ -95,7 +95,7 @@ Items are keyed by definition id. `source` is where the item came from, and `eng
 `@uiuxengine/mcp` is a read-only MCP server over stdio. Coding agents add it to their MCP config:
 
 ```json
-{ "mcpServers": { "uiuxengine": { "command": "npx", "args": ["engine-mcp", "--cwd", "."] } } }
+{ "mcpServers": { "uiuxengine": { "command": "npx", "args": ["@uiuxengine/mcp", "--cwd", "."] } } }
 ```
 
 It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)).

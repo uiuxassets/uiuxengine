@@ -35,7 +35,7 @@ Says that a view has nothing to show yet, and offers the action that fills it.
 - Offer at most one action: the one that fills the view, as a primary button.
 - Use size sm inside panels, table cells and sidebars, and md for a whole page or view.
 
-Install: `engine add empty-state`
+Install: `npx @uiuxengine/cli add empty-state`
 
 Example spec:
 

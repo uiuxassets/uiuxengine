@@ -1,6 +1,9 @@
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { EngineManifest } from "@uiuxengine/core";
 
@@ -75,9 +78,32 @@ export interface Reply {
   body: string;
 }
 
+/**
+ * Where a project keeps the secret path of its Figma server: under `node_modules`, which no
+ * project commits, so the URL pasted into the plugin keeps working across restarts.
+ */
+export const SERVER_SECRET_FILE = "node_modules/.cache/uiuxengine/figma-server-secret";
+const SECRET_PATTERN = /^[0-9a-f]{32}$/;
+
+/** The project's Figma server secret, created on first use. */
+export function serverSecret(root: string): string {
+  const file = join(root, SERVER_SECRET_FILE);
+  const saved = existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+  if (SECRET_PATTERN.test(saved)) return saved;
+  const secret = randomBytes(16).toString("hex");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${secret}\n`, { mode: 0o600 });
+  return secret;
+}
+
 export interface FigmaServerOptions {
   /** 0 picks a free port. */
   port: number;
+  /**
+   * The first path segment of every URL the server answers. Web pages can send the same Origin
+   * as the plugin, from a sandboxed iframe, but can't guess this.
+   */
+  secret: string;
   /** The manifest to serve, read again for every request so edits show up on the next check. */
   manifest: () => Promise<EngineManifest | string>;
   /** Where icon keys are read from and the plugin's captured keys saved. */
@@ -120,11 +146,13 @@ const looksLikeIconKeys = (value: unknown): boolean =>
 
 /**
  * Serves a project's manifest, icon keys and fallback icon SVGs to the Figma plugin on
- * localhost. Requests must name this server as their host and come from the plugin or a local
- * tool: browsers send an Origin header with requests from web pages, and a page that reaches the
- * server through its own domain name sends its own Host.
+ * localhost. Requests must name this server as their host, come from the plugin or a local tool,
+ * and start with the secret: browsers send an Origin header with requests from web pages, a page
+ * that reaches the server through its own domain name sends its own Host, and a sandboxed iframe
+ * that sends the plugin's null Origin doesn't know the secret.
  */
 export function serveFigma(options: FigmaServerOptions): Promise<Server> {
+  if (!SECRET_PATTERN.test(options.secret)) throw new Error("The secret must be 32 hex digits.");
   let hosts = new Set<string>();
   const isIconKeys = options.isIconKeys ?? looksLikeIconKeys;
   const handle = async (request: IncomingMessage): Promise<Reply> => {
@@ -132,8 +160,11 @@ export function serveFigma(options: FigmaServerOptions): Promise<Server> {
     if (!host || !hosts.has(host) || (origin !== undefined && origin !== PLUGIN_ORIGIN)) {
       return text(403, "Only the Figma plugin may use this server");
     }
+    const url = new URL(request.url ?? "/", `http://${host}`).pathname;
+    const prefix = `/${options.secret}/`;
+    if (!url.startsWith(prefix)) return text(404, "Not found");
     if (request.method === "OPTIONS") return text(204, "");
-    const path = new URL(request.url ?? "/", `http://${host}`).pathname;
+    const path = url.slice(prefix.length - 1);
     if (request.method === "GET" && path === "/manifest.json") {
       const manifest = await options.manifest();
       const body = typeof manifest === "string" ? manifest : JSON.stringify(manifest);

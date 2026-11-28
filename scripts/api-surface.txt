@@ -8,6 +8,7 @@
 @uiuxengine/cli
   type Access
   add
+  addCommand
   AGENT_INDEX_VERSION
   type AgentDefinition
   agentIndex
@@ -59,6 +60,8 @@
   type ResolvedConfig
   satisfies
   serveFigma
+  SERVER_SECRET_FILE
+  serverSecret
   upgrade
 
 @uiuxengine/components

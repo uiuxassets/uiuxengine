@@ -273,7 +273,7 @@
           }
         }
       },
-      "install": "engine add empty-state",
+      "install": "npx @uiuxengine/cli add empty-state",
       "access": "free"
     }
   ]

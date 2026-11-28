@@ -23,6 +23,12 @@ import {
 
 figma.showUI(__html__, { width: 440, height: 600, themeColors: true });
 
+/** clientStorage is per user and machine, so the server's secret never enters the file. */
+const SERVER_KEY = "server";
+void figma.clientStorage.getAsync(SERVER_KEY).then((url: unknown) => {
+  if (typeof url === "string") post({ type: "server", url });
+});
+
 let current: { plan: SyncPlan; keys: IconKeyMap; changes: Change[] } | undefined;
 
 function post(message: PluginMessage) {
@@ -126,6 +132,9 @@ figma.ui.onmessage = async (message: UiMessage) => {
         );
         break;
       }
+      case "save-server":
+        await figma.clientStorage.setAsync(SERVER_KEY, message.url);
+        break;
       case "capture-icon-keys": {
         const keys = await captureIconKeys();
         post({ type: "icon-keys", keys, count: Object.keys(keys.icons).length });

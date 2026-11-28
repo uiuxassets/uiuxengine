@@ -20,7 +20,8 @@ export type UiMessage =
       iconKeys: IconKeyMap;
       svgs: Record<string, string>;
     }
-  | { type: "capture-icon-keys" };
+  | { type: "capture-icon-keys" }
+  | { type: "save-server"; url: string };
 
 export interface Preview {
   engineVersion: string;
@@ -48,4 +49,6 @@ export type PluginMessage =
   | { type: "applied"; report: ApplyReport; preview: Preview }
   | { type: "self-test"; steps: SelfTestStep[] }
   | { type: "icon-keys"; keys: IconKeyMap; count: number }
+  /** The server URL saved on this machine, with its secret. */
+  | { type: "server"; url: string }
   | { type: "error"; message: string };

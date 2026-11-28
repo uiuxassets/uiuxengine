@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./config.ts";
-import { figmaBundle, type IconKeys, serveFigma } from "./figma.ts";
+import { figmaBundle, type IconKeys, serveFigma, serverSecret } from "./figma.ts";
 import { generate, projectArtifacts } from "./generate.ts";
 import { add, type InstallReport, upgrade } from "./install.ts";
 
@@ -99,12 +99,16 @@ async function main(): Promise<number> {
       const iconKeys = values["icon-keys"] && resolve(root, values["icon-keys"]);
       if (values.serve) {
         const port = Number(values.port ?? 5174);
+        const secret = serverSecret(root);
         await serveFigma({
           port,
+          secret,
           manifest: async () => (await projectArtifacts(root, config)).manifest,
           ...(iconKeys ? { iconKeys } : {}),
         });
-        console.log(`Serving ${root} to the Figma plugin on http://localhost:${port}`);
+        console.log(
+          `Serving ${root} to the Figma plugin. Paste this URL into the plugin once:\n  http://localhost:${port}/${secret}/`,
+        );
         return new Promise<number>(() => {});
       }
       const { manifest } = await projectArtifacts(root, config);

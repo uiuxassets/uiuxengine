@@ -3,7 +3,7 @@ import { watch } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { serveFigma } from "@uiuxengine/cli";
+import { serveFigma, serverSecret } from "@uiuxengine/cli";
 import { isIconKeyMap } from "../src/plan/icons.ts";
 import { pluginRoot, watchPlugin } from "./build.ts";
 
@@ -49,8 +49,10 @@ for (const source of [
 regenerate();
 
 await watchPlugin(() => console.log("Plugin rebuilt"));
+const secret = serverSecret(repoRoot);
 await serveFigma({
   port: PORT,
+  secret,
   manifest: () => readFile(manifestPath, "utf8"),
   iconKeys: `${pluginRoot}icon-keys.json`,
   isIconKeys: isIconKeyMap,
@@ -64,7 +66,9 @@ await serveFigma({
     return { status: 200, type: "application/json", body: stdout };
   },
 });
-console.log(`Engine dev server on http://localhost:${PORT} (manifest, icon keys, icon SVGs)`);
+console.log(
+  `Engine dev server (manifest, icon keys, icon SVGs). Paste this URL into the plugin once:\n  http://localhost:${PORT}/${secret}/`,
+);
 console.log(
   "In Figma desktop: Plugins > Development > Import plugin from manifest > apps/figma-plugin/manifest.json",
 );

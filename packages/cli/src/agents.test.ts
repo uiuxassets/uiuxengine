@@ -53,7 +53,7 @@ describe("agentIndex", () => {
     const [button] = agentIndex(manifest, [item], { registry: "./r" }).definitions;
     expect(button).toMatchObject({
       source: "registry",
-      install: "engine add button --registry ./r",
+      install: "npx @uiuxengine/cli add button --registry ./r",
       access: "pro",
     });
   });

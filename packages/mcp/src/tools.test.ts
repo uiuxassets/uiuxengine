@@ -74,7 +74,7 @@ describe("list_definitions", () => {
         source: "registry",
         status: "available",
         access: "free",
-        install: `engine add empty-state --registry ${registry}`,
+        install: `npx @uiuxengine/cli add empty-state --registry ${registry}`,
       }),
     ]);
     const after = (await run(installed, "list_definitions")).definitions;
@@ -117,7 +117,7 @@ describe("get_definition", () => {
       id: "engine.empty-state",
       status: "available",
       example: { component: "engine.empty-state" },
-      install: `engine add empty-state --registry ${registry}`,
+      install: `npx @uiuxengine/cli add empty-state --registry ${registry}`,
     });
     expect(definition.note).toContain("Install it");
   });
@@ -192,7 +192,7 @@ describe("validate_spec", () => {
       issues: [
         {
           code: "unknown_component",
-          hint: `Available in the registry: engine add empty-state --registry ${registry}`,
+          hint: `Available in the registry: npx @uiuxengine/cli add empty-state --registry ${registry}`,
         },
       ],
     });

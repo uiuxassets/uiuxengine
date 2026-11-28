@@ -31,6 +31,7 @@ Hand-written agent docs drift from both. An agent that confuses a block the regi
 ## Consequences
 
 - An agent sees what the CLI and the renderer see. Adding a block, editing an installed definition or adding a project set changes the index and the tools' answers without new docs.
-- The server is safe to give any agent: it reads the project, and the registry it is configured with, and nothing else.
+- The server is safe to give any agent: it reads the project, and the registry it is configured with, and nothing else. It does run the project's code, because it imports `engine.config.ts` and the block definitions to know what is installed, so it belongs in projects the user trusts, like any dev tool.
+- Registry content reaches the agent only after the CLI's checks: item names and ids match their patterns, so an install command the server suggests can't carry shell syntax, and the command uses the CLI's scoped package name, never a bin name anyone could register on npm.
 - A remote or authenticated MCP server is out of scope. One later uses the same tools over another transport, and checks access where a registry server would.
-- The SDK brings its own transitive dependencies. They stay out of `core`, `tokens`, `components` and `react`, which a boundary test keeps independent of `@uiuxengine/mcp`.
+- The SDK brings its own transitive dependencies, about a hundred packages at 1.32. They stay out of `core`, `tokens`, `components` and `react`, which a boundary test keeps independent of `@uiuxengine/mcp`. If the count becomes a supply-chain concern, the server can speak the stdio protocol without the SDK; revisit when the SDK's dependencies change.

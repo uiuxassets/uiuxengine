@@ -12,17 +12,17 @@ Status: **Implemented.** Validated in Figma: in-place updates keep instance over
    pnpm figma:dev
    ```
 
-   It rebuilds the plugin on change, regenerates the manifest when a definition in `packages/*/src` changes, and serves on `http://localhost:5174`:
+   It rebuilds the plugin on change, regenerates the manifest when a definition in `packages/*/src` changes, and prints the URL it serves on: `http://localhost:5174/<secret>/`. Every path is under that secret:
 
-   | Path                                 | Content                                                                     |
-   | ------------------------------------ | --------------------------------------------------------------------------- |
-   | `/manifest.json`                     | `packages/components/generated/engine.manifest.json`                        |
-   | `/icon-keys.json`                    | `apps/figma-plugin/icon-keys.json` (GET, and POST from the capture command) |
-   | `/icons/{style}-{weight}/{name}.svg` | SVGs from `@uiuxicons/core`, for fallbacks                                  |
+   | Path                                | Content                                                                     |
+   | ----------------------------------- | --------------------------------------------------------------------------- |
+   | `manifest.json`                     | `packages/components/generated/engine.manifest.json`                        |
+   | `icon-keys.json`                    | `apps/figma-plugin/icon-keys.json` (GET, and POST from the capture command) |
+   | `icons/{style}-{weight}/{name}.svg` | SVGs from `@uiuxicons/core`, for fallbacks                                  |
 
 2. In Figma desktop (development plugins don't run in the browser): **Plugins → Development → Import plugin from manifest…** and choose `apps/figma-plugin/manifest.json`.
 3. Open the target file and run **Plugins → Development → UI/UX Engine**.
-4. Click **Check for changes**, read the preview, then **Apply sync**.
+4. Paste the printed URL into the server field once, click **Check for changes**, read the preview, then **Apply sync**. The plugin keeps the URL in Figma's client storage on this machine, not in the file.
 
 Without the dev server, use **Or import a bundle** with a file from `engine figma`, below. A bare `engine.manifest.json` works too, but icons without library keys then fail, because their fallback SVGs come from a server.
 
@@ -31,7 +31,7 @@ Without the dev server, use **Or import a bundle** with a file from `engine figm
 The plugin syncs any project that uses the Engine, not only this repo. The Engine CLI gives it the project's manifest: the Engine, the blocks the project installed, and its own definitions ([DISTRIBUTION.md](../../docs/DISTRIBUTION.md)).
 
 - **A bundle file, no network.** `engine figma` writes `engine.figma.json`: the manifest and the SVG of every icon it references. In the plugin, choose it under **Or import a bundle**, then **Apply sync**. `--icon-keys <file>` adds UI/UX Icons library keys, so icons become library instances instead of fallbacks.
-- **A localhost server.** `engine figma --serve` serves the project on `http://localhost:5174`, the same paths as the dev server, and rebuilds the manifest from the project's definitions on every check. `--icon-keys <file>` serves keys and saves captured ones there.
+- **A localhost server.** `engine figma --serve` serves the project on `http://localhost:5174/<secret>/`, with the same paths as the dev server, and rebuilds the manifest from the project's definitions on every check. `--icon-keys <file>` serves keys and saves captured ones there.
 
 Both read installed blocks from the project's own files, so a block edited in the project syncs as edited.
 
@@ -43,7 +43,7 @@ Button icons are instances of the UI/UX Icons library, set to `style=line, weigh
 2. Open the **UI/UX Icons library file** in Figma desktop and run the plugin there.
 3. Click **Capture icon keys from this file**. The plugin saves `apps/figma-plugin/icon-keys.json` through the dev server.
 
-The file is ignored by git: it holds the component keys of the UI/UX Icons Figma library, which stay out of the public repository. Each machine captures its own copy. The dev server listens on localhost only and answers only the Figma plugin and local tools: it refuses requests from web pages, which browsers mark with their origin. It rejects anything that isn't a well-formed key map, and caps it at 2 MB.
+The file is ignored by git: it holds the component keys of the UI/UX Icons Figma library, which stay out of the public repository. Each machine captures its own copy. The dev server and `engine figma --serve` listen on localhost only. They refuse requests that name another host or carry a web page's origin, and answer only paths under a random secret, kept in `node_modules/.cache/uiuxengine/figma-server-secret`. The secret matters because a web page can send the same `null` origin as the plugin from a sandboxed iframe; it can't guess the path. The server rejects anything that isn't a well-formed key map, and caps it at 2 MB.
 
 Icons without a key are created as local components from the published SVGs, placed in an "Engine fallback icons" frame and listed in the sync report.
 

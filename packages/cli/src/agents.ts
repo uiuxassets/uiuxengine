@@ -91,6 +91,14 @@ export function exampleSpec(component: ManifestComponent): SpecNode {
   };
 }
 
+/**
+ * The command that installs a registry item, by the CLI's scoped package name. Its bin name alone
+ * is someone else's npm package, which would run wherever the CLI isn't installed.
+ */
+export function addCommand(name: string, registry?: string): string {
+  return `npx @uiuxengine/cli add ${name}${registry ? ` --registry ${registry}` : ""}`;
+}
+
 export interface AgentIndexOptions {
   /** The registry the install commands name, when it isn't the project's default. */
   registry?: string;
@@ -106,7 +114,6 @@ export function agentIndex(
   options: AgentIndexOptions = {},
 ): AgentIndex {
   const byId = new Map(items.map((item) => [item.meta.id, item]));
-  const registry = options.registry ? ` --registry ${options.registry}` : "";
   return {
     agentIndexVersion: AGENT_INDEX_VERSION,
     engineVersion: manifest.engineVersion,
@@ -121,7 +128,7 @@ export function agentIndex(
           : "project";
       const install =
         source === "registry" && item
-          ? `engine add ${item.name}${registry}`
+          ? addCommand(item.name, options.registry)
           : source === "npm"
             ? "npm install @uiuxengine/react"
             : undefined;

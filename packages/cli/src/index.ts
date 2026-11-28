@@ -3,6 +3,7 @@ export {
   type AgentDefinition,
   type AgentIndex,
   type AgentIndexOptions,
+  addCommand,
   agentIndex,
   type DefinitionSource,
   exampleSpec,
@@ -24,7 +25,9 @@ export {
   type IconKeys,
   iconSvg,
   type Reply,
+  SERVER_SECRET_FILE,
   serveFigma,
+  serverSecret,
 } from "./figma.ts";
 export { generate, installedSets, projectArtifacts } from "./generate.ts";
 export {
