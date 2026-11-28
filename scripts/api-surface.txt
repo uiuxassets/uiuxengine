@@ -19,6 +19,7 @@
   CONFIG_FILE
   defineConfig
   type DefinitionSource
+  ENGINE_REGISTRY
   type EngineConfig
   exampleSpec
   FIGMA_BUNDLE_VERSION
@@ -56,6 +57,7 @@
   registryIndex
   type RegistryIndex
   type RegistryItem
+  releaseRegistry
   type Reply
   type ResolvedConfig
   satisfies

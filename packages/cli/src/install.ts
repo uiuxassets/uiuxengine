@@ -5,7 +5,7 @@ import { type LockedItem, readLockfile, writeLockfile } from "./lockfile.ts";
 import { isInside } from "./paths.ts";
 import { fileHash, type RegistryItem } from "./registry-item.ts";
 import { satisfies } from "./semver.ts";
-import { itemLocation, readItem, sourceOf } from "./source.ts";
+import { ENGINE_REGISTRY, itemLocation, readItem, releaseRegistry, sourceOf } from "./source.ts";
 
 /**
  * What happened to one file:
@@ -148,13 +148,16 @@ export async function add(
   ref: string,
   options: InstallOptions = {},
 ): Promise<InstallReport> {
-  const location = itemLocation(root, ref, options.registry ?? config.registry);
-  const item = await readItem(location);
   const engine = installedEngine(root);
+  const registry = options.registry ?? config.registry ?? releaseRegistry(engine);
+  const location = itemLocation(root, ref, registry);
+  const item = await readItem(location);
   checkEngine(item, engine);
   const lock = readLockfile(root);
   if (lock.items[item.meta.id]) {
-    throw new Error(`${item.meta.id} is installed already. Run engine upgrade ${item.name}.`);
+    throw new Error(
+      `${item.meta.id} is installed already. Run npx @uiuxengine/cli upgrade ${item.name}.`,
+    );
   }
   const missing = item.registryDependencies.filter((name) => !find(root, name));
   if (missing.length > 0) {
@@ -205,15 +208,18 @@ export async function upgrade(
   options: InstallOptions = {},
 ): Promise<InstallReport> {
   const found = find(root, ref);
-  if (!found) throw new Error(`"${ref}" isn't installed. Run engine add ${ref}.`);
+  if (!found) throw new Error(`"${ref}" isn't installed. Run npx @uiuxengine/cli add ${ref}.`);
   const [id, installed] = found;
-  const registry = options.registry ?? config.registry;
+  const engine = installedEngine(root);
+  const registry =
+    options.registry ??
+    config.registry ??
+    (installed.source.startsWith(`${ENGINE_REGISTRY}/`) ? releaseRegistry(engine) : undefined);
   const location = registry
     ? itemLocation(root, installed.name, registry)
     : itemLocation(root, installed.source, undefined);
   const item = await readItem(location);
   if (item.meta.id !== id) throw new Error(`${location} is ${item.meta.id}, not ${id}.`);
-  const engine = installedEngine(root);
   checkEngine(item, engine);
 
   const overwrite = new Set(options.overwrite ?? []);

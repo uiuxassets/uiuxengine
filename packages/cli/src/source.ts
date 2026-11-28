@@ -13,6 +13,17 @@ const TIMEOUT_MS = 30_000;
 const MAX_BYTES = 5_000_000;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+/** The Engine's hosted registry. `/r/` serves the latest release. */
+export const ENGINE_REGISTRY = "https://uiuxengine.com/r";
+
+/**
+ * The registry snapshot an Engine release made (ADR 0020). It never changes, so a project reads
+ * the items made for the Engine it has installed.
+ */
+export function releaseRegistry(version: string): string {
+  return `${ENGINE_REGISTRY}/v/${version}`;
+}
+
 /** Remote registries use HTTPS, except on this machine. */
 function checkUrl(location: string): void {
   const url = new URL(location);

@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buttonContract, buttonDesign } from "@uiuxengine/components";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedConfig } from "./config.ts";
 import { add, upgrade } from "./install.ts";
 import { readLockfile } from "./lockfile.ts";
@@ -124,6 +124,30 @@ describe("add", () => {
       expect(readLockfile(root).items["engine.button"]?.source).toBe(`${registry}/button.json`);
     } finally {
       server.close();
+    }
+  });
+
+  it("reads the release snapshot of the project's Engine when nothing names a registry", async () => {
+    const body = readFileSync(join(root, "registry/button.json"), "utf8");
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      requested.push(url);
+      return new Response(body);
+    });
+    try {
+      const unset = { ...config, registry: undefined };
+      await add(root, unset, "button");
+      writeFileSync(
+        join(root, "node_modules/@uiuxengine/core/package.json"),
+        JSON.stringify({ version: "0.1.3" }),
+      );
+      await upgrade(root, unset, "button");
+      expect(requested).toEqual([
+        "https://uiuxengine.com/r/v/0.1.2/button.json",
+        "https://uiuxengine.com/r/v/0.1.3/button.json",
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

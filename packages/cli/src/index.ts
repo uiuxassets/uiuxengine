@@ -61,4 +61,11 @@ export {
   registryIndex,
 } from "./registry-item.ts";
 export { satisfies } from "./semver.ts";
-export { itemLocation, readItem, readRegistryAgents, readRegistryIndex } from "./source.ts";
+export {
+  ENGINE_REGISTRY,
+  itemLocation,
+  readItem,
+  readRegistryAgents,
+  readRegistryIndex,
+  releaseRegistry,
+} from "./source.ts";

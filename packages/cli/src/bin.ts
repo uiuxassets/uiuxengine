@@ -16,7 +16,8 @@ Commands:
   figma             Write a bundle the Figma plugin imports, or serve the project to it
 
 Options:
-  --registry <dir|url>   Registry to read items from (default: registry in engine.config.ts)
+  --registry <dir|url>   Registry to read items from (default: registry in engine.config.ts,
+                         or else uiuxengine.com/r/v/<the project's Engine version>)
   --overwrite <file>     With upgrade: resolve this file's conflict with the new version
   --check                With generate: write nothing, fail if files are out of date
   --out <file>           With figma: where to write the bundle (default: engine.figma.json)

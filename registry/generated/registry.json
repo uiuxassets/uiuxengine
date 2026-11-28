@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "engine",
-  "homepage": "https://github.com/uiuxassets/uiuxengine",
+  "homepage": "https://uiuxengine.com",
   "items": [
     {
       "name": "empty-state",

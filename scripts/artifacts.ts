@@ -52,7 +52,7 @@ export function generateArtifacts(): Map<string, string> {
   for (const item of items) files.set(join(registry, `${item.name}.json`), json(item));
   files.set(
     join(registry, "registry.json"),
-    json(registryIndex("engine", "https://github.com/uiuxassets/uiuxengine", items)),
+    json(registryIndex("engine", "https://uiuxengine.com", items)),
   );
   files.set(
     join(registry, "blocks.css"),
