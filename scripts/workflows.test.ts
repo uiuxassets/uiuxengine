@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { repoRoot } from "./artifacts.ts";
@@ -15,8 +15,15 @@ describe("workflows", () => {
   it.each(workflows)("$file pins every action by commit", ({ text }) => {
     const unpinned = [...text.matchAll(/uses:\s*(\S+)/g)]
       .map((match) => match[1] ?? "")
+      .filter((action) => !action.startsWith("./.github/workflows/"))
       .filter((action) => !/@[0-9a-f]{40}$/.test(action));
     expect(unpinned).toEqual([]);
+  });
+
+  it.each(workflows)("$file calls only workflows that exist", ({ text }) => {
+    for (const [, path = ""] of text.matchAll(/uses:\s*\.\/(\.github\/workflows\/\S+)/g)) {
+      expect(existsSync(join(repoRoot, path)), path).toBe(true);
+    }
   });
 
   it.each(workflows)("$file starts from a read-only token", ({ text }) => {

@@ -1,0 +1,75 @@
+name: Pages
+
+# Builds and deploys uiuxengine.com (ADR 0021). A release calls this after publishing. Between
+# releases, main deploys only while packages/ and registry/ are as the latest release tag has
+# them, so the site never documents code that isn't on npm.
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.release.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: release
+        name: Check that the packages and the registry are released
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "No release yet; nothing to deploy."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$tag" HEAD -- packages registry; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "packages/ or registry/ changed since $tag; the next release deploys the site."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.release.outputs.deploy == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.release.outputs.deploy == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - if: steps.release.outputs.deploy == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.release.outputs.deploy == 'true'
+        run: pnpm build
+      - if: steps.release.outputs.deploy == 'true'
+        run: pnpm site:build
+      - if: steps.release.outputs.deploy == 'true'
+        name: Check that released snapshots are the ones uiuxengine.com serves
+        run: pnpm site:live-check
+      - if: steps.release.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/site/dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
