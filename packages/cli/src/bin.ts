@@ -114,7 +114,7 @@ async function main(): Promise<number> {
       const out = resolve(root, values.out ?? "engine.figma.json");
       await writeFile(out, `${JSON.stringify(await figmaBundle(manifest, keys))}\n`);
       console.log(
-        `Wrote ${out}: ${manifest.components.length} components and ${manifest.icons.referenced.length} icons. In the plugin, choose "Import a bundle".`,
+        `Wrote ${out}: ${manifest.components.length} components and ${manifest.icons.referenced.length} icons. In the plugin, pick it under "Import a bundle", below the server URL.`,
       );
       return 0;
     }
