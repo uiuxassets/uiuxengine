@@ -384,7 +384,6 @@ class Applier {
 
   private async writeText(node: TextNode, props: TextProps): Promise<void> {
     node.name = props.name;
-    this.textLayout(node, props);
     if (props.textStyle) {
       // Node bindings would override the style's.
       for (const field of ["fontSize", "lineHeight"] as const) {
@@ -404,6 +403,8 @@ class Applier {
     }
     // After the font: Figma edits characters in the node's current font, which must be loaded.
     if (node.characters !== props.characters.default) node.characters = props.characters.default;
+    // After the characters: Figma keeps the width it gives an empty text that fills its parent.
+    this.textLayout(node, props);
     this.paint(node, "fills", props.fill);
     const name = this.propertyNames.get(props.characters.property);
     if (!name) throw new Error(`Component property "${props.characters.property}" doesn't exist.`);

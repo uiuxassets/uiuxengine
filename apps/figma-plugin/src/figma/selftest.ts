@@ -590,7 +590,8 @@ export async function runSelfTest(
       page.appendChild(placed);
       placed.y = -1400;
       await loadInstanceFonts(placed);
-      const text = placed.findOne((node) => node.type === "TEXT" && node.name === part);
+      const find = () =>
+        placed.findOne((node) => node.type === "TEXT" && node.name === part) as TextNode | null;
       const names = Object.keys(placed.componentProperties);
       const content = names.find(
         (name) =>
@@ -599,14 +600,17 @@ export async function runSelfTest(
       const show = names.find(
         (name) => propertyBaseName(name) === `show${part.charAt(0).toUpperCase()}${part.slice(1)}`,
       );
-      if (!text || !content) throw new Error(`${setId} has no text "${part}".`);
-      const line = text.height;
+      const before = find();
+      if (!before || !content) throw new Error(`${setId} has no text "${part}".`);
+      const line = before.height;
       const width = placed.width;
       placed.setProperties({
         [content]: Array.from({ length: 12 }, () => LONG_TEXT).join(" "),
         ...(show ? { [show]: true } : {}),
       });
-      const result = { lines: Math.round(text.height / line), keepsWidth: placed.width === width };
+      const after = find();
+      if (!after) throw new Error(`${setId} lost its text "${part}".`);
+      const result = { lines: Math.round(after.height / line), keepsWidth: placed.width === width };
       placed.remove();
       return result;
     };
