@@ -86,11 +86,11 @@ export function Document({ page, data, assets }: { page: Page; data: SiteData; a
           </nav>
           <Island name="settings" props={{}} className="site-settings" />
         </header>
-        <p className="notice">
+        <aside className="notice" aria-label="Release status">
           <strong>Early preview.</strong> This is version {data.version}. APIs may change in any
           minor version before 1.0.
           {data.preview ? " This build is from unreleased definitions." : ""}
-        </p>
+        </aside>
         <main id="main" tabIndex={-1}>
           {page.body}
         </main>

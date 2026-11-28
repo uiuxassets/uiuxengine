@@ -7,6 +7,32 @@
   box-sizing: border-box;
 }
 
+/* Text colors the Engine has no tokens for yet, readable on the canvas and surfaces of each theme */
+
+:root,
+[data-theme="light"] {
+  --site-link: var(--ue-palette-blue-600);
+  --site-link-hover: var(--ue-palette-blue-800);
+  --site-danger: var(--ue-palette-red-700);
+  --site-keyword: var(--ue-palette-violet-500);
+}
+
+[data-theme="dark"] {
+  --site-link: var(--ue-palette-blue-300);
+  --site-link-hover: var(--ue-palette-blue-400);
+  --site-danger: var(--ue-palette-red-400);
+  --site-keyword: var(--ue-palette-violet-400);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --site-link: var(--ue-palette-blue-300);
+    --site-link-hover: var(--ue-palette-blue-400);
+    --site-danger: var(--ue-palette-red-400);
+    --site-keyword: var(--ue-palette-violet-400);
+  }
+}
+
 html {
   background: var(--ue-color-bg-canvas);
   color: var(--ue-color-fg-default);
@@ -24,12 +50,12 @@ body {
 }
 
 a {
-  color: var(--ue-color-action-primary-bg);
+  color: var(--site-link);
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--ue-color-action-primary-bg-hover);
+  color: var(--site-link-hover);
 }
 
 h1,
@@ -498,13 +524,13 @@ thead th {
 .hljs-keyword,
 .hljs-built_in,
 .hljs-meta {
-  color: var(--ue-palette-violet-500);
+  color: var(--site-keyword);
 }
 
 .hljs-string,
 .hljs-attr,
 .hljs-attribute {
-  color: var(--ue-color-action-primary-bg);
+  color: var(--site-link);
 }
 
 .hljs-comment {
@@ -514,7 +540,7 @@ thead th {
 
 .hljs-number,
 .hljs-literal {
-  color: var(--ue-color-action-danger-bg);
+  color: var(--site-danger);
 }
 
 /* Definitions */
@@ -644,7 +670,7 @@ summary {
 .issues {
   margin: 0;
   padding-inline-start: 1.2em;
-  color: var(--ue-color-action-danger-bg);
+  color: var(--site-danger);
 }
 
 /* Focus, last so that it wins over the rules above */

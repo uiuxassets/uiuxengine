@@ -15,7 +15,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { AgentIndex, RegistryIndex, RegistryItem } from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
@@ -26,8 +26,8 @@ import type { SiteData } from "../src/site.ts";
 
 export const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(siteRoot, "../..");
-export const dist = join(siteRoot, "dist");
-const releases = join(repoRoot, "registry/releases");
+export const defaultDist = join(siteRoot, "dist");
+export const releasesFolder = join(repoRoot, "registry/releases");
 
 /** What a registry snapshot holds, and what `/r/` serves in a preview. */
 const SNAPSHOT_FILE = /^(registry|agents|hashes|[a-z0-9-]+)\.json$|^llms\.txt$/;
@@ -43,8 +43,8 @@ const compare = (a: string, b: string) => {
 
 /** Released versions with a snapshot, oldest first. */
 export function releasedVersions(): string[] {
-  if (!existsSync(releases)) return [];
-  return readdirSync(releases)
+  if (!existsSync(releasesFolder)) return [];
+  return readdirSync(releasesFolder)
     .filter((name) => /^\d+\.\d+\.\d+$/.test(name))
     .sort(compare);
 }
@@ -107,7 +107,17 @@ ${urls.join("\n")}
 `;
 }
 
-export async function buildSite(options: { preview: boolean }): Promise<void> {
+export interface BuiltSite {
+  pages: RenderedPage[];
+  /** The folder `/r/` was copied from: the latest snapshot, or `registry/generated`. */
+  registry: string;
+}
+
+export async function buildSite(options: {
+  preview: boolean;
+  outDir?: string;
+}): Promise<BuiltSite> {
+  const dist = options.outDir ?? defaultDist;
   const released = releasedVersions();
   const latest = released.at(-1);
   if (!options.preview) {
@@ -117,7 +127,9 @@ export async function buildSite(options: { preview: boolean }): Promise<void> {
     }
   }
   const registryFolder =
-    options.preview || !latest ? join(repoRoot, "registry/generated") : join(releases, latest);
+    options.preview || !latest
+      ? join(repoRoot, "registry/generated")
+      : join(releasesFolder, latest);
   const data: SiteData = {
     version: ENGINE_VERSION,
     released,
@@ -174,7 +186,7 @@ export async function buildSite(options: { preview: boolean }): Promise<void> {
     if (SNAPSHOT_FILE.test(file)) cpSync(join(registryFolder, file), join(r, file));
   }
   for (const version of released) {
-    cpSync(join(releases, version), join(r, "v", version), { recursive: true });
+    cpSync(join(releasesFolder, version), join(r, "v", version), { recursive: true });
   }
 
   const registryLlms = readFileSync(join(registryFolder, "llms.txt"), "utf8");
@@ -186,9 +198,13 @@ export async function buildSite(options: { preview: boolean }): Promise<void> {
   );
   writeFileSync(join(dist, "CNAME"), `${new URL(SITE_URL).hostname}\n`);
   writeFileSync(join(dist, ".nojekyll"), "");
-  console.log(
-    `Built ${pages.length} pages into apps/site/dist${options.preview ? " as a preview" : ""}, with the registry of ${options.preview || !latest ? "registry/generated" : latest}.`,
-  );
+  return { pages, registry: registryFolder };
 }
 
-if (import.meta.main) await buildSite({ preview: process.argv.includes("--preview") });
+if (import.meta.main) {
+  const preview = process.argv.includes("--preview");
+  const { pages, registry } = await buildSite({ preview });
+  console.log(
+    `Built ${pages.length} pages into apps/site/dist${preview ? " as a preview" : ""}, with the registry of ${relative(repoRoot, registry)}.`,
+  );
+}

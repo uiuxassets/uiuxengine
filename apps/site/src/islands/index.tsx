@@ -5,7 +5,7 @@ import { IconInbox } from "@uiuxicons/react/icons/inbox";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 import { IconPlus } from "@uiuxicons/react/icons/plus";
 import { IconSearch } from "@uiuxicons/react/icons/search";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { CopyButton } from "./copy.tsx";
 import { Matrix } from "./matrix.tsx";
 import { Settings } from "./settings.tsx";
@@ -43,6 +43,14 @@ type PropsOf<C> = C extends () => unknown
 
 export type IslandProps<N extends IslandName> = PropsOf<(typeof islands)[N]>;
 
-export function IslandRoot({ children }: { children: ReactNode }) {
+/** What every island renders in. `onHydrated` runs in the browser, once the island hydrated. */
+export function IslandRoot({
+  children,
+  onHydrated,
+}: {
+  children: ReactNode;
+  onHydrated?: () => void;
+}) {
+  useEffect(() => onHydrated?.(), [onHydrated]);
   return <IconCatalogProvider icons={icons}>{children}</IconCatalogProvider>;
 }

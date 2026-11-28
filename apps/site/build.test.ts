@@ -1,0 +1,391 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer, type Server } from "node:http";
+import { createRequire } from "node:module";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, extname, join, posix } from "node:path";
+import { ENGINE_VERSION } from "@uiuxengine/components";
+import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type BuiltSite, buildSite, releasedVersions, releasesFolder } from "./scripts/build.ts";
+import { liveProblems } from "./scripts/live-check.ts";
+import { SITE_URL } from "./src/config.ts";
+import { islands } from "./src/islands/index.tsx";
+
+const released = releasedVersions();
+/** What CI deploys: the latest release when the packages are at it, or else a preview. */
+const preview = released.at(-1) !== ENGINE_VERSION;
+const out = mkdtempSync(join(tmpdir(), "uiuxengine-site-"));
+let site: BuiltSite;
+
+beforeAll(async () => {
+  site = await buildSite({ preview, outDir: out });
+}, 120_000);
+
+afterAll(() => rmSync(out, { recursive: true, force: true }));
+
+/** Every file in a folder, relative to it, with `/` separators. */
+function filesUnder(folder: string): string[] {
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) =>
+      posix.join(
+        entry.parentPath
+          .slice(folder.length + 1)
+          .split("\\")
+          .join("/"),
+        entry.name,
+      ),
+    )
+    .sort();
+}
+
+const html = (path: string) =>
+  readFileSync(join(out, path.endsWith("/") ? `${path}index.html` : path), "utf8");
+
+function unescapeHtml(text: string): string {
+  return text
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+describe("the built site", () => {
+  it("renders every page", () => {
+    const paths = site.pages.map(({ path }) => path);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        "/",
+        "/docs/",
+        "/components/button/",
+        "/blocks/empty-state/",
+        "/changelog/",
+        "/pro/",
+        "/404.html",
+      ]),
+    );
+    for (const path of paths) expect(html(path)).toMatch(/^<!doctype html>/i);
+  });
+
+  it("gives every page its title, description and social metadata", () => {
+    for (const { path, hidden } of site.pages) {
+      const page = html(path);
+      expect(page, path).toMatch(/<title>[^<]*UI\/UX Engine[^<]*<\/title>/);
+      expect(page, path).toMatch(/<meta name="description" content="[^"]{20,}"/);
+      expect(page, path).toContain('<html lang="en"');
+      if (hidden) {
+        expect(page, path).toContain('<meta name="robots" content="noindex"');
+      } else {
+        expect(page, path).toContain(`<link rel="canonical" href="${SITE_URL}${path}"`);
+        expect(page, path).toContain(`<meta property="og:url" content="${SITE_URL}${path}"`);
+      }
+    }
+  });
+
+  it("links only to files and anchors that exist", () => {
+    const broken: string[] = [];
+    for (const { path } of site.pages) {
+      const page = html(path);
+      const base = page.includes("<base href=")
+        ? "/"
+        : path.endsWith("/")
+          ? path
+          : `${posix.dirname(path)}/`;
+      for (const [, attribute] of page.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+        const target = unescapeHtml(attribute ?? "");
+        if (/^(https?:|mailto:)/.test(target)) continue;
+        const url = new URL(target, `https://site.test${base}`);
+        const file = url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname;
+        if (!existsSync(join(out, file))) {
+          broken.push(`${path} → ${target}`);
+          continue;
+        }
+        const anchor = url.hash.slice(1);
+        if (
+          anchor &&
+          extname(file) === ".html" &&
+          !readFileSync(join(out, file), "utf8").includes(`id="${anchor}"`)
+        ) {
+          broken.push(`${path} → ${target}`);
+        }
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it("links to the site itself only through relative links and SITE_URL metadata", () => {
+    for (const { path } of site.pages) {
+      const absolute = [
+        ...html(path).matchAll(/<a [^>]*href="(https:\/\/uiuxengine\.com[^"]*)"/g),
+      ].map((match) => match[1]);
+      expect(absolute, path).toEqual([]);
+    }
+  });
+
+  it("prerenders islands with props the client can read", () => {
+    for (const { path } of site.pages) {
+      for (const [, name, props] of html(path).matchAll(
+        /data-island="([a-z]+)" data-prefix="[^"]+" data-props="([^"]*)"/g,
+      )) {
+        expect(Object.keys(islands), path).toContain(name);
+        expect(() => JSON.parse(unescapeHtml(props ?? ""))).not.toThrow();
+      }
+    }
+  });
+
+  it("serves the registry at /r/ byte for byte", () => {
+    const expected = preview
+      ? readdirSync(site.registry).filter((file) =>
+          /^(registry|agents|[a-z0-9-]+)\.json$|^llms\.txt$/.test(file),
+        )
+      : readdirSync(site.registry);
+    const served = filesUnder(join(out, "r")).filter((file) => !file.startsWith("v/"));
+    expect(served).toEqual([...expected].sort());
+    for (const file of served) {
+      expect(readFileSync(join(out, "r", file)), file).toEqual(
+        readFileSync(join(site.registry, file)),
+      );
+    }
+  });
+
+  it("serves every release's snapshot, unchanged, at /r/v/<version>/", () => {
+    const served = existsSync(join(out, "r/v")) ? readdirSync(join(out, "r/v")).sort() : [];
+    expect(served).toEqual([...released].sort());
+    for (const version of released) {
+      const files = filesUnder(join(releasesFolder, version));
+      expect(filesUnder(join(out, "r/v", version))).toEqual(files);
+      for (const file of files) {
+        expect(readFileSync(join(out, "r/v", version, file))).toEqual(
+          readFileSync(join(releasesFolder, version, file)),
+        );
+      }
+    }
+  });
+
+  it("publishes no secrets, sources or Pro files", () => {
+    const files = filesUnder(out);
+    expect(
+      files.filter((file) => /icon-keys|\.env|\.npmrc|\.tsx?$|\.map$|\.pem$|\.key$/.test(file)),
+    ).toEqual([]);
+    for (const file of files.filter((name) => name.startsWith("r/") && name.endsWith(".json"))) {
+      expect(readFileSync(join(out, file), "utf8"), file).not.toMatch(/"access":\s*"pro"/);
+    }
+  });
+
+  it("writes the sitemap, robots.txt, llms.txt and CNAME", () => {
+    const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
+    for (const { path, hidden } of site.pages) {
+      expect(sitemap.includes(`<loc>${SITE_URL}${path}</loc>`), path).toBe(!hidden);
+    }
+    expect(readFileSync(join(out, "robots.txt"), "utf8")).toContain(
+      `Sitemap: ${SITE_URL}/sitemap.xml`,
+    );
+    expect(readFileSync(join(out, "CNAME"), "utf8")).toBe(`${new URL(SITE_URL).hostname}\n`);
+    const llms = readFileSync(join(out, "llms.txt"), "utf8");
+    expect(llms.startsWith(readFileSync(join(site.registry, "llms.txt"), "utf8").trimEnd())).toBe(
+      true,
+    );
+    for (const { path } of site.pages.filter(({ path }) => path.startsWith("/docs/"))) {
+      expect(llms).toContain(`(${SITE_URL}${path})`);
+    }
+  });
+
+  it("marks a preview as one, and a release build as the release", () => {
+    expect(html("/").includes("This build is from unreleased definitions.")).toBe(preview);
+  });
+});
+
+describe("the live check", () => {
+  const releases = mkdtempSync(join(tmpdir(), "uiuxengine-releases-"));
+  const hashes = { version: "1.2.3", files: { "registry.json": "a".repeat(64) } };
+  mkdirSync(join(releases, "1.2.3"));
+  writeFileSync(join(releases, "1.2.3/hashes.json"), JSON.stringify(hashes, null, 2));
+  afterAll(() => rmSync(releases, { recursive: true, force: true }));
+
+  const serving = (status: number, body?: unknown) => ({
+    releases,
+    fetcher: async () => new Response(body === undefined ? null : JSON.stringify(body), { status }),
+  });
+
+  it("accepts a release the site doesn't serve yet, and one it serves unchanged", async () => {
+    expect(await liveProblems(["1.2.3"], serving(404))).toEqual([]);
+    expect(await liveProblems(["1.2.3"], serving(200, hashes))).toEqual([]);
+  });
+
+  it("stops on served hashes that differ, and on errors", async () => {
+    const changed = { ...hashes, files: { "registry.json": "b".repeat(64) } };
+    expect(await liveProblems(["1.2.3"], serving(200, changed))).toHaveLength(1);
+    expect(await liveProblems(["1.2.3"], serving(500))).toHaveLength(1);
+  });
+});
+
+describe("the site in a browser", () => {
+  let server: Server;
+  let browser: Browser;
+  let context: BrowserContext;
+  let origin = "";
+
+  beforeAll(async () => {
+    server = createServer((request, response) => {
+      const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+      const file = join(out, path.endsWith("/") ? `${path}index.html` : path);
+      const found = file.startsWith(out) && existsSync(file);
+      const types: Record<string, string> = {
+        ".html": "text/html",
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".json": "application/json",
+      };
+      response.writeHead(found ? 200 : 404, {
+        "content-type": types[found ? extname(file) : ".html"] ?? "text/plain",
+      });
+      response.end(readFileSync(found ? file : join(out, "404.html")));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    browser = await chromium.launch();
+    context = await browser.newContext();
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await new Promise((resolve) => server?.close(resolve));
+  });
+
+  /** Opens a page and collects the errors it logs, hydration mismatches included. */
+  async function open(path: string): Promise<{ page: Page; errors: string[] }> {
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`${origin}${path}`);
+    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+    return { page, errors };
+  }
+
+  async function axeViolations(page: Page): Promise<string[]> {
+    const axe = join(dirname(createRequire(import.meta.url).resolve("axe-core")), "axe.min.js");
+    await page.addScriptTag({ path: axe });
+    return page.evaluate(async () => {
+      const axe = (
+        window as unknown as {
+          axe: {
+            run: (
+              context: Document,
+              options: object,
+            ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
+          };
+        }
+      ).axe;
+      const results = await axe.run(document, {
+        runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+      });
+      return results.violations.flatMap((violation) =>
+        violation.nodes.map((node) => `${violation.id}: ${node.target.join(" ")}`),
+      );
+    });
+  }
+
+  it("hydrates every page without errors or accessibility violations", async () => {
+    // The 404 page loads its assets from SITE_URL, so that it works at any depth.
+    for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
+      const { page, errors } = await open(path);
+      expect(errors, path).toEqual([]);
+      expect(await axeViolations(page), path).toEqual([]);
+      await page.close();
+    }
+  }, 120_000);
+
+  it("meets the same rules, contrast included, in the dark theme", async () => {
+    for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
+      const { page } = await open(path);
+      await page.evaluate(() => {
+        document.documentElement.dataset.theme = "dark";
+      });
+      expect(await axeViolations(page), path).toEqual([]);
+      await page.close();
+    }
+  }, 120_000);
+
+  it("switches and remembers the theme and density", async () => {
+    const { page } = await open("/");
+    const root = page.locator("html");
+    await page.getByRole("button", { name: "dark", exact: true }).click();
+    await page.getByRole("button", { name: "compact", exact: true }).click();
+    await expect.poll(() => root.getAttribute("data-theme")).toBe("dark");
+    expect(await root.getAttribute("data-density")).toBe("compact");
+
+    await page.goto(`${origin}/docs/`);
+    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+    expect(await root.getAttribute("data-theme")).toBe("dark");
+    expect(
+      await page.getByRole("button", { name: "dark", exact: true }).getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    await page.getByRole("button", { name: "system", exact: true }).click();
+    await page.getByRole("button", { name: "standard", exact: true }).click();
+    await expect.poll(() => root.getAttribute("data-theme")).toBeNull();
+    expect(await root.getAttribute("data-density")).toBeNull();
+    await page.close();
+  });
+
+  it("copies code", async () => {
+    const { page } = await open("/docs/installation/");
+    const block = page.locator(".code").first();
+    await block.getByRole("button", { name: "Copy code" }).click();
+    await expect.poll(() => block.getByRole("status").textContent()).toBe("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await block.locator("code").textContent(),
+    );
+    await page.close();
+  });
+
+  it("renders a spec only while it validates, and runs its actions", async () => {
+    const { page } = await open("/");
+    const demo = page.locator(".spec");
+    const input = demo.getByRole("textbox");
+    await demo.getByRole("button", { name: "Create report" }).click();
+    await expect
+      .poll(() => demo.locator(".spec-log").textContent())
+      .toBe("reports.create ran, from human.");
+
+    await input.fill('{ "component": "engine.empty-state", "props": {} }');
+    await expect.poll(() => demo.locator(".issues").count()).toBe(1);
+    expect(await demo.getByRole("button", { name: "Create report" }).count()).toBe(0);
+
+    await input.fill("{");
+    await expect.poll(() => demo.locator(".issues").textContent()).toMatch(/^spec /);
+    await page.close();
+  });
+
+  it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {
+    const page = await context.newPage();
+    await page.route(`${SITE_URL}/**`, (route) => route.abort());
+    const response = await page.goto(`${origin}/no/such/page/`, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(404);
+    expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Page not found");
+    expect(await page.locator("base").getAttribute("href")).toBe(`${SITE_URL}/`);
+    expect(
+      await page
+        .getByRole("link", { name: "Docs", exact: true })
+        .first()
+        .evaluate((link) => (link as HTMLAnchorElement).href),
+    ).toBe(`${SITE_URL}/docs/`);
+    await page.close();
+  }, 30_000);
+});
