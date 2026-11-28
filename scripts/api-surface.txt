@@ -36,6 +36,7 @@
   type InstallOptions
   type InstallReport
   ITEM_FORMAT
+  ITEM_NAME_PATTERN
   itemHash
   itemLocation
   llmsTxt
@@ -47,6 +48,7 @@
   projectArtifacts
   readItem
   readLockfile
+  readRegistryAgents
   readRegistryIndex
   type RegistryEntry
   type RegistryFile
