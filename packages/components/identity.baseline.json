@@ -1,0 +1,875 @@
+[
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.transparent",
+    "name": "palette.transparent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.0",
+    "name": "palette.neutral.0"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.50",
+    "name": "palette.neutral.50"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.100",
+    "name": "palette.neutral.100"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.200",
+    "name": "palette.neutral.200"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.300",
+    "name": "palette.neutral.300"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.400",
+    "name": "palette.neutral.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.500",
+    "name": "palette.neutral.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.600",
+    "name": "palette.neutral.600"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.700",
+    "name": "palette.neutral.700"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.800",
+    "name": "palette.neutral.800"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.900",
+    "name": "palette.neutral.900"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.950",
+    "name": "palette.neutral.950"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.300",
+    "name": "palette.blue.300"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.400",
+    "name": "palette.blue.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.500",
+    "name": "palette.blue.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.600",
+    "name": "palette.blue.600"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.700",
+    "name": "palette.blue.700"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.800",
+    "name": "palette.blue.800"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.400",
+    "name": "palette.red.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.500",
+    "name": "palette.red.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.600",
+    "name": "palette.red.600"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.700",
+    "name": "palette.red.700"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.800",
+    "name": "palette.red.800"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.violet.400",
+    "name": "palette.violet.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.violet.500",
+    "name": "palette.violet.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.8",
+    "name": "palette.black.8"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.12",
+    "name": "palette.black.12"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.40",
+    "name": "palette.black.40"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.60",
+    "name": "palette.black.60"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.0",
+    "name": "size.0"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.1",
+    "name": "size.1"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.2",
+    "name": "size.2"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.4",
+    "name": "size.4"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.6",
+    "name": "size.6"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.8",
+    "name": "size.8"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.10",
+    "name": "size.10"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.12",
+    "name": "size.12"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.13",
+    "name": "size.13"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.14",
+    "name": "size.14"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.16",
+    "name": "size.16"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.18",
+    "name": "size.18"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.20",
+    "name": "size.20"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.24",
+    "name": "size.24"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.28",
+    "name": "size.28"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.32",
+    "name": "size.32"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.36",
+    "name": "size.36"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.40",
+    "name": "size.40"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.48",
+    "name": "size.48"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.sans",
+    "name": "font.family.sans"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.mono",
+    "name": "font.family.mono"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.regular",
+    "name": "font.weight.regular"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.medium",
+    "name": "font.weight.medium"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.semibold",
+    "name": "font.weight.semibold"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "duration.fast",
+    "name": "duration.fast"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "duration.normal",
+    "name": "duration.normal"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.bg.canvas",
+    "name": "color.bg.canvas"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.bg.surface",
+    "name": "color.bg.surface"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.default",
+    "name": "color.fg.default"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.muted",
+    "name": "color.fg.muted"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.disabled",
+    "name": "color.fg.disabled"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.on-accent",
+    "name": "color.fg.on-accent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.border.default",
+    "name": "color.border.default"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.border.strong",
+    "name": "color.border.strong"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.focus.ring",
+    "name": "color.focus.ring"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.icon.accent",
+    "name": "color.icon.accent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.shadow.ambient",
+    "name": "color.shadow.ambient"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.shadow.key",
+    "name": "color.shadow.key"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.bg",
+    "name": "color.action.primary.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.bg-hover",
+    "name": "color.action.primary.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.bg-pressed",
+    "name": "color.action.primary.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.fg",
+    "name": "color.action.primary.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.bg",
+    "name": "color.action.secondary.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.bg-hover",
+    "name": "color.action.secondary.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.bg-pressed",
+    "name": "color.action.secondary.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.fg",
+    "name": "color.action.secondary.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.border",
+    "name": "color.action.secondary.border"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.bg",
+    "name": "color.action.ghost.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.bg-hover",
+    "name": "color.action.ghost.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.bg-pressed",
+    "name": "color.action.ghost.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.fg",
+    "name": "color.action.ghost.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.bg",
+    "name": "color.action.danger.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.bg-hover",
+    "name": "color.action.danger.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.bg-pressed",
+    "name": "color.action.danger.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.fg",
+    "name": "color.action.danger.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.disabled.bg",
+    "name": "color.action.disabled.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.disabled.fg",
+    "name": "color.action.disabled.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.disabled.border",
+    "name": "color.action.disabled.border"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "radius.control",
+    "name": "radius.control"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "stroke.control",
+    "name": "stroke.control"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "stroke.focus",
+    "name": "stroke.focus"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "stroke.focus-offset",
+    "name": "stroke.focus-offset"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.ui",
+    "name": "font.family.ui"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.control",
+    "name": "font.weight.control"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.body",
+    "name": "font.weight.body"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.style",
+    "name": "icon.style"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.weight",
+    "name": "icon.weight"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.height.sm",
+    "name": "control.height.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.height.md",
+    "name": "control.height.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.height.lg",
+    "name": "control.height.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-x.sm",
+    "name": "control.padding-x.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-x.md",
+    "name": "control.padding-x.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-x.lg",
+    "name": "control.padding-x.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.gap.sm",
+    "name": "control.gap.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.gap.md",
+    "name": "control.gap.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.gap.lg",
+    "name": "control.gap.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.font-size.sm",
+    "name": "control.font-size.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.font-size.md",
+    "name": "control.font-size.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.font-size.lg",
+    "name": "control.font-size.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.line-height.sm",
+    "name": "control.line-height.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.line-height.md",
+    "name": "control.line-height.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.line-height.lg",
+    "name": "control.line-height.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.size.sm",
+    "name": "icon.size.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.size.md",
+    "name": "icon.size.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.size.lg",
+    "name": "icon.size.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.control.sm",
+    "name": "text.control.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.control.md",
+    "name": "text.control.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.control.lg",
+    "name": "text.control.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.md",
+    "name": "text.body.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "shadow.raised",
+    "name": "shadow.raised"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.button",
+    "name": "engine.button"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.button",
+    "key": "root",
+    "name": "root",
+    "component": "engine.button"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.button",
+    "key": "spinner",
+    "name": "spinner",
+    "component": "engine.button"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.button",
+    "key": "leading-icon",
+    "name": "leading-icon",
+    "component": "engine.button"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.button",
+    "key": "label",
+    "name": "label",
+    "component": "engine.button"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.button",
+    "key": "trailing-icon",
+    "name": "trailing-icon",
+    "component": "engine.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.button/props",
+    "key": "variant",
+    "name": "variant",
+    "component": "engine.button"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/variant",
+    "key": "primary",
+    "name": "primary",
+    "component": "engine.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/variant",
+    "key": "secondary",
+    "name": "secondary",
+    "component": "engine.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/variant",
+    "key": "ghost",
+    "name": "ghost",
+    "component": "engine.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/variant",
+    "key": "danger",
+    "name": "danger",
+    "component": "engine.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.button/props",
+    "key": "size",
+    "name": "size",
+    "component": "engine.button"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "engine.button",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "engine.button",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.button/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "engine.button",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.button/props",
+    "key": "label",
+    "name": "label",
+    "component": "engine.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.button/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "engine.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.button/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "engine.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.button/props",
+    "key": "loading",
+    "name": "loading",
+    "component": "engine.button"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.button/props",
+    "key": "leadingIcon",
+    "name": "leadingIcon",
+    "component": "engine.button"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.button/props",
+    "key": "trailingIcon",
+    "name": "trailingIcon",
+    "component": "engine.button"
+  }
+]

@@ -4,28 +4,28 @@ The interface engine for humans and machines.
 
 UI/UX Engine is an open-source, framework-independent interface SDK for professional, information-dense applications. Each component is described once, as serializable data, and that description drives every representation: React components for developers, native Figma components for designers, and validated declarative specs for agents.
 
-> **Status: early preview, ready for its first release.** The architecture is proven with one component, the Button, and one block, the Empty State. Version 0.1.0 is prepared for npm and [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
+> **Status: early preview, version 0.1.0.** The architecture is proven with one component, the Button, and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
 
 To use the Engine in a project, start with the [docs](https://uiuxengine.com/docs/).
 
 ## What works today
 
-| Capability                                                                           | Status        |
-| ------------------------------------------------------------------------------------ | ------------- |
-| Design tokens with light/dark themes and compact/standard/comfortable density        | Implemented   |
-| Framework-independent component contracts and design definitions                     | Implemented   |
-| Component CSS generated from design definitions                                      | Implemented   |
-| `engine.manifest.json`: one machine-readable description of tokens and components    | Implemented   |
-| React Button with UI/UX Icons                                                        | Implemented   |
-| Figma plugin that syncs variables and the Button component set                       | Implemented   |
-| Declarative spec validation and rendering                                            | Implemented   |
-| Composition, state dimensions, typography and shadow tokens, identity across renames | Implemented   |
-| Namespaced definition sets, so projects and packages add their own components        | Implemented   |
-| Blocks as owned source: the Empty State, a local registry and the `engine` CLI       | Implemented   |
-| Figma sync of any project, from a bundle file or localhost                           | Implemented   |
-| Agent index, `llms.txt` and a read-only MCP server                                   | Implemented   |
-| Release tooling, immutable registry snapshots, the uiuxengine.com site               | Implemented   |
-| Packages on npm, the registry and docs live on uiuxengine.com                        | Release 0.1.0 |
+| Capability                                                                           | Status      |
+| ------------------------------------------------------------------------------------ | ----------- |
+| Design tokens with light/dark themes and compact/standard/comfortable density        | Implemented |
+| Framework-independent component contracts and design definitions                     | Implemented |
+| Component CSS generated from design definitions                                      | Implemented |
+| `engine.manifest.json`: one machine-readable description of tokens and components    | Implemented |
+| React Button with UI/UX Icons                                                        | Implemented |
+| Figma plugin that syncs variables and the Button component set                       | Implemented |
+| Declarative spec validation and rendering                                            | Implemented |
+| Composition, state dimensions, typography and shadow tokens, identity across renames | Implemented |
+| Namespaced definition sets, so projects and packages add their own components        | Implemented |
+| Blocks as owned source: the Empty State, a local registry and the `engine` CLI       | Implemented |
+| Figma sync of any project, from a bundle file or localhost                           | Implemented |
+| Agent index, `llms.txt` and a read-only MCP server                                   | Implemented |
+| Release tooling, immutable registry snapshots, the uiuxengine.com site               | Implemented |
+| Packages on npm, the registry and docs live on uiuxengine.com                        | Published   |
 
 ## Repository layout
 

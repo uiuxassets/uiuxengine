@@ -25,11 +25,11 @@ The Empty State is the one reference block, a definition plus React source in `r
 - `@uiuxengine/mcp` shows it to coding agents, read-only, and it renders from a validated spec ([ADR 0018](adr/0018-agent-access.md)).
 - `pnpm block:check` proves all of it in a project outside the workspace, in CI. Access is registry metadata only, and a test proves it changes nothing else ([COMMERCIAL.md](COMMERCIAL.md)).
 
-## Milestone 4: open-source distribution (ready, released with 0.1.0)
+## Milestone 4: open-source distribution (done, published as 0.1.0)
 
 Everything an independent developer needs to discover, install, generate, render and inspect an Engine block from public sources alone:
 
-- The six packages are ready for npm, with a license, a README and checked dependency licenses in each tarball. `pnpm release` versions, snapshots and publishes them from a tag, and resumes a failed run ([ADR 0019](adr/0019-releases.md), [RELEASING.md](RELEASING.md)).
+- The six packages are on npm, with a license, a README and checked dependency licenses in each tarball. `pnpm release` versions, snapshots and publishes them from a tag, and resumes a failed run ([ADR 0019](adr/0019-releases.md), [RELEASING.md](RELEASING.md)).
 - Each release writes an immutable registry snapshot, and the CLI installs from the snapshot of the project's Engine version by default ([ADR 0020](adr/0020-registry-snapshots.md)).
 - uiuxengine.com is a static site built from the definitions: guides, a page per component and block, the changelog, licensing, the registry and `llms.txt` ([ADR 0021](adr/0021-site.md)). It is an Engine project itself, and tests check its output and run it in a browser.
 - `pnpm block:check --published <version>` repeats the outside-the-workspace check against npm and uiuxengine.com after a release.
