@@ -77,6 +77,36 @@ describe("published packages", () => {
     const versions = new Set(packages.map(({ json }) => json.version));
     expect([...versions]).toHaveLength(1);
   });
+
+  it("are the six the release publishes", () => {
+    expect(packages.map(({ json }) => json.name)).toEqual(
+      ["cli", "components", "core", "mcp", "react", "tokens"].map((name) => `@uiuxengine/${name}`),
+    );
+  });
+
+  const license = readFileSync(join(repoRoot, "LICENSE"), "utf8");
+  it.each(packages)(
+    "$json.name has the metadata npm shows, its license and a README",
+    ({ dir }) => {
+      const json = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as Record<
+        string,
+        unknown
+      >;
+      expect(json).toMatchObject({
+        license: "MIT",
+        author: { name: "UI/UX Engine", email: "hello@uiuxengine.com" },
+        homepage: expect.stringMatching(/^https:\/\/uiuxengine\.com\//),
+        bugs: "https://github.com/uiuxassets/uiuxengine/issues",
+        repository: {
+          url: "git+https://github.com/uiuxassets/uiuxengine.git",
+          directory: `packages/${dir.split(/[/\\]/).pop()}`,
+        },
+        publishConfig: { access: "public" },
+      });
+      expect(readFileSync(join(dir, "LICENSE"), "utf8")).toBe(license);
+      expect(readFileSync(join(dir, "README.md"), "utf8")).toMatch(/^# @uiuxengine\//);
+    },
+  );
 });
 
 describe("public API", () => {

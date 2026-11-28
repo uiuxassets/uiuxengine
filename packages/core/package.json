@@ -2,7 +2,22 @@
   "name": "@uiuxengine/core",
   "version": "0.1.0",
   "description": "Framework-independent component contracts, design definitions and runtime validation for UI/UX Engine",
+  "keywords": [
+    "uiuxengine",
+    "design-system",
+    "component-contracts",
+    "declarative-ui",
+    "json-schema",
+    "specs"
+  ],
   "license": "MIT",
+  "author": {
+    "name": "UI/UX Engine",
+    "email": "hello@uiuxengine.com",
+    "url": "https://uiuxengine.com"
+  },
+  "homepage": "https://uiuxengine.com/docs/",
+  "bugs": "https://github.com/uiuxassets/uiuxengine/issues",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -31,5 +46,8 @@
     "type": "git",
     "url": "git+https://github.com/uiuxassets/uiuxengine.git",
     "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

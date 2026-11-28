@@ -2,7 +2,22 @@
   "name": "@uiuxengine/tokens",
   "version": "0.1.0",
   "description": "Design tokens, themes and density modes for UI/UX Engine",
+  "keywords": [
+    "uiuxengine",
+    "design-tokens",
+    "dtcg",
+    "themes",
+    "density",
+    "css-variables"
+  ],
   "license": "MIT",
+  "author": {
+    "name": "UI/UX Engine",
+    "email": "hello@uiuxengine.com",
+    "url": "https://uiuxengine.com"
+  },
+  "homepage": "https://uiuxengine.com/docs/theming/",
+  "bugs": "https://github.com/uiuxassets/uiuxengine/issues",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -28,5 +43,8 @@
     "type": "git",
     "url": "git+https://github.com/uiuxassets/uiuxengine.git",
     "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Four packages will be published: `tokens`, `core`, `components` and `react`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `engine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
+Six packages are published: `tokens`, `core`, `components`, `react`, and since Milestone 3 `cli` and `mcp`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `engine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
 
 ## Decision
 
@@ -18,11 +18,11 @@ Four packages will be published: `tokens`, `core`, `components` and `react`. Bes
 - **A contract's `version` is semver for that component's API.** A major change is one that makes a valid set of props invalid or changes its meaning: removing or renaming a prop, value, slot or event, changing a default, or adding a required prop. Adding props, values, slots or events is minor. Changes to descriptions and guidelines are patch changes. Design changes don't touch the contract version; the content hash in the manifest covers them.
 - The public API is recorded in `scripts/api-surface.txt`, which a test compares with every entry point, so each change to it is visible in review.
 - **Before the first publish, nothing counts.** Format versions start counting at the first publish. Until then `manifestVersion` and `SPEC_VERSION` stay 1 whatever changes, there are no migration notes, and Figma files made from unpublished versions may need a one-time reset, as Button's component set had with the state model ([ADR 0011](0011-state-model.md)). Identity keys and rename records reset at the same point ([ADR 0012](0012-rename-identity.md)).
-- No release tooling yet. Changesets or similar comes with the first publish.
+- Releases follow [ADR 0019](0019-releases.md). With one version for everything, no Changesets-style tooling is needed.
 
 ## Consequences
 
 - Consumers install one version of everything and never mix incompatible packages.
 - A version bump is one edit to the package versions plus `pnpm generate`. Nothing else is hand-kept.
 - Format numbers move rarely and only for real incompatibilities, so tools can rely on them.
-- A single version means a fix in one package releases all four. At this size that is cheaper than tracking compatibility between them.
+- A single version means a fix in one package releases all six. At this size that is cheaper than tracking compatibility between them.

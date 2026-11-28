@@ -2,7 +2,21 @@
   "name": "@uiuxengine/mcp",
   "version": "0.1.0",
   "description": "A read-only local MCP server that shows coding agents a UI/UX Engine project's definitions, registry items and spec validation",
+  "keywords": [
+    "uiuxengine",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "design-system"
+  ],
   "license": "MIT",
+  "author": {
+    "name": "UI/UX Engine",
+    "email": "hello@uiuxengine.com",
+    "url": "https://uiuxengine.com"
+  },
+  "homepage": "https://uiuxengine.com/docs/agents/",
+  "bugs": "https://github.com/uiuxassets/uiuxengine/issues",
   "type": "module",
   "bin": {
     "engine-mcp": "./dist/bin.js"
@@ -34,5 +48,11 @@
     "type": "git",
     "url": "git+https://github.com/uiuxassets/uiuxengine.git",
     "directory": "packages/mcp"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

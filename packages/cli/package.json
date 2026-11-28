@@ -2,7 +2,21 @@
   "name": "@uiuxengine/cli",
   "version": "0.1.0",
   "description": "Installs and upgrades UI/UX Engine blocks as owned source, and generates a project's CSS and manifest",
+  "keywords": [
+    "uiuxengine",
+    "cli",
+    "design-system",
+    "registry",
+    "blocks"
+  ],
   "license": "MIT",
+  "author": {
+    "name": "UI/UX Engine",
+    "email": "hello@uiuxengine.com",
+    "url": "https://uiuxengine.com"
+  },
+  "homepage": "https://uiuxengine.com/docs/blocks/",
+  "bugs": "https://github.com/uiuxassets/uiuxengine/issues",
   "type": "module",
   "bin": {
     "engine": "./dist/bin.js"
@@ -31,5 +45,11 @@
     "type": "git",
     "url": "git+https://github.com/uiuxassets/uiuxengine.git",
     "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
