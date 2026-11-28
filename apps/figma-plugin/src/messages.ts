@@ -9,7 +9,12 @@ export type UiMessage =
       removeObsolete: boolean;
       svgs: Record<string, string>;
     }
-  | { type: "self-test"; manifest: unknown; iconKeys: IconKeyMap; svgs: Record<string, string> }
+  | {
+      type: "self-test";
+      fixtures: { revisions: unknown[]; scratchCollections: string[]; engineSets: string[] };
+      iconKeys: IconKeyMap;
+      svgs: Record<string, string>;
+    }
   | { type: "capture-icon-keys" };
 
 export interface Preview {

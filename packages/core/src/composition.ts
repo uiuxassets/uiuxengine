@@ -1,0 +1,99 @@
+import type { ComponentContract } from "./contract.ts";
+import {
+  type ContentItem,
+  type DesignDefinition,
+  type InstanceNode,
+  isPropBinding,
+  walkDesign,
+} from "./design.ts";
+
+export function isContentItem(value: unknown): value is ContentItem {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof (value as ContentItem).component === "string"
+  );
+}
+
+/** The items of a content slot's value, in order: none, the one item, or the list. */
+export function slotItems(value: unknown): unknown[] {
+  if (value === undefined || value === null) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+/**
+ * The props of an owned instance for its parent's props: the literals, and the parent's value for
+ * each binding. With `placeholders`, a binding whose parent prop has no value uses its placeholder,
+ * as design tools and previews show it.
+ */
+export function instanceProps(
+  node: InstanceNode,
+  props: Readonly<Record<string, unknown>>,
+  options: { placeholders?: boolean } = {},
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(node.props)) {
+    if (!isPropBinding(value)) {
+      result[name] = value;
+      continue;
+    }
+    const bound = props[value.prop];
+    if (bound !== undefined) result[name] = bound;
+    else if (options.placeholders && value.placeholder !== undefined) {
+      result[name] = value.placeholder;
+    }
+  }
+  return result;
+}
+
+/** The components a design places, as owned instances or as accepted slot content, by contract id. */
+export function dependencies(
+  contract: Pick<ComponentContract, "slots">,
+  design: DesignDefinition,
+): string[] {
+  const ids = new Set<string>();
+  walkDesign(design.root, (node) => {
+    if (node.kind === "instance") ids.add(node.component);
+    if (node.kind === "slot") {
+      const slot = contract.slots?.[node.source.slot];
+      for (const id of slot?.kind === "content" ? slot.accepts : []) ids.add(id);
+      for (const item of node.placeholder ?? []) ids.add(item.component);
+    }
+  });
+  return [...ids];
+}
+
+/**
+ * Orders components so each comes after the components it places, keeping the given order
+ * otherwise. Returns the cycles it finds, as lists of ids, instead of an order.
+ */
+export function orderByDependency<T extends { contract: ComponentContract }>(
+  components: readonly T[],
+  dependenciesOf: (component: T) => readonly string[],
+): { ordered: T[]; cycles: string[][] } {
+  const byId = new Map(components.map((component) => [component.contract.id, component]));
+  const ordered: T[] = [];
+  const cycles: string[][] = [];
+  const done = new Set<string>();
+  const visiting: string[] = [];
+  const visit = (component: T) => {
+    const id = component.contract.id;
+    if (done.has(id)) return;
+    const start = visiting.indexOf(id);
+    if (start >= 0) {
+      cycles.push([...visiting.slice(start), id]);
+      return;
+    }
+    visiting.push(id);
+    for (const dependency of dependenciesOf(component)) {
+      const next = byId.get(dependency);
+      if (next) visit(next);
+    }
+    visiting.pop();
+    done.add(id);
+    ordered.push(component);
+  };
+  for (const component of components) visit(component);
+  return { ordered, cycles };
+}

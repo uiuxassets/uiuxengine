@@ -6,7 +6,13 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
-import { generateArtifacts, repoRoot, staleArtifacts } from "./artifacts.ts";
+import { generateArtifacts, identityProblems, repoRoot, staleArtifacts } from "./artifacts.ts";
+
+const identity = identityProblems();
+if (identity.length > 0) {
+  console.error(`Identities changed since the last release:\n  ${identity.join("\n  ")}`);
+  process.exit(1);
+}
 
 if (process.argv.includes("--check")) {
   const stale = staleArtifacts();

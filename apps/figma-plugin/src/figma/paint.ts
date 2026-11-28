@@ -1,7 +1,7 @@
 /**
- * Figma caches the resolved color of a variable-bound paint in the paint itself, and draws that
+ * Figma caches the resolved value of a variable-bound paint in the paint itself, and draws that
  * cache. It doesn't refresh the cache on existing nodes when a binding is rewritten, so the plugin
- * writes the resolved value itself and checks it when reading.
+ * writes the resolved values itself and checks them when reading.
  */
 
 export interface ResolvedPaint {

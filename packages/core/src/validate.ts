@@ -1,5 +1,7 @@
+import { ariaStateProblem } from "./aria.ts";
 import type { ComponentContract, InferProps, PropDef } from "./contract.ts";
 import { iconRefProblem } from "./icon.ts";
+import { type IdentityRecord, resolveRename } from "./identity.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
 
 const NAME = /^[a-z][a-zA-Z0-9]*$/;
@@ -10,10 +12,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** A value counts as present unless it is undefined, null or a blank string. */
+/** A value counts as present unless it is undefined, null, a blank string or an empty list. */
 export function isPresent(value: unknown): boolean {
   if (value === undefined || value === null) return false;
   if (typeof value === "string") return value.trim() !== "";
+  if (Array.isArray(value)) return value.length > 0;
   return true;
 }
 
@@ -42,6 +45,17 @@ export function validateContract(contract: ComponentContract): Issue[] {
         if (def.default !== undefined && !def.values.includes(def.default)) {
           problem(path, `Default "${def.default}" is not one of its values.`);
         }
+        for (const value of Object.keys(def.valueKeys ?? {})) {
+          if (!def.values.includes(value))
+            problem(path, `valueKeys names "${value}", which isn't a value.`);
+        }
+      }
+      if (def.kind === "content") {
+        if (def.accepts.length === 0)
+          problem(path, "A content slot accepts at least one component.");
+        for (const id of def.accepts) {
+          if (!ID.test(id)) problem(path, `"${id}" must be a component id like "engine.button".`);
+        }
       }
     }
   }
@@ -53,18 +67,41 @@ export function validateContract(contract: ComponentContract): Issue[] {
       if (!names.has(name)) problem(`constraints.${index}`, `"${name}" is not a prop or slot.`);
     }
   }
+  const attributes = new Set<string>();
+  for (const [name, attribute] of Object.entries(contract.semantics.states ?? {})) {
+    const path = `semantics.states.${name}`;
+    if (contract.props[name]?.kind !== "boolean")
+      problem(path, `"${name}" must be a boolean prop.`);
+    const ariaProblem = ariaStateProblem(attribute, contract.semantics.role);
+    if (ariaProblem) problem(path, ariaProblem);
+    if (attributes.has(attribute)) problem(path, `"${attribute}" is set by more than one prop.`);
+    attributes.add(attribute);
+  }
+  const { label } = contract.semantics;
+  if (label !== undefined && contract.props[label]?.kind !== "text") {
+    problem("semantics.label", `"${label}" must be a text prop.`);
+  }
   return issues;
 }
 
-function checkProp(name: string, def: PropDef, value: unknown, path: string): Issue | undefined {
+function checkProp(
+  name: string,
+  def: PropDef,
+  value: unknown,
+  path: string,
+  renamed: (value: string) => string | undefined,
+): Issue | undefined {
   const at = joinPath(path, name);
   switch (def.kind) {
     case "enum":
       if (typeof value !== "string" || !def.values.includes(value)) {
+        const current = typeof value === "string" ? renamed(value) : undefined;
         return {
           code: "invalid_enum",
           path: at,
-          message: `Expected one of ${def.values.map((v) => `"${v}"`).join(", ")}.`,
+          message: current
+            ? `"${value}" was renamed to "${current}".`
+            : `Expected one of ${def.values.map((v) => `"${v}"`).join(", ")}.`,
         };
       }
       return undefined;
@@ -111,6 +148,8 @@ export interface ValidateOptions {
   path?: string;
   /** Ignore keys the contract doesn't declare instead of reporting them. */
   allowUnknown?: boolean;
+  /** Rename records, so that former names are reported as renamed rather than unknown. */
+  records?: readonly IdentityRecord[];
 }
 
 /**
@@ -131,13 +170,19 @@ export function validateProps<C extends ComponentContract>(
   const value: Record<string, unknown> = {};
   const slots = contract.slots ?? {};
 
+  const records = options.records ?? [];
+  const scope = { component: contract.name };
   for (const key of Object.keys(input)) {
     if (!Object.hasOwn(contract.props, key) && !Object.hasOwn(slots, key)) {
       if (!options.allowUnknown) {
+        const current =
+          resolveRename(records, "prop", key, scope) ?? resolveRename(records, "slot", key, scope);
         issues.push({
           code: "unknown_prop",
           path: joinPath(path, key),
-          message: `"${contract.name}" has no prop or slot "${key}".`,
+          message: current
+            ? `"${key}" was renamed to "${current}".`
+            : `"${contract.name}" has no prop or slot "${key}".`,
         });
       }
     }
@@ -151,7 +196,9 @@ export function validateProps<C extends ComponentContract>(
       }
       continue;
     }
-    const issue = checkProp(name, def, raw, path);
+    const issue = checkProp(name, def, raw, path, (value) =>
+      resolveRename(records, "value", value, { ...scope, prop: name }),
+    );
     if (issue) issues.push(issue);
     else value[name] = raw;
   }
@@ -161,6 +208,21 @@ export function validateProps<C extends ComponentContract>(
     if (raw === undefined) {
       if (def.required) {
         issues.push({ code: "missing_required", path: joinPath(path, name), message: "Required." });
+      }
+      continue;
+    }
+    if (def.kind === "content") {
+      const count = Array.isArray(raw) ? raw.length : 1;
+      if (!def.multiple && count > 1) {
+        issues.push({
+          code: "out_of_range",
+          path: joinPath(path, name),
+          message: "Takes one item.",
+        });
+      } else if (def.required && count === 0) {
+        issues.push({ code: "missing_required", path: joinPath(path, name), message: "Required." });
+      } else {
+        value[name] = raw;
       }
       continue;
     }

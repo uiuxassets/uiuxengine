@@ -1,23 +1,52 @@
-import type { ComponentContract } from "./contract.ts";
+import { type CompositeTokenType, isCompositeType, type TokenType } from "@uiuxengine/tokens";
+import { isContentItem, slotItems } from "./composition.ts";
+import type { ComponentContract, PropDef } from "./contract.ts";
 import {
+  type ContentItem,
   type DesignDefinition,
   type DesignNode,
   type FrameStyle,
   type IconStyle,
+  type InstanceNode,
+  isPropBinding,
   isTokenRef,
+  type PointerState,
+  type StateDimension,
   type TextStyle,
   walkDesign,
 } from "./design.ts";
 import { iconRefProblem } from "./icon.ts";
 import type { Issue } from "./issues.ts";
+import { dimensionValues } from "./states.ts";
+import { validateProps } from "./validate.ts";
 
 const PART_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 const STYLE_KEYS: Record<DesignNode["kind"], ReadonlySet<string>> = {
-  frame: new Set<keyof FrameStyle>(["fill", "stroke", "radius", "foreground"]),
-  text: new Set<keyof TextStyle>(["fontFamily", "fontSize", "lineHeight", "fontWeight", "color"]),
+  frame: new Set<keyof FrameStyle>(["fill", "stroke", "radius", "foreground", "shadow", "ring"]),
+  text: new Set<keyof TextStyle>([
+    "typography",
+    "fontFamily",
+    "fontSize",
+    "lineHeight",
+    "fontWeight",
+    "color",
+  ]),
   icon: new Set<keyof IconStyle>(["size", "color"]),
+  // Owned instances and slot items style themselves.
+  instance: new Set(),
+  slot: new Set(),
 };
+
+/** Style keys that take a composite token, and its type. */
+const COMPOSITE_KEYS: Readonly<Record<string, CompositeTokenType>> = {
+  typography: "typography",
+  shadow: "shadow",
+};
+
+const POINTER_STATES: readonly string[] = ["rest", "hover", "pressed"] satisfies PointerState[];
+
+const FONT_KEYS = ["fontFamily", "fontSize", "lineHeight", "fontWeight"] as const;
 
 /** Every token path a design binds to, in first-use order. */
 export function collectTokenRefs(design: DesignDefinition): string[] {
@@ -31,9 +60,18 @@ export function collectTokenRefs(design: DesignDefinition): string[] {
   return [...paths];
 }
 
+const CONDITION_KEYS: ReadonlySet<string> = new Set(["props", "states", "absent"]);
+
 export interface ValidateDesignOptions {
   /** Reports token bindings to paths for which this returns false. */
   hasToken?: (path: string) => boolean;
+  /** Reports bindings to tokens of the wrong type: composites only where a composite goes. */
+  tokenType?: (path: string) => TokenType | undefined;
+  /**
+   * The contracts of other components, by id. With it, owned instances and slot placeholders are
+   * checked against their components.
+   */
+  component?: (id: string) => ComponentContract | undefined;
 }
 
 /** Checks a design definition against its contract. A build-time check for authors. */
@@ -58,15 +96,44 @@ export function validateDesign(
   }
 
   const states = Object.entries(design.states);
-  if (states[0]?.[1].kind !== "default")
-    problem("states", "The first state must be the default state.");
+  const kinds = new Set<string>();
   for (const [name, state] of states) {
+    const path = `states.${name}`;
     if (state.kind === "prop" && props[state.prop]?.kind !== "boolean") {
-      problem(`states.${name}`, `"${state.prop}" must be a boolean prop.`);
+      problem(path, `"${state.prop}" must be a boolean prop.`);
+    }
+    const dimension = state;
+    if (dimension.kind === "prop" && design.axes.includes(dimension.prop)) {
+      problem(path, `"${dimension.prop}" is a variant axis.`);
+    }
+    if (dimension.kind === "pointer" || dimension.kind === "focus") {
+      if (kinds.has(dimension.kind))
+        problem(path, `Only one ${dimension.kind} dimension is allowed.`);
+      kinds.add(dimension.kind);
+      if (known(name)) problem(path, `"${name}" is also a prop or slot, so its attribute clashes.`);
+    }
+    if (dimension.kind === "pointer") {
+      const values = dimension.values;
+      if (values[0] !== "rest") problem(path, 'A pointer dimension starts with "rest".');
+      if (new Set(values).size !== values.length) problem(path, "Pointer values repeat.");
+      for (const value of values) {
+        if (!POINTER_STATES.includes(value)) problem(path, `"${value}" isn't a pointer state.`);
+      }
+    }
+    if (dimension.kind === "prop") {
+      for (const target of dimension.suppresses ?? []) {
+        const suppressed = design.states[target] as StateDimension | undefined;
+        if (!suppressed) problem(path, `Can't suppress unknown dimension "${target}".`);
+        else if (suppressed.kind === "prop") {
+          problem(path, `Can't suppress "${target}". Only pointer and focus can be suppressed.`);
+        }
+      }
     }
   }
 
   const nodes = new Map<string, DesignNode>();
+  /** Every style a part can get: its base style and each rule's override. */
+  const styles = new Map<string, object[]>();
   if (design.root.id !== "root") problem("root.id", 'The root node id must be "root".');
   walkDesign(design.root, (node) => {
     const path = `nodes.${node.id}`;
@@ -82,8 +149,8 @@ export function validateDesign(
     }
     if (node.kind === "icon") {
       if ("slot" in node.source) {
-        if (!Object.hasOwn(slots, node.source.slot))
-          problem(path, `Unknown slot "${node.source.slot}".`);
+        if (slots[node.source.slot]?.kind !== "icon")
+          problem(path, `"${node.source.slot}" isn't an icon slot.`);
       } else {
         const iconProblem = iconRefProblem(node.source.icon);
         if (iconProblem) problem(path, `Icon ${iconProblem}.`);
@@ -93,12 +160,31 @@ export function validateDesign(
         if (iconProblem) problem(path, `Placeholder icon ${iconProblem}.`);
       }
     }
-    checkStyleKeys(
-      node.kind,
-      node.kind === "frame" ? (node.style ?? {}) : node.style,
-      path,
-      problem,
-    );
+    if (node.kind === "instance") {
+      checkInstance(node, contract, options.component, path, problem);
+    }
+    if (node.kind === "slot") {
+      const slot = slots[node.source.slot];
+      if (slot?.kind !== "content") {
+        problem(path, `"${node.source.slot}" isn't a content slot.`);
+      } else {
+        const items = node.placeholder ?? [];
+        if (!slot.multiple && items.length > 1) problem(path, "The slot takes one item.");
+        items.forEach((item, index) => {
+          checkContent(
+            item,
+            slot.accepts,
+            options.component,
+            `${path}.placeholder.${index}`,
+            0,
+            problem,
+          );
+        });
+      }
+    }
+    const style = "style" in node ? (node.style ?? {}) : {};
+    checkStyleKeys(node.kind, style, path, problem);
+    styles.set(node.id, [style]);
   });
 
   const ruleIds = new Set<string>();
@@ -114,8 +200,15 @@ export function validateDesign(
         problem(path, `"${value}" is not a value of "${name}".`);
       }
     }
-    if (rule.when.state !== undefined && !Object.hasOwn(design.states, rule.when.state)) {
-      problem(path, `Unknown state "${rule.when.state}".`);
+    for (const key of Object.keys(rule.when)) {
+      if (!CONDITION_KEYS.has(key)) problem(path, `"${key}" isn't a rule condition.`);
+    }
+    for (const [name, value] of Object.entries(rule.when.states ?? {})) {
+      const dimension = design.states[name];
+      if (!dimension) problem(path, `Unknown state dimension "${name}".`);
+      else if (!dimensionValues(dimension).includes(value)) {
+        problem(path, `${JSON.stringify(value)} is not a value of "${name}".`);
+      }
     }
     for (const name of rule.when.absent ?? []) {
       if (!known(name)) problem(path, `"${name}" is not a prop or slot.`);
@@ -126,8 +219,30 @@ export function validateDesign(
         problem(path, `Unknown part "${partId}".`);
         continue;
       }
-      if (override.layout && node.kind !== "frame") problem(path, `"${partId}" has no layout.`);
+      if (override.layout && node.kind !== "frame" && node.kind !== "slot") {
+        const sizing = node.kind === "instance" ? ["width", "height"] : [];
+        for (const key of Object.keys(override.layout)) {
+          if (!sizing.includes(key)) {
+            problem(
+              path,
+              `"${partId}" can't set ${key}. A parent sets only its children's sizing.`,
+            );
+          }
+        }
+      }
       checkStyleKeys(node.kind, override.style ?? {}, `${path}.${partId}`, problem);
+      if (override.style) styles.get(partId)?.push(override.style);
+    }
+  }
+
+  for (const [partId, list] of styles) {
+    const keys = new Set(list.flatMap((style) => Object.keys(style)));
+    const fonts = FONT_KEYS.filter((key) => keys.has(key));
+    if (keys.has("typography") && fonts.length > 0) {
+      problem(
+        `nodes.${partId}`,
+        `Uses a typography token and sets ${fonts.join(", ")}. Use one or the other.`,
+      );
     }
   }
 
@@ -136,7 +251,142 @@ export function validateDesign(
       if (!options.hasToken(tokenPath)) problem("tokens", `Unknown token "${tokenPath}".`);
     }
   }
+  if (options.tokenType) {
+    const typeOf = options.tokenType;
+    for (const [partId, list] of styles) {
+      for (const style of list) {
+        for (const [key, value] of Object.entries(style)) {
+          const refs = isTokenRef(value)
+            ? [value]
+            : typeof value === "object" && value !== null
+              ? Object.values(value).filter(isTokenRef)
+              : [];
+          for (const ref of refs) {
+            const actual = typeOf(ref.token);
+            if (actual === undefined) continue;
+            const expected = COMPOSITE_KEYS[key];
+            if (expected ? actual !== expected : isCompositeType(actual)) {
+              problem(
+                `nodes.${partId}`,
+                expected
+                  ? `${key} must be a ${expected} token; "${ref.token}" is ${actual}.`
+                  : `${key} can't use the ${actual} token "${ref.token}".`,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
   return issues;
+}
+
+/** Whether a child prop can follow a parent prop: the same kind, and no enum values it lacks. */
+function bindingProblem(parent: PropDef | undefined, child: PropDef, name: string, prop: string) {
+  if (!parent) return `binds "${name}" to unknown prop "${prop}".`;
+  if (parent.kind !== child.kind) {
+    return `binds "${name}", a ${child.kind} prop, to "${prop}", which is ${parent.kind}.`;
+  }
+  if (parent.kind === "enum" && child.kind === "enum") {
+    const missing = parent.values.filter((value) => !child.values.includes(value));
+    if (missing.length > 0) {
+      return `binds "${name}" to "${prop}", which can be ${missing.map((v) => `"${v}"`).join(", ")}. "${name}" can't.`;
+    }
+  }
+  return undefined;
+}
+
+function checkInstance(
+  node: InstanceNode,
+  contract: ComponentContract,
+  lookup: ValidateDesignOptions["component"],
+  path: string,
+  problem: (path: string, message: string) => void,
+) {
+  if (node.component === contract.id) problem(path, "A component can't contain itself.");
+  for (const key of Object.keys(node.layout ?? {})) {
+    if (key !== "width" && key !== "height") problem(path, `"${key}" isn't sizing.`);
+  }
+  const child = lookup?.(node.component);
+  if (!lookup) return;
+  if (!child) {
+    problem(path, `Unknown component "${node.component}".`);
+    return;
+  }
+  const literals: Record<string, unknown> = {};
+  const bound = new Set<string>();
+  for (const [name, value] of Object.entries(node.props)) {
+    if (!isPropBinding(value)) {
+      literals[name] = value;
+      continue;
+    }
+    bound.add(name);
+    const def = child.props[name];
+    if (!def) {
+      problem(path, `"${child.name}" has no prop "${name}".`);
+      continue;
+    }
+    const parent = contract.props[value.prop];
+    const mismatch = bindingProblem(parent, def, name, value.prop);
+    if (mismatch) problem(path, `The instance ${mismatch}`);
+    else if (def.required && !parent?.required && parent?.default === undefined) {
+      problem(path, `"${name}" is required by "${child.name}", but "${value.prop}" may be absent.`);
+    }
+  }
+  const result = validateProps(child, literals);
+  for (const issue of result.issues) {
+    const name = issue.path.split(".")[0] ?? "";
+    if (bound.has(name)) continue;
+    if (
+      issue.code === "constraint" &&
+      child.constraints?.some((c) => c.props.some((p) => bound.has(p)))
+    ) {
+      continue;
+    }
+    problem(path, `${issue.path ? `${issue.path}: ` : ""}${issue.message}`);
+  }
+}
+
+/** Checks a content item against the components a slot accepts, and its own content in turn. */
+function checkContent(
+  item: ContentItem,
+  accepts: readonly string[],
+  lookup: ValidateDesignOptions["component"],
+  path: string,
+  depth: number,
+  problem: (path: string, message: string) => void,
+) {
+  if (!isContentItem(item)) {
+    problem(path, "Expected { component, props }.");
+    return;
+  }
+  if (!accepts.includes(item.component)) {
+    problem(path, `The slot doesn't accept "${item.component}".`);
+    return;
+  }
+  const child = lookup?.(item.component);
+  if (!lookup) return;
+  if (!child) {
+    problem(path, `Unknown component "${item.component}".`);
+    return;
+  }
+  for (const issue of validateProps(child, item.props ?? {}).issues) {
+    problem(`${path}.props${issue.path ? `.${issue.path}` : ""}`, issue.message);
+  }
+  if (depth >= 8) return;
+  for (const [name, slot] of Object.entries(child.slots ?? {})) {
+    if (slot.kind !== "content") continue;
+    slotItems(item.props?.[name]).forEach((nested, index) => {
+      checkContent(
+        nested as ContentItem,
+        slot.accepts,
+        lookup,
+        `${path}.props.${name}.${index}`,
+        depth + 1,
+        problem,
+      );
+    });
+  }
 }
 
 function checkStyleKeys(

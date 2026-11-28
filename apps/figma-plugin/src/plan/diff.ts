@@ -3,16 +3,19 @@ import type {
   CollectionPlan,
   ComponentPropertyPlan,
   ComponentSetPlan,
+  EffectStylePlan,
   NodePlan,
   NodeProps,
+  StylePlan,
   SyncPlan,
+  TextStylePlan,
   VariablePlan,
 } from "./types.ts";
 
 export type Status = "create" | "update" | "unchanged" | "conflict";
 
 export interface Change {
-  kind: "collection" | "variable" | "componentSet" | "node";
+  kind: "collection" | "variable" | "style" | "componentSet" | "node";
   id: string;
   label: string;
   status: Status;
@@ -31,6 +34,10 @@ export interface Observed<T> {
 
 export type CollectionState = { name: string; modes: string[] };
 export type VariableState = Omit<VariablePlan, "path" | "collection">;
+/** A style's bindings. The literal values follow from them, so they aren't compared. */
+export type StyleState =
+  | Omit<TextStylePlan, "id" | "literal">
+  | Omit<EffectStylePlan, "id" | "literal">;
 /**
  * Variant options and defaults follow layer order and position in Figma, so variant values compare
  * as sorted sets and variant defaults aren't compared.
@@ -42,8 +49,14 @@ export type ComponentPropertyState =
 export type ComponentSetState = {
   name: string;
   description: string;
+  fill?: string;
   properties: ComponentPropertyState[];
 };
+
+/** How nodes refer to a property: by key, which is the name unless the property was renamed. */
+export function propertyKey(property: ComponentPropertyPlan | ComponentPropertyState): string {
+  return ("key" in property ? property.key : undefined) ?? property.name;
+}
 
 export function normalizeProperties(
   properties: readonly (ComponentPropertyPlan | ComponentPropertyState)[],
@@ -61,12 +74,13 @@ export function normalizeProperties(
 export interface DocumentSnapshot {
   collections: Record<string, Observed<CollectionState>>;
   variables: Record<string, Observed<VariableState>>;
+  styles: Record<string, Observed<StyleState>>;
   componentSets: Record<string, Observed<ComponentSetState>>;
   nodes: Record<string, Observed<NodeProps>>;
 }
 
 export function emptySnapshot(): DocumentSnapshot {
-  return { collections: {}, variables: {}, componentSets: {}, nodes: {} };
+  return { collections: {}, variables: {}, styles: {}, componentSets: {}, nodes: {} };
 }
 
 function changedFields(a: unknown, b: unknown): string[] {
@@ -113,10 +127,16 @@ export function variableState(plan: VariablePlan): VariableState {
   return state;
 }
 
+export function styleState(plan: StylePlan): StyleState {
+  const { id: _id, literal: _literal, ...state } = plan;
+  return state;
+}
+
 export function componentSetState(plan: ComponentSetPlan): ComponentSetState {
   return {
     name: plan.name,
     description: plan.description,
+    ...(plan.fill ? { fill: plan.fill } : {}),
     properties: normalizeProperties(plan.properties),
   };
 }
@@ -142,6 +162,14 @@ export function diffSync(plan: SyncPlan, snapshot: DocumentSnapshot): Change[] {
         ...compare(variableState(variable), snapshot.variables[variable.path]),
       });
     }
+  }
+  for (const style of plan.styles) {
+    changes.push({
+      kind: "style",
+      id: style.id,
+      label: `${style.type === "TEXT" ? "Text style" : "Effect style"} / ${style.name}`,
+      ...compare(styleState(style), snapshot.styles[style.id]),
+    });
   }
   for (const set of plan.componentSets) {
     changes.push({
@@ -201,6 +229,7 @@ export function summarize(changes: Change[], snapshot: DocumentSnapshot): SyncSu
   for (const id of [
     ...Object.keys(snapshot.collections),
     ...Object.keys(snapshot.variables),
+    ...Object.keys(snapshot.styles),
     ...Object.keys(snapshot.componentSets),
     ...Object.keys(snapshot.nodes),
   ]) {

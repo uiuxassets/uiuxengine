@@ -1,15 +1,20 @@
+import { stableStringify } from "@uiuxengine/core";
 import {
   type Change,
   type ComponentSetPlan,
   diffSync,
+  flattenNodes,
   type IconKeyMap,
+  iconVariantId,
+  propertyKey,
   type SyncPlan,
   summarize,
   unverifiedChanges,
+  type VariableValue,
 } from "../plan/index.ts";
-import { applySync, removeObjects } from "./apply.ts";
+import { applySync, loadInstanceFonts, removeObjects } from "./apply.ts";
 import { createIconIdentifier, prepareIcons } from "./icons.ts";
-import { NAMESPACE, readDocument } from "./read.ts";
+import { type Handles, NAMESPACE, propertyBaseName, readDocument } from "./read.ts";
 
 export interface SelfTestStep {
   name: string;
@@ -20,6 +25,8 @@ export interface SelfTestStep {
 const PAGE_NAME = "Engine self-test";
 const PAGE_ROLE = "self-test";
 const OVERRIDE = "Self-test override";
+const NESTED_OVERRIDE = "Nested override";
+const LONG_TEXT = "with more words than fit on one line";
 
 class StepFailed extends Error {}
 
@@ -63,6 +70,27 @@ function withoutLastVariant(plan: SyncPlan, set: ComponentSetPlan): SyncPlan {
   };
 }
 
+/** The nested instance a placed instance shows for a planned part, by layer name. */
+function nestedInstance(instance: InstanceNode, name: string): InstanceNode | undefined {
+  const found = instance.findOne((node) => node.type === "INSTANCE" && node.name === name);
+  return found?.type === "INSTANCE" ? found : undefined;
+}
+
+function textPropertyOf(instance: InstanceNode): string | undefined {
+  return Object.keys(instance.componentProperties).find(
+    (name) => instance.componentProperties[name]?.type === "TEXT",
+  );
+}
+
+/** Plugin API members whose names mention slots, as a probe for native slot support. */
+function slotApi(): string[] {
+  const names = new Set<string>();
+  for (let target: object | null = figma; target; target = Object.getPrototypeOf(target)) {
+    for (const name of Object.getOwnPropertyNames(target)) if (/slot/i.test(name)) names.add(name);
+  }
+  return [...names].sort();
+}
+
 function overlaps(a: SceneNode, b: SceneNode): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
@@ -82,14 +110,90 @@ async function removeScratchPages(): Promise<void> {
   }
 }
 
+/** A variable's value in the given modes, following aliases. Unlisted collections use their first. */
+function planValue(plan: SyncPlan, path: string, modes: Record<string, string>): VariableValue {
+  for (const collection of plan.collections) {
+    const variable = collection.variables.find((candidate) => candidate.path === path);
+    if (!variable) continue;
+    const value = variable.values[modes[collection.id] ?? collection.modes[0] ?? ""];
+    if (value === undefined) throw new Error(`${path} has no value in ${JSON.stringify(modes)}.`);
+    return typeof value === "object" && "alias" in value
+      ? planValue(plan, value.alias, modes)
+      : value;
+  }
+  throw new Error(`No variable "${path}".`);
+}
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
 /**
- * Syncs a fixture plan onto a scratch page and checks the guarantees the sync makes against the
+ * Where a styled instance under explicit modes differs from the values its styles' variables have
+ * in those modes.
+ */
+function modeMismatches(
+  instance: InstanceNode,
+  plan: SyncPlan,
+  modes: Record<string, string>,
+  handles: Handles,
+): string[] {
+  const styleOf = (id: string) =>
+    plan.styles.find((style) => handles.styles.get(style.id)?.id === id);
+  const problems: string[] = [];
+  const expect = (label: string, actual: number, path: string) => {
+    const expected = planValue(plan, path, modes);
+    const value = typeof expected === "object" ? (expected as { a: number }).a : Number(expected);
+    if (round(actual) !== round(value)) problems.push(`${label}: ${actual}, expected ${value}`);
+  };
+  const shadow = styleOf(instance.effectStyleId);
+  if (shadow?.type === "EFFECT") {
+    shadow.layers.forEach((layer, index) => {
+      const effect = instance.effects[index];
+      if (effect?.type !== "DROP_SHADOW") {
+        problems.push(`effect ${index} is ${effect?.type ?? "missing"}`);
+        return;
+      }
+      expect(`effect ${index} alpha`, effect.color.a, layer.color);
+      expect(`effect ${index} y`, effect.offset.y, layer.offsetY);
+      expect(`effect ${index} blur`, effect.radius, layer.blur);
+    });
+  } else problems.push("the root has no Engine effect style");
+  for (const text of instance.findAllWithCriteria({ types: ["TEXT"] })) {
+    const style = text.textStyleId === figma.mixed ? undefined : styleOf(text.textStyleId);
+    if (style?.type !== "TEXT") continue;
+    if (text.fontSize !== figma.mixed) expect(`${text.name} size`, text.fontSize, style.fontSize);
+    if (text.lineHeight !== figma.mixed && text.lineHeight.unit === "PIXELS") {
+      expect(`${text.name} line height`, text.lineHeight.value, style.lineHeight);
+    }
+  }
+  return problems;
+}
+
+function engineIds(plan: SyncPlan): Set<string> {
+  return new Set([
+    ...plan.collections.flatMap((collection) => [
+      collection.id,
+      ...collection.variables.map((variable) => variable.path),
+    ]),
+    ...plan.componentSets.flatMap((set) => [
+      set.id,
+      ...set.variants.flatMap((variant) => flattenNodes(variant.root).map((node) => node.id)),
+    ]),
+  ]);
+}
+
+/**
+ * Syncs fixture revisions onto a scratch page and checks the guarantees the sync makes against the
  * real Figma API: creation reads back as applied, updates keep nodes and instance overrides,
- * manual edits are kept as conflicts until overwritten, removal is opt-in, and added variants get
- * their own place. Removes the page afterwards. Writes no variables: they must already be synced.
+ * manual edits are kept as conflicts until overwritten, removal is opt-in, added variants get
+ * their own place, renames edit objects in place, and overrides on nested instances survive
+ * updates to the parent and the child. Removes the page and the scratch collections afterwards.
+ * Writes no Engine variables, styles or component sets: they must already be synced, and the
+ * fixtures contain the Engine's components.
  */
 export async function runSelfTest(
-  plan: SyncPlan,
+  revisions: readonly SyncPlan[],
+  scratchCollections: readonly string[],
+  engineSets: readonly string[],
   keys: IconKeyMap,
   svgs: Record<string, string>,
 ): Promise<SelfTestStep[]> {
@@ -98,27 +202,68 @@ export async function runSelfTest(
     steps.push({ name, ok, detail: ok ? "" : detail });
     if (!ok) throw new StepFailed(name);
   };
+  /** A step before the scratch page exists: a failure ends the test without anything to undo. */
+  const precondition = (name: string, ok: boolean, detail = "") => {
+    steps.push({ name, ok, detail: ok ? "" : detail });
+  };
+  const fixturesOf = (revision: SyncPlan): SyncPlan => ({
+    ...revision,
+    componentSets: revision.componentSets.filter((set) => !engineSets.includes(set.id)),
+  });
+  const [full] = revisions;
+  const [plan, second, third] = revisions.map(fixturesOf);
+  if (!full || !plan || !second || !third) {
+    throw new Error("The self-test needs three fixture revisions.");
+  }
   const identify = createIconIdentifier(keys);
   const read = () => readDocument(identify);
   const setIds = plan.componentSets.map((set) => set.id);
-  const isFixture = (id: string) => setIds.some((set) => id === set || id.startsWith(`${set}/`));
+  const isScratch = (id: string) => scratchCollections.includes(id);
+  const scratchVariables = new Set(
+    revisions.flatMap((revision) =>
+      revision.collections
+        .filter((collection) => isScratch(collection.id))
+        .flatMap((collection) => collection.variables.map((variable) => variable.path)),
+    ),
+  );
+  const isFixture = (id: string) =>
+    setIds.some((set) => id === set || id.startsWith(`${set}/`)) || scratchVariables.has(id);
   const firstSet = plan.componentSets[0];
   const firstVariant = firstSet?.variants[0];
   if (!firstSet || !firstVariant) throw new Error("The self-test manifest has no components.");
 
   await removeScratchPages();
   const start = await read();
-  const variableChanges = pending(diffSync({ ...plan, componentSets: [] }, start.snapshot));
-  step(
-    "Engine variables are in sync, so the self-test writes none",
-    variableChanges.length === 0,
-    `Sync the Engine manifest first. ${describe(variableChanges)}`,
+  const engine = {
+    ...full,
+    collections: full.collections.filter((c) => !isScratch(c.id)),
+    componentSets: full.componentSets.filter((set) => engineSets.includes(set.id)),
+  };
+  const engineChanges = pending(diffSync(engine, start.snapshot));
+  precondition(
+    "Engine variables, styles and components are in sync, so the self-test writes none",
+    engineChanges.length === 0,
+    `Sync the Engine manifest first. ${describe(engineChanges)}`,
   );
-  step(
-    "The file has no fixture components outside the self-test",
-    setIds.every((id) => !start.handles.componentSets.has(id)),
-    `Remove these component sets: ${setIds.filter((id) => start.handles.componentSets.has(id)).join(", ")}`,
+  precondition(
+    `Recorded: in the file, ${engine.componentSets
+      .map(
+        (set) =>
+          `Engine ${set.name} has ${start.handles.componentSets.get(set.id)?.children.length ?? 0} variants`,
+      )
+      .join(", ")}`,
+    true,
   );
+  const leftovers = [
+    ...setIds.filter((id) => start.handles.componentSets.has(id)),
+    ...scratchCollections.filter((id) => start.handles.collections.has(id)),
+  ];
+  precondition(
+    "The file has no fixture components or collections outside the self-test",
+    leftovers.length === 0,
+    `Remove these: ${leftovers.join(", ")}`,
+  );
+  if (steps.some((done) => !done.ok)) return steps;
 
   const previousPage = figma.currentPage;
   const page = figma.createPage();
@@ -127,7 +272,10 @@ export async function runSelfTest(
   await figma.setCurrentPageAsync(page);
 
   try {
-    const icons = await prepareIcons(plan.icons, keys, svgs, page);
+    const wanted = new Map(
+      revisions.flatMap((revision) => revision.icons).map((icon) => [iconVariantId(icon), icon]),
+    );
+    const icons = await prepareIcons([...wanted.values()], keys, svgs, page);
     step("Every icon is available", icons.errors.length === 0, icons.errors.join("\n"));
 
     const sync = async (
@@ -158,7 +306,7 @@ export async function runSelfTest(
       };
     };
     const figmaIds = (handles: Awaited<ReturnType<typeof read>>["handles"]) =>
-      [...handles.nodes]
+      [...handles.nodes, ...handles.componentSets, ...handles.variables]
         .filter(([id]) => isFixture(id))
         .map(([id, node]) => `${id}=${node.id}`)
         .sort();
@@ -197,6 +345,253 @@ export async function runSelfTest(
       !anyOverlap(page.children.filter((node) => node.type === "COMPONENT_SET")),
       sets.map((set) => `${set.name}: ${set.x},${set.y} ${set.width}x${set.height}`).join("\n"),
     );
+    const canvas = created.after.handles.variables.get("color.bg.canvas")?.id;
+    const unfilled = sets.filter((set) => {
+      const [fill] = set.fills === figma.mixed ? [] : set.fills;
+      return !canvas || fill?.type !== "SOLID" || fill.boundVariables?.color?.id !== canvas;
+    });
+    step(
+      "Component sets are drawn on the theme's canvas color",
+      unfilled.length === 0,
+      `Not on the canvas color: ${unfilled.map((set) => set.name).join(", ")}`,
+    );
+
+    // Styles
+    const { handles: styled } = created.after;
+    const unbound = plan.styles.flatMap((stylePlan) => {
+      const style = styled.styles.get(stylePlan.id);
+      if (!style) return [`${stylePlan.id} is missing`];
+      if (style.type === "TEXT") {
+        return (["fontFamily", "fontSize", "lineHeight", "fontWeight"] as const)
+          .filter((field) => !style.boundVariables?.[field])
+          .map((field) => `${stylePlan.id}.${field}`);
+      }
+      return style.effects.flatMap((effect, index) =>
+        effect.type === "DROP_SHADOW"
+          ? (["color", "offsetX", "offsetY", "radius", "spread"] as const)
+              .filter((field) => !effect.boundVariables?.[field])
+              .map((field) => `${stylePlan.id}[${index}].${field}`)
+          : [`${stylePlan.id}[${index}] is ${effect.type}`],
+      );
+    });
+    step(
+      "Text styles bind family, size, line height and weight, and every shadow layer binds color, offsets, blur and spread",
+      unbound.length === 0,
+      `Not bound: ${unbound.join(", ")}`,
+    );
+    const styledParts = plan.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .flatMap((node) => {
+        const id = node.props.kind === "text" ? node.props.textStyle : undefined;
+        const shadow = node.props.kind === "frame" ? node.props.shadow : undefined;
+        return id || shadow ? [{ node, style: (id ?? shadow) as string }] : [];
+      });
+    const unstyled = styledParts.filter(({ node, style }) => {
+      const figmaNode = styled.nodes.get(node.id);
+      const figmaStyle = styled.styles.get(style)?.id;
+      if (!figmaNode || !figmaStyle) return true;
+      if (figmaNode.type === "TEXT") return figmaNode.textStyleId !== figmaStyle;
+      return !("effectStyleId" in figmaNode) || figmaNode.effectStyleId !== figmaStyle;
+    });
+    step(
+      `${styledParts.length} styled parts use their Figma styles`,
+      styledParts.length > 0 && unstyled.length === 0,
+      `Not styled: ${unstyled.map(({ node }) => node.id).join(", ")}`,
+    );
+    const shadowed = styledParts.find(({ node }) => node.props.kind === "frame");
+    const shadowedMain = shadowed && styled.nodes.get(shadowed.node.id);
+    if (shadowedMain?.type !== "COMPONENT") throw new Error("No component uses a shadow.");
+    for (const modes of [
+      { theme: "dark", density: "compact" },
+      { theme: "light", density: "comfortable" },
+    ]) {
+      const frame = figma.createFrame();
+      page.appendChild(frame);
+      frame.layoutMode = "HORIZONTAL";
+      frame.layoutSizingHorizontal = "HUG";
+      frame.layoutSizingVertical = "HUG";
+      frame.y = -600;
+      const styledInstance = shadowedMain.createInstance();
+      frame.appendChild(styledInstance);
+      for (const [collectionId, modeName] of Object.entries(modes)) {
+        const collection = styled.collections.get(collectionId);
+        const mode = collection?.modes.find((candidate) => candidate.name === modeName);
+        if (!collection || !mode) throw new Error(`No ${collectionId} mode ${modeName}.`);
+        frame.setExplicitVariableModeForCollection(collection, mode.modeId);
+      }
+      const mismatches = modeMismatches(styledInstance, plan, modes, styled);
+      frame.remove();
+      step(
+        `Styles follow explicit ${modes.theme} and ${modes.density} modes on a frame`,
+        mismatches.length === 0,
+        mismatches.join("\n"),
+      );
+    }
+
+    // States
+    const variantMismatches = plan.componentSets.flatMap((setPlan) => {
+      const set = styled.componentSets.get(setPlan.id);
+      if (!set) return [`${setPlan.id} is missing`];
+      const definitions = set.componentPropertyDefinitions;
+      const problems = setPlan.properties.flatMap((property) => {
+        if (property.type !== "VARIANT") return [];
+        const values = definitions[property.name]?.variantOptions ?? [];
+        return [...values].sort().join() === [...property.values].sort().join()
+          ? []
+          : [`${setPlan.id} ${property.name}: ${values.join(", ")}`];
+      });
+      if (set.children.length !== setPlan.variants.length) {
+        problems.push(`${setPlan.id} has ${set.children.length} variants`);
+      }
+      return problems;
+    });
+    step(
+      "Every axis and state dimension is a VARIANT property, without the combinations suppression rules out",
+      variantMismatches.length === 0,
+      variantMismatches.join("\n"),
+    );
+    step(
+      `Recorded: ${plan.componentSets.map((set) => `${set.name} has ${set.variants.length} variants`).join(", ")}`,
+      true,
+    );
+    const rings = plan.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .flatMap((node) => (node.props.kind === "ring" ? [{ node, props: node.props }] : []));
+    const variableId = (path: string) => styled.variables.get(path)?.id;
+    const ringProblems = rings.flatMap(({ node, props }) => {
+      const figmaNode = styled.nodes.get(node.id);
+      const frame = figmaNode?.parent;
+      if (figmaNode?.type !== "FRAME") return [`${node.id} is missing`];
+      if (!frame || !("clipsContent" in frame)) return [`${node.id} isn't inside its frame`];
+      const problems: string[] = [];
+      const expect = (label: string, ok: boolean) => {
+        if (!ok) problems.push(`${node.id}: ${label}`);
+      };
+      const [stroke] = figmaNode.strokes;
+      expect("not absolute", figmaNode.layoutPositioning === "ABSOLUTE");
+      expect(
+        "not stretched",
+        figmaNode.constraints.horizontal === "STRETCH" &&
+          figmaNode.constraints.vertical === "STRETCH",
+      );
+      expect("stroke isn't outside", figmaNode.strokeAlign === "OUTSIDE");
+      expect(
+        "stroke color isn't bound",
+        stroke?.type === "SOLID" && stroke.boundVariables?.color?.id === variableId(props.color),
+      );
+      expect(
+        "stroke width isn't bound",
+        !("variable" in props.width) ||
+          (figmaNode.boundVariables?.strokeWeight ?? figmaNode.boundVariables?.strokeTopWeight)
+            ?.id === variableId(props.width.variable),
+      );
+      expect("has a fill", figmaNode.fills !== figma.mixed && figmaNode.fills.length === 0);
+      expect("frame clips content", !frame.clipsContent);
+      expect(
+        `not ${props.offset}px outside the frame`,
+        Math.abs(figmaNode.x + props.offset) < 0.01 &&
+          Math.abs(figmaNode.y + props.offset) < 0.01 &&
+          Math.abs(figmaNode.width - frame.width - props.offset * 2) < 0.01 &&
+          Math.abs(figmaNode.height - frame.height - props.offset * 2) < 0.01,
+      );
+      return problems;
+    });
+    step(
+      `${rings.length} focus rings are outside strokes bound to the ring's color and width, around frames that don't clip them`,
+      rings.length > 0 && ringProblems.length === 0,
+      ringProblems.join("\n"),
+    );
+    const textRing = rings.find(({ node }) => {
+      const variant = plan.componentSets
+        .flatMap((set) => set.variants)
+        .find((candidate) => `${candidate.root.id}/:ring` === node.id);
+      return variant && flattenNodes(variant.root).some((part) => part.props.kind === "text");
+    });
+    const ringedMain = textRing && styled.nodes.get(textRing.node.id.slice(0, -"/:ring".length));
+    if (!textRing || ringedMain?.type !== "COMPONENT") {
+      throw new Error("No variant with text has a focus ring.");
+    }
+    const ringed = ringedMain.createInstance();
+    page.appendChild(ringed);
+    ringed.y = -900;
+    await loadInstanceFonts(ringed);
+    const ringLayer = ringed.findOne((child) => child.name === "focus-ring");
+    const offset = textRing.props.offset;
+    const sizes: string[] = [];
+    const surrounds = () => {
+      sizes.push(
+        `instance ${ringed.width}x${ringed.height}, ring ${ringLayer?.width}x${ringLayer?.height}`,
+      );
+      return (
+        ringLayer !== null &&
+        Math.abs(ringLayer.width - ringed.width - offset * 2) < 0.01 &&
+        Math.abs(ringLayer.height - ringed.height - offset * 2) < 0.01
+      );
+    };
+    for (const [name, property] of Object.entries(ringed.componentProperties)) {
+      if (property.type === "TEXT") {
+        ringed.setProperties({ [name]: `${String(property.value)} ${LONG_TEXT}` });
+      }
+    }
+    const afterText = surrounds();
+    ringed.resize(ringed.width + 40, ringed.height + 20);
+    const afterResize = surrounds();
+    ringed.remove();
+    step(
+      "A focused instance keeps its ring around it when its text changes and when it's resized",
+      afterText && afterResize,
+      sizes.join("; "),
+    );
+
+    // Composition
+    const instanceParts = plan.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .filter((node) => node.props.kind === "instance");
+    const unexposed = instanceParts.filter((node) => {
+      const figmaNode = styled.nodes.get(node.id);
+      return figmaNode?.type !== "INSTANCE" || !figmaNode.isExposedInstance;
+    });
+    step(
+      `${instanceParts.length} owned parts and slot items are exposed instances of their child's variant`,
+      instanceParts.length > 0 && unexposed.length === 0,
+      `Not exposed instances: ${unexposed.map((node) => node.id).join(", ")}`,
+    );
+    const slots = slotApi();
+    step(
+      `Recorded: plugin API members that mention slots: ${slots.length > 0 ? slots.join(", ") : "none"}`,
+      true,
+    );
+
+    /** Places an instance of a set's first variant and overrides the text of a nested instance. */
+    const placeNested = async (setId: string, part: string) => {
+      const variant = plan.componentSets.find((set) => set.id === setId)?.variants[0];
+      const component = variant && created.after.handles.nodes.get(variant.root.id);
+      if (component?.type !== "COMPONENT") throw new Error(`${setId} has no variant.`);
+      const placed = component.createInstance();
+      page.appendChild(placed);
+      placed.x = -2000;
+      placed.y = page.children.reduce((y, child) => Math.max(y, child.y + child.height), 0) + 80;
+      const nested = nestedInstance(placed, part);
+      const property = nested && textPropertyOf(nested);
+      if (!nested || !property) throw new Error(`${setId} shows no "${part}" with text.`);
+      await loadInstanceFonts(nested);
+      nested.setProperties({ [property]: NESTED_OVERRIDE });
+      return { placed, part };
+    };
+    const nestedPlacements = [
+      await placeNested("fixture.card", "action"),
+      await placeNested("fixture.list", "items-1"),
+    ];
+    const nestedOverrides = () =>
+      nestedPlacements.flatMap(({ placed, part }) => {
+        const nested = nestedInstance(placed, part);
+        const property = nested && textPropertyOf(nested);
+        const value = property && nested.componentProperties[property]?.value;
+        return value === NESTED_OVERRIDE ? [] : [`${placed.name} ${part}: ${String(value)}`];
+      });
 
     // Place an instance with an override
     const main = created.after.handles.nodes.get(firstVariant.root.id);
@@ -234,6 +629,12 @@ export async function runSelfTest(
       "The placed instance stays linked, keeps its override and picks up the change",
       !instance.removed && linked && override === OVERRIDE && instance.topLeftRadius === 7,
       `linked: ${linked}, text: ${String(override)}, radius: ${instance.topLeftRadius}`,
+    );
+    step(
+      "Overrides on nested instances survive a change to the parent and the child",
+      nestedOverrides().length === 0 &&
+        nestedPlacements.every(({ placed }) => placed.topLeftRadius === 7),
+      nestedOverrides().join("\n"),
     );
 
     // Manual edit
@@ -298,6 +699,123 @@ export async function runSelfTest(
         !anyOverlap(variants),
       describe(readded.unverified),
     );
+
+    // Renames
+    const textPlan = flattenNodes(firstVariant.root).find((node) => node.props.kind === "text");
+    const textNode = textPlan ? readded.after.handles.nodes.get(textPlan.id) : undefined;
+    if (!textPlan || !textNode) throw new Error(`${firstSet.name} has no text part.`);
+    textNode.name = "Renamed by hand";
+    const beforeRename = figmaIds(readded.after.handles);
+    const renamed = await sync(second, { overwriteConflicts: false });
+    const renameConflicts = renamed.changes.filter((change) => change.status === "conflict");
+    step(
+      "A manual edit made before a rename stays a conflict",
+      renameConflicts.length === 1 &&
+        renameConflicts[0]?.id === textPlan.id &&
+        renameConflicts[0]?.fields.join() === "name" &&
+        textNode.name === "Renamed by hand",
+      describe(renameConflicts),
+    );
+    step(
+      "Renames edit in place: nothing is created and every node, set and variable is kept",
+      renamed.result.errors.length === 0 &&
+        renamed.unverified.length === 0 &&
+        renamed.changes.every((change) => change.status !== "create") &&
+        JSON.stringify(figmaIds(renamed.after.handles)) === JSON.stringify(beforeRename),
+      describe(renamed.unverified, renamed.result.errors),
+    );
+    const textKey = propertyBaseName(textProperty);
+    const renamedProperty = second.componentSets
+      .find((set) => set.id === firstSet.id)
+      ?.properties.find((property) => propertyKey(property) === textKey)?.name;
+    const overridden = () =>
+      Object.entries(instance.componentProperties).find(
+        ([, property]) => property.type === "TEXT" && property.value === OVERRIDE,
+      )?.[0];
+    step(
+      "The placed instance keeps its override under the renamed property",
+      (await instance.getMainComponentAsync())?.id === main.id &&
+        renamedProperty !== undefined &&
+        renamedProperty !== textKey &&
+        propertyBaseName(overridden() ?? "") === renamedProperty,
+      `expected "${renamedProperty}", overridden: ${overridden() ?? "none"}`,
+    );
+    const listItem = second.componentSets.find((set) => set.id === "fixture.list-item");
+    const listItemRoot = listItem?.variants[0]?.root.props;
+    const listPadding =
+      listItemRoot?.kind === "frame" && "variable" in listItemRoot.paddingY
+        ? renamed.after.handles.variables.get(listItemRoot.paddingY.variable)?.id
+        : undefined;
+    const nestedItem = nestedPlacements[1] && nestedInstance(nestedPlacements[1].placed, "items-1");
+    step(
+      "Nested overrides survive the next revision's changes to the card and the list item",
+      nestedOverrides().length === 0 &&
+        listPadding !== undefined &&
+        nestedItem?.boundVariables?.paddingTop?.id === listPadding,
+      [
+        ...nestedOverrides(),
+        `list item padding: ${nestedItem?.boundVariables?.paddingTop?.id ?? "unbound"}, expected ${listPadding}`,
+      ].join("\n"),
+    );
+    const resolved = await sync(second, { overwriteConflicts: true });
+    const textName = second.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .find((node) => node.id === textPlan.id)?.props.name;
+    step(
+      "Overwrite resolves it and a re-check reports nothing to do",
+      textNode.name === textName && pending(resolved.afterChanges).length === 0,
+      `name: ${textNode.name}\n${describe(pending(resolved.afterChanges))}`,
+    );
+
+    const previous = engineIds(second);
+    const chained = await sync(third, { overwriteConflicts: false });
+    const additions = chained.changes.filter((change) => change.status === "create");
+    const before = figmaIds(resolved.after.handles);
+    const after = figmaIds(chained.after.handles);
+    step(
+      "A chained rename, swapped names and a reused former name apply in place",
+      chained.result.errors.length === 0 &&
+        chained.unverified.length === 0 &&
+        additions.every((change) => !previous.has(change.id)) &&
+        before.every((id) => after.includes(id)),
+      describe(chained.unverified, chained.result.errors),
+    );
+    step(
+      "A second sync finds nothing to do",
+      pending(chained.afterChanges).length === 0,
+      describe(pending(chained.afterChanges)),
+    );
+    const state = (snapshot: typeof chained.after.snapshot) =>
+      stableStringify(
+        [
+          ...Object.entries(snapshot.variables),
+          ...Object.entries(snapshot.componentSets),
+          ...Object.entries(snapshot.nodes),
+        ]
+          .filter(([id]) => isFixture(id))
+          .map(([id, observed]) => [id, observed.actual]),
+      );
+    const stepwise = state(chained.after.snapshot);
+    const back = await sync(plan, { overwriteConflicts: false, removeObsolete: true });
+    step(
+      "Renaming back to the first revision applies in place too",
+      back.result.errors.length === 0 &&
+        back.removal.errors.length === 0 &&
+        pending(back.afterChanges).length === 0,
+      describe(pending(back.afterChanges), [...back.result.errors, ...back.removal.errors]),
+    );
+    const direct = await sync(third, { overwriteConflicts: false });
+    step(
+      "A file two renames behind reaches the same state as one synced step by step",
+      direct.unverified.length === 0 && state(direct.after.snapshot) === stepwise,
+      describe(direct.unverified, direct.result.errors),
+    );
+    step(
+      "The placed instance is still linked and keeps its override",
+      (await instance.getMainComponentAsync())?.id === main.id && overridden() !== undefined,
+      `overridden: ${overridden() ?? "none"}`,
+    );
   } catch (error) {
     if (!(error instanceof StepFailed)) {
       steps.push({
@@ -311,6 +829,8 @@ export async function runSelfTest(
       await figma.setCurrentPageAsync(previousPage);
       page.remove();
     }
+    const { handles } = await read();
+    for (const id of scratchCollections) handles.collections.get(id)?.remove();
   }
   return steps;
 }

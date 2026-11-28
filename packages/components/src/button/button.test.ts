@@ -1,17 +1,35 @@
-import { applyDefaults, icon, resolveDesign, validateProps, validateSpec } from "@uiuxengine/core";
+import {
+  applyDefaults,
+  icon,
+  previewCases,
+  resolveDesign,
+  validateProps,
+  validateSpec,
+} from "@uiuxengine/core";
 import { describe, expect, it } from "vitest";
 import { buttonContract, buttonDesign } from "../index.ts";
 
 describe("button design", () => {
   it("gives every variant a fill and a foreground in every state", () => {
-    for (const variant of buttonContract.props.variant.values) {
-      for (const state of Object.keys(buttonDesign.states)) {
-        const props = applyDefaults(buttonContract, { variant, label: "Run", [state]: true });
-        const root = resolveDesign(buttonDesign, { props, state });
-        expect(root.style.fill, `${variant}/${state}`).toBeDefined();
-        expect(root.style.foreground, `${variant}/${state}`).toBeDefined();
-      }
+    for (const { axes, state, states, props } of previewCases(buttonContract, buttonDesign)) {
+      const root = resolveDesign(buttonDesign, {
+        props: applyDefaults(buttonContract, props),
+        states,
+      });
+      expect(root.style.fill, `${axes.variant}/${state}`).toBeDefined();
+      expect(root.style.foreground, `${axes.variant}/${state}`).toBeDefined();
     }
+  });
+
+  it("rings the focused button, and a disabled one can't take focus", () => {
+    const ring = (props: Record<string, unknown>) =>
+      resolveDesign(buttonDesign, {
+        props: applyDefaults(buttonContract, { label: "Run", ...props }),
+        states: { focus: true },
+      }).style.ring;
+    expect(ring({})).toBeDefined();
+    expect(ring({ loading: true })).toBeDefined();
+    expect(ring({ disabled: true })).toBeUndefined();
   });
 });
 

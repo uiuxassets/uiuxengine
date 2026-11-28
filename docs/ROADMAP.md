@@ -11,9 +11,13 @@
 
 Done: a change in `button.design.ts` appears in the playground and, after one Sync, in existing Figma instances without losing their overrides, and the same Button renders from a validated JSON spec. Validated in the UI/UX Engine Figma file on 27 November 2026.
 
+## Milestone 2: model extensions (done)
+
+Composition, independent state dimensions with focus rings and ARIA states, identity across renames, and typography and shadow tokens, in ADRs [0010](adr/0010-composition.md) to [0013](adr/0013-composite-tokens.md). Each is implemented in core, CSS, React, specs and the Figma plugin, proven on test-only fixtures (Badge, ListItem, List and Card) by the three conformance suites and the Figma self-test, and Button is on the new state model.
+
 ## Next
 
-0. **Model extensions.** Composition, the state model, identity across renames and composite tokens, as proposed in ADRs [0010](adr/0010-composition.md) to [0013](adr/0013-composite-tokens.md). The ones chosen are implemented against test-only fixtures before the first new component.
+0. **Text layout.** Wrapping, truncation and max lines, text sizing and overflow across CSS, Figma and specs, as proposed in [ADR 0014](adr/0014-text-layout.md). It comes before production components, which all need it.
 1. **Interaction SDK and components.** Select, then the components a dense application shell needs. Introduce behavior primitives (focus, keyboard navigation, selection, collections) when a component needs them.
 2. **Agent foundation.** Runtime state and data bindings, catalog discovery from `uiuxicons.json`, protocol adapters (MCP, AG-UI, A2UI) where they fit.
 3. **Open-source distribution.** Docs site, CLI, public registry, npm publishing.

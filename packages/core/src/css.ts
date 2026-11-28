@@ -1,4 +1,10 @@
-import { cssVar } from "@uiuxengine/tokens";
+import {
+  type CompositeTokenType,
+  compositeRefs,
+  createTokenResolver,
+  cssVar,
+  type TokenCollection,
+} from "@uiuxengine/tokens";
 import type { ComponentContract } from "./contract.ts";
 import {
   type DesignDefinition,
@@ -12,11 +18,15 @@ import {
   type PartOverride,
   type RuleCondition,
   type Sizing,
+  type StateDimension,
+  type Stroke,
   type TextStyle,
   type TokenRef,
   walkDesign,
 } from "./design.ts";
-import { componentClass, kebab } from "./design-resolve.ts";
+import { componentClass } from "./design-resolve.ts";
+import { kebab } from "./kebab.ts";
+import { restValue, suppressorsOf } from "./states.ts";
 
 type Declarations = [property: string, value: string][];
 
@@ -37,10 +47,13 @@ const JUSTIFY = {
   "space-between": "space-between",
 } as const;
 
+/** What lays out a node: a frame, or a slot's frame for its items. */
+type Container = { layout: Layout };
+
 function sizing(
   axis: "width" | "height",
   value: Sizing,
-  parent: FrameNode | undefined,
+  parent: Container | undefined,
 ): Declarations {
   if (value === "hug") return parent ? [["flex", "none"]] : [];
   if (value === "fill") {
@@ -56,7 +69,7 @@ function sizing(
   return [[axis, length(value.fixed)]];
 }
 
-function layoutDeclarations(layout: Partial<Layout>, parent: FrameNode | undefined): Declarations {
+function layoutDeclarations(layout: Partial<Layout>, parent: Container | undefined): Declarations {
   const out: Declarations = [];
   if (layout.direction)
     out.push(["flex-direction", layout.direction === "horizontal" ? "row" : "column"]);
@@ -74,23 +87,87 @@ function layoutDeclarations(layout: Partial<Layout>, parent: FrameNode | undefin
   return out;
 }
 
-function frameStyleDeclarations(style: Partial<FrameStyle>): Declarations {
+/** Expands composite tokens to the variables of their fields. */
+interface Composites {
+  typography(path: string): Declarations;
+  shadow(path: string): string;
+}
+
+const TYPOGRAPHY_PROPERTIES: Readonly<Record<string, string>> = {
+  fontFamily: "font-family",
+  fontSize: "font-size",
+  lineHeight: "line-height",
+  fontWeight: "font-weight",
+};
+
+function composites(collections: readonly TokenCollection[]): Composites {
+  const resolver = createTokenResolver(collections);
+  const refs = (path: string, type: CompositeTokenType) => {
+    const token = resolver.get(path);
+    if (token?.$type !== type) throw new Error(`"${path}" is not a ${type} token.`);
+    return compositeRefs(token);
+  };
+  return {
+    typography: (path) =>
+      refs(path, "typography").map(({ field, path: target }) => [
+        TYPOGRAPHY_PROPERTIES[field] as string,
+        `var(${cssVar(target)})`,
+      ]),
+    shadow(path) {
+      const layers: Record<string, string>[] = [];
+      for (const { field, layer = 0, path: target } of refs(path, "shadow")) {
+        layers[layer] = { ...layers[layer], [field]: `var(${cssVar(target)})` };
+      }
+      return layers
+        .map((layer) =>
+          [layer.offsetX, layer.offsetY, layer.blur, layer.spread, layer.color].join(" "),
+        )
+        .join(", ");
+    },
+  };
+}
+
+/** Private properties that let rules change the stroke and the shadow of one `box-shadow`. */
+const STROKE_PROPERTY = "--_ue-stroke";
+const SHADOW_PROPERTY = "--_ue-shadow";
+const NO_SHADOW = "0 0 #0000";
+
+function strokeValue(stroke: Stroke): string {
+  return `inset 0 0 0 ${length(stroke.width)} ${tokenValue(stroke.color)}`;
+}
+
+/**
+ * A frame's style. Frames that use a shadow anywhere compose it with the stroke: the base sets
+ * both private properties and the `box-shadow`, and rules set only the properties.
+ */
+function frameStyleDeclarations(
+  style: Partial<FrameStyle>,
+  expand: Composites,
+  composed?: "base" | "override",
+): Declarations {
   const out: Declarations = [];
   if (style.fill) out.push(["background-color", tokenValue(style.fill)]);
-  if (style.stroke === "none") out.push(["box-shadow", "none"]);
-  else if (style.stroke) {
-    out.push([
-      "box-shadow",
-      `inset 0 0 0 ${length(style.stroke.width)} ${tokenValue(style.stroke.color)}`,
-    ]);
-  }
+  if (composed) {
+    const shadow = (value: FrameStyle["shadow"]) =>
+      value && value !== "none" ? expand.shadow(value.token) : NO_SHADOW;
+    const stroke = (value: FrameStyle["stroke"]) =>
+      value && value !== "none" ? strokeValue(value) : NO_SHADOW;
+    if (composed === "base" || style.shadow) out.push([SHADOW_PROPERTY, shadow(style.shadow)]);
+    if (composed === "base" || style.stroke) out.push([STROKE_PROPERTY, stroke(style.stroke)]);
+    if (composed === "base") {
+      out.push(["box-shadow", `var(${SHADOW_PROPERTY}), var(${STROKE_PROPERTY})`]);
+    }
+  } else if (style.stroke === "none") out.push(["box-shadow", "none"]);
+  else if (style.stroke) out.push(["box-shadow", strokeValue(style.stroke)]);
   if (style.radius !== undefined) out.push(["border-radius", length(style.radius)]);
   if (style.foreground) out.push(["color", tokenValue(style.foreground)]);
+  out.push(...ringDeclarations(style.ring));
   return out;
 }
 
-function textStyleDeclarations(style: Partial<TextStyle>): Declarations {
+function textStyleDeclarations(style: Partial<TextStyle>, expand: Composites): Declarations {
   const out: Declarations = [];
+  if (style.typography) out.push(...expand.typography(style.typography.token));
   if (style.fontFamily) out.push(["font-family", tokenValue(style.fontFamily)]);
   if (style.fontSize !== undefined) out.push(["font-size", length(style.fontSize)]);
   if (style.lineHeight !== undefined) out.push(["line-height", length(style.lineHeight)]);
@@ -108,19 +185,32 @@ function iconStyleDeclarations(style: Partial<IconStyle>): Declarations {
   return out;
 }
 
-function baseDeclarations(node: DesignNode, parent: FrameNode | undefined): Declarations {
+function baseDeclarations(
+  node: DesignNode,
+  parent: FrameNode | undefined,
+  expand: Composites,
+  composed: boolean,
+): Declarations {
   switch (node.kind) {
     case "frame":
       return [
         ["display", node.inline ? "inline-flex" : "flex"],
         ["box-sizing", "border-box"],
         ...layoutDeclarations({ align: "start", ...node.layout }, parent),
-        ...frameStyleDeclarations(node.style ?? {}),
+        ...frameStyleDeclarations(node.style ?? {}, expand, composed ? "base" : undefined),
       ];
     case "text":
-      return [["white-space", "nowrap"], ...textStyleDeclarations(node.style)];
+      return [["white-space", "nowrap"], ...textStyleDeclarations(node.style, expand)];
     case "icon":
       return [["display", "inline-flex"], ["flex", "none"], ...iconStyleDeclarations(node.style)];
+    case "instance":
+      return layoutDeclarations(node.layout ?? {}, parent);
+    case "slot":
+      return [
+        ["display", "flex"],
+        ["box-sizing", "border-box"],
+        ...layoutDeclarations({ align: "start", ...node.layout }, parent),
+      ];
   }
 }
 
@@ -128,19 +218,77 @@ function overrideDeclarations(
   node: DesignNode,
   parent: FrameNode | undefined,
   override: PartOverride,
+  expand: Composites,
+  composed: boolean,
 ): Declarations {
   const style = override.style ?? {};
   switch (node.kind) {
     case "frame":
       return [
         ...layoutDeclarations(override.layout ?? {}, parent),
-        ...frameStyleDeclarations(style),
+        ...frameStyleDeclarations(style, expand, composed ? "override" : undefined),
       ];
     case "text":
-      return textStyleDeclarations(style);
+      return textStyleDeclarations(style, expand);
     case "icon":
       return iconStyleDeclarations(style);
+    case "instance": {
+      const { width, height } = override.layout ?? {};
+      return layoutDeclarations(
+        { ...(width ? { width } : {}), ...(height ? { height } : {}) },
+        parent,
+      );
+    }
+    case "slot":
+      return layoutDeclarations(override.layout ?? {}, parent);
   }
+}
+
+/** A selector for one value of a dimension, without suppression. */
+function valueSelector(name: string, dimension: StateDimension, value: string | boolean): string {
+  const attribute = `data-${kebab(name)}`;
+  switch (dimension.kind) {
+    case "prop":
+      return value ? `[data-${kebab(dimension.prop)}]` : `:not([data-${kebab(dimension.prop)}])`;
+    case "focus":
+      return value ? `:is(:focus-visible, [${attribute}])` : `:not(:focus-visible, [${attribute}])`;
+    case "pointer": {
+      const pressable = dimension.values.includes("pressed");
+      const pressed = `:active, [${attribute}="pressed"]`;
+      if (value === "pressed") return `:is(${pressed})`;
+      if (value === "hover") {
+        const hover = `:is(:hover, [${attribute}="hover"])`;
+        return pressable ? `${hover}:not(${pressed})` : hover;
+      }
+      return pressable ? `:not(:hover, :active, [${attribute}])` : `:not(:hover, [${attribute}])`;
+    }
+  }
+}
+
+/**
+ * A selector for one value of a dimension. While a suppressing prop is on, the dimension is at
+ * rest whatever the pointer or focus does.
+ */
+function stateSelector(design: DesignDefinition, name: string, value: string | boolean): string {
+  const dimension = design.states[name] as StateDimension | undefined;
+  if (!dimension) throw new Error(`Unknown state dimension "${name}".`);
+  const selector = valueSelector(name, dimension, value);
+  const suppressors = suppressorsOf(design, name).map(
+    ([, suppressor]) => `[data-${kebab(suppressor.prop)}]`,
+  );
+  if (suppressors.length === 0) return selector;
+  return value === restValue(dimension)
+    ? `:is(${selector}, ${suppressors.join(", ")})`
+    : `${selector}:not(${suppressors.join(", ")})`;
+}
+
+function ringDeclarations(ring: FrameStyle["ring"]): Declarations {
+  if (ring === undefined) return [];
+  if (ring === "none") return [["outline", "none"]];
+  return [
+    ["outline", `${length(ring.width)} solid ${tokenValue(ring.color)}`],
+    ["outline-offset", length(ring.offset ?? 0)],
+  ];
 }
 
 function block(selector: string, declarations: Declarations): string {
@@ -150,35 +298,37 @@ function block(selector: string, declarations: Declarations): string {
 
 /**
  * Emits plain CSS for a design definition. Every rule condition sits inside `:where()`, so all
- * rules for a part have the same specificity and the cascade follows rule order.
+ * rules for a part have the same specificity and the cascade follows rule order. The collections
+ * expand the composite tokens the design uses.
  */
-export function emitCSS(contract: ComponentContract, design: DesignDefinition): string {
+export function emitCSS(
+  contract: ComponentContract,
+  design: DesignDefinition,
+  collections: readonly TokenCollection[],
+): string {
+  const expand = composites(collections);
   const root = `.${componentClass(contract)}`;
   const parents = new Map<string, FrameNode | undefined>();
   const nodes = new Map<string, DesignNode>();
+  const shadowed = new Set<string>();
   walkDesign(design.root, (node, parent) => {
     parents.set(node.id, parent);
     nodes.set(node.id, node);
+    if (node.kind === "frame" && node.style?.shadow) shadowed.add(node.id);
   });
-
-  const propStates = Object.values(design.states).flatMap((state) =>
-    state.kind === "prop" ? [`[data-${kebab(state.prop)}]`] : [],
-  );
-  const notPropState = propStates.length > 0 ? `:not(${propStates.join(", ")})` : "";
+  for (const rule of design.rules) {
+    for (const [partId, override] of Object.entries(rule.set)) {
+      if (override.style?.shadow) shadowed.add(partId);
+    }
+  }
 
   const condition = (when: RuleCondition): string => {
     let selector = "";
     for (const [name, value] of Object.entries(when.props ?? {})) {
       selector += `[data-${kebab(name)}="${value}"]`;
     }
-    if (when.state !== undefined) {
-      const state = design.states[when.state];
-      if (state?.kind === "interaction") {
-        const pseudo = state.interaction === "hover" ? ":hover" : ":active";
-        selector += `:is(${pseudo}, [data-state="${when.state}"])${notPropState}`;
-      } else if (state?.kind === "prop") {
-        selector += `[data-${kebab(state.prop)}]`;
-      }
+    for (const [name, value] of Object.entries(when.states ?? {})) {
+      selector += stateSelector(design, name, value);
     }
     for (const name of when.absent ?? []) selector += `:not([data-has-${kebab(name)}])`;
     return selector;
@@ -200,7 +350,12 @@ export function emitCSS(contract: ComponentContract, design: DesignDefinition): 
 
   walkDesign(design.root, (node, parent) => {
     const selector = partSelector(root, node.id);
-    blocks.push(block(selector, baseDeclarations(node, parent)));
+    const declarations = baseDeclarations(node, parent, expand, shadowed.has(node.id));
+    if (declarations.length > 0) blocks.push(block(selector, declarations));
+    if (node.kind === "slot" && node.items) {
+      const items = layoutDeclarations(node.items, node);
+      if (items.length > 0) blocks.push(block(`${selector} > *`, items));
+    }
     if (node.kind === "icon") {
       blocks.push(
         block(`${selector} > svg`, [
@@ -218,7 +373,13 @@ export function emitCSS(contract: ComponentContract, design: DesignDefinition): 
     for (const [partId, override] of Object.entries(rule.set)) {
       const node = nodes.get(partId);
       if (!node) throw new Error(`Rule "${rule.id}" targets unknown part "${partId}".`);
-      const declarations = overrideDeclarations(node, parents.get(partId), override);
+      const declarations = overrideDeclarations(
+        node,
+        parents.get(partId),
+        override,
+        expand,
+        shadowed.has(partId),
+      );
       if (declarations.length === 0) continue;
       blocks.push(`/* ${rule.id} */\n${block(partSelector(rootSelector, partId), declarations)}`);
     }

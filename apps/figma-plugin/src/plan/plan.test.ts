@@ -1,4 +1,4 @@
-import { buildManifest } from "@uiuxengine/components";
+import { buildManifest, components } from "@uiuxengine/components";
 import type { EngineManifest } from "@uiuxengine/core";
 import { fixtures } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
@@ -18,6 +18,7 @@ import {
   type SyncPlan,
   summarize,
   unverifiedChanges,
+  type VariantPlan,
 } from "./index.ts";
 import { appliedSnapshot } from "./testing.ts";
 
@@ -26,9 +27,17 @@ const plan = planSync(manifest);
 const [button] = plan.componentSets;
 if (!button) throw new Error("Expected a Button component set.");
 
-function variant(values: string) {
-  const found = button?.variants.find((candidate) => candidate.name === values);
-  if (!found) throw new Error(`No variant ${values}`);
+/** A Button variant by axis values, at rest unless `states` says otherwise. */
+function variant(axes: string, states = "") {
+  const rest = { pointer: "rest", focus: "false", disabled: "false", loading: "false" };
+  const values = Object.fromEntries(
+    [...axes.split(", "), ...(states ? states.split(", ") : [])].map((pair) => pair.split("=")),
+  );
+  const wanted = { ...rest, ...values };
+  const found = button?.variants.find((candidate) =>
+    Object.entries(wanted).every(([name, value]) => candidate.values[name] === value),
+  );
+  if (!found) throw new Error(`No variant ${JSON.stringify(wanted)}`);
   return found;
 }
 
@@ -90,10 +99,22 @@ describe("variables", () => {
 });
 
 describe("component set", () => {
-  it("has one variant per variant, size and state", () => {
-    expect(button.variants).toHaveLength(4 * 3 * 5);
-    expect(button.variants[0]?.name).toBe("variant=primary, size=sm, state=default");
-    expect(new Set(button.variants.map((v) => v.root.id)).size).toBe(60);
+  it("has one variant per variant, size and allowed state combination", () => {
+    // Per variant and size: 6 enabled (pointer by focus), 2 loading (focus only, as loading
+    // suppresses the pointer) and 2 disabled (with and without loading).
+    expect(button.variants).toHaveLength(4 * 3 * 10);
+    expect(button.variants[0]?.name).toBe(
+      "variant=primary, size=sm, pointer=rest, focus=false, disabled=false, loading=false",
+    );
+    expect(new Set(button.variants.map((v) => v.root.id)).size).toBe(120);
+  });
+
+  it("lays out one column per state combination", () => {
+    expect(button.columns).toEqual(["pointer", "focus", "disabled", "loading"]);
+  });
+
+  it("draws the set on the theme's canvas, so transparent variants show", () => {
+    expect(button.fill).toBe("color.bg.canvas");
   });
 
   it("maps contract props to Figma component properties", () => {
@@ -105,12 +126,10 @@ describe("component set", () => {
         default: "secondary",
       },
       { name: "size", type: "VARIANT", values: ["sm", "md", "lg"], default: "md" },
-      {
-        name: "state",
-        type: "VARIANT",
-        values: ["default", "hover", "pressed", "disabled", "loading"],
-        default: "default",
-      },
+      { name: "pointer", type: "VARIANT", values: ["rest", "hover", "pressed"], default: "rest" },
+      { name: "focus", type: "VARIANT", values: ["false", "true"], default: "false" },
+      { name: "disabled", type: "VARIANT", values: ["false", "true"], default: "false" },
+      { name: "loading", type: "VARIANT", values: ["false", "true"], default: "false" },
       { name: "leadingIcon", type: "INSTANCE_SWAP", default: { icon: "plus" } },
       { name: "label", type: "TEXT", default: "Button" },
       { name: "trailingIcon", type: "INSTANCE_SWAP", default: { icon: "chevron-down" } },
@@ -121,7 +140,7 @@ describe("component set", () => {
   });
 
   it("binds layout and colors to semantic variables", () => {
-    const { root } = variant("variant=primary, size=sm, state=hover");
+    const { root } = variant("variant=primary, size=sm", "pointer=hover");
     expect(root.props).toMatchObject({
       kind: "frame",
       direction: "HORIZONTAL",
@@ -135,24 +154,24 @@ describe("component set", () => {
       stroke: null,
       radius: { variable: "radius.control" },
     });
-    expect(variant("variant=secondary, size=md, state=default").root.props).toMatchObject({
+    expect(variant("variant=secondary, size=md").root.props).toMatchObject({
       fill: "color.action.secondary.bg",
       stroke: { color: "color.action.secondary.border", weight: { variable: "stroke.control" } },
     });
   });
 
   it("shows optional parts through boolean properties and states statically", () => {
-    const normal = variant("variant=primary, size=md, state=default").root;
+    const normal = variant("variant=primary, size=md").root;
     expect(part(normal, "spinner").visible).toBe(false);
     expect(part(normal, "leading-icon").visible).toEqual({ property: "showLeadingIcon" });
     expect(part(normal, "label").visible).toEqual({ property: "showLabel" });
-    const loading = variant("variant=primary, size=md, state=loading").root;
+    const loading = variant("variant=primary, size=md", "loading=true").root;
     expect(part(loading, "spinner").visible).toBe(true);
     expect(part(loading, "leading-icon").visible).toBe(false);
   });
 
   it("uses UI/UX Icons line regular for icons and swaps them through slots", () => {
-    const { root } = variant("variant=ghost, size=lg, state=default");
+    const { root } = variant("variant=ghost, size=lg");
     expect(part(root, "leading-icon")).toMatchObject({
       icon: { id: "plus", style: "line", weight: "regular" },
       swap: "leadingIcon",
@@ -167,15 +186,43 @@ describe("component set", () => {
     ]);
   });
 
-  it("styles the label from tokens", () => {
-    expect(part(variant("variant=danger, size=md, state=default").root, "label")).toMatchObject({
-      characters: { property: "label", default: "Button" },
-      fontFamily: "Inter",
-      fontStyle: "Medium",
-      fontSize: { variable: "control.font-size.md" },
-      lineHeight: { variable: "control.line-height.md" },
-      fill: "color.action.danger.fg",
+  it("styles the label with its size's text style", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      expect(part(variant(`variant=danger, size=${size}`).root, "label")).toEqual({
+        kind: "text",
+        name: "label",
+        visible: { property: "showLabel" },
+        characters: { property: "label", default: "Button" },
+        textStyle: `text.control.${size}`,
+        fill: "color.action.danger.fg",
+      });
+    }
+  });
+
+  it("draws the focus ring as a layer, and has no focused variant where focus is suppressed", () => {
+    const ringOf = (v: VariantPlan) => v.root.children.find((child) => child.props.kind === "ring");
+    const focused = variant("variant=primary, size=md", "focus=true");
+    expect(ringOf(focused)).toEqual({
+      id: `${focused.root.id}/:ring`,
+      props: {
+        kind: "ring",
+        name: "focus-ring",
+        visible: true,
+        color: "color.focus.ring",
+        width: { variable: "stroke.focus" },
+        offset: 2,
+        radius: 8,
+      },
+      children: [],
     });
+    expect(focused.root.children.at(-1)).toBe(ringOf(focused));
+    expect(ringOf(variant("variant=primary, size=md", "focus=true, loading=true"))).toBeDefined();
+    expect(ringOf(variant("variant=primary, size=md"))).toBeUndefined();
+    const disabled = button.variants.filter((v) => v.values.disabled === "true");
+    expect(disabled).toHaveLength(4 * 3 * 2);
+    expect(disabled.every((v) => v.values.pointer === "rest" && v.values.focus === "false")).toBe(
+      true,
+    );
   });
 
   it("reports what Figma can't express", () => {
@@ -184,6 +231,7 @@ describe("component set", () => {
       expect.stringContaining('Rule "icon-only-sm" applies when "label" is absent.'),
       expect.stringContaining('Rule "icon-only-md"'),
       expect.stringContaining('Rule "icon-only-lg"'),
+      "120 variants, more than the 64 a component set stays quick with in Figma.",
     ]);
   });
 
@@ -198,7 +246,7 @@ describe("component set", () => {
 });
 
 describe("layouts beyond the Button", () => {
-  const fixtureManifest = buildManifest({ components: fixtures });
+  const fixtureManifest = buildManifest({ components: [...components, ...fixtures] });
   const fixturePlan = planSync(fixtureManifest);
   const setOf = (id: string, target = fixturePlan) => {
     const found = target.componentSets.find((set) => set.id === id);
@@ -242,9 +290,9 @@ describe("layouts beyond the Button", () => {
     }
     const set = setOf("fixture.card", planSync(changed));
     expect(set.variants[0]?.root.props).toMatchObject({ width: "hug" });
-    expect(set.unsupported).toEqual([
+    expect(set.unsupported).toContainEqual(
       expect.stringContaining("The root fills its container's width"),
-    ]);
+    );
   });
 
   it("maps a boolean prop that shows a part to a BOOLEAN property with its default", () => {
@@ -256,11 +304,207 @@ describe("layouts beyond the Button", () => {
     expect(nested(root, ["footer"]).visible).toEqual({ property: "showMeta" });
   });
 
-  it("plans a component with no axes as one variant per state", () => {
-    expect(setOf("fixture.card").variants.map((variant) => variant.name)).toEqual([
-      "state=default",
-      "state=hover",
-      "state=selected",
+  it("plans composite tokens as styles bound to variables, and parts that use them", () => {
+    expect(fixturePlan.styles.find((style) => style.id === "text.body.md")).toEqual({
+      id: "text.body.md",
+      type: "TEXT",
+      name: "text/body/md",
+      description: "",
+      fontFamily: "font.family.ui",
+      fontSize: "control.font-size.md",
+      lineHeight: "control.line-height.md",
+      fontWeight: "font.weight.body",
+      literal: { fontFamily: "Inter", fontStyle: "Regular", fontSize: 14, lineHeight: 20 },
+    });
+    const raised = fixturePlan.styles.find((style) => style.id === "shadow.raised");
+    expect(raised).toMatchObject({
+      type: "EFFECT",
+      name: "shadow/raised",
+      layers: [
+        {
+          color: "color.shadow.ambient",
+          offsetX: "size.0",
+          offsetY: "size.1",
+          blur: "size.2",
+          spread: "size.0",
+        },
+        { color: "color.shadow.key", offsetY: "size.4", blur: "size.12" },
+      ],
+      literal: [{ color: { r: 0, g: 0, b: 0, a: 0.0784 }, offsetY: 1, blur: 2 }, { offsetY: 4 }],
+    });
+    for (const variant of setOf("fixture.card").variants) {
+      const { focus, pointer, selected } = variant.values;
+      if (focus === "false") {
+        const flat = pointer === "hover" && selected === "true";
+        expect(variant.root.props).toEqual(
+          flat
+            ? expect.not.objectContaining({ shadow: expect.anything() })
+            : expect.objectContaining({ shadow: "shadow.raised" }),
+        );
+      }
+      expect(nested(variant.root, ["header", "title"])).toEqual(
+        expect.objectContaining({ textStyle: "text.control.md" }),
+      );
+      expect(nested(variant.root, ["header", "title"])).not.toHaveProperty("fontSize");
+    }
+    expect(fixturePlan.collections.map((collection) => collection.id)).not.toContain("styles");
+    expect(button.variants[0]?.root.props).not.toHaveProperty("shadow");
+  });
+
+  it("plans a VARIANT per state dimension and a variant per combination", () => {
+    const card = setOf("fixture.card");
+    expect(card.properties.filter((property) => property.type === "VARIANT")).toEqual([
+      { name: "pointer", type: "VARIANT", values: ["rest", "hover"], default: "rest" },
+      { name: "focus", type: "VARIANT", values: ["false", "true"], default: "false" },
+      { name: "selected", type: "VARIANT", values: ["false", "true"], default: "false" },
+    ]);
+    expect(card.variants.map((variant) => variant.name)).toHaveLength(8);
+    expect(card.variants[0]?.name).toBe("pointer=rest, focus=false, selected=false");
+    expect(card.variants[0]?.root.id).toBe("fixture.card/pointer=rest,focus=false,selected=false");
+  });
+
+  it("leaves out the combinations a suppressing state rules out", () => {
+    const names = setOf("fixture.list-item").variants.map((variant) => variant.name);
+    expect(names.filter((name) => name.startsWith("size=md"))).toEqual([
+      "size=md, pointer=rest, disabled=false",
+      "size=md, pointer=rest, disabled=true",
+      "size=md, pointer=hover, disabled=false",
+      "size=md, pointer=pressed, disabled=false",
+    ]);
+  });
+
+  it("keeps a focused frame's shadow as its style, beside the ring layer", () => {
+    const card = setOf("fixture.card");
+    const focused = card.variants.find((variant) => variant.name.includes("focus=true"));
+    expect(focused?.root.props).toMatchObject({ shadow: "shadow.raised" });
+    expect(focused?.root.children.at(-1)?.props).toMatchObject({ kind: "ring", offset: 2 });
+    const flat = card.variants.find(
+      (variant) => variant.name === "pointer=hover, focus=true, selected=true",
+    );
+    expect(flat?.root.props).not.toHaveProperty("shadow");
+    expect(flat?.root.children.at(-1)?.props.kind).toBe("ring");
+    expect(card.unsupported).toEqual([]);
+  });
+
+  it("warns when a component set has many variants", () => {
+    const changed = structuredClone(fixtureManifest);
+    const item = changed.components.find((component) => component.id === "fixture.list-item");
+    const size = item?.contract.props.size;
+    if (size?.kind === "enum") {
+      size.values = Array.from({ length: 20 }, (_, index) => `s${index}`);
+      size.default = "s0";
+    }
+    const set = setOf("fixture.list-item", planSync(changed));
+    expect(set.variants).toHaveLength(80);
+    expect(set.unsupported).toContainEqual(expect.stringContaining("80 variants"));
+  });
+});
+
+describe("composition in Figma", () => {
+  const fixturePlan = planSync(buildManifest({ components: [...components, ...fixtures] }));
+  const setOf = (id: string) => {
+    const found = fixturePlan.componentSets.find((set) => set.id === id);
+    if (!found) throw new Error(`No component set ${id}`);
+    return found;
+  };
+  const variantOf = (id: string, values: Record<string, string>) => {
+    const found = setOf(id).variants.find((variant) =>
+      Object.entries(values).every(([name, value]) => variant.values[name] === value),
+    );
+    if (!found) throw new Error(`No variant of ${id} with ${JSON.stringify(values)}`);
+    return found;
+  };
+  const part = (root: NodePlan, name: string) => {
+    const found = root.children.find((child) => child.props.name === name);
+    if (!found) throw new Error(`No part ${name}`);
+    return found;
+  };
+  const card = variantOf("fixture.card", { pointer: "rest", focus: "false", selected: "false" });
+
+  it("plans components after the components they contain", () => {
+    const order = fixturePlan.componentSets.map((set) => set.id);
+    const before = (child: string, parent: string) =>
+      expect(order.indexOf(child), `${child} before ${parent}`).toBeLessThan(order.indexOf(parent));
+    before("engine.button", "fixture.card");
+    before("fixture.list", "fixture.card");
+    before("fixture.list-item", "fixture.list");
+  });
+
+  it("makes an owned part an instance of the child's variant, with its properties set", () => {
+    const button = variantOf("engine.button", {
+      variant: "secondary",
+      size: "sm",
+      pointer: "rest",
+      focus: "false",
+      disabled: "false",
+      loading: "false",
+    });
+    expect(part(card.root, "action").props).toEqual({
+      kind: "instance",
+      name: "action",
+      visible: { property: "showActionLabel" },
+      component: button.root.id,
+      overrides: {
+        label: "Open",
+        showLabel: true,
+        showLeadingIcon: false,
+        showTrailingIcon: false,
+      },
+      width: "hug",
+      height: "hug",
+      swap: null,
+    });
+    expect(setOf("fixture.card").unsupported).not.toContainEqual(
+      expect.stringContaining('"actionLabel"'),
+    );
+  });
+
+  it("makes a single slot a swappable instance that offers the accepted components", () => {
+    const list = variantOf("fixture.list", { focus: "false" });
+    expect(setOf("fixture.card").properties).toContainEqual({
+      name: "content",
+      type: "INSTANCE_SWAP",
+      default: { component: list.root.id },
+      preferred: ["fixture.list"],
+    });
+    expect(part(card.root, "content").props).toMatchObject({
+      kind: "instance",
+      visible: { property: "showContent" },
+      component: list.root.id,
+      overrides: {},
+      width: "fill",
+      swap: "content",
+    });
+  });
+
+  it("makes a multiple slot a frame of sample instances", () => {
+    const list = variantOf("fixture.list", { focus: "false" });
+    const items = part(list.root, "items");
+    expect(items.props).toMatchObject({ kind: "frame", direction: "VERTICAL", width: "fill" });
+    const item = (disabled: string) =>
+      variantOf("fixture.list-item", { size: "md", pointer: "rest", disabled }).root.id;
+    expect(items.children.map((child) => [child.id, child.props])).toEqual([
+      [
+        `${items.id}/0`,
+        expect.objectContaining({
+          component: item("false"),
+          overrides: {
+            label: "Inbox",
+            detail: "12 unread",
+            showDetail: true,
+            showLeadingIcon: false,
+          },
+          width: "fill",
+        }),
+      ],
+      [
+        `${items.id}/1`,
+        expect.objectContaining({
+          component: item("false"),
+          overrides: expect.objectContaining({ label: "Drafts", showDetail: false }),
+        }),
+      ],
+      [`${items.id}/2`, expect.objectContaining({ component: item("true") })],
     ]);
   });
 });
@@ -268,10 +512,11 @@ describe("layouts beyond the Button", () => {
 describe("diffSync", () => {
   it("creates everything in an empty document", () => {
     const summary = summarize(diffSync(plan, emptySnapshot()), emptySnapshot());
-    const nodes = 60 * 5;
+    const focusedVariants = 48;
+    const nodes = 120 * 5 + focusedVariants;
     const variables = plan.collections.reduce((sum, c) => sum + c.variables.length, 0);
     expect(summary).toEqual({
-      create: 3 + variables + 1 + nodes,
+      create: 3 + variables + plan.styles.length + 1 + nodes,
       update: 0,
       unchanged: 0,
       conflict: 0,
@@ -293,7 +538,7 @@ describe("diffSync", () => {
     const updates = diffSync(changed, appliedSnapshot(plan)).filter(
       (c) => c.status !== "unchanged",
     );
-    expect(updates).toHaveLength(4 * 5);
+    expect(updates).toHaveLength(4 * 10);
     expect(updates.every((u) => u.status === "update" && u.id.includes("size=lg"))).toBe(true);
     expect(updates[0]?.fields).toEqual(["gap"]);
   });
@@ -320,7 +565,7 @@ describe("diffSync", () => {
 
   it("reports a manual edit as a conflict", () => {
     const snapshot = appliedSnapshot(plan);
-    const id = variant("variant=primary, size=md, state=default").root.id;
+    const id = variant("variant=primary, size=md").root.id;
     const observed = snapshot.nodes[id];
     if (!observed) throw new Error("missing node");
     snapshot.nodes[id] = {
@@ -333,7 +578,7 @@ describe("diffSync", () => {
 
   it("refreshes paints that are bound correctly but render an out-of-date color", () => {
     const snapshot = appliedSnapshot(plan);
-    const id = variant("variant=ghost, size=md, state=default").root.id;
+    const id = variant("variant=ghost, size=md").root.id;
     const observed = snapshot.nodes[id];
     if (!observed) throw new Error("missing node");
     snapshot.nodes[id] = { ...observed, stale: ["stroke", "fill"] };

@@ -14,5 +14,5 @@ export const listItemContract = defineContract({
   slots: {
     leadingIcon: slot.icon(),
   },
-  semantics: { role: "generic", nativeElement: "div" },
+  semantics: { role: "option", nativeElement: "div", states: { disabled: "aria-disabled" } },
 });

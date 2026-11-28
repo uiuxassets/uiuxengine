@@ -72,8 +72,10 @@
 
 /* size-sm */
 .ue-button:where([data-size="sm"]) > [data-part="label"] {
+  font-family: var(--ue-font-family-ui);
   font-size: var(--ue-control-font-size-sm);
   line-height: var(--ue-control-line-height-sm);
+  font-weight: var(--ue-font-weight-control);
 }
 
 /* size-sm */
@@ -103,8 +105,10 @@
 
 /* size-lg */
 .ue-button:where([data-size="lg"]) > [data-part="label"] {
+  font-family: var(--ue-font-family-ui);
   font-size: var(--ue-control-font-size-lg);
   line-height: var(--ue-control-line-height-lg);
+  font-weight: var(--ue-font-weight-control);
 }
 
 /* size-lg */
@@ -151,12 +155,12 @@
 }
 
 /* primary-hover */
-.ue-button:where([data-variant="primary"]:is(:hover, [data-state="hover"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="primary"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-primary-bg-hover);
 }
 
 /* primary-pressed */
-.ue-button:where([data-variant="primary"]:is(:active, [data-state="pressed"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="primary"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-primary-bg-pressed);
 }
 
@@ -168,12 +172,12 @@
 }
 
 /* secondary-hover */
-.ue-button:where([data-variant="secondary"]:is(:hover, [data-state="hover"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="secondary"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-secondary-bg-hover);
 }
 
 /* secondary-pressed */
-.ue-button:where([data-variant="secondary"]:is(:active, [data-state="pressed"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="secondary"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-secondary-bg-pressed);
 }
 
@@ -185,12 +189,12 @@
 }
 
 /* ghost-hover */
-.ue-button:where([data-variant="ghost"]:is(:hover, [data-state="hover"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="ghost"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-ghost-bg-hover);
 }
 
 /* ghost-pressed */
-.ue-button:where([data-variant="ghost"]:is(:active, [data-state="pressed"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="ghost"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-ghost-bg-pressed);
 }
 
@@ -202,12 +206,12 @@
 }
 
 /* danger-hover */
-.ue-button:where([data-variant="danger"]:is(:hover, [data-state="hover"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="danger"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-danger-bg-hover);
 }
 
 /* danger-pressed */
-.ue-button:where([data-variant="danger"]:is(:active, [data-state="pressed"]):not([data-disabled], [data-loading])) {
+.ue-button:where([data-variant="danger"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
   background-color: var(--ue-color-action-danger-bg-pressed);
 }
 
@@ -222,4 +226,10 @@
 .ue-button:where([data-variant="ghost"][data-disabled]) {
   background-color: var(--ue-color-action-ghost-bg);
   box-shadow: none;
+}
+
+/* focus */
+.ue-button:where(:is(:focus-visible, [data-focus]):not([data-disabled])) {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
 }

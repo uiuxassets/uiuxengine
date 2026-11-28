@@ -1,3 +1,11 @@
+import {
+  type CompositeRef,
+  compositeProblems,
+  compositeRefs,
+  isCompositeType,
+  type ResolvedShadowLayer,
+  type ResolvedTypography,
+} from "./composite.ts";
 import { aliasTarget, isAlias } from "./helpers.ts";
 import type { Token, TokenCollection, TokenGroup, TokenType, TokenValueByType } from "./types.ts";
 
@@ -38,7 +46,13 @@ export interface TokenResolver {
   get(path: string, modes?: ModeSelection): Token | undefined;
   /** Follows aliases to a literal value. Throws on unknown paths, cycles and type mismatches. */
   resolve(path: string, modes?: ModeSelection): ResolvedToken;
+  /** Resolves every field of a composite token in the given modes. */
+  resolveComposite(path: string, modes?: ModeSelection): ResolvedComposite;
 }
+
+export type ResolvedComposite =
+  | { type: "typography"; value: ResolvedTypography }
+  | { type: "shadow"; value: ResolvedShadowLayer[] };
 
 export function createTokenResolver(collections: readonly TokenCollection[]): TokenResolver {
   const index = new Map<string, { collection: TokenCollection; byMode: Map<string, Token> }>();
@@ -67,9 +81,39 @@ export function createTokenResolver(collections: readonly TokenCollection[]): To
     return entry.byMode.get(mode);
   };
 
-  return {
+  const problems: string[] = [];
+  for (const [path, entry] of index) {
+    for (const [mode, token] of entry.byMode) {
+      for (const problem of compositeProblems(token, (target) => get(target)?.$type)) {
+        problems.push(`${path} (${mode}): ${problem}`);
+      }
+    }
+  }
+  if (problems.length > 0) throw new Error(`Invalid composite tokens:\n${problems.join("\n")}`);
+
+  const resolver: TokenResolver = {
     collectionOf: (path) => index.get(path)?.collection,
     get,
+    resolveComposite(path, modes = {}) {
+      const token = get(path, modes);
+      if (!token) throw new Error(`Unknown token "${path}".`);
+      if (!isCompositeType(token.$type)) throw new Error(`Token "${path}" isn't a composite.`);
+      const value = (field: CompositeRef) => {
+        const resolved = resolver.resolve(field.path, modes).value;
+        return typeof resolved === "object" && "unit" in resolved ? resolved.value : resolved;
+      };
+      const refs = compositeRefs(token);
+      if (token.$type === "typography") {
+        const fields = Object.fromEntries(refs.map((field) => [field.field, value(field)]));
+        return { type: "typography", value: fields as unknown as ResolvedTypography };
+      }
+      const layers: Record<string, unknown>[] = [];
+      for (const field of refs) {
+        const layer = field.layer ?? 0;
+        layers[layer] = { ...layers[layer], [field.field]: value(field) };
+      }
+      return { type: "shadow", value: layers as unknown as ResolvedShadowLayer[] };
+    },
     resolve(path, modes = {}) {
       const chain: string[] = [];
       let current = path;
@@ -92,4 +136,5 @@ export function createTokenResolver(collections: readonly TokenCollection[]): To
       }
     },
   };
+  return resolver;
 }

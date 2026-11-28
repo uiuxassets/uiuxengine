@@ -1,18 +1,12 @@
 import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
-const text = {
-  fontFamily: token("font.family.ui"),
-  fontSize: token("control.font-size.md"),
-  lineHeight: token("control.line-height.md"),
-} as const;
-
 export const cardDesign = defineDesign({
   component: "fixture.card",
   axes: [],
   states: {
-    default: { kind: "default" },
-    hover: { kind: "interaction", interaction: "hover" },
+    pointer: { kind: "pointer", values: ["rest", "hover"] },
+    focus: { kind: "focus" },
     selected: { kind: "prop", prop: "selected" },
   },
   root: {
@@ -30,6 +24,7 @@ export const cardDesign = defineDesign({
       fill: token("color.bg.surface"),
       foreground: token("color.fg.default"),
       stroke: { color: token("color.border.default"), width: token("stroke.control") },
+      shadow: token("shadow.raised"),
     },
     children: [
       {
@@ -48,7 +43,7 @@ export const cardDesign = defineDesign({
             kind: "text",
             content: { prop: "title" },
             placeholder: "Card title",
-            style: { ...text, fontWeight: token("font.weight.control") },
+            style: { typography: token("text.control.md") },
           },
           {
             id: "icon",
@@ -66,7 +61,27 @@ export const cardDesign = defineDesign({
         content: { prop: "description" },
         placeholder: "Supporting text",
         visibleWhen: [{ prop: "description", present: true }],
-        style: { ...text, color: token("color.fg.muted") },
+        style: { typography: token("text.body.md"), color: token("color.fg.muted") },
+      },
+      {
+        id: "content",
+        kind: "slot",
+        source: { slot: "content" },
+        visibleWhen: [{ prop: "content", present: true }],
+        layout: { direction: "vertical", width: "fill" },
+        items: { width: "fill" },
+        placeholder: [
+          {
+            component: "fixture.list",
+            props: {
+              label: "Folders",
+              items: [
+                { component: "fixture.list-item", props: { label: "Inbox" } },
+                { component: "fixture.list-item", props: { label: "Sent" } },
+              ],
+            },
+          },
+        ],
       },
       {
         id: "divider",
@@ -91,26 +106,57 @@ export const cardDesign = defineDesign({
             kind: "text",
             content: { prop: "meta" },
             placeholder: "Updated today",
-            style: { ...text, color: token("color.fg.muted") },
+            style: { typography: token("text.body.md"), color: token("color.fg.muted") },
           },
         ],
+      },
+      {
+        id: "action",
+        kind: "instance",
+        component: "engine.button",
+        visibleWhen: [{ prop: "actionLabel", present: true }],
+        props: {
+          variant: "secondary",
+          size: "sm",
+          label: { prop: "actionLabel", placeholder: "Open" },
+        },
       },
     ],
   },
   rules: [
     {
       id: "hover",
-      when: { state: "hover" },
+      when: { states: { pointer: "hover" } },
       set: { root: { style: { fill: token("color.bg.canvas") } } },
     },
     {
       id: "selected",
-      when: { state: "selected" },
+      when: { states: { selected: true } },
       set: {
         root: {
           style: { stroke: { color: token("color.focus.ring"), width: token("stroke.control") } },
         },
         description: { style: { color: token("color.fg.default") } },
+      },
+    },
+    {
+      id: "selected-hover",
+      when: { states: { pointer: "hover", selected: true } },
+      set: { root: { style: { shadow: "none" } } },
+    },
+    {
+      id: "focus",
+      when: { states: { focus: true } },
+      set: {
+        root: {
+          style: {
+            ring: {
+              color: token("color.focus.ring"),
+              width: token("stroke.focus"),
+              offset: token("stroke.focus-offset"),
+            },
+          },
+        },
       },
     },
   ],

@@ -13,7 +13,14 @@ function isAlias(value: unknown): value is { alias: string } {
   return typeof value === "object" && value !== null && "alias" in value;
 }
 
-const figmaType: Record<ManifestToken["type"], FigmaVariableType> = {
+type SingleType = Exclude<ManifestToken["type"], "typography" | "shadow">;
+
+/** Composite tokens become styles, not variables. */
+export function isComposite(token: ManifestToken): boolean {
+  return token.type === "typography" || token.type === "shadow";
+}
+
+const figmaType: Record<SingleType, FigmaVariableType> = {
   color: "COLOR",
   dimension: "FLOAT",
   number: "FLOAT",
@@ -28,7 +35,7 @@ function round(value: number): number {
 }
 
 /** Converts a literal token value to the value Figma stores. */
-export function figmaValue(type: ManifestToken["type"], value: Literal): Rgba | number | string {
+export function figmaValue(type: SingleType, value: Literal): Rgba | number | string {
   switch (type) {
     case "color": {
       const color = value as { components: [number, number, number]; alpha: number };
@@ -58,6 +65,7 @@ export function variableScopes(collection: string, token: ManifestToken): string
   const path = token.path;
   switch (token.type) {
     case "color":
+      if (/(^|\.)shadow(\.|$)/.test(path)) return ["EFFECT_COLOR"];
       if (/(^|\.)(border|ring)(\.|$)/.test(path)) return ["STROKE_COLOR"];
       if (/(^|\.)(fg|icon)(\.|$)/.test(path)) return ["TEXT_FILL", "SHAPE_FILL"];
       return ["FRAME_FILL", "SHAPE_FILL"];
@@ -81,23 +89,29 @@ export function variableName(path: string): string {
   return path.split(".").join("/");
 }
 
-function collectionPlan(collection: ManifestCollection): CollectionPlan {
+function collectionPlan(
+  collection: ManifestCollection,
+  idOf: (path: string) => string,
+): CollectionPlan {
   return {
     id: collection.id,
     name: collection.name,
     modes: [...collection.modes],
-    variables: collection.tokens.map((token): VariablePlan => {
+    variables: singleTokens(collection).map((token): VariablePlan => {
+      const type = token.type as SingleType;
       const values: Record<string, VariableValue> = {};
       for (const mode of collection.modes) {
         const value = token.values[mode];
         if (value === undefined) throw new Error(`${token.path} has no value for mode ${mode}.`);
-        values[mode] = isAlias(value) ? { alias: value.alias } : figmaValue(token.type, value);
+        values[mode] = isAlias(value)
+          ? { alias: idOf(value.alias) }
+          : figmaValue(type, value as Literal);
       }
       return {
-        path: token.path,
+        path: token.key ?? token.path,
         name: variableName(token.path),
         collection: collection.id,
-        type: figmaType[token.type],
+        type: figmaType[type],
         values,
         scopes: variableScopes(collection.id, token).sort(),
         codeSyntax: `var(${token.cssVar})`,
@@ -108,11 +122,22 @@ function collectionPlan(collection: ManifestCollection): CollectionPlan {
   };
 }
 
-export function planCollections(manifest: EngineManifest): CollectionPlan[] {
-  return manifest.tokens.collections.map(collectionPlan);
+function singleTokens(collection: ManifestCollection): ManifestToken[] {
+  return collection.tokens.filter((token) => !isComposite(token));
 }
 
-/** Resolves a token path to its literal value in the default modes, following aliases. */
+/** Variable collections. A collection that holds only composites has none. */
+export function planCollections(manifest: EngineManifest): CollectionPlan[] {
+  const resolver = createManifestResolver(manifest);
+  return manifest.tokens.collections
+    .filter((collection) => singleTokens(collection).length > 0)
+    .map((collection) => collectionPlan(collection, resolver.id));
+}
+
+/**
+ * Resolves a token path to its literal value in the default modes, following aliases, and to the
+ * Engine id of its variable.
+ */
 export function createManifestResolver(manifest: EngineManifest) {
   const tokens = new Map<string, { token: ManifestToken; collection: ManifestCollection }>();
   for (const collection of manifest.tokens.collections) {
@@ -122,11 +147,22 @@ export function createManifestResolver(manifest: EngineManifest) {
     const entry = tokens.get(path);
     if (!entry) throw new Error(`Unknown token "${path}".`);
     if (seen.includes(path)) throw new Error(`Token alias cycle: ${[...seen, path].join(" -> ")}`);
+    if (isComposite(entry.token)) throw new Error(`"${path}" is a composite token.`);
     const value = entry.token.values[entry.collection.defaultMode];
     if (value === undefined) throw new Error(`${path} has no default value.`);
     return isAlias(value)
       ? resolve(value.alias, [...seen, path])
-      : figmaValue(entry.token.type, value);
+      : figmaValue(entry.token.type as SingleType, value as Literal);
   };
-  return { has: (path: string) => tokens.has(path), resolve };
+  const id = (path: string): string => {
+    const entry = tokens.get(path);
+    if (!entry) throw new Error(`Unknown token "${path}".`);
+    return entry.token.key ?? path;
+  };
+  const token = (path: string): ManifestToken => {
+    const entry = tokens.get(path);
+    if (!entry) throw new Error(`Unknown token "${path}".`);
+    return entry.token;
+  };
+  return { has: (path: string) => tokens.has(path), resolve, id, token };
 }

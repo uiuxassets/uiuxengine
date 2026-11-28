@@ -50,6 +50,16 @@
         "$value": "{palette.violet.500}"
       }
     },
+    "shadow": {
+      "ambient": {
+        "$type": "color",
+        "$value": "{palette.black.8}"
+      },
+      "key": {
+        "$type": "color",
+        "$value": "{palette.black.12}"
+      }
+    },
     "action": {
       "primary": {
         "bg": {
@@ -153,6 +163,14 @@
     "control": {
       "$type": "dimension",
       "$value": "{size.1}"
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": "{size.2}"
+    },
+    "focus-offset": {
+      "$type": "dimension",
+      "$value": "{size.2}"
     }
   },
   "font": {
@@ -166,6 +184,10 @@
       "control": {
         "$type": "fontWeight",
         "$value": "{font.weight.medium}"
+      },
+      "body": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
       }
     }
   },

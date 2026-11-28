@@ -19,13 +19,14 @@ function rows(cases: readonly PreviewCase[]): PreviewCase[][] {
 
 /**
  * Every registered component in every axis combination and state, from the same matrix the
- * conformance tests and the Figma sync use. Interaction states are forced with `data-state`.
+ * conformance tests and the Figma sync use. Pointer and focus states are forced with attributes.
  */
 export function ComponentGallery() {
   return reactComponents.map(({ contract, component: Component }) => {
     const design = components.find((candidate) => candidate.contract.id === contract.id)?.design;
     if (!design) return null;
-    const states = Object.keys(design.states);
+    const matrix = rows(previewCases(contract, design));
+    const states = matrix[0]?.map((preview) => preview.state) ?? [];
     return (
       <Section
         key={contract.id}
@@ -46,14 +47,14 @@ export function ComponentGallery() {
             </tr>
           </thead>
           <tbody>
-            {rows(previewCases(contract, design)).map((row) => {
+            {matrix.map((row) => {
               const axes = Object.values(row[0]?.axes ?? {}).join(" · ") || contract.name;
               return (
                 <tr key={axes}>
                   <th scope="row">{axes}</th>
                   {row.map((preview) => (
                     <td key={preview.state}>
-                      <Component {...preview.props} data-state={preview.forcedState} />
+                      <Component {...preview.props} {...preview.forced} />
                     </td>
                   ))}
                 </tr>

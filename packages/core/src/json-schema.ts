@@ -55,10 +55,20 @@ export function toJSONSchema(contract: ComponentContract): JsonSchema {
     if (def.required) required.push(name);
   }
   for (const [name, def] of Object.entries(contract.slots ?? {})) {
-    properties[name] = {
-      $ref: "#/$defs/iconRef",
-      ...(def.description ? { description: def.description } : {}),
-    };
+    const description = def.description ? { description: def.description } : {};
+    if (def.kind === "content") {
+      const item: JsonSchema = {
+        type: "object",
+        properties: { component: { enum: [...def.accepts] }, props: { type: "object" } },
+        required: ["component"],
+        additionalProperties: false,
+      };
+      properties[name] = def.multiple
+        ? { ...description, type: "array", items: item, ...(def.required ? { minItems: 1 } : {}) }
+        : { ...description, ...item };
+    } else {
+      properties[name] = { $ref: "#/$defs/iconRef", ...description };
+    }
     if (def.required) required.push(name);
   }
 

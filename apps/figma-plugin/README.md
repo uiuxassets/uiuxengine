@@ -40,37 +40,58 @@ Icons without a key are created as local components from the published SVGs, pla
 
 ## What a sync does
 
-| Engine                                         | Figma                                                                                                                        |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Token collections (Primitives, Theme, Density) | Variable collections with modes (light/dark, compact/standard/comfortable)                                                   |
-| Semantic tokens                                | Variables aliasing primitives, with scopes and `var(--ue-*)` code syntax. Primitives are hidden from pickers and publishing. |
-| Enum props and design states                   | `variant`, `size` and `state` VARIANT properties: 4 × 3 × 5 = 60 components                                                  |
-| Text props                                     | TEXT properties bound to the text layer                                                                                      |
-| Icon slots                                     | INSTANCE_SWAP properties, plus a `show…` BOOLEAN for each optional part                                                      |
-| Boolean props that show a part                 | BOOLEAN properties of the same name                                                                                          |
-| Layout, colors, radius, stroke, type           | Auto layout, including min and max sizes, and variable bindings. A root that fills gets its max (or min) size.               |
+| Engine                                         | Figma                                                                                                                                                                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Token collections (Primitives, Theme, Density) | Variable collections with modes (light/dark, compact/standard/comfortable)                                                                                                                                                                                       |
+| Semantic tokens                                | Variables aliasing primitives, with scopes and `var(--ue-*)` code syntax. Primitives are hidden from pickers and publishing.                                                                                                                                     |
+| Enum props and state dimensions                | `variant` and `size`, and one VARIANT property per state dimension: `pointer`, `focus`, `disabled`, `loading`. Combinations that suppression rules out have no variant, so Button has 4 × 3 × 10 = 120 components. The preview warns above 64 variants in a set. |
+| Text props                                     | TEXT properties bound to the text layer                                                                                                                                                                                                                          |
+| Icon slots                                     | INSTANCE_SWAP properties, plus a `show…` BOOLEAN for each optional part                                                                                                                                                                                          |
+| Owned parts (`instance` nodes)                 | Exposed nested instances of the child's matching variant, with overrides for the bound props                                                                                                                                                                     |
+| Content slots                                  | A single slot is an INSTANCE_SWAP property that prefers the accepted component sets. A multiple slot is a frame of sample instances.                                                                                                                             |
+| Boolean props that show a part                 | BOOLEAN properties of the same name                                                                                                                                                                                                                              |
+| Layout, colors, radius, stroke, type           | Auto layout, including min and max sizes, and variable bindings. A root that fills gets its max (or min) size.                                                                                                                                                   |
+| Typography and shadow tokens                   | Text and effect styles, with every field bound to its variable. They are tracked like variables, with their own change kind in the diff.                                                                                                                         |
+| Focus rings                                    | A `focus-ring` layer, the frame's last child: no fill, an outside stroke bound to the ring's color and width, positioned absolutely at the ring offset outside the frame and stretching with it. The frame doesn't clip content, and keeps its own effect style. |
+| Component sets                                 | A background bound to `color.bg.canvas`, so variants without a fill, such as ghost buttons, show as they do in an app and follow the set's theme mode.                                                                                                           |
 
-- **Identity.** Every generated variable, collection and node stores its Engine id and the state last applied in shared plugin data (namespace `uiuxengine`). Sync finds them by id, never by name, so renaming or moving them in Figma is safe.
+- **Identity.** Every generated variable, style, collection and node stores its Engine id and the state last applied in shared plugin data (namespace `uiuxengine`). Sync finds them by id, never by name, so renaming or moving them in Figma is safe. Engine ids are built from keys that default to names ([ADR 0012](../../docs/adr/0012-rename-identity.md)), so renaming a token, prop, value or part in a definition updates the Figma object in place, and component properties are edited in place, which keeps instance overrides.
 - **In-place updates.** Existing nodes are updated, never recreated, so instances placed in files stay linked and keep their text and icon overrides.
 - **Conflicts.** If a generated node was edited in Figma since the last sync, the preview lists it with the edited fields. It is kept unless you tick **Overwrite edits made in Figma**.
-- **Stale colors.** Figma draws a cached copy of a variable-bound color and doesn't always refresh it on existing nodes. The plugin writes the resolved color with each binding, and reports a cache that no longer matches its variable as an update.
+- **Stale values.** Figma draws a cached copy of a variable-bound color and doesn't always refresh it on existing nodes. The plugin writes the resolved values with each binding, and reports a cache that no longer matches its variable as an update. Effects set on a frame itself, and a ring layer that no longer surrounds its frame or is clipped by it, are reported as updates too.
 - **Verification.** After applying, the plugin reads the document back and compares it with the manifest again. Anything that didn't come out as applied, apart from the edits you chose to keep, is listed as an error.
 - **Nothing to do.** When Figma already matches the manifest, the preview says so and Apply is disabled.
 - **Not synced.** The preview lists what Figma can't express, such as layout rules that depend on a prop being absent (icon-only buttons) and browser-only styles from `*.platform.css`.
 - **Obsolete objects.** Generated objects that are no longer in the manifest are listed and left in place, unless you tick **Remove objects no longer in the manifest**. Removing a component breaks instances of it in other files, so it's never automatic.
-- **Layout.** Variants sit in a grid with one column per state and one row per combination of the other properties. A variant added later goes into its own cell, and a new component set is placed below everything else on the page.
+- **Layout.** Variants sit in a grid with one column per combination of state values and one row per combination of the other properties, so Button is 10 columns by 12 rows. A variant added later goes into its own cell, and a new component set is placed below everything else on the page.
+
+## Verified in Figma
+
+Facts about the Figma API that the planner relies on, from the plugin typings and confirmed by the self-test:
+
+- **Text styles** can bind `fontFamily`, `fontSize`, `fontStyle`, `fontWeight`, `letterSpacing`, `lineHeight`, `paragraphSpacing` and `paragraphIndent`. The plugin binds family, size, line height and weight.
+- **Shadow layers** bind every field the format uses: `color`, `offsetX`, `offsetY`, `radius` (blur) and `spread`.
+- **Bound effect numbers.** `setBoundVariableForEffect` returns the bound number as 0. Figma stores the variable's value only when a binding is new: an effect rewritten with the same binding keeps the 0. The plugin writes an effect style's layers unbound first, then bound.
+- **Bound stroke weight.** A stroke weight bound to a variable is reported on each side's weight (`strokeTopWeight` and the others), not on `strokeWeight`.
+- **Styled nodes read back the same.** Every part with a text or effect style uses it and reads back as applied, and an instance inside a frame with explicit theme and density modes shows the values of those modes.
+- **Variants.** Every axis and state dimension is a VARIANT property, and a set has exactly the planned variants, without the combinations that suppression rules out.
+- **Focus rings.** Every ring layer is an absolutely positioned, stretched, unfilled outside stroke bound to the ring's variables, exactly the offset outside a frame that doesn't clip it. An instance keeps its ring around it when its text changes and when it's resized. A drop shadow can't show the offset, because its spread starts at the edge, which is why the ring is a layer. Positions and corner radii can't be bound to variables, so the offset and the ring's radius (the frame's radius plus the offset) are numbers, resolved at sync.
+- **Composition.** Owned parts and slot items are exposed instances and read back with the overrides that were written. Overrides on a placed instance's nested instances survive updates to the parent and the child. The plugin API has no members for Figma's slots, so a multiple slot stays a frame of samples.
 
 ## Self-test
 
-**Run self-test** checks the sync against the real Figma API, which unit tests can't reach. It loads the test-only fixture definitions from `/fixtures.manifest.json` on the dev server, syncs them onto a scratch page and checks that:
+**Run self-test** checks the sync against the real Figma API, which unit tests can't reach. It loads the test-only fixture definitions (Badge, ListItem, List and Card, in several revisions) from `/fixtures.manifest.json` on the dev server, syncs them onto a scratch page and checks that:
 
-- they read back exactly as applied, including nested and vertical frames, parts that fill, min and max sizes, boolean properties and a component with no axes;
-- a re-check right after creating them reports nothing to do;
+- they read back exactly as applied, including nested and vertical frames, parts that fill, min and max sizes, boolean properties and a component with no axes, and a re-check reports nothing to do;
+- text and effect styles bind every field, styled parts use them, and they follow explicit modes on a frame;
+- component sets are drawn on the canvas color, state dimensions are VARIANT properties with the planned variants, and focus rings are bound layers that surround their frames;
+- owned parts and slot items are exposed instances, and nested overrides survive changes to the parent and the child;
 - a design change updates every variant in place, and a placed instance stays linked, keeps its text override and picks up the change;
 - a manual edit is reported as a conflict, kept by a normal sync and restored by overwrite;
-- an obsolete variant is kept by default and deleted only on request, and a variant added later gets its own place in the grid.
+- an obsolete variant is kept by default and deleted only on request, and a variant added later gets its own place in the grid;
+- renames of tokens, props, values and parts, including a chained rename, a swap and a reused former name, apply in place, keep instance overrides under the renamed property, and give the same result for a file two renames behind as step by step.
 
-It then removes the page. It writes no variables, so it refuses to run until the Engine manifest is synced, and it never touches Engine components. Run it after changing anything in `src/figma/`.
+The token renames run on a scratch collection, `Fixture`, that the self-test creates. Card contains the Engine Button, so the self-test also needs the Engine's components. It refuses to run until the Engine variables, styles and components are synced, writes none of them, and records each Engine set's variant count. Afterwards it removes the scratch page and the scratch collection. Run it after changing anything in `src/figma/`.
 
 ## Structure
 

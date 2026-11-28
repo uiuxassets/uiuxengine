@@ -11,7 +11,6 @@ export const badgeDesign = defineDesign({
   component: "fixture.badge",
   axes: ["tone"],
   states: {
-    default: { kind: "default" },
     selected: { kind: "prop", prop: "selected" },
   },
   root: {
@@ -62,7 +61,7 @@ export const badgeDesign = defineDesign({
     })),
     {
       id: "selected",
-      when: { state: "selected" },
+      when: { states: { selected: true } },
       set: {
         root: {
           style: { stroke: { color: token("color.focus.ring"), width: token("stroke.control") } },

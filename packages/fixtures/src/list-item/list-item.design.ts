@@ -33,8 +33,8 @@ export const listItemDesign = defineDesign({
   component: "fixture.list-item",
   axes: ["size"],
   states: {
-    default: { kind: "default" },
-    disabled: { kind: "prop", prop: "disabled" },
+    pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },
+    disabled: { kind: "prop", prop: "disabled", suppresses: ["pointer"] },
   },
   root: {
     id: "root",
@@ -102,9 +102,18 @@ export const listItemDesign = defineDesign({
     sizeRule("sm"),
     sizeRule("md"),
     {
+      id: "hover",
+      when: { states: { pointer: "hover" } },
+      set: { root: { style: { fill: token("color.bg.canvas") } } },
+    },
+    {
+      id: "pressed",
+      when: { states: { pointer: "pressed" } },
+      set: { root: { style: { fill: token("color.action.ghost.bg-hover") } } },
+    },
+    {
       id: "disabled",
-      when: { state: "disabled" },
-      // A generic element isn't exempt from contrast requirements the way a disabled control is.
+      when: { states: { disabled: true } },
       set: {
         root: { style: { fill: token("color.bg.canvas"), foreground: token("color.fg.muted") } },
         chevron: { style: { color: token("color.fg.disabled") } },

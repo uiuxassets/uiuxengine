@@ -42,9 +42,22 @@ export interface FrameStyle {
   radius?: Dimension;
   /** Color inherited by text and icons inside the frame. */
   foreground?: TokenRef;
+  /** A shadow token. Drawn outside the frame, under the stroke. */
+  shadow?: TokenRef | "none";
+  /** A focus ring, drawn outside the frame without changing its size. */
+  ring?: Ring | "none";
+}
+
+export interface Ring {
+  color: TokenRef;
+  width: Dimension;
+  /** The gap between the frame and the ring. Defaults to 0. */
+  offset?: Dimension;
 }
 
 export interface TextStyle {
+  /** A typography token. A part that uses one sets none of the font fields. */
+  typography?: TokenRef;
   fontFamily?: TokenRef;
   fontSize?: Dimension;
   lineHeight?: Dimension;
@@ -65,8 +78,13 @@ export type VisibilityCondition =
   | { prop: string; equals: string | boolean };
 
 interface NodeBase {
-  /** Stable identity. Appears as `data-part` in the DOM and as plugin data in Figma. */
+  /** The part name. Appears as `data-part` in the DOM and as the layer name in Figma. */
   id: string;
+  /**
+   * Identity in design tools when it differs from the id. Set it to the old id when renaming
+   * (ADR 0012). It never changes after that.
+   */
+  key?: string;
   visibleWhen?: readonly VisibilityCondition[];
 }
 
@@ -97,23 +115,77 @@ export interface IconNode extends NodeBase {
   style: IconStyle;
 }
 
-export type DesignNode = FrameNode | TextNode | IconNode;
+/** An item of content: another component and its props, slots included. */
+export interface ContentItem {
+  /** The contract id. */
+  component: string;
+  props?: Readonly<Record<string, unknown>>;
+}
 
-export type StateDef =
-  | { kind: "default" }
-  | { kind: "interaction"; interaction: "hover" | "pressed" }
-  | { kind: "prop"; prop: string };
+/** A parent prop that an owned instance's prop follows. */
+export interface PropBinding {
+  prop: string;
+  /** Shown in design tools and previews when the parent prop has no value. */
+  placeholder?: string;
+}
+
+/** How an owned instance or a slot's items size inside their parent. Nothing else is set on them. */
+export interface ChildSizing {
+  width?: Sizing;
+  height?: Sizing;
+}
+
+/** Another component as a fixed part, such as a dialog's close button. */
+export interface InstanceNode extends NodeBase {
+  kind: "instance";
+  /** The contract id. */
+  component: string;
+  /** The child's props: literal values, or bindings to the parent's props. */
+  props: Readonly<Record<string, string | number | boolean | PropBinding>>;
+  layout?: ChildSizing;
+}
+
+/** Where a content slot's items go: a frame that lays them out. */
+export interface SlotNode extends NodeBase {
+  kind: "slot";
+  source: { slot: string };
+  layout: Layout;
+  /** Sizing of each item. */
+  items?: ChildSizing;
+  /** Content shown in design tools and previews when the slot is empty. */
+  placeholder?: readonly ContentItem[];
+}
+
+export type DesignNode = FrameNode | TextNode | IconNode | InstanceNode | SlotNode;
+
+export type PointerState = "rest" | "hover" | "pressed";
+
+/**
+ * One independent dimension of visual state. Dimensions combine freely, except that an active prop
+ * dimension can suppress others, which then look as they do at rest.
+ */
+export type StateDimension =
+  /** Hover and press. `rest` comes first. Forced with `data-<name>="hover"`. */
+  | { kind: "pointer"; values: readonly PointerState[] }
+  /** Keyboard focus, `:focus-visible`. Forced with `data-<name>`. */
+  | { kind: "focus" }
+  /** A boolean prop. It can suppress the pointer and focus dimensions. */
+  | { kind: "prop"; prop: string; suppresses?: readonly string[] };
+
+/** A value per state dimension: a pointer state, or whether a focus or prop dimension is on. */
+export type StateValues = Readonly<Record<string, string | boolean>>;
 
 export interface RuleCondition {
   /** Enum prop values that must match. */
   props?: Readonly<Record<string, string>>;
-  /** The state that must be active. Rules without a state apply in every state. */
-  state?: string;
+  /** Values of state dimensions that must match. Unnamed dimensions match any value. */
+  states?: StateValues;
   /** Props or slots that must be absent. */
   absent?: readonly string[];
 }
 
 export interface PartOverride {
+  /** For an owned instance, only its sizing. */
   layout?: Partial<Layout>;
   style?: Partial<FrameStyle & TextStyle & IconStyle>;
 }
@@ -131,8 +203,8 @@ export interface DesignDefinition {
   component: string;
   /** Enum props that become variant axes (Figma VARIANT properties). */
   axes: readonly string[];
-  /** Visual states, in order. The first must be `{ kind: "default" }`. */
-  states: Readonly<Record<string, StateDef>>;
+  /** Visual state dimensions by name, in the order previews and Figma variants list them. */
+  states: Readonly<Record<string, StateDimension>>;
   root: FrameNode;
   /** Ordered overrides. Later rules win. */
   rules: readonly Rule[];
@@ -153,12 +225,25 @@ export function walkDesign(
   if (node.kind === "frame") for (const child of node.children) walkDesign(child, visit, node);
 }
 
+/** A design's state dimensions, in order. */
+export function stateDimensions(
+  design: Pick<DesignDefinition, "states">,
+): [name: string, dimension: StateDimension][] {
+  return Object.entries(design.states);
+}
+
 export function findNode(design: DesignDefinition, id: string): DesignNode | undefined {
   let found: DesignNode | undefined;
   walkDesign(design.root, (node) => {
     if (node.id === id) found = node;
   });
   return found;
+}
+
+export function isPropBinding(value: unknown): value is PropBinding {
+  return (
+    typeof value === "object" && value !== null && typeof (value as PropBinding).prop === "string"
+  );
 }
 
 export function isTokenRef(value: unknown): value is TokenRef {

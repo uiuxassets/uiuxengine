@@ -1,7 +1,8 @@
 import { comfortableDensity, compactDensity, standardDensity } from "./density.ts";
 import { primitiveTokens } from "./primitives.ts";
+import { styleTokens } from "./styles.ts";
 import { darkTheme, lightTheme } from "./theme.ts";
-import type { TokenCollection, TokenPaths } from "./types.ts";
+import type { TokenCollection, TokenPaths, TokenRecord } from "./types.ts";
 
 export const primitives = {
   id: "primitives",
@@ -29,12 +30,28 @@ export const density = {
   tokens: { compact: compactDensity, standard: standardDensity, comfortable: comfortableDensity },
 } as const satisfies TokenCollection;
 
+/** Composite tokens, which become Figma text and effect styles rather than variables. */
+export const styles = {
+  id: "styles",
+  name: "Styles",
+  modes: ["value"],
+  defaultMode: "value",
+  tokens: { value: styleTokens },
+} as const satisfies TokenCollection;
+
 /** All collections, in dependency order: semantic collections alias primitives. */
-export const collections: readonly TokenCollection[] = [primitives, theme, density];
+export const collections: readonly TokenCollection[] = [primitives, theme, density, styles];
+
+/**
+ * Renamed and removed tokens, oldest first. Keep each record for the deprecation window in
+ * ADR 0012. Nothing has been published yet, so there are none.
+ */
+export const tokenRecords: readonly TokenRecord[] = [];
 
 export type ThemeTokenPath = TokenPaths<typeof lightTheme>;
 export type DensityTokenPath = TokenPaths<typeof standardDensity>;
+export type StyleTokenPath = TokenPaths<typeof styleTokens>;
 /** Paths components may bind to. Components never bind to primitives directly. */
-export type SemanticTokenPath = ThemeTokenPath | DensityTokenPath;
+export type SemanticTokenPath = ThemeTokenPath | DensityTokenPath | StyleTokenPath;
 export type ThemeMode = (typeof theme.modes)[number];
 export type DensityMode = (typeof density.modes)[number];

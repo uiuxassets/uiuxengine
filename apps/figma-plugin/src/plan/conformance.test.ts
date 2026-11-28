@@ -1,5 +1,10 @@
 import { buildManifest, components } from "@uiuxengine/components";
-import { type ComponentContract, type DesignDefinition, walkDesign } from "@uiuxengine/core";
+import {
+  type ComponentContract,
+  type DesignDefinition,
+  stateCombinations,
+  walkDesign,
+} from "@uiuxengine/core";
 import { fixtures } from "@uiuxengine/fixtures";
 import catalog from "@uiuxicons/core/uiuxicons.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
@@ -20,12 +25,12 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
     expect(set?.name).toBeTruthy();
   });
 
-  it("has one variant per axis combination and state", () => {
+  it("has one variant per axis combination and allowed state combination", () => {
     const axisCombinations = design.axes.reduce((count, axis) => {
       const def = contract.props[axis];
       return count * (def?.kind === "enum" ? def.values.length : 1);
     }, 1);
-    expect(set?.variants).toHaveLength(axisCombinations * Object.keys(design.states).length);
+    expect(set?.variants).toHaveLength(axisCombinations * stateCombinations(design).length);
   });
 
   it("exposes the content of every text and slot part as a component property", () => {
@@ -54,8 +59,12 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
     }
   });
 
-  it.runIf(!shipped)("maps to Figma without anything unsupported", () => {
-    expect(set?.unsupported).toEqual([]);
+  // Figma has no accessible names, so a label for assistive technology is a known difference.
+  it.runIf(!shipped)("maps to Figma with nothing unsupported, only known differences", () => {
+    const known = ["assistive technology"];
+    expect(
+      set?.unsupported.filter((message) => !known.some((part) => message.includes(part))),
+    ).toEqual([]);
   });
 });
 

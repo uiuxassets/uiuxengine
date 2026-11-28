@@ -1,12 +1,14 @@
 import { type EngineManifest, MANIFEST_VERSION } from "@uiuxengine/core";
 import { planComponentSet } from "./component.ts";
 import { flattenNodes } from "./diff.ts";
-import type { SyncPlan } from "./types.ts";
+import { planStyles } from "./styles.ts";
+import type { ComponentSetPlan, SyncPlan } from "./types.ts";
 import { planCollections } from "./variables.ts";
 
 export * from "./component.ts";
 export * from "./diff.ts";
 export * from "./icons.ts";
+export * from "./styles.ts";
 export type * from "./types.ts";
 export * from "./variables.ts";
 
@@ -31,9 +33,13 @@ export function parseManifest(input: unknown): EngineManifest {
 
 /** The complete desired Figma state for a manifest. */
 export function planSync(manifest: EngineManifest): SyncPlan {
-  const componentSets = manifest.components.map((component) =>
-    planComponentSet(component, manifest),
-  );
+  // The manifest lists components after the components they contain, which plan first.
+  const sets = new Map<string, ComponentSetPlan>();
+  const componentSets = manifest.components.map((component) => {
+    const set = planComponentSet(component, manifest, sets);
+    sets.set(set.id, set);
+    return set;
+  });
   const icons = new Map<string, { id: string; style: string; weight: string }>();
   for (const set of componentSets) {
     for (const variant of set.variants) {
@@ -48,13 +54,13 @@ export function planSync(manifest: EngineManifest): SyncPlan {
   return {
     engineVersion: manifest.engineVersion,
     collections: planCollections(manifest),
+    styles: planStyles(manifest),
     componentSets,
     icons: [...icons.values()].sort((a, b) => a.id.localeCompare(b.id)),
     unsupported: [
       ...componentSets.flatMap((set) =>
         set.unsupported.map((message) => `${set.name}: ${message}`),
       ),
-      "Composite tokens (shadows, typography) aren't synced yet.",
       "Focus rings, transitions and other browser-only styles in *.platform.css aren't synced.",
     ],
   };

@@ -1,6 +1,11 @@
-import { createManifest, type EngineManifest, type ManifestInput } from "@uiuxengine/core";
+import {
+  createManifest,
+  type EngineManifest,
+  type IdentityRecord,
+  type ManifestInput,
+} from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
-import { collections, iconDefaults } from "@uiuxengine/tokens";
+import { collections, iconDefaults, tokenRecords } from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
@@ -12,9 +17,22 @@ export { ENGINE_VERSION } from "./generated/version.ts";
 /** Every Engine component, as contract and design pairs. */
 export const components = [{ contract: buttonContract, design: buttonDesign }] as const;
 
+/**
+ * Renamed and removed components, parts, props, values and slots, oldest first (ADR 0012).
+ * Nothing has been published yet, so there are none.
+ */
+export const componentRecords: readonly IdentityRecord[] = [];
+
+/** Every rename and removal record: tokens, then components. */
+export const records: readonly IdentityRecord[] = [...tokenRecords, ...componentRecords];
+
 export interface BuildManifestOptions {
   /** Contract and design pairs. Defaults to every Engine component. */
   components?: ManifestInput["components"];
+  /** Token collections. Defaults to the Engine collections. */
+  collections?: ManifestInput["collections"];
+  /** Defaults to the Engine records. */
+  records?: readonly IdentityRecord[];
   /** Defaults to the version in `package.json`. */
   engineVersion?: string;
 }
@@ -22,9 +40,10 @@ export interface BuildManifestOptions {
 export function buildManifest(options: BuildManifestOptions = {}): EngineManifest {
   return createManifest({
     engineVersion: options.engineVersion ?? ENGINE_VERSION,
-    collections,
+    collections: options.collections ?? collections,
     iconDefaults: iconDefaults(),
     components: options.components ?? components,
+    records: options.records ?? records,
   });
 }
 
@@ -36,7 +55,7 @@ export function componentArtifacts(engineVersion = ENGINE_VERSION): Record<strin
   const files: Record<string, string> = {};
   const imports: string[] = [];
   for (const { contract, design } of components) {
-    files[`${contract.name}.css`] = emitCSS(contract, design);
+    files[`${contract.name}.css`] = emitCSS(contract, design, collections);
     imports.push(
       `@import "./${contract.name}.css";`,
       `@import "../src/${contract.name}/${contract.name}.platform.css";`,

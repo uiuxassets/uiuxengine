@@ -5,11 +5,32 @@ export {
   density,
   primitives,
   type SemanticTokenPath,
+  type StyleTokenPath,
+  styles,
   type ThemeMode,
   type ThemeTokenPath,
   theme,
+  tokenRecords,
 } from "./collections.ts";
-export { CSS_PREFIX, cssValue, cssVar, emitTokensCSS } from "./css.ts";
+export {
+  COMPOSITE_FIELDS,
+  type CompositeRef,
+  compositeProblems,
+  compositeRefs,
+  isCompositeType,
+  type ResolvedShadowLayer,
+  type ResolvedTypography,
+  shadow,
+  typography,
+} from "./composite.ts";
+export {
+  CSS_PREFIX,
+  cssValue,
+  cssVar,
+  emitTokensCSS,
+  renamedTokens,
+  type TokensCSSOptions,
+} from "./css.ts";
 export { emitDtcgFiles } from "./dtcg.ts";
 export {
   alias,
@@ -22,6 +43,8 @@ export {
   parseHex,
   px,
   text,
+  tokenKey,
+  withKey,
 } from "./helpers.ts";
 export { type IconDefaults, iconDefaults } from "./icons.ts";
 export {
@@ -30,6 +53,7 @@ export {
   flattenTokens,
   isToken,
   type ModeSelection,
+  type ResolvedComposite,
   type ResolvedToken,
   type TokenResolver,
 } from "./resolve.ts";
@@ -37,15 +61,20 @@ export type { PrimitiveTokenPath, SameShape } from "./theme.ts";
 export type {
   AliasValue,
   ColorValue,
+  CompositeTokenType,
   DimensionValue,
   DurationValue,
+  ShadowLayer,
+  SingleTokenType,
   Token,
   TokenCollection,
   TokenGroup,
   TokenPaths,
+  TokenRecord,
   TokenRef,
   TokenType,
   TokenValueByType,
+  TypographyValue,
 } from "./types.ts";
 
 import type { SemanticTokenPath } from "./collections.ts";

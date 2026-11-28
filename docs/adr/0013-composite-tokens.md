@@ -2,28 +2,73 @@
 
 ## Status
 
-Proposed. Not implemented.
+Accepted. The Figma self-test passes with the styled card fixture.
 
 ## Context
 
-`TokenType` in `packages/tokens/src/types.ts` holds only values that a Figma variable can hold. Composite types, such as typography and shadows, are left out on purpose. As a result:
+`TokenType` in `packages/tokens/src/types.ts` held only values that a Figma variable can hold. Composite types, such as typography and shadows, were left out on purpose. As a result:
 
-- Every text part binds font family, size, line height and weight one by one. The card and list item fixtures repeat the same four bindings on each text part. Nothing keeps them consistent, and there's no letter spacing.
-- There is no elevation. A shadow can't be expressed, and the focus ring in [ADR 0011](0011-state-model.md) needs one in Figma.
-- Figma designers see variables, but no text or effect styles, which is what they normally use.
+- Every text part bound font family, size, line height and weight one by one. The card and list item fixtures repeated the same bindings on each text part, and nothing kept them consistent.
+- There was no elevation. A shadow couldn't be expressed, and a part with a shadow can also have a focus ring ([ADR 0011](0011-state-model.md)).
+- Figma designers saw variables, but no text or effect styles, which is what they normally use.
 
 Figma variables can't hold composites. Text styles and effect styles can, and their fields can be bound to variables, so styles still follow modes.
 
 ## Decision
 
-- **Two composite types, `typography` and `shadow`, in DTCG format.** Each sub-value must be an alias to a single-value token. Modes then come from the variables, and composites never differ between modes.
-- **CSS.** A typography token emits nothing of its own. Text parts that use it get the sub-values' variables. A shadow token emits one variable holding the full `box-shadow` value, built from the sub-value variables.
-- **Design definitions.** A text style gains `typography: token("text.body")`, which can't be combined with the individual font fields. A frame style gains `shadow`.
-- **Figma.** Each typography token becomes a local text style named after its path, with its fields bound to the alias variables. Each shadow token becomes an effect style. The plugin manages styles like variables: an Engine id in shared plugin data, and the same three-way diff. Text nodes use the text style instead of four bindings.
+### Format
+
+- **Two composite types in DTCG format.**
+  - `typography` holds `fontFamily`, `fontSize`, `lineHeight` and `fontWeight`. More fields, such as letter spacing, are additive.
+  - `shadow` is always a list of layers, the first drawn on top. Each layer is `{ color, offsetX, offsetY, blur, spread, inset? }`.
+- **Every field is an alias to a single-value token of the field's type.** `createTokenResolver` rejects literals, aliases to the wrong type, and a composite that is itself an alias. `inset: true` is part of the type but rejected until something needs an inner shadow.
+- **Composites live in a mode-less `styles` collection.** They follow theme and density through the tokens they refer to. A composite can't refer to different tokens in different modes; when that's needed, add a mode-dependent single-value token and refer to it.
+- `resolveComposite(path, modes)` resolves every field. A test resolves each composite for every theme and density combination.
+
+### Design definitions
+
+- A text style gains `typography: token("text.body.md")`. A part that uses it sets none of the font fields, in its base style or in any rule.
+- A frame style gains `shadow: token("shadow.raised")` or `"none"`.
+- `validateDesign` rejects mixing typography with font fields on one part, a composite where a single value goes, and a single value where a composite goes.
+
+### CSS
+
+- Composites emit no custom properties. `emitCSS(contract, design, collections)` expands them where they are used.
+- Typography becomes `font-family`, `font-size`, `line-height` and `font-weight`, each the `var()` of its field's token.
+- A part that uses a shadow anywhere composes it with its stroke into one `box-shadow`. The base sets two private properties, `--_ue-shadow` and `--_ue-stroke`, and `box-shadow: var(--_ue-shadow), var(--_ue-stroke)`. Rules set only the property they change, so a rule that changes the stroke keeps the shadow. Parts without a shadow keep a plain `box-shadow` for the stroke, so their CSS is unchanged.
+- A browser test checks that the card's computed font and `box-shadow` match the resolved composites under every `data-theme` and `data-density`.
+
+### Figma
+
+- Each typography token becomes a local text style named after its path (`text/body/md`), with all four fields bound to variables. Each shadow token becomes an effect style (`shadow/raised`) with one drop shadow per layer, every field bound.
+- Styles are managed like variables: the Engine id (the token key) in shared plugin data, and a `style` change kind in the three-way diff. A style's state is its name, description and bindings. The resolved values in the default modes go into the plan as `literal`, because Figma needs a loaded font and starting values, but they aren't compared.
+- A text node with typography uses the text style instead of its own font fields, so its state is `textStyle` plus the fill. A frame with a shadow uses the effect style. A text part that changes typography by axis switches styles between variants.
+- The `styles` collection has no variable collection in Figma.
+- The self-test requires the Engine styles to be in sync, just like variables, and never writes them.
+
+### Verified in Figma
+
+From the plugin typings:
+
+- Text styles can bind `fontFamily`, `fontSize`, `fontStyle`, `fontWeight`, `letterSpacing`, `lineHeight`, `paragraphSpacing` and `paragraphIndent`.
+- Every drop shadow field the format uses can be bound: `color`, `offsetX`, `offsetY`, `radius` (blur) and `spread`.
+- Figma documents that `spread` applies only to frames, components and instances with a visible fill and `clipsContent` enabled.
+
+The self-test checks against the real API, and all of these hold:
+
+- every text style binds all four fields and every shadow layer binds all five;
+- every styled part uses its Figma style and reads back as applied;
+- an instance inside a frame with explicit theme and density modes shows the values of those modes, for dark with compact and for light with comfortable;
+- `setBoundVariableForEffect` returns bound numbers as 0, and Figma stores the variable's value only when a binding is new, not when an effect is rewritten with the same binding. The plugin writes a style's layers unbound first, then bound, so updated styles keep their values.
+
+### Fixture
+
+The card's title uses `text.control.md`, its description and meta use `text.body.md`, and its root has `shadow.raised` together with its stroke. Its selected rule changes only the stroke.
 
 ## Consequences
 
-- The manifest gains style entries and two token types. A plugin that reads the current format would misread them, so `manifestVersion` goes to 2.
-- The first real text components can use named type styles (body, label, caption) instead of repeating bindings.
-- Text styles in Figma apply per node, so a text part that changes size by axis switches styles between variants. The planner must compare style ids, not just values.
-- The "Composite tokens aren't synced yet" note in the sync report goes away.
+- The manifest gains two token types, with composite fields as `{ alias }` objects like other aliases. Nothing has been published, so the manifest version stays 1 ([ADR 0009](0009-version-policy.md)).
+- Text components can use named type styles instead of repeating bindings. Button's label uses `text.control.<size>`.
+- `emitCSS` needs the token collections, to expand composites.
+- The "Composite tokens aren't synced yet" note in the sync report is gone.
+- Syncing the Engine manifest creates five styles and three tokens in Figma (`color.shadow.ambient`, `color.shadow.key`, `font.weight.body`), plus four translucent black primitives.

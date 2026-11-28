@@ -39,7 +39,9 @@ export const buttonContract = defineContract({
       description: "The button was activated by pointer, keyboard or an authorized agent.",
     }),
   },
-  semantics: { role: "button", nativeElement: "button" },
+  // Native `disabled` states disablement. While loading, the renderer adds `aria-disabled` so the
+  // button stays focusable.
+  semantics: { role: "button", nativeElement: "button", states: { loading: "aria-busy" } },
   constraints: [
     requireOneOf(["label", "accessibleLabel"], "A button needs a label or an accessibleLabel."),
     requireOneOf(["label", "leadingIcon", "trailingIcon"], "A button needs a label or an icon."),

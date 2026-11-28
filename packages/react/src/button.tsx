@@ -77,7 +77,6 @@ export function Button({
       {...rootProps}
       aria-label={accessibleLabel}
       aria-disabled={isLoading && !isDisabled ? true : undefined}
-      aria-busy={isLoading ? true : undefined}
       {...rest}
       type={type}
       disabled={isDisabled}
@@ -86,7 +85,7 @@ export function Button({
     >
       {renderParts(
         buttonDesign,
-        { props, state: "default" },
+        { props },
         {
           text: () => content,
           icon: (node) =>

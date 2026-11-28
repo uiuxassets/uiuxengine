@@ -19,12 +19,7 @@ function sizeRule(size: Size): Rule {
           gap: token(`control.gap.${size}`),
         },
       },
-      label: {
-        style: {
-          fontSize: token(`control.font-size.${size}`),
-          lineHeight: token(`control.line-height.${size}`),
-        },
-      },
+      label: { style: { typography: token(`text.control.${size}`) } },
       ...Object.fromEntries(iconParts.map((part) => [part, iconSize])),
     },
   };
@@ -63,12 +58,12 @@ function variantRules(variant: (typeof variants)[number]): Rule[] {
     },
     {
       id: `${variant}-hover`,
-      when: { props: { variant }, state: "hover" },
+      when: { props: { variant }, states: { pointer: "hover" } },
       set: { root: { style: { fill: token(`${action}.bg-hover`) } } },
     },
     {
       id: `${variant}-pressed`,
-      when: { props: { variant }, state: "pressed" },
+      when: { props: { variant }, states: { pointer: "pressed" } },
       set: { root: { style: { fill: token(`${action}.bg-pressed`) } } },
     },
   ];
@@ -78,11 +73,11 @@ export const buttonDesign = defineDesign({
   component: "engine.button",
   axes: ["variant", "size"],
   states: {
-    default: { kind: "default" },
-    hover: { kind: "interaction", interaction: "hover" },
-    pressed: { kind: "interaction", interaction: "pressed" },
-    disabled: { kind: "prop", prop: "disabled" },
-    loading: { kind: "prop", prop: "loading" },
+    pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },
+    focus: { kind: "focus" },
+    // A disabled native button can't take focus. A loading one stays focusable.
+    disabled: { kind: "prop", prop: "disabled", suppresses: ["pointer", "focus"] },
+    loading: { kind: "prop", prop: "loading", suppresses: ["pointer"] },
   },
   root: {
     id: "root",
@@ -128,12 +123,7 @@ export const buttonDesign = defineDesign({
         content: { prop: "label" },
         placeholder: "Button",
         visibleWhen: [{ prop: "label", present: true }],
-        style: {
-          fontFamily: token("font.family.ui"),
-          fontSize: token("control.font-size.md"),
-          lineHeight: token("control.line-height.md"),
-          fontWeight: token("font.weight.control"),
-        },
+        style: { typography: token("text.control.md") },
       },
       {
         id: "trailing-icon",
@@ -152,7 +142,7 @@ export const buttonDesign = defineDesign({
     ...variants.flatMap(variantRules),
     {
       id: "disabled",
-      when: { state: "disabled" },
+      when: { states: { disabled: true } },
       set: {
         root: {
           style: {
@@ -168,8 +158,23 @@ export const buttonDesign = defineDesign({
     },
     {
       id: "ghost-disabled",
-      when: { props: { variant: "ghost" }, state: "disabled" },
+      when: { props: { variant: "ghost" }, states: { disabled: true } },
       set: { root: { style: { fill: token("color.action.ghost.bg"), stroke: "none" } } },
+    },
+    {
+      id: "focus",
+      when: { states: { focus: true } },
+      set: {
+        root: {
+          style: {
+            ring: {
+              color: token("color.focus.ring"),
+              width: token("stroke.focus"),
+              offset: token("stroke.focus-offset"),
+            },
+          },
+        },
+      },
     },
   ],
 });

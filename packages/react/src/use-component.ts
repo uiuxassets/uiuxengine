@@ -1,5 +1,6 @@
 import {
   applyDefaults,
+  ariaAttributes,
   type ComponentContract,
   componentClass,
   type DesignDefinition,
@@ -21,7 +22,10 @@ function displayName(contract: ComponentContract): string {
 export interface ComponentRoot<C extends ComponentContract> {
   /** Contract props and slots with defaults applied. */
   props: InferProps<C>;
-  /** Spread on the root element: the component class and the data attributes the CSS needs. */
+  /**
+   * Spread on the root element: the component class, the data attributes the CSS needs and the
+   * contract's role and ARIA states.
+   */
   rootProps: Record<string, string>;
 }
 
@@ -50,6 +54,7 @@ export function useComponent<C extends ComponentContract>(
     props,
     rootProps: {
       ...dataAttributes(design, props),
+      ...ariaAttributes(contract, props),
       className: className ? `${base} ${className}` : base,
     },
   };

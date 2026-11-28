@@ -3,12 +3,19 @@ import type { IconRef } from "./icon.ts";
 interface PropBase {
   description?: string;
   required?: boolean;
+  /**
+   * Identity in design tools when it differs from the name. Set it to the old name when renaming
+   * (ADR 0012). It never changes after that.
+   */
+  key?: string;
 }
 
 export interface EnumPropDef<V extends string = string> extends PropBase {
   kind: "enum";
   values: readonly V[];
   default?: V;
+  /** Keys of values that were renamed, by current value. */
+  valueKeys?: Readonly<Partial<Record<V, string>>>;
 }
 
 export interface BooleanPropDef extends PropBase {
@@ -36,9 +43,28 @@ export interface IconSlotDef {
   kind: "icon";
   description?: string;
   required?: boolean;
+  /** Identity in design tools when it differs from the name. See `PropBase.key`. */
+  key?: string;
 }
 
-export type SlotDef = IconSlotDef;
+/**
+ * Other components, filled by the consumer: one item, or a list of them with `multiple`. In data,
+ * such as specs and design placeholders, an item is `{ component, props }`; renderers may take
+ * their own content, such as React nodes.
+ */
+export interface ContentSlotDef {
+  kind: "content";
+  /** Contract ids of the components the slot takes. */
+  accepts: readonly string[];
+  multiple?: boolean;
+  description?: string;
+  /** At least one item. */
+  required?: boolean;
+  /** Identity in design tools when it differs from the name. See `PropBase.key`. */
+  key?: string;
+}
+
+export type SlotDef = IconSlotDef | ContentSlotDef;
 
 export interface EventDef {
   description?: string;
@@ -53,16 +79,30 @@ export interface RequireOneOfConstraint {
 
 export type Constraint = RequireOneOfConstraint;
 
+export type AriaState =
+  | "aria-disabled"
+  | "aria-selected"
+  | "aria-checked"
+  | "aria-pressed"
+  | "aria-expanded"
+  | "aria-busy";
+
 export interface Semantics {
   /** The ARIA role the rendered component exposes. */
   role: string;
   /** The native HTML element renderers should use, when there is one. */
   nativeElement?: string;
+  /** What assistive technology is told about boolean props: `{ disabled: "aria-disabled" }`. */
+  states?: Readonly<Record<string, AriaState>>;
+  /** A text prop that names the component (`aria-label`), when no visible text does. */
+  label?: string;
 }
 
 export interface ComponentContract {
-  /** Stable, globally unique id, for example `engine.button`. */
+  /** Globally unique id, for example `engine.button`. */
   id: string;
+  /** Identity in design tools when it differs from the id. Set it to the old id when renaming. */
+  key?: string;
   /** Short name used in specs and CSS classes, for example `button`. */
   name: string;
   version: string;
@@ -77,14 +117,16 @@ export interface ComponentContract {
 }
 
 type NoOptions = Record<never, never>;
-type Options<T> = { default?: T; description?: string; required?: boolean };
+type Options<T> = { default?: T; description?: string; required?: boolean; key?: string };
 
 // Option objects are part of the return type so that `required: true` stays a literal.
 export const prop = {
-  enum<const V extends string, const O extends Options<NoInfer<V>> = NoOptions>(
-    values: readonly V[],
-    options?: O,
-  ): EnumPropDef<V> & O {
+  enum<
+    const V extends string,
+    const O extends Options<NoInfer<V>> & {
+      valueKeys?: Partial<Record<NoInfer<V>, string>>;
+    } = NoOptions,
+  >(values: readonly V[], options?: O): EnumPropDef<V> & O {
     return { kind: "enum", values, ...options } as EnumPropDef<V> & O;
   },
   boolean<const O extends Options<boolean> = NoOptions>(options?: O): BooleanPropDef & O {
@@ -103,10 +145,21 @@ export const prop = {
 };
 
 export const slot = {
-  icon<const O extends { description?: string; required?: boolean } = NoOptions>(
+  icon<const O extends { description?: string; required?: boolean; key?: string } = NoOptions>(
     options?: O,
   ): IconSlotDef & O {
     return { kind: "icon", ...options } as IconSlotDef & O;
+  },
+  content<
+    const O extends {
+      accepts: readonly string[];
+      multiple?: boolean;
+      description?: string;
+      required?: boolean;
+      key?: string;
+    },
+  >(options: O): ContentSlotDef & O {
+    return { kind: "content", ...options } as ContentSlotDef & O;
   },
 };
 
@@ -133,7 +186,12 @@ type PropValue<P> = P extends { kind: "enum"; values: readonly (infer V)[] }
         ? number
         : never;
 
-type SlotValue<S> = S extends { kind: "icon" } ? IconRef : never;
+/** Content slots hold what the renderer takes: content items in data, nodes in React. */
+type SlotValue<S> = S extends { kind: "icon" }
+  ? IconRef
+  : S extends { kind: "content" }
+    ? unknown
+    : never;
 
 type Simplify<T> = { [K in keyof T]: T[K] } & {};
 

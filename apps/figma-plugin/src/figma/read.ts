@@ -5,13 +5,16 @@ import {
   type FrameProps,
   type IconIdentity,
   type IconProps,
+  type InstanceProps,
   type NodeProps,
   normalizeProperties,
   type VariableValue as PlanVariableValue,
   type Rgba,
+  type RingProps,
   SIZE_LIMITS,
   type SizeLimit,
   type Sizing,
+  type StyleState,
   type TextProps,
   type Value,
   type VariableState,
@@ -46,14 +49,60 @@ export function propertyBaseName(name: string): string {
   return name.replace(/#[^#]*$/, "");
 }
 
+/**
+ * Engine keys of a set's non-variant properties, by Figma property name. Figma properties hold no
+ * plugin data, so the set stores the map. A property it doesn't list is keyed by its base name,
+ * which is also what files synced before keys existed rely on.
+ */
+export function readPropertyKeys(set: ComponentSetNode): Map<string, string> {
+  const keys = new Map<string, string>();
+  const raw = set.getSharedPluginData(NAMESPACE, "properties");
+  if (!raw) return keys;
+  try {
+    for (const [key, name] of Object.entries(JSON.parse(raw) as Record<string, string>)) {
+      keys.set(name, key);
+    }
+  } catch {
+    keys.clear();
+  }
+  return keys;
+}
+
+export function writePropertyKeys(set: ComponentSetNode, names: ReadonlyMap<string, string>): void {
+  set.setSharedPluginData(NAMESPACE, "properties", JSON.stringify(Object.fromEntries(names)));
+}
+
+/** The key of a Figma property name, as nodes refer to it. */
+export type PropertyKeyOf = (name: string) => string;
+
+export function propertyKeyOf(set: ComponentSetNode): PropertyKeyOf {
+  const keys = readPropertyKeys(set);
+  return (name) => keys.get(name) ?? propertyBaseName(name);
+}
+
 /** The Engine-managed objects found in the document, by Engine id. */
 export interface Handles {
   collections: Map<string, VariableCollection>;
   variables: Map<string, Variable>;
+  styles: Map<string, TextStyle | EffectStyle>;
   componentSets: Map<string, ComponentSetNode>;
   nodes: Map<string, SceneNode>;
   /** Variable id to token path. */
   pathOfVariable: Map<string, string>;
+  /** Figma style id to Engine id. */
+  idOfStyle: Map<string, string>;
+}
+
+export function emptyHandles(): Handles {
+  return {
+    collections: new Map(),
+    variables: new Map(),
+    styles: new Map(),
+    componentSets: new Map(),
+    nodes: new Map(),
+    pathOfVariable: new Map(),
+    idOfStyle: new Map(),
+  };
 }
 
 function round(value: number): number {
@@ -110,6 +159,47 @@ function readVariable(
   };
 }
 
+function readStyle(style: TextStyle | EffectStyle, handles: Handles): StyleState {
+  const path = (alias: VariableAlias | undefined) => variablePath(handles, alias?.id);
+  if (style.type === "TEXT") {
+    const bound = style.boundVariables ?? {};
+    return {
+      type: "TEXT",
+      name: style.name,
+      description: style.description,
+      fontFamily: path(bound.fontFamily),
+      fontSize: path(bound.fontSize),
+      lineHeight: path(bound.lineHeight),
+      fontWeight: path(bound.fontWeight),
+    };
+  }
+  return {
+    type: "EFFECT",
+    name: style.name,
+    description: style.description,
+    layers: style.effects.map((effect) => {
+      if (effect.type !== "DROP_SHADOW") {
+        const other = `unsupported-effect:${effect.type}`;
+        return { color: other, offsetX: other, offsetY: other, blur: other, spread: other };
+      }
+      const bound = effect.boundVariables ?? {};
+      return {
+        color: path(bound.color),
+        offsetX: path(bound.offsetX),
+        offsetY: path(bound.offsetY),
+        blur: path(bound.radius),
+        spread: path(bound.spread),
+      };
+    }),
+  };
+}
+
+/** The Engine id of the style a node uses, or a marker for a style the Engine doesn't manage. */
+function styleOf(id: string, handles: Handles): string | undefined {
+  if (!id) return undefined;
+  return handles.idOfStyle.get(id) ?? `unmanaged:${id}`;
+}
+
 type Bindable = SceneNode & { boundVariables?: SceneNode["boundVariables"] };
 
 function readValue(node: Bindable, field: string, literal: number): Value {
@@ -133,9 +223,9 @@ function readPaint(paints: readonly Paint[] | typeof figma.mixed, handles: Handl
   return bound ? variablePath(handles, bound.id) : `literal:${hex(paint.color)}`;
 }
 
-function readVisible(node: SceneNode): Visibility {
+function readVisible(node: SceneNode, keyOf: PropertyKeyOf): Visibility {
   const reference = node.componentPropertyReferences?.visible;
-  return reference ? { property: propertyBaseName(reference) } : node.visible;
+  return reference ? { property: keyOf(reference) } : node.visible;
 }
 
 /**
@@ -143,7 +233,10 @@ function readVisible(node: SceneNode): Visibility {
  * keeps the settings that make them fill: `layoutGrow` along the parent's direction and
  * `layoutAlign` across it.
  */
-function fillsParent(node: FrameNode | ComponentNode, axis: "horizontal" | "vertical"): boolean {
+function fillsParent(
+  node: FrameNode | ComponentNode | InstanceNode,
+  axis: "horizontal" | "vertical",
+): boolean {
   const parent = node.parent;
   if (!parent || !("layoutMode" in parent) || parent.layoutMode === "NONE") return false;
   const along = (parent.layoutMode === "HORIZONTAL") === (axis === "horizontal");
@@ -162,7 +255,11 @@ function readSizing(
   return { fixed: resolveValue(readValue(node, field, node[field]), handles) };
 }
 
-function readFrame(node: FrameNode | ComponentNode, handles: Handles): FrameProps {
+function readFrame(
+  node: FrameNode | ComponentNode,
+  handles: Handles,
+  keyOf: PropertyKeyOf,
+): FrameProps {
   const value = (field: string, literal: number) =>
     resolveValue(readValue(node, field, literal), handles);
   const strokes = node.strokes;
@@ -171,10 +268,11 @@ function readFrame(node: FrameNode | ComponentNode, handles: Handles): FrameProp
     const literal = node[limit];
     if (literal !== null) limits[limit] = value(limit, literal);
   }
+  const shadow = styleOf(node.effectStyleId, handles);
   return {
     kind: "frame",
     name: node.name,
-    visible: readVisible(node),
+    visible: readVisible(node, keyOf),
     direction: node.layoutMode as FrameProps["direction"],
     primaryAlign: node.primaryAxisAlignItems as FrameProps["primaryAlign"],
     counterAlign: node.counterAxisAlignItems as FrameProps["counterAlign"],
@@ -196,29 +294,58 @@ function readFrame(node: FrameNode | ComponentNode, handles: Handles): FrameProp
         ? null
         : {
             color: readPaint(strokes, handles) ?? "",
-            weight: value(
-              node.boundVariables?.strokeWeight ? "strokeWeight" : "strokeTopWeight",
-              node.strokeWeight === figma.mixed ? node.strokeTopWeight : node.strokeWeight,
-            ),
+            weight: readStrokeWeight(node, handles),
           },
     radius: value("topLeftRadius", node.topLeftRadius),
+    ...(shadow ? { shadow } : {}),
   };
 }
 
-function readText(node: TextNode, handles: Handles): TextProps {
+/** Figma keeps a bound stroke weight on each side's weight rather than on `strokeWeight`. */
+function readStrokeWeight(node: FrameNode | ComponentNode, handles: Handles): Value {
+  return resolveValue(
+    readValue(
+      node,
+      node.boundVariables?.strokeWeight ? "strokeWeight" : "strokeTopWeight",
+      node.strokeWeight === figma.mixed ? node.strokeTopWeight : node.strokeWeight,
+    ),
+    handles,
+  );
+}
+
+/** A ring layer: its offset is how far it starts outside its frame, the same on every side. */
+function readRing(node: FrameNode, handles: Handles, keyOf: PropertyKeyOf): RingProps {
+  const offset = round(-node.x);
+  return {
+    kind: "ring",
+    name: node.name,
+    visible: readVisible(node, keyOf),
+    color: readPaint(node.strokes, handles) ?? "",
+    width: readStrokeWeight(node, handles),
+    offset: offset === round(-node.y) ? offset : Number.NaN,
+    radius: node.cornerRadius === figma.mixed ? Number.NaN : round(node.cornerRadius),
+  };
+}
+
+function readText(node: TextNode, handles: Handles, keyOf: PropertyKeyOf): TextProps {
+  const base = {
+    kind: "text",
+    name: node.name,
+    visible: readVisible(node, keyOf),
+    characters: {
+      property: keyOf(node.componentPropertyReferences?.characters ?? ""),
+      default: node.characters,
+    },
+  } as const;
+  const textStyle = node.textStyleId === figma.mixed ? "mixed" : styleOf(node.textStyleId, handles);
+  if (textStyle) return { ...base, textStyle, fill: readPaint(node.fills, handles) };
   const font = node.fontName === figma.mixed ? { family: "mixed", style: "mixed" } : node.fontName;
   const lineHeight =
     node.lineHeight !== figma.mixed && node.lineHeight.unit === "PIXELS"
       ? node.lineHeight.value
       : 0;
   return {
-    kind: "text",
-    name: node.name,
-    visible: readVisible(node),
-    characters: {
-      property: propertyBaseName(node.componentPropertyReferences?.characters ?? ""),
-      default: node.characters,
-    },
+    ...base,
     fontFamily: font.family,
     fontStyle: font.style,
     fontSize: resolveValue(
@@ -230,12 +357,64 @@ function readText(node: TextNode, handles: Handles): TextProps {
   };
 }
 
-async function readIcon(
+/** The Engine component set a component is a variant of, if any. Icons belong to none. */
+function engineSetOf(component: BaseNode | null): ComponentSetNode | undefined {
+  if (component?.type !== "COMPONENT" || !engineId(component)) return undefined;
+  const parent = component.parent;
+  return parent?.type === "COMPONENT_SET" && engineId(parent) ? parent : undefined;
+}
+
+/** `hug` when an instance keeps its main component's size. */
+function readInstanceSizing(
   node: InstanceNode,
+  main: ComponentNode,
+  axis: "horizontal" | "vertical",
+  handles: Handles,
+): Sizing {
+  const mode = axis === "horizontal" ? node.layoutSizingHorizontal : node.layoutSizingVertical;
+  if (mode === "FILL" || fillsParent(node, axis)) return "fill";
+  if (mode === "HUG") return "hug";
+  const field = axis === "horizontal" ? "width" : "height";
+  const size = readValue(node, field, node[field]);
+  if ("value" in size && Math.abs(size.value - main[field]) < 0.01) return "hug";
+  return { fixed: resolveValue(size, handles) };
+}
+
+function readInstance(
+  node: InstanceNode,
+  main: ComponentNode,
+  set: ComponentSetNode,
+  handles: Handles,
+  keyOf: PropertyKeyOf,
+): InstanceProps {
+  const childKeyOf = propertyKeyOf(set);
+  const overrides: Record<string, string | boolean> = {};
+  for (const [name, property] of Object.entries(node.componentProperties)) {
+    if (property.type === "TEXT" || property.type === "BOOLEAN") {
+      overrides[childKeyOf(name)] = property.value;
+    }
+  }
+  return {
+    kind: "instance",
+    name: node.name,
+    visible: readVisible(node, keyOf),
+    component: engineId(main),
+    overrides,
+    width: readInstanceSizing(node, main, "horizontal", handles),
+    height: readInstanceSizing(node, main, "vertical", handles),
+    swap: node.componentPropertyReferences?.mainComponent
+      ? keyOf(node.componentPropertyReferences.mainComponent)
+      : null,
+  };
+}
+
+function readIcon(
+  node: InstanceNode,
+  main: ComponentNode | null,
   handles: Handles,
   identify: (component: ComponentNode) => IconIdentity | undefined,
-): Promise<IconProps> {
-  const main = await node.getMainComponentAsync();
+  keyOf: PropertyKeyOf,
+): IconProps {
   const identity = main ? identify(main) : undefined;
   const painted = node.findOne(
     (child) => "fills" in child && Array.isArray(child.fills) && child.fills.length > 0,
@@ -245,10 +424,10 @@ async function readIcon(
   return {
     kind: "icon",
     name: node.name,
-    visible: readVisible(node),
+    visible: readVisible(node, keyOf),
     icon: identity ?? { id: `unknown:${main?.key ?? ""}`, style: "", weight: "" },
     swap: node.componentPropertyReferences?.mainComponent
-      ? propertyBaseName(node.componentPropertyReferences.mainComponent)
+      ? keyOf(node.componentPropertyReferences.mainComponent)
       : null,
     size: JSON.stringify(width) === JSON.stringify(height) ? width : { value: Number.NaN },
     color:
@@ -260,20 +439,36 @@ export async function readNode(
   node: SceneNode,
   handles: Handles,
   identify: (component: ComponentNode) => IconIdentity | undefined,
+  keyOf: PropertyKeyOf = propertyBaseName,
 ): Promise<NodeProps | undefined> {
-  if (node.type === "COMPONENT" || node.type === "FRAME") return readFrame(node, handles);
-  if (node.type === "TEXT") return readText(node, handles);
-  if (node.type === "INSTANCE") return readIcon(node, handles, identify);
+  if (node.type === "FRAME" && engineId(node).endsWith("/:ring")) {
+    return readRing(node, handles, keyOf);
+  }
+  if (node.type === "COMPONENT" || node.type === "FRAME") return readFrame(node, handles, keyOf);
+  if (node.type === "TEXT") return readText(node, handles, keyOf);
+  if (node.type === "INSTANCE") {
+    const main = await node.getMainComponentAsync();
+    const set = engineSetOf(main);
+    if (main && set) return readInstance(node, main, set, handles, keyOf);
+    return readIcon(node, main, handles, identify, keyOf);
+  }
   return undefined;
 }
 
 async function readProperties(
   set: ComponentSetNode,
   identify: (component: ComponentNode) => IconIdentity | undefined,
+  handles: Handles,
 ): Promise<ComponentPropertyPlan[]> {
+  const setIdByKey = new Map(
+    [...handles.componentSets].map(([id, candidate]) => [candidate.key, id]),
+  );
   const properties: ComponentPropertyPlan[] = [];
+  const keyOf = propertyKeyOf(set);
   for (const [fullName, definition] of Object.entries(set.componentPropertyDefinitions)) {
     const name = propertyBaseName(fullName);
+    const key = keyOf(fullName);
+    const withKey = key === name ? {} : { key };
     switch (definition.type) {
       case "VARIANT":
         properties.push({
@@ -284,18 +479,43 @@ async function readProperties(
         });
         break;
       case "TEXT":
-        properties.push({ name, type: "TEXT", default: String(definition.defaultValue) });
+        properties.push({
+          name,
+          ...withKey,
+          type: "TEXT",
+          default: String(definition.defaultValue),
+        });
         break;
       case "BOOLEAN":
-        properties.push({ name, type: "BOOLEAN", default: definition.defaultValue === true });
+        properties.push({
+          name,
+          ...withKey,
+          type: "BOOLEAN",
+          default: definition.defaultValue === true,
+        });
         break;
       case "INSTANCE_SWAP": {
         const component = await figma.getNodeByIdAsync(String(definition.defaultValue));
+        const preferred = (definition.preferredValues ?? []).map(
+          (value) => setIdByKey.get(value.key) ?? `unknown:${value.key}`,
+        );
+        if (component?.type === "COMPONENT" && engineSetOf(component)) {
+          properties.push({
+            name,
+            ...withKey,
+            type: "INSTANCE_SWAP",
+            default: { component: engineId(component) },
+            ...(preferred.length > 0 ? { preferred } : {}),
+          });
+          break;
+        }
         const identity = component?.type === "COMPONENT" ? identify(component) : undefined;
         properties.push({
           name,
+          ...withKey,
           type: "INSTANCE_SWAP",
           default: { icon: identity?.id ?? `unknown:${String(definition.defaultValue)}` },
+          ...(preferred.length > 0 ? { preferred } : {}),
         });
         break;
       }
@@ -304,7 +524,11 @@ async function readProperties(
   return properties;
 }
 
-/** Paint fields whose cached color no longer matches the variable they are bound to. */
+/**
+ * Fields the plan's props don't describe but that still differ from what a sync writes: paints whose
+ * cached values no longer match their variables, effects set on a frame itself, and a ring layer's
+ * placement around its frame.
+ */
 function staleFields(node: SceneNode, props: NodeProps, handles: Handles): string[] {
   const variableById = (id: string) => {
     const path = handles.pathOfVariable.get(id);
@@ -326,6 +550,35 @@ function staleFields(node: SceneNode, props: NodeProps, handles: Handles): strin
   }
   if (isStale(node, "fills")) fields.push("fill");
   if (props.kind === "frame" && isStale(node, "strokes")) fields.push("stroke");
+  if (
+    props.kind === "frame" &&
+    "effects" in node &&
+    !node.effectStyleId &&
+    node.effects.length > 0
+  ) {
+    fields.push("effects");
+  }
+  if (props.kind === "ring" && node.type === "FRAME") fields.push(...ringPlacement(node, props));
+  return fields;
+}
+
+/** How a ring layer differs from one that surrounds its frame and stays visible. */
+function ringPlacement(node: FrameNode, props: RingProps): string[] {
+  const fields: string[] = [];
+  const frame = node.parent;
+  if (node.layoutPositioning !== "ABSOLUTE") fields.push("position: not absolute");
+  if (node.constraints.horizontal !== "STRETCH" || node.constraints.vertical !== "STRETCH") {
+    fields.push("constraints: not stretched");
+  }
+  if (node.strokeAlign !== "OUTSIDE") fields.push("stroke: not outside");
+  if (node.fills !== figma.mixed && node.fills.length > 0) fields.push("fill");
+  if (frame && "clipsContent" in frame) {
+    if (frame.clipsContent) fields.push("frame clips content");
+    const size = (frameSize: number) => round(frameSize + props.offset * 2);
+    if (round(node.width) !== size(frame.width) || round(node.height) !== size(frame.height)) {
+      fields.push("size: doesn't surround the frame");
+    }
+  }
   return fields;
 }
 
@@ -349,13 +602,7 @@ export async function readDocument(
   identify: (component: ComponentNode) => IconIdentity | undefined,
 ): Promise<{ snapshot: DocumentSnapshot; handles: Handles }> {
   const snapshot = emptySnapshot();
-  const handles: Handles = {
-    collections: new Map(),
-    variables: new Map(),
-    componentSets: new Map(),
-    nodes: new Map(),
-    pathOfVariable: new Map(),
-  };
+  const handles = emptyHandles();
 
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
   const collectionById = new Map(collections.map((collection) => [collection.id, collection]));
@@ -388,33 +635,57 @@ export async function readDocument(
     };
   }
 
+  const styles = [
+    ...(await figma.getLocalTextStylesAsync()),
+    ...(await figma.getLocalEffectStylesAsync()),
+  ];
+  for (const style of styles) {
+    const id = engineId(style);
+    if (!id || handles.styles.has(id)) continue;
+    handles.styles.set(id, style);
+    handles.idOfStyle.set(style.id, id);
+    const applied = readApplied<StyleState>(style);
+    snapshot.styles[id] = {
+      actual: readStyle(style, handles),
+      ...(applied ? { applied } : {}),
+    };
+  }
+
   await figma.loadAllPagesAsync();
   const managed = figma.root.findAllWithCriteria({
     sharedPluginData: { namespace: NAMESPACE, keys: ["id"] },
   });
   for (const node of managed) {
-    if (!isScene(node)) continue;
+    if (node.type !== "COMPONENT_SET") continue;
     const id = engineId(node);
-    if (node.type === "COMPONENT_SET") {
-      if (handles.componentSets.has(id)) continue;
-      handles.componentSets.set(id, node);
-      const applied = readApplied<DocumentSnapshot["componentSets"][string]["actual"]>(node);
-      snapshot.componentSets[id] = {
-        actual: {
-          name: node.name,
-          description: node.description,
-          properties: normalizeProperties(await readProperties(node, identify)),
-        },
-        ...(applied ? { applied } : {}),
-      };
-    }
+    if (!handles.componentSets.has(id)) handles.componentSets.set(id, node);
   }
+  // After every set is known: a swap property's preferred values name other sets.
+  for (const [id, node] of handles.componentSets) {
+    const applied = readApplied<DocumentSnapshot["componentSets"][string]["actual"]>(node);
+    const fill = readPaint(node.fills, handles);
+    snapshot.componentSets[id] = {
+      actual: {
+        name: node.name,
+        description: node.description,
+        ...(fill ? { fill } : {}),
+        properties: normalizeProperties(await readProperties(node, identify, handles)),
+      },
+      ...(applied ? { applied } : {}),
+    };
+  }
+  const keysBySet = new Map<string, PropertyKeyOf>();
   for (const node of managed) {
     if (!isScene(node) || node.type === "COMPONENT_SET") continue;
     const id = engineId(node);
     const set = owningSet(node);
     if (!set || !id.startsWith(`${engineId(set)}/`) || handles.nodes.has(id)) continue;
-    const actual = await readNode(node, handles, identify);
+    let keyOf = keysBySet.get(set.id);
+    if (!keyOf) {
+      keyOf = propertyKeyOf(set);
+      keysBySet.set(set.id, keyOf);
+    }
+    const actual = await readNode(node, handles, identify, keyOf);
     if (!actual) continue;
     handles.nodes.set(id, node);
     const applied = readApplied<NodeProps>(node);

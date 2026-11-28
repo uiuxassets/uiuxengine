@@ -39,6 +39,13 @@ export const primitiveTokens = {
       "400": color("#a66bf8"),
       "500": color("#8a38f5"),
     },
+    /** Translucent black, for shadows. Named by opacity in percent. */
+    black: {
+      "8": color("#00000014"),
+      "12": color("#0000001f"),
+      "40": color("#00000066"),
+      "60": color("#00000099"),
+    },
   },
   size: Object.fromEntries(sizes.map((size) => [String(size), px(size)])) as Record<
     `${(typeof sizes)[number]}`,

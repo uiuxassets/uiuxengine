@@ -9,32 +9,48 @@
   buttonContract
   buttonDesign
   componentArtifacts
+  componentRecords
   components
   ENGINE_VERSION
+  records
 
 @uiuxengine/core
   applyDefaults
+  ARIA_STATES
+  ariaAttributes
+  type AriaState
+  ariaStateProblem
   type BooleanPropDef
+  checkIdentity
+  type ChildSizing
   collectTokenRefs
   componentClass
   type ComponentContract
+  componentKey
+  type ComponentRecord
   conditionHolds
   type Constraint
   contentHash
+  type ContentItem
+  type ContentSlotDef
   createManifest
   dataAttributes
   defineContract
   defineDesign
+  dependencies
   type DesignContext
   type DesignDefinition
   type DesignNode
   type Dimension
+  dimensionValues
+  effectiveStates
   type EngineManifest
   type EnumPropDef
   event
   type EventDef
   type EventName
   findNode
+  forcedStateAttributes
   type FrameNode
   type FrameStyle
   icon
@@ -45,11 +61,21 @@
   iconRefSchema
   type IconSlotDef
   type IconStyle
+  identityEntries
+  type IdentityEntry
+  type IdentityInput
+  identityIssues
+  type IdentityKind
+  type IdentityRecord
   type InferProps
+  type InstanceNode
+  instanceProps
+  isContentItem
   isIconRef
   isNodeVisible
   isPartVisible
   isPresent
+  isPropBinding
   type Issue
   type IssueCode
   isTokenRef
@@ -59,17 +85,23 @@
   MANIFEST_VERSION
   type ManifestCollection
   type ManifestComponent
+  type ManifestCompositeFields
   type ManifestInput
   type ManifestToken
   type ManifestTokenValue
   type NumberPropDef
+  orderByDependency
   type Padding
+  partKey
   type PartOverride
+  type PointerState
   presenceProps
   type PreviewCase
   previewCases
   prop
+  type PropBinding
   type PropDef
+  propKey
   propSchema
   requireOneOf
   type RequireOneOfConstraint
@@ -77,10 +109,15 @@
   type ResolvedFrame
   type ResolvedIcon
   type ResolvedIconRef
+  type ResolvedInstance
   type ResolvedNode
+  type ResolvedSlot
   type ResolvedText
   resolveIconRef
+  resolveRename
+  restValue
   type Result
+  type Ring
   type Rule
   type RuleCondition
   ruleMatches
@@ -88,13 +125,20 @@
   type Sizing
   slot
   type SlotDef
+  slotItems
+  type SlotNode
   SPEC_VERSION
   type SpecNode
   type SpecRegistry
   type SpecSchemaOptions
   stableStringify
-  type StateDef
+  stateCombinations
+  type StateDimension
+  stateDimensions
+  stateLabel
+  type StateValues
   type Stroke
+  suppressorsOf
   type TextNode
   type TextPropDef
   type TextStyle
@@ -108,6 +152,7 @@
   type ValidateOptions
   validateProps
   validateSpec
+  valueKey
   type VisibilityCondition
   walkDesign
 
@@ -148,6 +193,11 @@
   collections
   color
   type ColorValue
+  COMPOSITE_FIELDS
+  compositeProblems
+  type CompositeRef
+  compositeRefs
+  type CompositeTokenType
   createTokenResolver
   CSS_PREFIX
   cssValue
@@ -166,6 +216,7 @@
   iconDefaults
   type IconDefaults
   isAlias
+  isCompositeType
   isToken
   type ModeSelection
   ms
@@ -173,9 +224,18 @@
   primitives
   type PrimitiveTokenPath
   px
+  renamedTokens
+  type ResolvedComposite
+  type ResolvedShadowLayer
   type ResolvedToken
+  type ResolvedTypography
   type SameShape
   type SemanticTokenPath
+  shadow
+  type ShadowLayer
+  type SingleTokenType
+  styles
+  type StyleTokenPath
   text
   theme
   type ThemeMode
@@ -184,8 +244,15 @@
   type Token
   type TokenCollection
   type TokenGroup
+  tokenKey
   type TokenPaths
+  type TokenRecord
+  tokenRecords
   type TokenRef
   type TokenResolver
+  type TokensCSSOptions
   type TokenType
   type TokenValueByType
+  typography
+  type TypographyValue
+  withKey

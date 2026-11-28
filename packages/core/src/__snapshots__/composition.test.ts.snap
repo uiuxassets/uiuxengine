@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`owned instances > report unknown components and a component that contains itself 1`] = `
+[
+  "nodes.x: Unknown component "test.nope".",
+  "nodes.y: A component can't contain itself.",
+  "nodes.y: title: Required.",
+  "nodes.y: items: Required.",
+]
+`;
+
+exports[`owned instances > report what the child's contract rejects 1`] = `
+[
+  "nodes.action: The instance binds "label", a text prop, to "tone", which is enum.",
+  "nodes.b: The instance binds "label" to unknown prop "missing".",
+  "nodes.c: The instance binds "tone" to "loud", which can be "shout". "tone" can't.",
+  "nodes.d: label: Required.",
+  "nodes.e: tone: Expected one of "plain", "brand", "danger".",
+  "nodes.f: "gap" isn't sizing.",
+]
+`;
+
+exports[`slot nodes > name a content slot and take accepted placeholders with valid props 1`] = `
+[
+  "nodes.items: "icon" isn't a content slot.",
+  "nodes.icon: "items" isn't an icon slot.",
+  "nodes.extra: The slot takes one item.",
+  "nodes.wrong.placeholder.0: The slot doesn't accept "test.button".",
+  "nodes.wrong.placeholder.1.props.label: Required.",
+]
+`;
+
+exports[`specs with content > rejects content a slot doesn't accept, and a list in a single slot 1`] = `
+[
+  "unknown_component slots.items.0.component: The slot doesn't take "button".",
+  "invalid_type slots.extra: Expected one node, not a list.",
+]
+`;

@@ -1,4 +1,4 @@
-import { type Issue, validateSpec } from "@uiuxengine/core";
+import { type Issue, type ValidatedSpecNode, validateSpec } from "@uiuxengine/core";
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useCatalogHasIcon } from "../icons.tsx";
 import { eventProp, reactComponents } from "../registry.ts";
@@ -43,14 +43,27 @@ export function SpecRenderer({ spec, actions, hasIcon, fallback, onIssues }: Spe
   }, [issues, onIssues]);
 
   if (!result.ok) return fallback ? fallback(result.issues) : null;
-  return result.value.map((node, index) => {
-    const Component = byName.get(node.component);
-    if (!Component) return null;
-    const handlers: Record<string, () => void> = {};
-    for (const [event, binding] of Object.entries(node.events)) {
-      handlers[eventProp(event)] = () => void actions.dispatch(binding.action, { source: "human" });
-    }
-    // biome-ignore lint/suspicious/noArrayIndexKey: a spec is rendered whole; nodes have no identity.
-    return <Component key={index} {...node.props} {...node.slots} {...handlers} />;
-  });
+  return result.value.map((node, index) => renderNode(node, index, actions));
+}
+
+/**
+ * Renders a validated node, with the nodes in its content slots as React elements. Keys are
+ * positions: a spec is rendered whole, and its nodes have no identity.
+ */
+function renderNode(node: ValidatedSpecNode, key: number, actions: ActionRegistry): ReactNode {
+  const Component = byName.get(node.component);
+  if (!Component) return null;
+  const handlers: Record<string, () => void> = {};
+  for (const [event, binding] of Object.entries(node.events)) {
+    handlers[eventProp(event)] = () => void actions.dispatch(binding.action, { source: "human" });
+  }
+  const slots: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(node.slots)) {
+    slots[name] = Array.isArray(value)
+      ? value.map((child, index) => renderNode(child, index, actions))
+      : "component" in value
+        ? renderNode(value, 0, actions)
+        : value;
+  }
+  return <Component key={key} {...node.props} {...slots} {...handlers} />;
 }

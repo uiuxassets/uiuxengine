@@ -107,9 +107,17 @@ figma.ui.onmessage = async (message: UiMessage) => {
         await apply(message);
         break;
       case "self-test": {
-        const plan = planSync(parseManifest(message.manifest));
+        const revisions = message.fixtures.revisions.map((manifest) =>
+          planSync(parseManifest(manifest)),
+        );
         const keys = isIconKeyMap(message.iconKeys) ? message.iconKeys : emptyIconKeys();
-        const steps = await runSelfTest(plan, keys, message.svgs);
+        const steps = await runSelfTest(
+          revisions,
+          message.fixtures.scratchCollections,
+          message.fixtures.engineSets,
+          keys,
+          message.svgs,
+        );
         post({ type: "self-test", steps });
         figma.notify(
           steps.every((step) => step.ok) ? "Engine self-test passed." : "Engine self-test failed.",

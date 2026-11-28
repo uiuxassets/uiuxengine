@@ -1,5 +1,6 @@
-import type { ComponentContract } from "./contract.ts";
+import type { ComponentContract, ContentSlotDef } from "./contract.ts";
 import type { IconRef } from "./icon.ts";
+import { type IdentityRecord, resolveRename } from "./identity.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
 import { iconRefSchema, type JsonSchema, propSchema } from "./json-schema.ts";
 import { validateProps } from "./validate.ts";
@@ -9,12 +10,13 @@ export const SPEC_VERSION = 1;
 /**
  * A declarative description of one component instance, as an agent writes it:
  * `{ component: "button", props: { label: "Run" }, slots: { leadingIcon: { type: "icon", id: "play" } },
- *    events: { press: { action: "analysis.run" } } }`.
+ *    events: { press: { action: "analysis.run" } } }`. Content slots take a node, or a list of
+ * nodes when they take several.
  */
 export interface SpecNode {
   component: string;
   props?: Record<string, unknown>;
-  slots?: Record<string, IconRef>;
+  slots?: Record<string, IconRef | SpecNode | SpecNode[]>;
   events?: Record<string, { action: string }>;
 }
 
@@ -23,7 +25,7 @@ export interface ValidatedSpecNode {
   component: string;
   contract: ComponentContract;
   props: Record<string, unknown>;
-  slots: Record<string, IconRef>;
+  slots: Record<string, IconRef | ValidatedSpecNode | ValidatedSpecNode[]>;
   events: Record<string, { action: string }>;
 }
 
@@ -32,8 +34,12 @@ export interface SpecRegistry {
   components: readonly ComponentContract[];
   hasIcon: (id: string) => boolean;
   hasAction: (name: string) => boolean;
-  /** Rejects specs with more nodes than this. Defaults to 100. */
+  /** Rejects specs with more nodes than this, counting nested ones. Defaults to 100. */
   maxNodes?: number;
+  /** Rejects specs that nest deeper than this. Top-level nodes are at depth 1. Defaults to 8. */
+  maxDepth?: number;
+  /** Rename records, so that former names are reported as renamed rather than unknown. */
+  records?: readonly IdentityRecord[];
 }
 
 const NODE_KEYS = new Set(["component", "props", "slots", "events"]);
@@ -86,12 +92,40 @@ function validateEvents(
   return events;
 }
 
+/** What nested validation shares: the limits, and how many nodes have been seen. */
+interface Walk {
+  registry: SpecRegistry;
+  issues: Issue[];
+  maxNodes: number;
+  maxDepth: number;
+  nodes: number;
+}
+
 function validateNode(
   input: unknown,
   path: string,
-  registry: SpecRegistry,
-  issues: Issue[],
+  walk: Walk,
+  depth: number,
+  accepts?: readonly string[],
 ): ValidatedSpecNode | undefined {
+  const { registry, issues } = walk;
+  if (depth > walk.maxDepth) {
+    issues.push({
+      code: "out_of_range",
+      path,
+      message: `A spec may nest at most ${walk.maxDepth} levels.`,
+    });
+    return undefined;
+  }
+  walk.nodes += 1;
+  if (walk.nodes === walk.maxNodes + 1) {
+    issues.push({
+      code: "out_of_range",
+      path,
+      message: `A spec may have at most ${walk.maxNodes} nodes.`,
+    });
+  }
+  if (walk.nodes > walk.maxNodes) return undefined;
   if (!isRecord(input)) {
     issues.push({ code: "not_object", path, message: "Expected a spec node object." });
     return undefined;
@@ -110,10 +144,24 @@ function validateNode(
     (candidate) => candidate.name === input.component || candidate.id === input.component,
   );
   if (!contract) {
+    const current =
+      typeof input.component === "string"
+        ? resolveRename(registry.records ?? [], "component", input.component)
+        : undefined;
     issues.push({
       code: "unknown_component",
       path: joinPath(path, "component"),
-      message: `Unknown component. Available: ${registry.components.map((c) => `"${c.name}"`).join(", ")}.`,
+      message: current
+        ? `"${input.component}" was renamed to "${current}".`
+        : `Unknown component. Available: ${registry.components.map((c) => `"${c.name}"`).join(", ")}.`,
+    });
+    return undefined;
+  }
+  if (accepts && !accepts.includes(contract.id)) {
+    issues.push({
+      code: "unknown_component",
+      path: joinPath(path, "component"),
+      message: `The slot doesn't take "${contract.name}".`,
     });
     return undefined;
   }
@@ -144,10 +192,15 @@ function validateNode(
           message: `"${key}" is a slot. Put it in slots.`,
         });
       } else if (group === "slots" && !isSlot) {
+        const current = resolveRename(registry.records ?? [], "slot", key, {
+          component: contract.name,
+        });
         issues.push({
           code: "unknown_slot",
           path: joinPath(path, `slots.${key}`),
-          message: `"${contract.name}" has no slot "${key}".`,
+          message: current
+            ? `"${key}" was renamed to "${current}".`
+            : `"${contract.name}" has no slot "${key}".`,
         });
       } else {
         merged[key] = entry;
@@ -155,7 +208,11 @@ function validateNode(
     }
   }
 
-  const result = validateProps(contract, merged);
+  const result = validateProps(
+    contract,
+    merged,
+    registry.records ? { records: registry.records } : {},
+  );
   for (const issue of result.issues) {
     const key = issue.path.split(".")[0] ?? "";
     const group = Object.hasOwn(declaredSlots, key) ? "slots" : "props";
@@ -163,11 +220,17 @@ function validateNode(
   }
 
   const props: Record<string, unknown> = {};
-  const slots: Record<string, IconRef> = {};
+  const slots: ValidatedSpecNode["slots"] = {};
   if (result.ok) {
     for (const [key, value] of Object.entries(result.value)) {
-      if (!Object.hasOwn(declaredSlots, key)) {
+      const def = declaredSlots[key];
+      if (!def) {
         props[key] = value;
+        continue;
+      }
+      if (def.kind === "content") {
+        const content = validateContent(value, def, joinPath(path, `slots.${key}`), walk, depth);
+        if (content) slots[key] = content;
         continue;
       }
       const ref = value as unknown as IconRef;
@@ -187,9 +250,36 @@ function validateNode(
   return { component: contract.name, contract, props, slots, events };
 }
 
+function validateContent(
+  value: unknown,
+  def: ContentSlotDef,
+  path: string,
+  walk: Walk,
+  depth: number,
+): ValidatedSpecNode | ValidatedSpecNode[] | undefined {
+  if (Array.isArray(value) && !def.multiple) {
+    walk.issues.push({ code: "invalid_type", path, message: "Expected one node, not a list." });
+    return undefined;
+  }
+  const items = Array.isArray(value) ? value : [value];
+  const validated = items.map((item, index) =>
+    validateNode(
+      item,
+      Array.isArray(value) ? joinPath(path, String(index)) : path,
+      walk,
+      depth + 1,
+      def.accepts,
+    ),
+  );
+  if (validated.some((node) => node === undefined)) return undefined;
+  const nodes = validated as ValidatedSpecNode[];
+  return Array.isArray(value) ? nodes : nodes[0];
+}
+
 /**
  * Validates an untrusted spec, a node or an array of nodes, against a registry. Never throws, and
- * fails closed: unknown components, props, slots, events, icons and actions are all rejected.
+ * fails closed: unknown components, props, slots, events, icons and actions are all rejected, and
+ * so are specs with too many nodes or too deep nesting.
  */
 export function validateSpec(input: unknown, registry: SpecRegistry): Result<ValidatedSpecNode[]> {
   const nodes = Array.isArray(input) ? input : [input];
@@ -203,9 +293,10 @@ export function validateSpec(input: unknown, registry: SpecRegistry): Result<Val
     };
   }
   const issues: Issue[] = [];
+  const walk: Walk = { registry, issues, maxNodes, maxDepth: registry.maxDepth ?? 8, nodes: 0 };
   const validated: ValidatedSpecNode[] = [];
   nodes.forEach((node, index) => {
-    const result = validateNode(node, Array.isArray(input) ? String(index) : "", registry, issues);
+    const result = validateNode(node, Array.isArray(input) ? String(index) : "", walk, 1);
     if (result) validated.push(result);
   });
   return issues.length === 0 ? { ok: true, value: validated, issues } : { ok: false, issues };
@@ -229,10 +320,20 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
     if (def.required) requiredProps.push(name);
   }
   for (const [name, def] of Object.entries(contract.slots ?? {})) {
-    slots[name] = {
-      $ref: "#/$defs/iconRef",
-      ...(def.description ? { description: def.description } : {}),
-    };
+    const description = def.description ? { description: def.description } : {};
+    if (def.kind === "content") {
+      const names = options.components
+        .filter((candidate) => def.accepts.includes(candidate.id))
+        .map((candidate) => candidate.name);
+      const item = {
+        allOf: [{ $ref: "#/$defs/node" }, { properties: { component: { enum: names } } }],
+      };
+      slots[name] = def.multiple
+        ? { ...description, type: "array", items: item, ...(def.required ? { minItems: 1 } : {}) }
+        : { ...description, ...item };
+    } else {
+      slots[name] = { $ref: "#/$defs/iconRef", ...description };
+    }
     if (def.required) requiredSlots.push(name);
   }
   const events: Record<string, JsonSchema> = {};
@@ -280,7 +381,11 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
   };
 }
 
-/** A JSON Schema (draft 2020-12) for specs, suitable for structured output from a model. */
+/**
+ * A JSON Schema (draft 2020-12) for specs, suitable for structured output from a model. JSON
+ * Schema can't limit nesting depth or count nodes across a tree, so `validateSpec` checks
+ * `maxDepth` and `maxNodes`.
+ */
 export function toSpecSchema(options: SpecSchemaOptions): JsonSchema {
   const node: JsonSchema = { oneOf: options.components.map((c) => nodeSchema(c, options)) };
   const iconRef = options.icons

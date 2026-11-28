@@ -9,6 +9,11 @@ import {
   isAlias,
   parseHex,
   primitives,
+  type ShadowLayer,
+  shadow,
+  styles,
+  type TokenGroup,
+  typography,
 } from "./index.ts";
 
 const resolver = createTokenResolver(collections);
@@ -84,6 +89,86 @@ describe("collections", () => {
   });
 });
 
+describe("composite tokens", () => {
+  const composites = flattenTokens(styles.tokens.value);
+
+  it("resolves every field of every composite in every theme and density", () => {
+    expect(composites.length).toBeGreaterThan(0);
+    for (const modes of allModeSelections()) {
+      for (const { path } of composites) {
+        const resolved = resolver.resolveComposite(path, modes);
+        const records = resolved.type === "shadow" ? resolved.value : [resolved.value];
+        for (const record of records) {
+          for (const [field, value] of Object.entries(record)) {
+            expect(value, `${path}.${field}`).not.toBeUndefined();
+          }
+        }
+      }
+    }
+  });
+
+  it("follows the theme and density of the tokens it refers to", () => {
+    const shadow = (theme: string) => resolver.resolveComposite("shadow.raised", { theme });
+    expect(shadow("light")).not.toEqual(shadow("dark"));
+    const size = (density: string) =>
+      resolver.resolveComposite("text.control.md", { density }).value;
+    expect(size("compact")).not.toEqual(size("comfortable"));
+  });
+
+  it("emits no variables for composites", () => {
+    expect(emitTokensCSS(collections)).not.toMatch(/--ue-(text|shadow)-/);
+  });
+
+  const withStyles = (tokens: TokenGroup) =>
+    createTokenResolver([
+      primitives,
+      {
+        id: "test",
+        name: "Test",
+        modes: ["value"],
+        defaultMode: "value",
+        tokens: { value: tokens },
+      },
+    ]);
+  const layer = {
+    color: "palette.black.8",
+    offsetX: "size.0",
+    offsetY: "size.1",
+    blur: "size.2",
+    spread: "size.0",
+  };
+
+  it("requires every field to be an alias to a token of the field's type", () => {
+    expect(() =>
+      withStyles({
+        bad: shadow([{ ...layer, blur: "palette.black.8" }]),
+      }),
+    ).toThrow(/blur refers to "palette.black.8", which is a color token, not dimension/);
+    const literal = shadow([layer]);
+    (literal.$value[0] as unknown as Record<string, unknown>).spread = "0px";
+    expect(() => withStyles({ literal })).toThrow(/spread must be an alias to a dimension token/);
+    expect(() =>
+      withStyles({
+        text: typography({
+          fontFamily: "size.0",
+          fontSize: "size.4",
+          lineHeight: "size.4",
+          fontWeight: "font.weight.regular",
+        }),
+      }),
+    ).toThrow(/fontFamily refers to "size.0"/);
+  });
+
+  it("rejects inset shadows and composite aliases", () => {
+    const plain = shadow([layer]).$value as ShadowLayer[];
+    const inset = { $type: "shadow", $value: plain.map((entry) => ({ ...entry, inset: true })) };
+    expect(() => withStyles({ inset } as TokenGroup)).toThrow(/inset/);
+    expect(() =>
+      withStyles({ a: shadow([layer]), b: { $type: "shadow", $value: "{a}" } as never }),
+    ).toThrow(/can't be an alias/);
+  });
+});
+
 describe("icon defaults", () => {
   it("is line / regular in every theme and density mode", () => {
     for (const modes of allModeSelections()) {
@@ -147,6 +232,35 @@ describe("emitTokensCSS", () => {
     expect(css).toContain("--ue-size-24: 24px;");
     expect(css).toContain("--ue-font-family-sans: Inter, ui-sans-serif, system-ui, sans-serif;");
     expect(css).toContain("--ue-icon-style: line;");
+  });
+
+  it("keeps a renamed token's old variable as an alias in every mode block", () => {
+    const renamed = emitTokensCSS(collections, {
+      records: [
+        { kind: "token", from: "color.ring", to: "color.outline", since: "1.1.0" },
+        { kind: "token", from: "color.outline", to: "color.focus.ring", since: "1.2.0" },
+        { kind: "token", from: "size.huge", removed: true, since: "1.2.0" },
+      ],
+    });
+    const alias =
+      "--ue-color-ring: var(--ue-color-focus-ring); /* Deprecated: use color.focus.ring. */";
+    const blocks = renamed
+      .split("\n\n")
+      .filter((block) => block.includes("--ue-color-focus-ring:"));
+    expect(blocks).toHaveLength(3);
+    for (const block of blocks) {
+      expect(block).toContain(alias);
+      expect(block).toContain("--ue-color-outline: var(--ue-color-focus-ring);");
+    }
+    expect(renamed).not.toContain("--ue-size-huge");
+    expect(() =>
+      emitTokensCSS(collections, {
+        records: [
+          { kind: "token", from: "a", to: "b", since: "1.0.0" },
+          { kind: "token", from: "b", to: "a", since: "1.0.0" },
+        ],
+      }),
+    ).toThrow("Token rename cycle");
   });
 });
 

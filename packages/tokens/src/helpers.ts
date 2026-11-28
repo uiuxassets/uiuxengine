@@ -56,6 +56,19 @@ export function aliasTarget(value: AliasValue): string {
   return value.slice(1, -1);
 }
 
+/**
+ * Keeps a token's identity across a rename: pass the key it had before, which is its old path
+ * unless it already had a key. Set it in every mode.
+ */
+export function withKey<T extends Token>(token: T, key: string): T {
+  return { ...token, $extensions: { ...token.$extensions, uiuxengine: { key } } };
+}
+
+/** A token's identity in design tools: its key if it has one, otherwise its path. */
+export function tokenKey(path: string, token: Token): string {
+  return token.$extensions?.uiuxengine?.key ?? path;
+}
+
 function withDescription<T extends Token>(token: T, description: string | undefined): T {
   return description ? { ...token, $description: description } : token;
 }

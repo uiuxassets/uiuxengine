@@ -183,12 +183,19 @@ ui.selfTest.addEventListener("click", async () => {
   ui.selfTest.disabled = true;
   ui.selfTestResult.replaceChildren(item("Running…"));
   try {
-    const manifest = await fetchJson("fixtures.manifest.json");
+    const fixtures = (await fetchJson("fixtures.manifest.json")) as {
+      revisions: unknown[];
+      scratchCollections: string[];
+      engineSets: string[];
+    };
+    const icons = new Map(
+      fixtures.revisions.flatMap(referencedIcons).map((icon) => [iconVariantId(icon), icon]),
+    );
     send({
       type: "self-test",
-      manifest,
+      fixtures,
       iconKeys: await loadIconKeys(),
-      svgs: await fetchSvgs(referencedIcons(manifest)),
+      svgs: await fetchSvgs([...icons.values()]),
     });
   } catch (error) {
     ui.selfTest.disabled = false;

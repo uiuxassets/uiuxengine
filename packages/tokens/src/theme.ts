@@ -34,6 +34,10 @@ export const lightTheme = {
     icon: {
       accent: c("palette.violet.500"),
     },
+    shadow: {
+      ambient: c("palette.black.8"),
+      key: c("palette.black.12"),
+    },
     action: {
       primary: {
         bg: c("palette.blue.600"),
@@ -72,6 +76,8 @@ export const lightTheme = {
   },
   stroke: {
     control: d("size.1"),
+    focus: d("size.2"),
+    "focus-offset": d("size.2"),
   },
   font: {
     family: {
@@ -79,6 +85,7 @@ export const lightTheme = {
     },
     weight: {
       control: alias("fontWeight", "font.weight.medium"),
+      body: alias("fontWeight", "font.weight.regular"),
     },
   },
   icon: {
@@ -108,6 +115,10 @@ export const darkTheme = {
     },
     icon: {
       accent: c("palette.violet.400"),
+    },
+    shadow: {
+      ambient: c("palette.black.40"),
+      key: c("palette.black.60"),
     },
     action: {
       primary: {
@@ -147,6 +158,8 @@ export const darkTheme = {
   },
   stroke: {
     control: d("size.1"),
+    focus: d("size.2"),
+    "focus-offset": d("size.2"),
   },
   font: {
     family: {
@@ -154,6 +167,7 @@ export const darkTheme = {
     },
     weight: {
       control: alias("fontWeight", "font.weight.medium"),
+      body: alias("fontWeight", "font.weight.regular"),
     },
   },
   icon: {

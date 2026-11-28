@@ -5,6 +5,7 @@ import {
   emptySnapshot,
   flattenNodes,
   type SyncPlan,
+  styleState,
   variableState,
 } from "./index.ts";
 
@@ -18,6 +19,10 @@ export function appliedSnapshot(applied: SyncPlan): DocumentSnapshot {
       const value = variableState(variable);
       snapshot.variables[variable.path] = { actual: value, applied: value };
     }
+  }
+  for (const style of applied.styles) {
+    const state = styleState(style);
+    snapshot.styles[style.id] = { actual: state, applied: state };
   }
   for (const set of applied.componentSets) {
     const state = componentSetState(set);

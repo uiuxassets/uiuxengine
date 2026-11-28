@@ -2,20 +2,33 @@ import "../styles.css";
 import { components } from "@uiuxengine/components";
 import {
   applyDefaults,
+  ariaAttributes,
   type ComponentContract,
   componentClass,
   type DesignDefinition,
   type DesignNode,
+  type Dimension,
   dataAttributes,
+  defineContract,
+  defineDesign,
   isNodeVisible,
   previewCases,
+  prop,
   type ResolvedFrame,
   type ResolvedNode,
   resolveDesign,
+  slotItems,
 } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { fixtures } from "@uiuxengine/fixtures";
-import { cssVar } from "@uiuxengine/tokens";
+import {
+  type ColorValue,
+  collections,
+  createTokenResolver,
+  cssVar,
+  type ModeSelection,
+  token,
+} from "@uiuxengine/tokens";
 import axe from "axe-core";
 import type { ComponentType } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -32,14 +45,22 @@ interface Definition {
   design: DesignDefinition;
 }
 
-/** A minimal component for a definition that does not ship, built the way every Engine component is. */
+/**
+ * A minimal component for a definition that does not ship, built the way every Engine component
+ * is. Data attributes pass through to the root, as they do on shipped components.
+ */
 function Fixture({
   definition: { contract, design },
-  "data-state": state,
-  ...input
-}: AnyProps & { definition: Definition; "data-state"?: string }) {
+  ...rest
+}: AnyProps & { definition: Definition }) {
   const Root = (contract.semantics.nativeElement ?? "div") as "div";
   const renderIcon = useIconRenderer();
+  const attributes = Object.fromEntries(
+    Object.entries(rest).filter(([name]) => name.startsWith("data-")),
+  );
+  const input = Object.fromEntries(
+    Object.entries(rest).filter(([name]) => !name.startsWith("data-")),
+  );
   const { props, rootProps } = useComponent(
     contract,
     design,
@@ -47,16 +68,22 @@ function Fixture({
   );
   const values = props as AnyProps;
   return (
-    <Root {...rootProps} data-state={state}>
+    <Root {...rootProps} {...attributes}>
       {renderParts(
         design,
-        { props: values, state: "default" },
+        { props: values },
         {
           text: (prop) => String(values[prop] ?? ""),
           icon: (node) =>
             renderIcon(
               "slot" in node.source ? (values[node.source.slot] as IconSource) : node.source.icon,
             ),
+          component: (id, childProps, part) => {
+            const entry = entryById().get(id);
+            if (!entry) throw new Error(`No component "${id}"`);
+            const { component: Child, fixed } = entry;
+            return <Child {...childProps} {...fixed} {...part} />;
+          },
         },
       )}
     </Root>
@@ -82,10 +109,35 @@ const entries: Entry[] = [
   })),
 ];
 
+function entryById(): Map<string, Entry> {
+  return new Map(entries.map((entry) => [entry.contract.id, entry]));
+}
+
+const rootClasses = entries.map(({ contract }) => componentClass(contract));
+
+/** Whether an element is the root of a component, as owned instances and slot items are. */
+function isComponentRoot(element: Element): boolean {
+  return rootClasses.some((name) => element.classList.contains(name));
+}
+
+/** The parts of the component at `root`, without the parts of the components it contains. */
+function ownParts(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("[data-part]")].filter((part) => {
+    for (
+      let parent = part.parentElement;
+      parent && parent !== root;
+      parent = parent.parentElement
+    ) {
+      if (isComponentRoot(parent)) return false;
+    }
+    return true;
+  });
+}
+
 const fixtureStyle = document.createElement("style");
 beforeAll(() => {
   fixtureStyle.textContent = fixtures
-    .map(({ contract, design }) => emitCSS(contract, design))
+    .map(({ contract, design }) => emitCSS(contract, design, collections))
     .join("\n");
   document.head.append(fixtureStyle);
 });
@@ -97,9 +149,13 @@ afterEach(() => {
 /** The parts a renderer must emit for these props, in document order. */
 function visibleParts(nodes: readonly DesignNode[], props: Record<string, unknown>): DesignNode[] {
   return nodes.flatMap((node) => {
-    if (!isNodeVisible(node, { props, state: "default" })) return [];
+    if (!isNodeVisible(node, { props })) return [];
     return [node, ...(node.kind === "frame" ? visibleParts(node.children, props) : [])];
   });
+}
+
+function cssLength(value: Dimension): string {
+  return typeof value === "number" ? `${value}px` : `var(${cssVar(value.token)})`;
 }
 
 /** Resolves a CSS variable in the context of an element to a computed background color. */
@@ -117,7 +173,11 @@ function colorOf(variable: string, within: Element) {
  * box. Across the parent's direction the part spans the content box; along it, the part takes the
  * room the other children and gaps leave.
  */
-function fillGap(element: HTMLElement, axis: "width" | "height", parent: ResolvedFrame): number {
+function fillGap(
+  element: HTMLElement,
+  axis: "width" | "height",
+  parent: Pick<ResolvedFrame, "layout">,
+): number {
   const container = element.parentElement;
   if (!container) return Number.NaN;
   const style = getComputedStyle(container);
@@ -135,10 +195,90 @@ function fillGap(element: HTMLElement, axis: "width" | "height", parent: Resolve
   return Math.round(content - used);
 }
 
+/** What the browser computes for a declaration, for comparing literal values with tokens. */
+function computed(
+  property: "boxShadow" | "fontFamily" | "outlineWidth" | "outlineOffset",
+  value: string,
+  within: Element,
+): string {
+  const probe = document.createElement("span");
+  probe.style.outlineStyle = "solid";
+  probe.style[property] = value;
+  within.append(probe);
+  const result = getComputedStyle(probe)[property];
+  probe.remove();
+  return result;
+}
+
+describe("composite tokens in React", () => {
+  const card = fixtures.find((definition) => definition.contract.id === "fixture.card");
+  if (!card) throw new Error("No card fixture");
+  const resolver = createTokenResolver(collections);
+  const rgba = ({ components, alpha }: ColorValue) =>
+    `rgb(${components.map((channel) => Math.round(channel * 255)).join(" ")} / ${alpha})`;
+  const px = (path: string, modes: ModeSelection) =>
+    (resolver.resolve(path, modes).value as { value: number }).value;
+
+  for (const theme of ["light", "dark"]) {
+    for (const density of ["compact", "standard", "comfortable"]) {
+      it(`follow data-theme="${theme}" and data-density="${density}"`, async () => {
+        const modes = { theme, density };
+        const screen = await render(
+          <div data-theme={theme} data-density={density}>
+            <Fixture definition={card} title="Title" description="Text" />
+            <Fixture definition={card} title="Title" selected />
+          </div>,
+        );
+        const [root, selected] = screen.container.querySelectorAll<HTMLElement>(".ue-card");
+        const title = root?.querySelector<HTMLElement>('[data-part="title"]');
+        const description = root?.querySelector<HTMLElement>('[data-part="description"]');
+        if (!root || !title || !description) throw new Error("Card didn't render");
+
+        for (const [element, path] of [
+          [title, "text.control.md"],
+          [description, "text.body.md"],
+        ] as const) {
+          const resolved = resolver.resolveComposite(path, modes);
+          if (resolved.type !== "typography") throw new Error(`${path} isn't typography`);
+          const style = getComputedStyle(element);
+          expect(style.fontSize, path).toBe(`${resolved.value.fontSize}px`);
+          expect(style.lineHeight, path).toBe(`${resolved.value.lineHeight}px`);
+          expect(style.fontWeight, path).toBe(String(resolved.value.fontWeight));
+          const families = resolved.value.fontFamily
+            .map((family) => (/\s/.test(family) ? `"${family}"` : family))
+            .join(", ");
+          expect(style.fontFamily, path).toBe(computed("fontFamily", families, root));
+        }
+
+        const shadow = resolver.resolveComposite("shadow.raised", modes);
+        if (shadow.type !== "shadow") throw new Error("shadow.raised isn't a shadow");
+        const layers = shadow.value.map(
+          (layer) =>
+            `${layer.offsetX}px ${layer.offsetY}px ${layer.blur}px ${layer.spread}px ${rgba(layer.color)}`,
+        );
+        const stroke = (color: string) =>
+          `inset 0 0 0 ${px("stroke.control", modes)}px ${rgba(
+            resolver.resolve(color, modes).value as ColorValue,
+          )}`;
+        expect(getComputedStyle(root).boxShadow).toBe(
+          computed("boxShadow", [...layers, stroke("color.border.default")].join(", "), root),
+        );
+        // The selected rule changes only the stroke; the shadow stays.
+        expect(selected && getComputedStyle(selected).boxShadow).toBe(
+          computed("boxShadow", [...layers, stroke("color.focus.ring")].join(", "), root),
+        );
+      });
+    }
+  }
+});
+
 describe.each(entries)(
   "$contract.id in React",
   ({ contract, design, component: Component, fixed }) => {
     const cases = previewCases(contract, design);
+    // Options only make sense inside a listbox.
+    const container =
+      contract.semantics.role === "option" ? { role: "listbox", "aria-label": "Options" } : {};
 
     for (const theme of ["light", "dark"]) {
       it(`renders every preview case in the ${theme} theme as designed, with no axe violations`, async () => {
@@ -154,8 +294,8 @@ describe.each(entries)(
             >
               {cases.map((preview, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
-                <div key={index} data-case={index}>
-                  <Component {...preview.props} {...fixed} data-state={preview.forcedState} />
+                <div key={index} data-case={index} {...container}>
+                  <Component {...preview.props} {...fixed} {...preview.forced} />
                 </div>
               ))}
             </div>
@@ -175,10 +315,18 @@ describe.each(entries)(
           for (const [attribute, value] of Object.entries(dataAttributes(design, props))) {
             expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(value);
           }
-          if (preview.forcedState) expect(root.dataset.state, name).toBe(preview.forcedState);
+          for (const [attribute, value] of Object.entries(preview.forced)) {
+            expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(value);
+          }
+          const aria = ariaAttributes(contract, props);
+          for (const attribute of ["role", ...Object.values(contract.semantics.states ?? {})]) {
+            expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(
+              aria[attribute] ?? null,
+            );
+          }
 
           const expected = visibleParts(design.root.children, props);
-          const rendered = [...root.querySelectorAll<HTMLElement>("[data-part]")];
+          const rendered = ownParts(root);
           expect(
             rendered.map((part) => part.dataset.part),
             name,
@@ -193,16 +341,64 @@ describe.each(entries)(
             if (node.kind === "icon") {
               expect(part?.querySelector("svg"), `${name} ${node.id}`).not.toBeNull();
             }
+            if (node.kind === "instance") {
+              const child = entryById().get(node.component);
+              if (!child) throw new Error(`No component "${node.component}"`);
+              expect(part?.classList.contains(componentClass(child.contract)), node.id).toBe(true);
+            }
+            if (node.kind === "slot") {
+              const items = slotItems(props[node.source.slot]);
+              expect(part?.children.length, `${name} ${node.id} items`).toBe(items.length);
+              for (const item of part?.children ?? []) {
+                expect(isComponentRoot(item), `${name} ${node.id} item`).toBe(true);
+              }
+            }
           });
+          const partOf = new Map(rendered.map((part) => [part.dataset.part, part]));
 
-          const resolved = resolveDesign(design, { props, state: preview.state });
+          const resolved = resolveDesign(design, {
+            props,
+            states: preview.states,
+          });
           const visit = (node: ResolvedNode, element: HTMLElement, parent?: ResolvedFrame) => {
             const label = `${name} ${node.id}`;
             const style = getComputedStyle(element);
-            if (node.kind === "frame") {
+            if (node.kind === "instance" || node.kind === "slot") {
+              const sizing = node.kind === "instance" ? (node.layout ?? {}) : node.layout;
+              for (const axis of ["width", "height"] as const) {
+                if (parent && sizing[axis] === "fill") {
+                  expect(
+                    fillGap(element, axis, parent),
+                    `${label} fills its parent's ${axis}`,
+                  ).toBe(0);
+                }
+                if (node.kind === "slot" && node.items?.[axis] === "fill") {
+                  for (const item of element.children) {
+                    expect(
+                      fillGap(item as HTMLElement, axis, node),
+                      `${label} item fills the slot's ${axis}`,
+                    ).toBe(0);
+                  }
+                }
+              }
+            } else if (node.kind === "frame") {
               if (node.style.fill) {
                 expect(style.backgroundColor, `${label} fill`).toBe(
                   colorOf(cssVar(node.style.fill.token), root),
+                );
+              }
+              const { ring } = node.style;
+              if (ring === "none") expect(style.outlineStyle, `${label} ring`).toBe("none");
+              else if (ring) {
+                expect(style.outlineStyle, `${label} ring`).toBe("solid");
+                expect(style.outlineColor, `${label} ring color`).toBe(
+                  colorOf(cssVar(ring.color.token), root),
+                );
+                expect(style.outlineWidth, `${label} ring width`).toBe(
+                  computed("outlineWidth", cssLength(ring.width), root),
+                );
+                expect(style.outlineOffset, `${label} ring offset`).toBe(
+                  computed("outlineOffset", cssLength(ring.offset ?? 0), root),
                 );
               }
               if (parent && element.parentElement) {
@@ -216,7 +412,7 @@ describe.each(entries)(
                 }
               }
               for (const child of node.children) {
-                const childElement = root.querySelector<HTMLElement>(`[data-part="${child.id}"]`);
+                const childElement = partOf.get(child.id);
                 if (childElement) visit(child, childElement, node);
               }
             } else if (node.style.color) {
@@ -240,3 +436,110 @@ describe.each(entries)(
     }
   },
 );
+
+describe("composed CSS", () => {
+  const listItem = fixtures.find((definition) => definition.contract.id === "fixture.list-item");
+  if (!listItem) throw new Error("No list item fixture");
+  // A parent whose parts share ids with the list item's, styled differently.
+  const shell: Definition = {
+    contract: defineContract({
+      id: "fixture.shell",
+      name: "shell",
+      version: "0.0.0",
+      props: { heading: prop.text({ required: true }) },
+      semantics: { role: "generic", nativeElement: "div" },
+    }),
+    design: defineDesign({
+      component: "fixture.shell",
+      axes: [],
+      states: {},
+      root: {
+        id: "root",
+        kind: "frame",
+        layout: {
+          direction: "vertical",
+          gap: 12,
+          padding: { x: 24, y: 24 },
+          width: { fixed: 480 },
+        },
+        style: { fill: token("color.bg.canvas") },
+        children: [
+          {
+            id: "label",
+            kind: "text",
+            content: { prop: "heading" },
+            placeholder: "Heading",
+            style: { fontSize: 28, lineHeight: 36, color: token("color.fg.muted") },
+          },
+          {
+            id: "text",
+            kind: "frame",
+            layout: { direction: "horizontal", gap: 30, padding: { x: 30, y: 30 } },
+            style: { fill: token("color.border.default") },
+            children: [],
+          },
+          {
+            id: "item",
+            kind: "instance",
+            component: "fixture.list-item",
+            props: { label: "Inbox", detail: "12 unread" },
+            layout: { width: "fill" },
+          },
+        ],
+      },
+      rules: [],
+    }),
+  };
+  // Origins are computed from the size.
+  const size = new Set([
+    "width",
+    "height",
+    "inline-size",
+    "block-size",
+    "transform-origin",
+    "perspective-origin",
+  ]);
+  const sizing = new Set([...size, "flex-grow", "flex-shrink", "flex-basis", "align-self"]);
+
+  /** Computed styles of a component's root and parts, without the sizes a parent may set. */
+  function styles(root: HTMLElement): Record<string, Record<string, string>> {
+    const result: Record<string, Record<string, string>> = {};
+    for (const [index, element] of [root, ...ownParts(root)].entries()) {
+      const style = getComputedStyle(element);
+      const values: Record<string, string> = {};
+      for (const property of style) {
+        if ((index === 0 ? sizing : size).has(property)) continue;
+        values[property] = style.getPropertyValue(property);
+      }
+      result[index === 0 ? "root" : (element.dataset.part ?? "")] = values;
+    }
+    return result;
+  }
+
+  it("styles a child inside a parent as it does on its own, apart from sizing", async () => {
+    const style = document.createElement("style");
+    style.textContent = emitCSS(shell.contract, shell.design, collections);
+    document.head.append(style);
+    try {
+      const screen = await render(
+        <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
+          <div data-theme="light">
+            <Fixture definition={shell} heading="Folders" />
+            <Fixture definition={listItem} label="Inbox" detail="12 unread" />
+          </div>
+        </IconCatalogProvider>,
+      );
+      const [nested, alone] = screen.container.querySelectorAll<HTMLElement>(".ue-list-item");
+      if (!nested || !alone) throw new Error("List items didn't render");
+      expect(nested.dataset.part).toBe("item");
+      expect(styles(nested)).toEqual(styles(alone));
+      const shellRoot = screen.container.querySelector<HTMLElement>(".ue-shell");
+      const heading =
+        shellRoot && ownParts(shellRoot).find((part) => part.dataset.part === "label");
+      expect(heading && getComputedStyle(heading).fontSize).toBe("28px");
+      expect(nested.getBoundingClientRect().width).toBe(480 - 48);
+    } finally {
+      style.remove();
+    }
+  });
+});

@@ -1,7 +1,17 @@
+export { ARIA_STATES, ariaAttributes, ariaStateProblem } from "./aria.ts";
 export {
+  dependencies,
+  instanceProps,
+  isContentItem,
+  orderByDependency,
+  slotItems,
+} from "./composition.ts";
+export {
+  type AriaState,
   type BooleanPropDef,
   type ComponentContract,
   type Constraint,
+  type ContentSlotDef,
   defineContract,
   type EnumPropDef,
   type EventDef,
@@ -20,6 +30,8 @@ export {
   type TextPropDef,
 } from "./contract.ts";
 export {
+  type ChildSizing,
+  type ContentItem,
   type DesignDefinition,
   type DesignNode,
   type Dimension,
@@ -29,15 +41,23 @@ export {
   findNode,
   type IconNode,
   type IconStyle,
+  type InstanceNode,
+  isPropBinding,
   isTokenRef,
   type Layout,
   type Padding,
   type PartOverride,
+  type PointerState,
+  type PropBinding,
+  type Ring,
   type Rule,
   type RuleCondition,
   type Sizing,
-  type StateDef,
+  type SlotNode,
+  type StateDimension,
+  type StateValues,
   type Stroke,
+  stateDimensions,
   type TextNode,
   type TextStyle,
   type TokenRef,
@@ -56,7 +76,9 @@ export {
   presenceProps,
   type ResolvedFrame,
   type ResolvedIcon,
+  type ResolvedInstance,
   type ResolvedNode,
+  type ResolvedSlot,
   type ResolvedText,
   resolveDesign,
   ruleMatches,
@@ -72,6 +94,21 @@ export {
   type ResolvedIconRef,
   resolveIconRef,
 } from "./icon.ts";
+export {
+  type ComponentRecord,
+  checkIdentity,
+  componentKey,
+  type IdentityEntry,
+  type IdentityInput,
+  type IdentityKind,
+  type IdentityRecord,
+  identityEntries,
+  identityIssues,
+  partKey,
+  propKey,
+  resolveRename,
+  valueKey,
+} from "./identity.ts";
 export type { Issue, IssueCode, Result } from "./issues.ts";
 export { iconRefSchema, type JsonSchema, propSchema, toJSONSchema } from "./json-schema.ts";
 export {
@@ -80,6 +117,7 @@ export {
   MANIFEST_VERSION,
   type ManifestCollection,
   type ManifestComponent,
+  type ManifestCompositeFields,
   type ManifestInput,
   type ManifestToken,
   type ManifestTokenValue,
@@ -93,6 +131,15 @@ export {
   type ValidatedSpecNode,
   validateSpec,
 } from "./spec.ts";
+export {
+  dimensionValues,
+  effectiveStates,
+  forcedStateAttributes,
+  restValue,
+  stateCombinations,
+  stateLabel,
+  suppressorsOf,
+} from "./states.ts";
 export {
   applyDefaults,
   isPresent,

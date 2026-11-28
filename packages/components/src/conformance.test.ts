@@ -64,6 +64,7 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
       if (node.kind === "icon" && "slot" in node.source) {
         rendered.set(node.source.slot, node.placeholder !== undefined);
       }
+      if (node.kind === "slot") rendered.set(node.source.slot, (node.placeholder?.length ?? 0) > 0);
     });
     for (const slot of Object.keys(contract.slots ?? {})) {
       expect(rendered.get(slot), `slot "${slot}"`).toBe(true);
@@ -79,8 +80,8 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
   });
 
   it("resolves every axis value and state to tokens that exist in every mode", () => {
-    for (const { axes, state, props } of cases) {
-      const resolved = resolveDesign(design, { props: applyDefaults(contract, props), state });
+    for (const { axes, state, states, props } of cases) {
+      const resolved = resolveDesign(design, { props: applyDefaults(contract, props), states });
       for (const path of tokenPaths(resolved)) {
         for (const modes of modeSelections) {
           expect(
@@ -96,8 +97,8 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
   });
 
   it("generates CSS that is deterministic and uses only variables tokens.css defines", () => {
-    const css = emitCSS(contract, design);
-    expect(emitCSS(contract, design)).toBe(css);
+    const css = emitCSS(contract, design, collections);
+    expect(emitCSS(contract, design, collections)).toBe(css);
     const used = new Set(css.match(/--ue-[a-z0-9-]+/g));
     expect([...used].filter((name) => !definedVariables.has(name))).toEqual([]);
   });

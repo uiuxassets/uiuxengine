@@ -1,7 +1,9 @@
+import { collections, createTokenResolver } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { emitCSS } from "./css.ts";
 import {
   contentHash,
+  type DesignDefinition,
   dataAttributes,
   defineContract,
   defineDesign,
@@ -34,10 +36,9 @@ const design = defineDesign({
   component: "test.tag",
   axes: ["tone"],
   states: {
-    default: { kind: "default" },
-    hover: { kind: "interaction", interaction: "hover" },
-    disabled: { kind: "prop", prop: "disabled" },
-    busy: { kind: "prop", prop: "busy" },
+    pointer: { kind: "pointer", values: ["rest", "hover"] },
+    disabled: { kind: "prop", prop: "disabled", suppresses: ["pointer"] },
+    busy: { kind: "prop", prop: "busy", suppresses: ["pointer"] },
   },
   root: {
     id: "root",
@@ -78,12 +79,12 @@ const design = defineDesign({
     },
     {
       id: "accent-hover",
-      when: { props: { tone: "accent" }, state: "hover" },
+      when: { props: { tone: "accent" }, states: { pointer: "hover" } },
       set: { root: { style: { fill: t("accent-hover") } } },
     },
     {
       id: "disabled",
-      when: { state: "disabled" },
+      when: { states: { disabled: true } },
       set: { root: { style: { fill: t("muted"), foreground: t("fg-muted") } } },
     },
     {
@@ -104,7 +105,7 @@ describe("validateDesign", () => {
       ...design,
       axes: ["label"],
       rules: [
-        { id: "x", when: { props: { tone: "loud" }, state: "focus" }, set: { nope: {} } },
+        { id: "x", when: { props: { tone: "loud" }, states: { focus: true } }, set: { nope: {} } },
         { id: "x", when: {}, set: { label: { style: { fill: t("bg") } } } },
       ],
     };
@@ -112,7 +113,7 @@ describe("validateDesign", () => {
     expect(issues.map((issue) => issue.message)).toEqual([
       '"label" must be an enum prop.',
       '"tone" is not a variant axis.',
-      'Unknown state "focus".',
+      'Unknown state dimension "focus".',
       'Unknown part "nope".',
       'Duplicate rule id "x".',
       '"fill" doesn\'t apply to text nodes.',
@@ -124,20 +125,28 @@ describe("validateDesign", () => {
 });
 
 describe("resolveDesign", () => {
-  const resolve = (props: Record<string, unknown>, state = "default") =>
-    resolveDesign(design, { props: { tone: "neutral", label: "Tag", ...props }, state });
+  const resolve = (props: Record<string, unknown>, states: Record<string, string> = {}) =>
+    resolveDesign(design, { props: { tone: "neutral", label: "Tag", ...props }, states });
+  const hover = { pointer: "hover" };
 
   it("applies matching rules in order", () => {
     expect(resolve({ tone: "accent" }).style.fill).toEqual(t("accent"));
-    expect(resolve({ tone: "accent" }, "hover").style.fill).toEqual(t("accent-hover"));
-    expect(resolve({ tone: "accent" }, "disabled").style.fill).toEqual(t("muted"));
-    expect(resolve({ tone: "neutral" }, "hover").style.fill).toEqual(t("bg"));
+    expect(resolve({ tone: "accent" }, hover).style.fill).toEqual(t("accent-hover"));
+    expect(resolve({ tone: "accent", disabled: true }).style.fill).toEqual(t("muted"));
+    expect(resolve({ tone: "accent", disabled: true }, hover).style.fill).toEqual(t("muted"));
+    expect(resolve({ tone: "neutral" }, hover).style.fill).toEqual(t("bg"));
   });
 
   it("gives text and icons the nearest foreground", () => {
-    const [iconNode, , label] = resolve({}, "disabled").children;
-    expect(label?.style).toEqual({ fontSize: 12, color: t("fg-muted") });
-    expect(iconNode?.style).toEqual({ size: 16, color: t("fg-muted") });
+    const [iconNode, , label] = resolve({ disabled: true }).children;
+    expect(label && "style" in label && label.style).toEqual({
+      fontSize: 12,
+      color: t("fg-muted"),
+    });
+    expect(iconNode && "style" in iconNode && iconNode.style).toEqual({
+      size: 16,
+      color: t("fg-muted"),
+    });
   });
 
   it("merges padding overrides with the base padding", () => {
@@ -157,7 +166,7 @@ describe("renderer helpers", () => {
   });
 
   it("evaluates visibility conditions", () => {
-    const context = (props: Record<string, unknown>) => ({ props, state: "default" });
+    const context = (props: Record<string, unknown>) => ({ props });
     expect(isPartVisible(design, "icon", context({}))).toBe(false);
     expect(isPartVisible(design, "icon", context({ icon: icon("plus") }))).toBe(true);
     expect(isPartVisible(design, "spinner", context({ busy: true }))).toBe(true);
@@ -167,12 +176,12 @@ describe("renderer helpers", () => {
 });
 
 describe("emitCSS", () => {
-  const css = emitCSS(contract, design);
+  const css = emitCSS(contract, design, collections);
 
   it("wraps conditions in :where() so rule order is the cascade", () => {
     expect(css).toContain('.ue-tag:where([data-tone="accent"]) {');
     expect(css).toContain(
-      '.ue-tag:where([data-tone="accent"]:is(:hover, [data-state="hover"]):not([data-disabled], [data-busy])) {',
+      '.ue-tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {',
     );
     expect(css).toContain(".ue-tag:where([data-disabled]) {");
     expect(css).toContain('.ue-tag:where(:not([data-has-label])) > [data-part="icon"] {');
@@ -186,6 +195,82 @@ describe("emitCSS", () => {
 
   it("is stable", () => {
     expect(css).toMatchSnapshot();
+  });
+});
+
+describe("composite tokens", () => {
+  const styled = {
+    ...design,
+    root: {
+      ...design.root,
+      style: {
+        ...design.root.style,
+        stroke: { color: t("color.border.default"), width: 1 },
+        shadow: t("shadow.raised"),
+      },
+      children: design.root.children.map((child) =>
+        child.kind === "text" ? { ...child, style: { typography: t("text.body.md") } } : child,
+      ),
+    },
+    rules: [
+      ...design.rules,
+      {
+        id: "outlined",
+        when: { states: { disabled: true } },
+        set: {
+          root: { style: { stroke: { color: t("color.focus.ring"), width: 2 }, shadow: "none" } },
+        },
+      },
+    ],
+  } as DesignDefinition;
+  const resolver = createTokenResolver(collections);
+  const tokenType = (path: string) => resolver.get(path)?.$type;
+
+  it("expands typography to the variables of its fields", () => {
+    const css = emitCSS(contract, styled, collections);
+    expect(css).toContain(
+      [
+        "  font-family: var(--ue-font-family-ui);",
+        "  font-size: var(--ue-control-font-size-md);",
+        "  line-height: var(--ue-control-line-height-md);",
+        "  font-weight: var(--ue-font-weight-body);",
+      ].join("\n"),
+    );
+  });
+
+  it("composes the shadow and the stroke into one box-shadow that rules change in parts", () => {
+    const css = emitCSS(contract, styled, collections);
+    expect(css).toContain(
+      "--_ue-shadow: var(--ue-size-0) var(--ue-size-1) var(--ue-size-2) var(--ue-size-0) var(--ue-color-shadow-ambient), var(--ue-size-0) var(--ue-size-4) var(--ue-size-12) var(--ue-size-0) var(--ue-color-shadow-key);",
+    );
+    expect(css).toContain("--_ue-stroke: inset 0 0 0 1px var(--ue-color-border-default);");
+    expect(css).toContain("box-shadow: var(--_ue-shadow), var(--_ue-stroke);");
+    const outlined = css.slice(css.indexOf("/* outlined */"));
+    expect(outlined).toContain("--_ue-shadow: 0 0 #0000;");
+    expect(outlined).toContain("--_ue-stroke: inset 0 0 0 2px var(--ue-color-focus-ring);");
+    expect(outlined).not.toContain("box-shadow");
+  });
+
+  it("keeps a plain box-shadow for parts without a shadow", () => {
+    expect(emitCSS(contract, design, collections)).not.toContain("--_ue-");
+  });
+
+  it("rejects mixing typography with font fields and composites in the wrong place", () => {
+    const mixed = {
+      ...styled,
+      rules: [
+        ...styled.rules,
+        { id: "big", when: {}, set: { label: { style: { fontSize: 20 } } } },
+        { id: "wrong", when: {}, set: { root: { style: { fill: t("text.body.md") } } } },
+        { id: "swapped", when: {}, set: { label: { style: { typography: t("shadow.raised") } } } },
+      ],
+    } as DesignDefinition;
+    expect(validateDesign(styled, contract, { tokenType })).toEqual([]);
+    expect(validateDesign(mixed, contract, { tokenType }).map((issue) => issue.message)).toEqual([
+      "Uses a typography token and sets fontSize. Use one or the other.",
+      'fill can\'t use the typography token "text.body.md".',
+      'typography must be a typography token; "shadow.raised" is shadow.',
+    ]);
   });
 });
 

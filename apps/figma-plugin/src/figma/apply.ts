@@ -3,23 +3,36 @@ import {
   type ComponentSetPlan,
   collectionState,
   componentSetState,
+  type EffectStylePlan,
   type FrameProps,
   flattenNodes,
   type IconIdentity,
   type IconProps,
+  type InstanceProps,
   iconVariantId,
   type NodePlan,
+  propertyKey,
+  type RingProps,
   SIZE_LIMITS,
   type Sizing,
   type SyncPlan,
+  styleState,
   type TextProps,
+  type TextStylePlan,
   type Value,
   type VariablePlan,
   type Visibility,
   variableState,
 } from "../plan/index.ts";
 import { isCurrentPaint, resolvePaint } from "./paint.ts";
-import { type Handles, markApplied, NAMESPACE, propertyBaseName } from "./read.ts";
+import {
+  type Handles,
+  markApplied,
+  NAMESPACE,
+  propertyBaseName,
+  propertyKeyOf,
+  writePropertyKeys,
+} from "./read.ts";
 
 export interface ApplyOptions {
   overwriteConflicts: boolean;
@@ -46,16 +59,19 @@ class Applier {
     for (const change of changes) this.status.set(change.id, change.status);
   }
 
-  /** Whether an object needs writing. Conflicts are written only when the designer chose to. */
-  private shouldWrite(id: string): boolean {
+  private willWrite(id: string): boolean {
     const status = this.status.get(id) ?? "create";
-    if (status === "unchanged") return false;
-    if (status === "conflict" && !this.options.overwriteConflicts) {
-      this.skippedConflicts += 1;
-      return false;
+    return status !== "unchanged" && (status !== "conflict" || this.options.overwriteConflicts);
+  }
+
+  /** Whether an object needs writing, counted. Conflicts are written only when the designer chose to. */
+  private shouldWrite(id: string): boolean {
+    if (this.willWrite(id)) {
+      this.applied += 1;
+      return true;
     }
-    this.applied += 1;
-    return true;
+    if (this.status.get(id) === "conflict") this.skippedConflicts += 1;
+    return false;
   }
 
   private variable(path: string): Variable {
@@ -98,6 +114,20 @@ class Applier {
         }
       }
     }
+    // Names are unique in a collection, so renamed variables move aside first and two can swap.
+    for (const collectionPlan of this.plan.collections) {
+      for (const variablePlan of collectionPlan.variables) {
+        const variable = this.handles.variables.get(variablePlan.path);
+        if (
+          variable &&
+          variable.name !== variablePlan.name &&
+          variable.resolvedType === variablePlan.type &&
+          this.willWrite(variablePlan.path)
+        ) {
+          variable.name = `renaming/${variablePlan.name}`;
+        }
+      }
+    }
     // Values in a second pass, so aliases can point at variables created above.
     for (const collectionPlan of this.plan.collections) {
       const collection = this.handles.collections.get(collectionPlan.id);
@@ -131,6 +161,83 @@ class Applier {
       variable.setValueForMode(mode.modeId, figmaValue);
     }
     markApplied(variable, plan.path, variableState(plan));
+  }
+
+  // Styles
+
+  applyStyles(): void {
+    for (const plan of this.plan.styles) {
+      let style = this.handles.styles.get(plan.id);
+      if (style && style.type !== plan.type) {
+        this.errors.push(
+          `${plan.id}: style type changed from ${style.type} to ${plan.type}. Delete the style in Figma and sync again.`,
+        );
+        continue;
+      }
+      if (!style) {
+        style = plan.type === "TEXT" ? figma.createTextStyle() : figma.createEffectStyle();
+        style.setSharedPluginData(NAMESPACE, "id", plan.id);
+        this.handles.styles.set(plan.id, style);
+        this.handles.idOfStyle.set(style.id, plan.id);
+      }
+      if (!this.shouldWrite(plan.id)) continue;
+      style.name = plan.name;
+      style.description = plan.description;
+      if (plan.type === "TEXT" && style.type === "TEXT") this.writeTextStyle(style, plan);
+      if (plan.type === "EFFECT" && style.type === "EFFECT") this.writeEffectStyle(style, plan);
+      markApplied(style, plan.id, styleState(plan));
+    }
+  }
+
+  private writeTextStyle(style: TextStyle, plan: TextStylePlan): void {
+    const { literal } = plan;
+    style.fontName = { family: literal.fontFamily, style: literal.fontStyle };
+    style.fontSize = literal.fontSize;
+    style.lineHeight = { unit: "PIXELS", value: literal.lineHeight };
+    style.setBoundVariable("fontFamily", this.variable(plan.fontFamily));
+    style.setBoundVariable("fontWeight", this.variable(plan.fontWeight));
+    style.setBoundVariable("fontSize", this.variable(plan.fontSize));
+    style.setBoundVariable("lineHeight", this.variable(plan.lineHeight));
+  }
+
+  private writeEffectStyle(style: EffectStyle, plan: EffectStylePlan): void {
+    const effects = plan.layers.map((layer, index) => {
+      const literal = plan.literal[index];
+      if (!literal) throw new Error(`${plan.id} has no values for layer ${index}.`);
+      let effect: Effect = {
+        type: "DROP_SHADOW",
+        color: literal.color,
+        offset: { x: literal.offsetX, y: literal.offsetY },
+        radius: literal.blur,
+        spread: literal.spread,
+        visible: true,
+        blendMode: "NORMAL",
+        showShadowBehindNode: false,
+      };
+      const fields: [VariableBindableEffectField, string][] = [
+        ["color", layer.color],
+        ["offsetX", layer.offsetX],
+        ["offsetY", layer.offsetY],
+        ["radius", layer.blur],
+        ["spread", layer.spread],
+      ];
+      const literalEffect = effect;
+      for (const [field, path] of fields) {
+        effect = figma.variables.setBoundVariableForEffect(effect, field, this.variable(path));
+      }
+      return { literal: literalEffect, bound: effect };
+    });
+    // The binding helper zeroes the bound numbers, and Figma resolves them again only when a binding
+    // is added, not when an effect is rewritten with the same binding. Writing the values unbound
+    // first makes every binding new.
+    style.effects = effects.map(({ literal }) => literal);
+    style.effects = effects.map(({ bound }) => bound);
+  }
+
+  private style(id: string): TextStyle | EffectStyle {
+    const style = this.handles.styles.get(id);
+    if (!style) throw new Error(`Style "${id}" doesn't exist.`);
+    return style;
   }
 
   // Shared node helpers
@@ -196,7 +303,7 @@ class Applier {
     }
   }
 
-  private writeFrame(node: FrameNode | ComponentNode, props: FrameProps): void {
+  private async writeFrame(node: FrameNode | ComponentNode, props: FrameProps): Promise<void> {
     node.name = props.name;
     node.layoutMode = props.direction;
     node.primaryAxisAlignItems = props.primaryAlign;
@@ -242,20 +349,61 @@ class Applier {
     this.bind(node, "cornerRadius", props.radius, (n) => {
       node.cornerRadius = n;
     });
+    if (props.shadow) {
+      const style = this.style(props.shadow);
+      if (node.effectStyleId !== style.id) await node.setEffectStyleIdAsync(style.id);
+    } else {
+      if (node.effectStyleId) await node.setEffectStyleIdAsync("");
+      if (node.effects.length > 0) node.effects = [];
+    }
     if (node.type === "FRAME") this.visibility(node, props.visible);
   }
 
-  private writeText(node: TextNode, props: TextProps): void {
+  /** The ring layer: absolutely positioned around its frame, which mustn't clip it. */
+  private writeRing(node: FrameNode, props: RingProps): void {
+    const frame = node.parent;
+    if (!frame || (frame.type !== "FRAME" && frame.type !== "COMPONENT")) {
+      throw new Error(`The focus ring "${node.name}" isn't inside a frame.`);
+    }
     node.name = props.name;
-    node.fontName = { family: props.fontFamily, style: props.fontStyle };
+    node.visible = true;
+    frame.clipsContent = false;
+    node.layoutPositioning = "ABSOLUTE";
+    node.constraints = { horizontal: "STRETCH", vertical: "STRETCH" };
+    node.resize(frame.width + props.offset * 2, frame.height + props.offset * 2);
+    node.x = -props.offset;
+    node.y = -props.offset;
+    node.fills = [];
+    this.paint(node, "strokes", props.color);
+    node.strokeAlign = "OUTSIDE";
+    this.bind(node, "strokeWeight", props.width, (n) => {
+      node.strokeWeight = n;
+    });
+    node.cornerRadius = props.radius;
+  }
+
+  private async writeText(node: TextNode, props: TextProps): Promise<void> {
+    node.name = props.name;
     node.textAutoResize = "WIDTH_AND_HEIGHT";
+    if (props.textStyle) {
+      // Node bindings would override the style's.
+      for (const field of ["fontSize", "lineHeight"] as const) {
+        if (node.boundVariables?.[field]) node.setBoundVariable(field, null);
+      }
+      const style = this.style(props.textStyle);
+      if (node.textStyleId !== style.id) await node.setTextStyleIdAsync(style.id);
+    } else {
+      if (node.textStyleId) await node.setTextStyleIdAsync("");
+      node.fontName = { family: props.fontFamily ?? "Inter", style: props.fontStyle ?? "Regular" };
+      this.bind(node, "fontSize", props.fontSize ?? { value: 14 }, (n) => {
+        node.fontSize = n;
+      });
+      this.bind(node, "lineHeight", props.lineHeight ?? { value: 20 }, (n) => {
+        node.lineHeight = { unit: "PIXELS", value: n };
+      });
+    }
+    // After the font: Figma edits characters in the node's current font, which must be loaded.
     if (node.characters !== props.characters.default) node.characters = props.characters.default;
-    this.bind(node, "fontSize", props.fontSize, (n) => {
-      node.fontSize = n;
-    });
-    this.bind(node, "lineHeight", props.lineHeight, (n) => {
-      node.lineHeight = { unit: "PIXELS", value: n };
-    });
     this.paint(node, "fills", props.fill);
     const name = this.propertyNames.get(props.characters.property);
     if (!name) throw new Error(`Component property "${props.characters.property}" doesn't exist.`);
@@ -300,6 +448,76 @@ class Applier {
     this.visibility(node, props.visible);
   }
 
+  /** The variant root of another Engine component, which the plan applies first. */
+  private engineComponent(id: string): ComponentNode {
+    const component = this.handles.nodes.get(id);
+    if (component?.type !== "COMPONENT") throw new Error(`Component "${id}" doesn't exist.`);
+    return component;
+  }
+
+  private async writeInstance(node: InstanceNode, props: InstanceProps): Promise<void> {
+    node.name = props.name;
+    const component = this.engineComponent(props.component);
+    const main = await node.getMainComponentAsync();
+    if (main?.id !== component.id) node.swapComponent(component);
+    const set = component.parent?.type === "COMPONENT_SET" ? component.parent : undefined;
+    if (set) {
+      const keyOf = propertyKeyOf(set);
+      const names = new Map(
+        Object.keys(set.componentPropertyDefinitions).map((name) => [keyOf(name), name]),
+      );
+      const values: Record<string, string | boolean> = {};
+      for (const [key, value] of Object.entries(props.overrides)) {
+        const name = names.get(key);
+        if (!name) throw new Error(`"${props.component}" has no property "${key}".`);
+        values[name] = value;
+      }
+      await loadInstanceFonts(node);
+      node.setProperties(values);
+    }
+    this.instanceSizing(node, component, "horizontal", props.width);
+    this.instanceSizing(node, component, "vertical", props.height);
+    const references = { ...(node.componentPropertyReferences ?? {}) };
+    if (props.swap) {
+      const name = this.propertyNames.get(props.swap);
+      if (!name) throw new Error(`Component property "${props.swap}" doesn't exist.`);
+      references.mainComponent = name;
+    } else {
+      delete references.mainComponent;
+    }
+    node.componentPropertyReferences = references;
+    this.visibility(node, props.visible);
+    node.isExposedInstance = true;
+  }
+
+  /** `hug` keeps the child's own size: its sizing if it hugs, else its fixed size. */
+  private instanceSizing(
+    node: InstanceNode,
+    component: ComponentNode,
+    axis: "horizontal" | "vertical",
+    sizing: Sizing,
+  ): void {
+    const key = axis === "horizontal" ? "layoutSizingHorizontal" : "layoutSizingVertical";
+    const field = axis === "horizontal" ? "width" : "height";
+    if (sizing === "fill") {
+      node[key] = "FILL";
+    } else if (sizing === "hug") {
+      if (node.boundVariables?.[field]) node.setBoundVariable(field, null);
+      if (component[key] === "HUG") {
+        node[key] = "HUG";
+      } else {
+        node[key] = "FIXED";
+        if (axis === "horizontal") node.resize(component.width, node.height);
+        else node.resize(node.width, component.height);
+      }
+    } else {
+      node[key] = "FIXED";
+      this.bind(node, field, sizing.fixed, (n) =>
+        axis === "horizontal" ? node.resize(n, node.height) : node.resize(node.width, n),
+      );
+    }
+  }
+
   private create(plan: NodePlan): SceneNode {
     switch (plan.props.kind) {
       case "frame": {
@@ -311,16 +529,24 @@ class Applier {
         return figma.createText();
       case "icon":
         return this.iconComponent(plan.props.icon).createInstance();
+      case "instance":
+        return this.engineComponent(plan.props.component).createInstance();
+      case "ring":
+        return figma.createFrame();
     }
   }
 
   private async writeNode(node: SceneNode, plan: NodePlan): Promise<void> {
     if (plan.props.kind === "frame" && (node.type === "FRAME" || node.type === "COMPONENT")) {
-      this.writeFrame(node, plan.props);
+      await this.writeFrame(node, plan.props);
     } else if (plan.props.kind === "text" && node.type === "TEXT") {
-      this.writeText(node, plan.props);
+      await this.writeText(node, plan.props);
     } else if (plan.props.kind === "icon" && node.type === "INSTANCE") {
       await this.writeIcon(node, plan.props);
+    } else if (plan.props.kind === "instance" && node.type === "INSTANCE") {
+      await this.writeInstance(node, plan.props);
+    } else if (plan.props.kind === "ring" && node.type === "FRAME") {
+      this.writeRing(node, plan.props);
     } else {
       throw new Error(
         `${plan.id} is a ${node.type} in Figma but the plan expects a ${plan.props.kind}.`,
@@ -332,7 +558,8 @@ class Applier {
   /** Creates missing nodes, writes changed ones and keeps children in plan order. */
   private async syncTree(node: SceneNode, plan: NodePlan): Promise<void> {
     if (this.shouldWrite(plan.id)) await this.writeNode(node, plan);
-    if (!("children" in node)) return;
+    // An instance's layers belong to its main component.
+    if (node.type === "INSTANCE" || !("children" in node)) return;
     const parent = node as FrameNode | ComponentNode;
     for (const [index, childPlan] of plan.children.entries()) {
       let child = this.handles.nodes.get(childPlan.id);
@@ -348,30 +575,87 @@ class Applier {
 
   // Component sets
 
-  private ensureProperties(set: ComponentSetNode, plan: ComponentSetPlan): void {
-    const existing = new Map(
-      Object.keys(set.componentPropertyDefinitions).map((name) => [propertyBaseName(name), name]),
-    );
-    for (const property of plan.properties) {
-      if (property.type === "VARIANT") continue;
-      const defaultValue =
-        property.type === "INSTANCE_SWAP"
-          ? this.iconComponent({ id: property.default.icon, ...this.defaultIconStyle() }).id
-          : property.default;
-      const current = existing.get(property.name);
-      if (current) {
-        const unchanged = set.componentPropertyDefinitions[current]?.defaultValue === defaultValue;
-        this.propertyNames.set(
-          property.name,
-          unchanged ? current : set.editComponentProperty(current, { defaultValue }),
-        );
-      } else {
-        this.propertyNames.set(
-          property.name,
-          set.addComponentProperty(property.name, property.type, defaultValue),
-        );
+  /**
+   * Finds each planned property by key and edits it in place, so a renamed prop keeps its Figma
+   * property and with it the overrides of every instance. Renames go through temporary names
+   * first, so that two properties can swap names. When the set itself is written, properties the
+   * plan no longer has are deleted.
+   */
+  private ensureProperties(set: ComponentSetNode, plan: ComponentSetPlan, write: boolean): void {
+    const keyOf = propertyKeyOf(set);
+    const byKey = new Map<string, string>();
+    for (const [name, definition] of Object.entries(set.componentPropertyDefinitions)) {
+      const key = keyOf(name);
+      if (definition.type !== "VARIANT" && !byKey.has(key)) byKey.set(key, name);
+    }
+    const planned = plan.properties.filter((property) => property.type !== "VARIANT");
+    if (write) {
+      const keys = new Set(planned.map(propertyKey));
+      for (const [key, name] of byKey) {
+        if (keys.has(key)) continue;
+        set.deleteComponentProperty(name);
+        byKey.delete(key);
       }
     }
+    for (const property of planned) {
+      const key = propertyKey(property);
+      const current = byKey.get(key);
+      if (current && propertyBaseName(current) !== property.name) {
+        byKey.set(key, set.editComponentProperty(current, { name: `renaming-${property.name}` }));
+      }
+    }
+    this.propertyNames.clear();
+    for (const property of planned) {
+      const key = propertyKey(property);
+      const defaultValue =
+        property.type !== "INSTANCE_SWAP"
+          ? property.default
+          : "icon" in property.default
+            ? this.iconComponent({ id: property.default.icon, ...this.defaultIconStyle() }).id
+            : this.engineComponent(property.default.component).id;
+      const preferredValues =
+        property.type === "INSTANCE_SWAP" && property.preferred
+          ? property.preferred.map((id): InstanceSwapPreferredValue => {
+              const preferred = this.handles.componentSets.get(id);
+              if (!preferred) throw new Error(`Component set "${id}" doesn't exist.`);
+              return { type: "COMPONENT_SET", key: preferred.key };
+            })
+          : undefined;
+      const current = byKey.get(key);
+      if (!current) {
+        this.propertyNames.set(
+          key,
+          set.addComponentProperty(
+            property.name,
+            property.type,
+            defaultValue,
+            preferredValues ? { preferredValues } : undefined,
+          ),
+        );
+        continue;
+      }
+      const edits: {
+        name?: string;
+        defaultValue?: string | boolean;
+        preferredValues?: InstanceSwapPreferredValue[];
+      } = {};
+      if (propertyBaseName(current) !== property.name) edits.name = property.name;
+      const definition = set.componentPropertyDefinitions[current];
+      if (definition?.defaultValue !== defaultValue) {
+        edits.defaultValue = defaultValue;
+      }
+      if (
+        preferredValues &&
+        JSON.stringify(definition?.preferredValues ?? []) !== JSON.stringify(preferredValues)
+      ) {
+        edits.preferredValues = preferredValues;
+      }
+      this.propertyNames.set(
+        key,
+        Object.keys(edits).length > 0 ? set.editComponentProperty(current, edits) : current,
+      );
+    }
+    writePropertyKeys(set, this.propertyNames);
   }
 
   private defaultIconStyle(): { style: string; weight: string } {
@@ -414,12 +698,14 @@ class Applier {
       this.handles.componentSets.set(plan.id, set);
       this.status.set(plan.id, "create");
     }
-    if (this.shouldWrite(plan.id)) {
+    const write = this.shouldWrite(plan.id);
+    if (write) {
       set.name = plan.name;
       set.description = plan.description;
+      this.paint(set, "fills", plan.fill ?? null);
     }
     // Properties must exist before nodes reference them, so they're ensured on every sync.
-    this.ensureProperties(set, plan);
+    this.ensureProperties(set, plan, write);
     for (const [index, variant] of plan.variants.entries()) {
       const component = components[index];
       if (component) await this.syncTree(component, variant.root);
@@ -430,9 +716,9 @@ class Applier {
 }
 
 /**
- * Places variants in a grid: one column per value of the last variant property (the state), one
- * row per combination of the others. Positions come from variant values, so variants added later
- * land in their own cell.
+ * Places variants in a grid: one column per combination of state values, one row per combination
+ * of the other variant properties. Without states, the last variant property is the columns.
+ * Positions come from variant values, so variants added later land in their own cell.
  */
 function layoutVariants(
   set: ComponentSetNode,
@@ -440,22 +726,24 @@ function layoutVariants(
   components: ComponentNode[],
 ): void {
   const gap = 24;
-  const variantProperties = plan.properties.filter((property) => property.type === "VARIANT");
-  const column = variantProperties[variantProperties.length - 1];
-  const columnValues = column?.type === "VARIANT" ? column.values : [];
-  const rowKey = (values: Record<string, string>) =>
-    variantProperties
-      .filter((property) => property !== column)
-      .map((property) => values[property.name])
-      .join(",");
+  const variantNames = plan.properties.flatMap((property) =>
+    property.type === "VARIANT" ? [property.name] : [],
+  );
+  const last = variantNames.slice(-1);
+  const columnNames = plan.columns.length > 0 ? plan.columns : last;
+  const key = (names: readonly string[]) => (values: Record<string, string>) =>
+    names.map((name) => values[name]).join(",");
+  const columnKey = key(columnNames);
+  const rowKey = key(variantNames.filter((name) => !columnNames.includes(name)));
+  const columns = [...new Set(plan.variants.map((variant) => columnKey(variant.values)))];
   const rows = [...new Set(plan.variants.map((variant) => rowKey(variant.values)))];
-  const columnCount = Math.max(columnValues.length, 1);
+  const columnCount = Math.max(columns.length, 1);
   const columnWidth = Math.max(...components.map((component) => component.width)) + gap * 2;
   const rowHeight = Math.max(...components.map((component) => component.height)) + gap;
   plan.variants.forEach((variant, index) => {
     const component = components[index];
     if (!component) return;
-    const columnIndex = Math.max(columnValues.indexOf(variant.values[column?.name ?? ""] ?? ""), 0);
+    const columnIndex = Math.max(columns.indexOf(columnKey(variant.values)), 0);
     component.x = gap + columnIndex * columnWidth;
     component.y = gap + rows.indexOf(rowKey(variant.values)) * rowHeight;
   });
@@ -463,6 +751,19 @@ function layoutVariants(
     gap + columnCount * columnWidth,
     gap + rows.length * rowHeight + gap,
   );
+}
+
+/** Figma edits an instance's text properties only once the fonts of its text are loaded. */
+export async function loadInstanceFonts(instance: InstanceNode): Promise<void> {
+  const fonts = new Map<string, FontName>();
+  for (const text of instance.findAllWithCriteria({ types: ["TEXT"] })) {
+    const names =
+      text.fontName === figma.mixed
+        ? text.getRangeAllFontNames(0, text.characters.length)
+        : [text.fontName];
+    for (const font of names) fonts.set(`${font.family}/${font.style}`, font);
+  }
+  for (const font of fonts.values()) await figma.loadFontAsync(font);
 }
 
 /** Moves a new component set below everything else on its page, so sets never overlap. */
@@ -506,13 +807,21 @@ export function removeObjects(
     }
     return top;
   };
+  // Figma can't read a removed node's parent, other than a component's, so everything that
+  // depends on the tree is read before anything is removed.
+  const tops = nodes.map(([id, node]) => ({ id, node, top: topmost(node).id }));
   const gone = new Set<string>();
-  for (const [id, node] of nodes) {
-    if (topmost(node) !== node) continue;
-    if (remove(id, `${node.type} in ${node.parent?.type ?? "nothing"}`, node)) gone.add(node.id);
+  for (const { id, node, top } of tops) {
+    if (top !== node.id) continue;
+    if (remove(id, `${node.type} in ${node.parent?.type ?? "nothing"}`, node)) gone.add(top);
   }
-  let removed = nodes.filter(([, node]) => gone.has(topmost(node).id)).length;
+  let removed = tops.filter(({ top }) => gone.has(top)).length;
 
+  // Styles go after the nodes that use them and before the variables they bind to.
+  for (const id of ids) {
+    const style = handles.styles.get(id);
+    if (style && remove(id, "style", style)) removed += 1;
+  }
   for (const id of ids) {
     const variable = handles.variables.get(id);
     if (variable && remove(id, "variable", variable)) removed += 1;
@@ -533,17 +842,26 @@ export async function applySync(
   const applier = new Applier(plan, changes, handles, options);
   applier.applyVariables();
   const fonts = new Map<string, FontName>();
+  const addFont = (font: FontName) => fonts.set(`${font.family}/${font.style}`, font);
+  for (const style of plan.styles) {
+    if (style.type === "TEXT") {
+      addFont({ family: style.literal.fontFamily, style: style.literal.fontStyle });
+    }
+  }
   for (const set of plan.componentSets) {
     for (const variant of set.variants) {
       for (const node of flattenNodes(variant.root)) {
-        if (node.props.kind === "text") {
-          const font = { family: node.props.fontFamily, style: node.props.fontStyle };
-          fonts.set(`${font.family}/${font.style}`, font);
+        if (node.props.kind === "text" && !node.props.textStyle) {
+          addFont({
+            family: node.props.fontFamily ?? "Inter",
+            style: node.props.fontStyle ?? "Regular",
+          });
         }
       }
     }
   }
   for (const font of fonts.values()) await figma.loadFontAsync(font);
+  applier.applyStyles();
   for (const set of plan.componentSets) await applier.applyComponentSet(set);
   return {
     applied: applier.applied,

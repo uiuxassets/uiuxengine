@@ -17,6 +17,7 @@ Four packages will be published: `tokens`, `core`, `components` and `react`. Bes
 - **`SPEC_VERSION` is an integer.** It goes up when a spec that was valid could become invalid or mean something else. New components, props and values don't change it, since `describeRuntime` lists what exists.
 - **A contract's `version` is semver for that component's API.** A major change is one that makes a valid set of props invalid or changes its meaning: removing or renaming a prop, value, slot or event, changing a default, or adding a required prop. Adding props, values, slots or events is minor. Changes to descriptions and guidelines are patch changes. Design changes don't touch the contract version; the content hash in the manifest covers them.
 - The public API is recorded in `scripts/api-surface.txt`, which a test compares with every entry point, so each change to it is visible in review.
+- **Before the first publish, nothing counts.** Format versions start counting at the first publish. Until then `manifestVersion` and `SPEC_VERSION` stay 1 whatever changes, there are no migration notes, and Figma files made from unpublished versions may need a one-time reset, as Button's component set had with the state model ([ADR 0011](0011-state-model.md)). Identity keys and rename records reset at the same point ([ADR 0012](0012-rename-identity.md)).
 - No release tooling yet. Changesets or similar comes with the first publish.
 
 ## Consequences

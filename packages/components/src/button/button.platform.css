@@ -12,8 +12,6 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  outline: 2px solid transparent;
-  outline-offset: 2px;
   transition:
     background-color var(--ue-duration-fast) ease-out,
     color var(--ue-duration-fast) ease-out,
@@ -26,10 +24,6 @@
 
 .ue-button:where([data-loading]) {
   cursor: progress;
-}
-
-.ue-button:focus-visible {
-  outline-color: var(--ue-color-focus-ring);
 }
 
 .ue-button > [data-part="spinner"] > svg {

@@ -53,7 +53,7 @@ exports[`emitCSS > is stable 1`] = `
 }
 
 /* accent-hover */
-.ue-tag:where([data-tone="accent"]:is(:hover, [data-state="hover"]):not([data-disabled], [data-busy])) {
+.ue-tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {
   background-color: var(--ue-accent-hover);
 }
 

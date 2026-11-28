@@ -8,16 +8,17 @@ UI/UX Engine is an open-source, framework-independent interface SDK for professi
 
 ## What works today
 
-| Capability                                                                        | Status      |
-| --------------------------------------------------------------------------------- | ----------- |
-| Design tokens with light/dark themes and compact/standard/comfortable density     | Implemented |
-| Framework-independent component contracts and design definitions                  | Implemented |
-| Component CSS generated from design definitions                                   | Implemented |
-| `engine.manifest.json`: one machine-readable description of tokens and components | Implemented |
-| React Button with UI/UX Icons                                                     | Implemented |
-| Figma plugin that syncs variables and the Button component set                    | Implemented |
-| Declarative spec validation and rendering                                         | Implemented |
-| CLI, registry, published packages, docs site                                      | Planned     |
+| Capability                                                                           | Status      |
+| ------------------------------------------------------------------------------------ | ----------- |
+| Design tokens with light/dark themes and compact/standard/comfortable density        | Implemented |
+| Framework-independent component contracts and design definitions                     | Implemented |
+| Component CSS generated from design definitions                                      | Implemented |
+| `engine.manifest.json`: one machine-readable description of tokens and components    | Implemented |
+| React Button with UI/UX Icons                                                        | Implemented |
+| Figma plugin that syncs variables and the Button component set                       | Implemented |
+| Declarative spec validation and rendering                                            | Implemented |
+| Composition, state dimensions, typography and shadow tokens, identity across renames | Implemented |
+| CLI, registry, published packages, docs site                                         | Planned     |
 
 ## Repository layout
 
@@ -27,6 +28,7 @@ packages/
   core/         @uiuxengine/core        contract, design, manifest and spec models (no framework)
   components/   @uiuxengine/components  component definitions and generated CSS
   react/        @uiuxengine/react       React components and the spec renderer
+  fixtures/     test-only components that prove the model in every projection (private)
 apps/
   playground/   Vite playground for the React components
   figma-plugin/ Figma plugin that syncs the manifest into a Figma file

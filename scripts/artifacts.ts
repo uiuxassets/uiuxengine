@@ -1,16 +1,23 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { componentArtifacts } from "@uiuxengine/components";
-import { collections, emitDtcgFiles, emitTokensCSS } from "@uiuxengine/tokens";
+import { componentArtifacts, components, records } from "@uiuxengine/components";
+import { checkIdentity, type IdentityEntry, identityEntries } from "@uiuxengine/core";
+import { collections, emitDtcgFiles, emitTokensCSS, tokenRecords } from "@uiuxengine/tokens";
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/**
+ * Identities of the last published version. It doesn't exist until the first publish, which
+ * writes it with `identityEntries` and resets the records (ADR 0012).
+ */
+export const identityBaseline = join(repoRoot, "packages/components/identity.baseline.json");
 
 /** Every generated file in the repository, keyed by absolute path. */
 export function generateArtifacts(): Map<string, string> {
   const files = new Map<string, string>();
   const tokens = join(repoRoot, "packages/tokens/generated");
-  files.set(join(tokens, "tokens.css"), emitTokensCSS(collections));
+  files.set(join(tokens, "tokens.css"), emitTokensCSS(collections, { records: tokenRecords }));
   for (const [name, content] of Object.entries(emitDtcgFiles(collections))) {
     files.set(join(tokens, "dtcg", name), content);
   }
@@ -26,6 +33,14 @@ export function generateArtifacts(): Map<string, string> {
     files.set(join(components, name), content);
   }
   return files;
+}
+
+/** Keys that disappeared and names that changed without a record, against the baseline. */
+export function identityProblems(): string[] {
+  if (!existsSync(identityBaseline)) return [];
+  const baseline = JSON.parse(readFileSync(identityBaseline, "utf8")) as IdentityEntry[];
+  const current = identityEntries({ collections, components });
+  return checkIdentity(baseline, current, records).map((issue) => issue.message);
 }
 
 /** Generated files whose content on disk differs from what the definitions produce. */

@@ -26,14 +26,14 @@ Part ids, component ids and token paths are identities for Figma sync and agents
 ## Definitions
 
 - Contracts, designs and tokens are plain data built with helpers (`prop.enum`, `token`, `px`). Never put functions in them.
-- A component folder contains `{name}.contract.ts`, `{name}.design.ts`, `{name}.platform.css` and tests. Platform CSS holds what the design model can't express, such as focus rings, and is part of `components.css`.
+- A component folder contains `{name}.contract.ts`, `{name}.design.ts`, `{name}.platform.css` and tests. Platform CSS holds what the design model can't express, such as cursors, transitions and forced-colors styles, and is part of `components.css`.
 - After changing a definition, run `pnpm generate` and commit the generated files.
 
 ## Adding a component
 
 1. Create `packages/components/src/{name}/` with the contract, the design and the platform CSS. Bind only semantic tokens, and give every text and slot part a placeholder.
 2. Add the definition to `components` in `packages/components/src/index.ts`. The manifest, `components.css`, the JSON Schema and the Figma sync read this list.
-3. Write `packages/react/src/{name}.tsx` with `useComponent` and `renderParts`. Spread the remaining props on the root element so `data-state` reaches it. Export it from `src/index.ts` and add it to `reactComponents` in `src/registry.ts`. TypeScript checks that it accepts every prop, slot and event handler a spec can contain.
+3. Write `packages/react/src/{name}.tsx` with `useComponent` and `renderParts`. Spread the remaining props on the root element so the attributes that force pointer and focus states in previews, such as `data-pointer="hover"`, reach it. Export it from `src/index.ts` and add it to `reactComponents` in `src/registry.ts`. TypeScript checks that it accepts every prop, slot and event handler a spec can contain.
 4. Run `pnpm generate` and commit the generated files.
 5. Write tests for what is specific to the component: contract constraints, keyboard behavior, accessible names. The conformance suites already check every definition and component in every axis combination and state (see [Tests](#tests)).
 6. Check it in the playground, which shows every registered component, then sync it into Figma.

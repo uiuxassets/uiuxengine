@@ -6,20 +6,28 @@ import type {
   FrameStyle,
   IconNode,
   IconStyle,
+  InstanceNode,
   Layout,
   PartOverride,
   Rule,
+  SlotNode,
+  StateValues,
   TextNode,
   TextStyle,
   TokenRef,
   VisibilityCondition,
 } from "./design.ts";
+import { kebab } from "./kebab.ts";
+import { effectiveStates } from "./states.ts";
 import { isPresent } from "./validate.ts";
 
-/** What a design is resolved for: prop values, the active state and which props are present. */
+export { kebab };
+
+/** What a design is resolved for: prop values, the active states and which props are present. */
 export interface DesignContext {
   props: Readonly<Record<string, unknown>>;
-  state: string;
+  /** Pointer and focus values. Prop dimensions follow the props, and unnamed ones are at rest. */
+  states?: StateValues;
   /** Defaults to `isPresent(props[name])`. */
   present?: (name: string) => boolean;
 }
@@ -30,18 +38,29 @@ export type ResolvedFrame = Omit<FrameNode, "children" | "style"> & {
 };
 export type ResolvedText = TextNode;
 export type ResolvedIcon = IconNode;
-export type ResolvedNode = ResolvedFrame | ResolvedText | ResolvedIcon;
+/** An owned instance: its sizing after the parent's rules. The child styles itself. */
+export type ResolvedInstance = InstanceNode;
+export type ResolvedSlot = SlotNode;
+export type ResolvedNode =
+  | ResolvedFrame
+  | ResolvedText
+  | ResolvedIcon
+  | ResolvedInstance
+  | ResolvedSlot;
 
 function presence(context: DesignContext) {
   return context.present ?? ((name: string) => isPresent(context.props[name]));
 }
 
-export function ruleMatches(rule: Rule, context: DesignContext): boolean {
+/** Whether a rule applies, given the effective value of every state dimension. */
+export function ruleMatches(rule: Rule, context: DesignContext, states: StateValues = {}): boolean {
   const { when } = rule;
   for (const [name, value] of Object.entries(when.props ?? {})) {
     if (context.props[name] !== value) return false;
   }
-  if (when.state !== undefined && when.state !== context.state) return false;
+  for (const [name, value] of Object.entries(when.states ?? {})) {
+    if (states[name] !== value) return false;
+  }
   const present = presence(context);
   return (when.absent ?? []).every((name) => !present(name));
 }
@@ -78,13 +97,16 @@ function mergeLayout(base: Layout, override: Partial<Layout> | undefined): Layou
 }
 
 /**
- * Applies the matching rules to every node, in order, and gives text and icons the nearest
- * foreground color when they don't set one. Visibility conditions are kept, not evaluated.
+ * Applies the matching rules to every node, in order, so later rules win. Gives text and icons the
+ * nearest foreground color when they don't set one. Visibility conditions are kept, not evaluated.
+ * This is the reference every platform's output is checked against.
  */
-export function resolveDesign(design: DesignDefinition, context: DesignContext): ResolvedFrame {
+export function resolveDesign(design: DesignDefinition, input: DesignContext): ResolvedFrame {
+  const context = input;
+  const states = effectiveStates(design, context.props, context.states);
   const overrides = new Map<string, PartOverride[]>();
   for (const rule of design.rules) {
-    if (!ruleMatches(rule, context)) continue;
+    if (!ruleMatches(rule, context, states)) continue;
     for (const [part, override] of Object.entries(rule.set)) {
       overrides.set(part, [...(overrides.get(part) ?? []), override]);
     }
@@ -108,6 +130,19 @@ export function resolveDesign(design: DesignDefinition, context: DesignContext):
       };
       return resolved;
     }
+    if (node.kind === "slot") {
+      let layout = node.layout;
+      for (const override of applied) layout = mergeLayout(layout, override.layout);
+      return { ...node, layout };
+    }
+    if (node.kind === "instance") {
+      let layout = { ...node.layout };
+      for (const override of applied) {
+        const { width, height } = override.layout ?? {};
+        layout = { ...layout, ...(width ? { width } : {}), ...(height ? { height } : {}) };
+      }
+      return { ...node, ...(Object.keys(layout).length > 0 ? { layout } : {}) };
+    }
     let style: TextStyle & IconStyle = { ...node.style };
     for (const override of applied) style = { ...style, ...override.style };
     if (!style.color && foreground) style.color = foreground;
@@ -115,10 +150,6 @@ export function resolveDesign(design: DesignDefinition, context: DesignContext):
   };
 
   return resolve(design.root, undefined) as ResolvedFrame;
-}
-
-export function kebab(name: string): string {
-  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
 /** Props whose presence a design's rules depend on, for example `label` for icon-only buttons. */
