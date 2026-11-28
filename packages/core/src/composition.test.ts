@@ -70,7 +70,13 @@ function frame(id: string, children: DesignNode[]): DesignDefinition {
     component: id,
     axes: [],
     states: {},
-    root: { id: "root", kind: "frame", layout: { direction: "vertical" }, style: {}, children },
+    root: {
+      id: "root",
+      kind: "frame",
+      layout: { direction: "vertical" },
+      style: { foreground: { token: "color.fg.default" } },
+      children,
+    },
     rules: [],
   });
 }

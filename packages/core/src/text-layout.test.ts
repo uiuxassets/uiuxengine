@@ -31,6 +31,7 @@ function design(body: TextLayout, rule?: TextLayout) {
       id: "root",
       kind: "frame",
       layout: { direction: "vertical", width: { fixed: 240 } },
+      style: { foreground: { token: "color.fg.default" } },
       children: [
         {
           id: "title",

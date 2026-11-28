@@ -46,7 +46,7 @@ const design = defineDesign({
     id: "root",
     kind: "frame",
     layout: { direction: "horizontal" },
-    style: { fill: t("bg") },
+    style: { fill: t("bg"), foreground: { token: "color.fg.default" } },
     children: [
       { id: "label", kind: "text", content: { prop: "label" }, placeholder: "Row", style: {} },
     ],

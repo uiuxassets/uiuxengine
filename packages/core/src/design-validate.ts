@@ -133,6 +133,24 @@ export function validateDesign(
     }
   }
 
+  /** Text and icons need a color of their own or a frame's foreground: no platform has a default. */
+  const colored = (node: DesignNode, foreground: boolean) => {
+    if (node.kind === "frame") {
+      const inherited = foreground || node.style?.foreground !== undefined;
+      for (const child of node.children) colored(child, inherited);
+    } else if (
+      (node.kind === "text" || node.kind === "icon") &&
+      !foreground &&
+      !node.style?.color
+    ) {
+      problem(
+        `nodes.${node.id}`,
+        `"${node.id}" has no color. Set its style.color, or a foreground on a frame around it.`,
+      );
+    }
+  };
+  colored(design.root, false);
+
   const nodes = new Map<string, DesignNode>();
   /** Every style a part can get: its base style and each rule's override. */
   const styles = new Map<string, object[]>();

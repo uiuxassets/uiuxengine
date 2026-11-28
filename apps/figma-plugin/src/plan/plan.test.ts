@@ -368,6 +368,7 @@ describe("layouts beyond the Button", () => {
         id: "root",
         kind: "frame",
         layout: { direction: "horizontal" },
+        style: { foreground: { token: "color.fg.default" } },
         children: [
           {
             id: "message",

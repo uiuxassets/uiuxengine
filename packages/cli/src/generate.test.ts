@@ -32,7 +32,7 @@ const acme: DefinitionSet = {
           id: "root",
           kind: "frame",
           layout: { direction: "horizontal", padding: { x: token("control.padding-x.md") } },
-          style: { fill: token("color.bg.surface") },
+          style: { fill: token("color.bg.surface"), foreground: token("color.fg.default") },
           children: [
             {
               id: "message",
