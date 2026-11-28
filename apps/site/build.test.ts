@@ -314,8 +314,13 @@ describe("the site in a browser", () => {
   it("meets the same rules, contrast included, in the dark theme", async () => {
     for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
       const { page } = await open(path);
-      await page.evaluate(() => {
+      // Buttons transition their colors, and axe must not measure them halfway.
+      await page.evaluate(async () => {
         document.documentElement.dataset.theme = "dark";
+        const transitions = document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition);
+        await Promise.all(transitions.map((transition) => transition.finished));
       });
       expect(await axeViolations(page), path).toEqual([]);
       await page.close();
