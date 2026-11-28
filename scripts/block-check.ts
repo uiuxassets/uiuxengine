@@ -5,8 +5,13 @@
  * directly and from a spec, the MCP server and the Figma bundle see the project, and an upgrade
  * keeps the project's edits. Run `pnpm build` first.
  *
- *   node scripts/block-check.ts           keeps nothing
- *   node scripts/block-check.ts --keep    keeps the project, with its Figma bundle, and prints its path
+ * With `--published <version>`, it installs that version from npm instead, and the Empty State
+ * from the registry snapshot on uiuxengine.com that the CLI reads by default (ADR 0020).
+ *
+ *   node scripts/block-check.ts                       keeps nothing
+ *   node scripts/block-check.ts --keep                keeps the project, with its Figma bundle,
+ *                                                     and prints its path
+ *   node scripts/block-check.ts --published 0.1.0     checks a release from outside
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -20,12 +25,25 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileHash, itemHash, type Lockfile, type RegistryItem } from "@uiuxengine/cli";
+import {
+  fileHash,
+  itemHash,
+  type Lockfile,
+  type RegistryItem,
+  readItem,
+  releaseRegistry,
+} from "@uiuxengine/cli";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
 
 const published = ["tokens", "core", "components", "react", "cli", "mcp"];
 const block = "src/blocks/empty-state";
+
+const flag = process.argv.indexOf("--published");
+const release = flag === -1 ? undefined : process.argv[flag + 1];
+if (flag !== -1 && !release) throw new Error("--published needs a version, such as 0.1.0.");
+/** The hosted snapshot a release check installs from; a local check uses the generated registry. */
+const hosted = release ? releaseRegistry(release) : undefined;
 
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
@@ -122,7 +140,7 @@ const acme: DefinitionSet = {
   components: [{ contract: noticeContract, design: noticeDesign }],
 };
 ${extra}
-export default { registry: "registry", sets: [acme${extra ? ", extra" : ""}] };
+export default { ${hosted ? "" : 'registry: "registry", '}sets: [acme${extra ? ", extra" : ""}] };
 `;
 }
 
@@ -225,12 +243,14 @@ export function App() {
 }
 `;
 
-const mcpClient = `import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+const mcpClient = (
+  args: string[],
+) => `import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: ["node_modules/@uiuxengine/mcp/dist/bin.js", "--cwd", process.cwd()],
+  args: ["node_modules/@uiuxengine/mcp/dist/bin.js", "--cwd", process.cwd(), ...${JSON.stringify(args)}],
 });
 const client = new Client({ name: "block-check", version: "0.0.0" });
 await client.connect(transport);
@@ -248,7 +268,9 @@ process.stdout.write(JSON.stringify(out));
 
 const project = mkdtempSync(join(tmpdir(), "uiuxengine-block-"));
 try {
-  const files = packPackages(published, project);
+  const files = release
+    ? Object.fromEntries(published.map((name) => [`@uiuxengine/${name}`, release]))
+    : packPackages(published, project);
   write(
     project,
     "package.json",
@@ -269,7 +291,7 @@ try {
           "@types/react-dom": version(playground.devDependencies, "@types/react-dom"),
           esbuild: version(plugin.devDependencies, "esbuild"),
         },
-        overrides: files,
+        ...(release ? {} : { overrides: files }),
       },
       null,
       2,
@@ -326,11 +348,13 @@ process.stdout.write(renderToString(<App />));
 declare const process: { stdout: { write(text: string): void } };
 `,
   );
-  write(project, "mcp-client.js", mcpClient);
+  write(project, "mcp-client.js", mcpClient(hosted ? ["--registry", hosted] : []));
 
   const registry = join(repoRoot, "registry/generated");
-  const item = JSON.parse(readFileSync(join(registry, "empty-state.json"), "utf8")) as RegistryItem;
-  cpSync(registry, join(project, "registry"), { recursive: true });
+  const item = await readItem(
+    hosted ? `${hosted}/empty-state.json` : join(registry, "empty-state.json"),
+  );
+  if (!hosted) cpSync(registry, join(project, "registry"), { recursive: true });
   write(
     project,
     "registry-future/empty-state.json",
@@ -348,7 +372,7 @@ declare const process: { stdout: { write(text: string): void } };
   );
   write(project, "registry-next/empty-state.json", JSON.stringify(revision));
 
-  console.log("Installing the packed packages…");
+  console.log(release ? `Installing ${release} from npm…` : "Installing the packed packages…");
   run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], project);
   const engine = join(project, "node_modules/.bin/engine");
 

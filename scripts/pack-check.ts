@@ -1,7 +1,9 @@
 /**
- * Proves the published packages work outside the workspace: packs them, installs the tarballs in
- * a new project, checks that exports and source maps resolve, typechecks an app against the
- * shipped types, bundles it, and renders it with the built code. Run `pnpm build` first.
+ * Proves the six published packages work outside the workspace: packs them, installs the tarballs
+ * in a new project, checks that exports and source maps resolve, that each ships its license and
+ * README and no tests or secrets, that they depend on each other by the one version, and that
+ * everything they install has an allowed license. Then it runs both executables, typechecks an app
+ * against the shipped types, bundles it, and renders it with the built code. Run `pnpm build` first.
  *
  *   node scripts/pack-check.ts           keeps nothing
  *   node scripts/pack-check.ts --keep    keeps the project and prints its path
@@ -20,7 +22,31 @@ import { dirname, join } from "node:path";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
 
-const published = ["tokens", "core", "components", "react"];
+const published = ["tokens", "core", "components", "react", "cli", "mcp"];
+
+/** Licenses the packages may depend on: permissive ones that ask for no more than a notice. */
+const ALLOWED_LICENSES = new Set([
+  "MIT",
+  "ISC",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Apache-2.0",
+  "0BSD",
+  "BlueOak-1.0.0",
+  "CC0-1.0",
+]);
+
+/** Whether an SPDX expression of the kind npm packages use is allowed. */
+function allowedLicense(expression: string): boolean {
+  const bare = expression.replace(/[()]/g, "").trim();
+  return bare
+    .split(/\s+OR\s+/)
+    .some((choice) => choice.split(/\s+AND\s+/).every((part) => ALLOWED_LICENSES.has(part)));
+}
+
+/** Files a package must not ship: tests, build state, secrets and the Figma library keys. */
+const UNSHIPPABLE =
+  /(^|\/)(__snapshots__|\.env[^/]*|icon-keys[^/]*\.json)$|\.test\.|\.tsbuildinfo$/;
 
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
@@ -169,6 +195,62 @@ declare const process: { stdout: { write(text: string): void } };
   if (unresolved.length > 0) {
     throw new Error(`These point at files that aren't shipped:\n${unresolved.join("\n")}`);
   }
+
+  console.log("Checking what each package ships and how it depends on the others…");
+  const shipped: string[] = [];
+  const { version: engineVersion } = JSON.parse(
+    readFileSync(join(repoRoot, "packages/core/package.json"), "utf8"),
+  ) as { version: string };
+  for (const name of published) {
+    const root = join(project, "node_modules/@uiuxengine", name);
+    const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const files = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(
+      (file) => !file.startsWith("node_modules"),
+    );
+    for (const required of ["LICENSE", "README.md"]) {
+      if (!files.includes(required)) shipped.push(`@uiuxengine/${name} has no ${required}`);
+    }
+    for (const file of files) {
+      if (UNSHIPPABLE.test(file)) shipped.push(`@uiuxengine/${name} ships ${file}`);
+    }
+    if (manifest.version !== engineVersion) {
+      shipped.push(`@uiuxengine/${name} is ${manifest.version}, not ${engineVersion}`);
+    }
+    for (const [dependency, range] of Object.entries<string>({
+      ...manifest.dependencies,
+      ...manifest.peerDependencies,
+    })) {
+      if (range.startsWith("workspace:"))
+        shipped.push(`@uiuxengine/${name} needs ${dependency} ${range}`);
+      if (dependency.startsWith("@uiuxengine/") && range !== engineVersion) {
+        shipped.push(`@uiuxengine/${name} needs ${dependency} ${range}, not ${engineVersion}`);
+      }
+    }
+  }
+  if (shipped.length > 0)
+    throw new Error(`The packages aren't fit to publish:\n${shipped.join("\n")}`);
+
+  const installed = JSON.parse(run("npm", ["query", ":root .prod"], project)) as {
+    name: string;
+    version: string;
+    license?: string;
+  }[];
+  const disallowed = installed
+    .filter(({ license }) => !license || !allowedLicense(license))
+    .map(({ name, version, license }) => `${name}@${version} (${license ?? "no license"})`);
+  if (disallowed.length > 0) {
+    throw new Error(
+      `These dependencies have licenses outside the allowlist:\n${disallowed.join("\n")}`,
+    );
+  }
+  console.log(`Checked the licenses of the ${installed.length} packages they install.`);
+
+  console.log("Running the CLI and the MCP server…");
+  const bin = (name: string) => join(project, "node_modules/.bin", name);
+  assertIncludes("engine --help", run(bin("engine"), ["--help"], project), ["Usage: engine"]);
+  assertIncludes("engine-mcp --help", run(bin("engine-mcp"), ["--help"], project), [
+    "read-only MCP server",
+  ]);
 
   const tsc = join(repoRoot, "node_modules/.bin/tsc");
   console.log("Typechecking with bundler and NodeNext resolution…");
