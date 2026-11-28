@@ -6,6 +6,7 @@ import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import MarkdownIt from "markdown-it";
 import { islandHtml } from "./island.tsx";
+import { href } from "./site.ts";
 
 hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("css", css);
@@ -52,6 +53,31 @@ markdown.renderer.rules.heading_open = (tokens, index, options, _env, self) => {
   return self.renderToken(tokens, index, options);
 };
 
+type Env = { from: string; files: string | undefined };
+
+markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
+  const page = env as Env;
+  const token = tokens[index];
+  const target = String(token?.attrGet("href") ?? "");
+  if (token && target) {
+    if (/^\/(?!\/)/.test(target)) token.attrSet("href", href(page.from, target));
+    else if (page.files && !/^([a-z][a-z0-9+.-]*:|#)/i.test(target)) {
+      token.attrSet("href", new URL(target, page.files).href);
+    }
+  }
+  return self.renderToken(tokens, index, options);
+};
+
+const renderImage = markdown.renderer.rules.image;
+markdown.renderer.rules.image = (tokens, index, options, env, self) => {
+  const page = env as Env;
+  const token = tokens[index];
+  const source = String(token?.attrGet("src") ?? "");
+  if (token && source && /^\/(?!\/)/.test(source)) token.attrSet("src", href(page.from, source));
+  token?.attrSet("loading", "lazy");
+  return renderImage ? renderImage(tokens, index, options, env, self) : "";
+};
+
 markdown.renderer.rules.table_open = () => '<div class="table-scroll"><table>';
 markdown.renderer.rules.table_close = () => "</table></div>";
 
@@ -64,8 +90,13 @@ export interface RenderedMarkdown {
   html: string;
 }
 
-export function renderMarkdown(source: string): RenderedMarkdown {
-  const tokens = markdown.parse(source, {});
+/**
+ * Renders a page's Markdown. Links to site paths, such as `/docs/`, become relative to `from`, and
+ * other relative links resolve against `files`, for Markdown written for the repository.
+ */
+export function renderMarkdown(source: string, from: string, files?: string): RenderedMarkdown {
+  const env: Env = { from, files };
+  const tokens = markdown.parse(source, env);
   const headingIndex = tokens.findIndex((token) => token.type === "heading_open");
   const title = tokens[headingIndex + 1]?.content ?? "";
   const paragraph = tokens.findIndex((token) => token.type === "paragraph_open");
@@ -73,5 +104,5 @@ export function renderMarkdown(source: string): RenderedMarkdown {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[`*_]/g, "");
   const body = headingIndex === -1 ? tokens : tokens.slice(headingIndex + 3);
-  return { title, description, html: markdown.renderer.render(body, markdown.options, {}) };
+  return { title, description, html: markdown.renderer.render(body, markdown.options, env) };
 }

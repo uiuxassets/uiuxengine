@@ -1,3 +1,105 @@
-# agents
+# Agents and MCP
 
-Stub for agents.
+Coding agents learn the Engine from the same definitions as everyone else: a schema and an example for every component, through `llms.txt`, a registry index and a local MCP server. Agents in your app describe interfaces as JSON specs, which render only after they validate.
+
+## llms.txt
+
+[`/llms.txt`](/llms.txt) describes every component and block for language models: what it's for, its usage guidelines, how to install it and an example spec, with links to these docs. Each release's registry has its own, at `/r/v/<version>/llms.txt`.
+
+The same information as JSON, with each definition's JSON Schema, is in [`/r/agents.json`](/r/agents.json).
+
+## The MCP server
+
+`@uiuxengine/mcp` is a local [MCP](https://modelcontextprotocol.io) server that shows an agent your project. Add it to your agent's MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "uiuxengine": { "command": "npx", "args": ["@uiuxengine/mcp", "--cwd", "."] }
+  }
+}
+```
+
+| Tool                  | What it returns                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `list_definitions`    | The project's components and blocks, and the registry's other blocks                  |
+| `get_definition`      | One definition: guidelines, the JSON Schema of its props, an example spec, its class  |
+| `list_registry_items` | The registry's blocks, which ones the project has and whether a newer one exists      |
+| `get_registry_item`   | One block: the files it copies, the packages they import, the Engine versions it fits |
+| `validate_spec`       | Whether a spec is valid for the project, with each issue and where it is              |
+
+The server only reads. It never writes a file or installs anything: to add a block, the agent runs the CLI command the server returns, which you can review like any other command.
+
+It makes no network request unless your project names a registry, in `engine.config.ts` or with `--registry`. To show the agent the blocks of your Engine version on uiuxengine.com:
+
+```json
+{
+  "mcpServers": {
+    "uiuxengine": {
+      "command": "npx",
+      "args": ["@uiuxengine/mcp", "--cwd", ".", "--registry", "https://uiuxengine.com/r/v/0.1.0"]
+    }
+  }
+}
+```
+
+The server loads your project's `engine.config.ts` and block files, so it runs your project's code. Use it in projects you trust.
+
+## Specs
+
+A spec is JSON that describes an interface with your installed components:
+
+```json
+{
+  "component": "engine.empty-state",
+  "props": { "title": "No reports yet", "description": "Reports you create appear here." },
+  "slots": {
+    "icon": { "type": "icon", "id": "inbox" },
+    "action": {
+      "component": "engine.button",
+      "props": { "variant": "primary", "label": "Create report" },
+      "events": { "press": { "action": "reports.create" } }
+    }
+  }
+}
+```
+
+Components are named by their full id. Engine components also accept a short alias, such as `button`. A spec is one node or an array of nodes.
+
+## Render specs in your app
+
+`SpecRenderer` renders a spec with your production components, only after the whole spec validates against three things your app controls: the components you pass, the icons in your catalog and the actions you register.
+
+```tsx
+import { defineReactComponent, IconCatalogProvider } from "@uiuxengine/react";
+import { createActionRegistry, SpecRenderer } from "@uiuxengine/react/runtime";
+import { IconInbox } from "@uiuxicons/react/icons/inbox";
+import { emptyStateContract } from "./blocks/empty-state/empty-state.contract.ts";
+import { EmptyState } from "./blocks/empty-state/empty-state.tsx";
+
+const components = [defineReactComponent({ contract: emptyStateContract, component: EmptyState })];
+
+const actions = createActionRegistry({
+  "reports.create": {
+    description: "Creates a report.",
+    allowAgent: false,
+    handler: ({ source }) => createReport(source),
+  },
+});
+
+export function AgentView({ spec }: { spec: unknown }) {
+  return (
+    <IconCatalogProvider icons={{ inbox: IconInbox }}>
+      <SpecRenderer spec={spec} actions={actions} components={components} />
+    </IconCatalogProvider>
+  );
+}
+```
+
+- **Nothing partial.** A spec with any issue renders nothing, or the `fallback` you pass, which receives the issues.
+- **Actions are yours.** A press in a spec dispatches a named action, never code. A person's press reaches the handler; an agent can dispatch an action itself only if it's marked `allowAgent`.
+- **Icons are approved.** A spec can only use icons in the nearest `IconCatalogProvider`.
+
+`describeRuntime` from `@uiuxengine/react/runtime` returns all of it as JSON, with a JSON Schema for a whole spec restricted to your components, icons and actions, ready to put in an agent's prompt or tool definition.
+
+Edit the spec on the [Empty State](/blocks/empty-state/) page to see validation at work.

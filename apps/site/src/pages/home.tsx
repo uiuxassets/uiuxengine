@@ -79,8 +79,8 @@ export function homePage(data: SiteData): Page {
               <img
                 src={link("/images/figma-button.png")}
                 alt="The Button component set in Figma: rows of primary, secondary, ghost and danger buttons in three sizes, in every pointer, focus, disabled and loading state."
-                width="1200"
-                height="750"
+                width="1600"
+                height="880"
                 loading="lazy"
               />
               <p className="muted">

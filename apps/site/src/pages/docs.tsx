@@ -19,7 +19,7 @@ export function guidePages(data: SiteData): Page[] {
   const guides = GUIDES.map((guide) => {
     const source = data.content[`docs/${guide.name}`];
     if (source === undefined) throw new Error(`content/docs/${guide.name}.md is missing.`);
-    return { ...guide, ...renderMarkdown(source) };
+    return { ...guide, ...renderMarkdown(source, guide.path) };
   });
   return guides.map((guide, index) => {
     const previous = guides[index - 1];

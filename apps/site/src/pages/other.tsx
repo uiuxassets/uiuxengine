@@ -1,11 +1,12 @@
+import { REPOSITORY_URL } from "../config.ts";
 import { renderMarkdown } from "../markdown.ts";
 import { Prose } from "../parts.tsx";
 import { href, type Page, type SiteData } from "../site.ts";
 
-function markdownPage(data: SiteData, name: string, path: string): Page {
+function markdownPage(data: SiteData, name: string, path: string, files?: string): Page {
   const source = data.content[name];
   if (source === undefined) throw new Error(`${name} is missing.`);
-  const { title, description, html } = renderMarkdown(source);
+  const { title, description, html } = renderMarkdown(source, path, files);
   return {
     path,
     title,
@@ -20,7 +21,7 @@ function markdownPage(data: SiteData, name: string, path: string): Page {
 }
 
 export function changelogPage(data: SiteData): Page {
-  return markdownPage(data, "changelog", "/changelog/");
+  return markdownPage(data, "changelog", "/changelog/", `${REPOSITORY_URL}/blob/main/`);
 }
 
 export function proPage(data: SiteData): Page {
