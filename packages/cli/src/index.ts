@@ -36,6 +36,7 @@ export {
   installedEngine,
   upgrade,
 } from "./install.ts";
+export { ITEM_NAME_PATTERN } from "./item-check.ts";
 export {
   LOCK_FILE,
   LOCK_VERSION,
@@ -57,4 +58,4 @@ export {
   registryIndex,
 } from "./registry-item.ts";
 export { satisfies } from "./semver.ts";
-export { itemLocation, readItem, readRegistryIndex } from "./source.ts";
+export { itemLocation, readItem, readRegistryAgents, readRegistryIndex } from "./source.ts";

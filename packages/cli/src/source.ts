@@ -1,8 +1,25 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { ITEM_FORMAT, type RegistryIndex, type RegistryItem } from "./registry-item.ts";
+import { COMPONENT_ID_PATTERN } from "@uiuxengine/core";
+import { AGENT_INDEX_VERSION, type AgentIndex } from "./agents.ts";
+import { checkIndex, checkItem, ITEM_NAME_PATTERN } from "./item-check.ts";
+import type { RegistryIndex, RegistryItem } from "./registry-item.ts";
 
 const isUrl = (location: string) => /^https?:\/\//.test(location);
+
+/** Registries answer within this time. */
+const TIMEOUT_MS = 30_000;
+/** The largest item or index the CLI reads. */
+const MAX_BYTES = 5_000_000;
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** Remote registries use HTTPS, except on this machine. */
+function checkUrl(location: string): void {
+  const url = new URL(location);
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && LOCAL_HOSTS.has(url.hostname))) {
+    throw new Error(`${location} isn't HTTPS. Registries on other machines must use HTTPS.`);
+  }
+}
 
 /**
  * Where an item is: `ref` itself when it is a URL or a `.json` path, or else `<registry>/<ref>.json`.
@@ -10,6 +27,9 @@ const isUrl = (location: string) => /^https?:\/\//.test(location);
  */
 export function itemLocation(root: string, ref: string, registry: string | undefined): string {
   if (isUrl(ref) || ref.endsWith(".json")) return isUrl(ref) ? ref : resolve(root, ref);
+  if (!ITEM_NAME_PATTERN.test(ref)) {
+    throw new Error(`"${ref}" isn't an item name, a URL or a path to a .json file.`);
+  }
   if (!registry) {
     throw new Error(
       `Where is "${ref}"? Pass --registry with a folder or URL, or set registry in engine.config.ts.`,
@@ -27,9 +47,31 @@ export function sourceOf(root: string, location: string): string {
 
 async function readText(location: string): Promise<string> {
   if (!isUrl(location)) return readFileSync(location, "utf8");
-  const response = await fetch(location);
+  checkUrl(location);
+  let response: Response;
+  try {
+    response = await fetch(location, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    const reason = error instanceof Error && error.name === "TimeoutError" ? "timed out" : "failed";
+    throw new Error(`Reading ${location} ${reason}.`);
+  }
+  if (response.url) checkUrl(response.url);
   if (!response.ok) throw new Error(`${location} answered ${response.status}.`);
-  return response.text();
+  if (Number(response.headers.get("content-length") ?? 0) > MAX_BYTES) {
+    throw new Error(`${location} is larger than ${MAX_BYTES} bytes.`);
+  }
+  const text = await response.text();
+  if (text.length > MAX_BYTES) throw new Error(`${location} is larger than ${MAX_BYTES} bytes.`);
+  return text;
+}
+
+async function readJson(location: string): Promise<unknown> {
+  const text = await readText(location);
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`${location} isn't valid JSON.`);
+  }
 }
 
 /** Reads a registry's `registry.json` from its folder, relative to the project, or URL. */
@@ -37,24 +79,40 @@ export async function readRegistryIndex(root: string, registry: string): Promise
   const location = isUrl(registry)
     ? `${registry.replace(/\/$/, "")}/registry.json`
     : join(resolve(root, registry), "registry.json");
-  const index = JSON.parse(await readText(location)) as Partial<RegistryIndex>;
-  if (
-    !Array.isArray(index.items) ||
-    index.items.some((item) => item.meta?.itemFormat !== ITEM_FORMAT)
-  ) {
-    throw new Error(`${location} isn't a registry index of Engine items this CLI reads.`);
-  }
-  return index as RegistryIndex;
+  return checkIndex(await readJson(location), location);
 }
 
-/** Reads and checks an item from a path or an HTTP URL. */
-export async function readItem(location: string): Promise<RegistryItem> {
-  const text = await readText(location);
-  const item = JSON.parse(text) as Partial<RegistryItem>;
-  if (item.meta?.itemFormat !== ITEM_FORMAT) {
-    throw new Error(
-      `${location} isn't an Engine item this CLI reads (itemFormat ${String(item.meta?.itemFormat)}, expected ${ITEM_FORMAT}).`,
-    );
+/**
+ * Reads the agent index a registry publishes next to its items, or undefined when it publishes
+ * none. Definitions with ids that aren't full ids are dropped.
+ */
+export async function readRegistryAgents(
+  root: string,
+  registry: string,
+): Promise<AgentIndex | undefined> {
+  const location = isUrl(registry)
+    ? `${registry.replace(/\/$/, "")}/agents.json`
+    : join(resolve(root, registry), "agents.json");
+  let value: unknown;
+  try {
+    value = await readJson(location);
+  } catch {
+    return undefined;
   }
-  return item as RegistryItem;
+  const index = value as Partial<AgentIndex> | null;
+  if (index?.agentIndexVersion !== AGENT_INDEX_VERSION || !Array.isArray(index.definitions)) {
+    return undefined;
+  }
+  return {
+    ...(index as AgentIndex),
+    definitions: index.definitions.filter(
+      (definition) =>
+        typeof definition?.id === "string" && COMPONENT_ID_PATTERN.test(definition.id),
+    ),
+  };
+}
+
+/** Reads an item from a path or an HTTP URL, and checks all of it before anything uses it. */
+export async function readItem(location: string): Promise<RegistryItem> {
+  return checkItem(await readJson(location), location);
 }

@@ -128,6 +128,61 @@ describe("add", () => {
   });
 });
 
+describe("registry content", () => {
+  const item = () => JSON.parse(readFileSync(join(root, "registry/button.json"), "utf8"));
+
+  it("writes nothing for an item that fails its checks", async () => {
+    const tampered = item();
+    tampered.files[0].path = "blocks/button/../../../escape.ts";
+    writeFileSync(join(root, "registry/button.json"), JSON.stringify(tampered));
+    await expect(add(root, config, "button")).rejects.toThrow("isn't an Engine item");
+    expect(() => readFileSync(join(root, "engine.lock.json"))).toThrow();
+    expect(() => read("button.tsx")).toThrow();
+  });
+
+  it("refuses names that aren't item names", async () => {
+    await expect(add(root, config, "../registry/button")).rejects.toThrow("isn't an item name");
+  });
+
+  it("refuses invalid JSON and plain HTTP to other machines", async () => {
+    writeFileSync(join(root, "registry/button.json"), "{");
+    await expect(add(root, config, "button")).rejects.toThrow("isn't valid JSON");
+    await expect(
+      add(root, config, "button", { registry: "http://registry.example.com/r" }),
+    ).rejects.toThrow("isn't HTTPS");
+  });
+
+  it("refuses a redirect away from HTTPS and reports bad statuses", async () => {
+    const server = createServer((request, response) => {
+      if (request.url === "/r/button.json") {
+        response.writeHead(302, { Location: "http://127.0.0.2:9/button.json" }).end();
+      } else response.writeHead(404).end();
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+    try {
+      await expect(
+        add(root, config, "button", { registry: `http://127.0.0.1:${port}/r` }),
+      ).rejects.toThrow(/isn't HTTPS|failed/);
+      await expect(
+        add(root, config, "button", { registry: `http://127.0.0.1:${port}/other` }),
+      ).rejects.toThrow("answered 404");
+    } finally {
+      server.close();
+    }
+  });
+
+  it("refuses a lockfile that lists files outside the project", async () => {
+    await add(root, config, "button");
+    const lock = JSON.parse(readFileSync(join(root, "engine.lock.json"), "utf8"));
+    lock.items["engine.button"].files["../outside.ts"] = "0".repeat(64);
+    writeFileSync(join(root, "engine.lock.json"), JSON.stringify(lock));
+    await expect(upgrade(root, config, "button")).rejects.toThrow(
+      "engine.lock.json lists ../outside.ts, which is outside the project.",
+    );
+  });
+});
+
 describe("upgrade", () => {
   beforeEach(async () => {
     await add(root, config, "button");

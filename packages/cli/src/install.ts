@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import type { ResolvedConfig } from "./config.ts";
 import { type LockedItem, readLockfile, writeLockfile } from "./lockfile.ts";
+import { isInside } from "./paths.ts";
 import { fileHash, type RegistryItem } from "./registry-item.ts";
 import { satisfies } from "./semver.ts";
 import { itemLocation, readItem, sourceOf } from "./source.ts";
@@ -76,6 +77,18 @@ function targetOf(config: ResolvedConfig, path: string): string {
   return `${config.blocks.replace(/\/$/, "")}/${path.replace(/^blocks\//, "")}`;
 }
 
+/** The item's files and where they go, all inside the project's blocks folder. */
+function targetsOf(root: string, config: ResolvedConfig, item: RegistryItem) {
+  const blocks = resolve(root, config.blocks);
+  return item.files.map((file) => {
+    const path = targetOf(config, file.path);
+    if (!isInside(blocks, resolve(root, path))) {
+      throw new Error(`${item.meta.id} has a file outside ${config.blocks}: ${file.path}.`);
+    }
+    return { path, file };
+  });
+}
+
 function missingDependencies(root: string, item: RegistryItem): string[] {
   const file = join(root, "package.json");
   if (!existsSync(file)) return [...item.dependencies];
@@ -148,7 +161,7 @@ export async function add(
     throw new Error(`${item.meta.id} needs ${missing.join(", ")}. Add them first.`);
   }
 
-  const targets = item.files.map((file) => ({ path: targetOf(config, file.path), file }));
+  const targets = targetsOf(root, config, item);
   const clashing = targets.filter(({ path, file }) => {
     const current = read(root, path);
     return current !== undefined && current !== file.content;
@@ -206,7 +219,7 @@ export async function upgrade(
   const overwrite = new Set(options.overwrite ?? []);
   const files: Record<string, string> = {};
   const changes: FileChange[] = [];
-  const next = new Map(item.files.map((file) => [targetOf(config, file.path), file.content]));
+  const next = new Map(targetsOf(root, config, item).map(({ path, file }) => [path, file.content]));
 
   for (const [path, content] of next) {
     const base = installed.files[path];

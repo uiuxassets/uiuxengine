@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
 import {
   type AgentIndex,
   agentIndex,
@@ -8,6 +6,7 @@ import {
   projectArtifacts,
   type RegistryIndex,
   readLockfile,
+  readRegistryAgents,
   readRegistryIndex,
 } from "@uiuxengine/cli";
 import type { EngineManifest } from "@uiuxengine/core";
@@ -31,21 +30,6 @@ export interface ProjectOptions {
   registry?: string;
 }
 
-/** The agent index a registry publishes next to its items, if it publishes one. */
-async function registryAgents(root: string, location: string): Promise<AgentIndex | undefined> {
-  try {
-    if (/^https?:\/\//.test(location)) {
-      const response = await fetch(`${location.replace(/\/$/, "")}/agents.json`);
-      return response.ok ? ((await response.json()) as AgentIndex) : undefined;
-    }
-    return JSON.parse(
-      readFileSync(join(resolve(root, location), "agents.json"), "utf8"),
-    ) as AgentIndex;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function readProject(
   root: string,
   options: ProjectOptions = {},
@@ -59,7 +43,7 @@ export async function readProject(
   if (location) {
     try {
       const index = await readRegistryIndex(root, location);
-      const agents = await registryAgents(root, location);
+      const agents = await readRegistryAgents(root, location);
       registry = { location, index, ...(agents ? { agents } : {}) };
     } catch (error) {
       registryProblem = error instanceof Error ? error.message : String(error);

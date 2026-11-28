@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { isInside } from "./paths.ts";
 
 /** Format of `engine.lock.json`. Goes up when a reader of the previous format would misread one. */
 export const LOCK_VERSION = 1;
@@ -41,7 +42,15 @@ export function readLockfile(root: string): Lockfile {
       `${LOCK_FILE} has lockVersion ${String(lock.lockVersion)}; this CLI reads ${LOCK_VERSION}.`,
     );
   }
-  return { lockVersion: LOCK_VERSION, items: lock.items ?? {} };
+  const items = lock.items ?? {};
+  for (const item of Object.values(items)) {
+    for (const path of [item.contract, item.design, ...Object.keys(item.files ?? {})]) {
+      if (typeof path !== "string" || !isInside(root, resolve(root, path))) {
+        throw new Error(`${LOCK_FILE} lists ${String(path)}, which is outside the project.`);
+      }
+    }
+  }
+  return { lockVersion: LOCK_VERSION, items };
 }
 
 export function writeLockfile(root: string, lock: Lockfile): void {
