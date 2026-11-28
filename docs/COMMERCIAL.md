@@ -21,7 +21,7 @@ Free capabilities, paid solutions. The open-source framework is complete and use
 | Tier           | What                                               | How a project gets it                           | Access           |
 | -------------- | -------------------------------------------------- | ----------------------------------------------- | ---------------- |
 | npm components | Tokens, core, components, React, CLI and MCP       | `npm install @uiuxengine/*`                     | Open source      |
-| Free blocks    | Definitions plus React source, such as Empty State | `engine add` from the public registry           | `access: "free"` |
+| Free blocks    | Definitions plus React source, such as Empty State | `engine add` from uiuxengine.com                | `access: "free"` |
 | Pro blocks     | The same, for complete application experiences     | `engine add` from a registry that checks access | `access: "pro"`  |
 
 All three use the same contracts, design definitions, tokens, density, UI/UX Icons, manifest, CSS, Figma sync and specs. A Pro block is a block ([ADR 0016](adr/0016-blocks.md)) whose registry item says `access: "pro"` ([ADR 0017](adr/0017-registry-items.md)), installed and upgraded by the same CLI with the same lockfile. There is no separate proprietary architecture.
@@ -45,6 +45,12 @@ All three use the same contracts, design definitions, tokens, density, UI/UX Ico
 - This repository never depends on Pro, and public builds never contain Pro files, commercial credentials or proprietary resources.
 - UI/UX Icons stays open source and is never presented as a Pro asset.
 - Engine Cloud is considered only after validated demand for hosted services.
+
+## On uiuxengine.com
+
+- **`/pro/`** is a static page that says what Engine Pro will be. It has no prices, accounts, forms or checkout, and its text is in [apps/site/content/pro.md](../apps/site/content/pro.md).
+- **The Pro registry** will be its own service on `pro.uiuxengine.com`, built from the private repository. GitHub Pages serves only open-source docs and distribution, and a test checks that the site's output holds no Pro item, credential or source file.
+- The private repository and the Pro registry don't exist yet. Creating them is a separate step.
 
 ## License terms (hypotheses, not decisions)
 

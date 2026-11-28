@@ -10,6 +10,8 @@ UI/UX Engine is a framework-independent interface SDK. One serializable definiti
 | Icons                                    | [docs/ICONOGRAPHY.md](docs/ICONOGRAPHY.md)         |
 | Blocks, registry, CLI, lockfile, MCP     | [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)       |
 | Free and Pro, public and private         | [docs/COMMERCIAL.md](docs/COMMERCIAL.md)           |
+| Releases, npm, registry snapshots        | [docs/RELEASING.md](docs/RELEASING.md)             |
+| uiuxengine.com (`apps/site`)             | [docs/adr/0021-site.md](docs/adr/0021-site.md)     |
 | Naming, code style, tests                | [docs/CONVENTIONS.md](docs/CONVENTIONS.md)         |
 | Why things are the way they are          | [docs/adr/](docs/adr/README.md)                    |
 
@@ -18,11 +20,14 @@ UI/UX Engine is a framework-independent interface SDK. One serializable definiti
 - `@uiuxengine/core`, `@uiuxengine/tokens` and `@uiuxengine/components` must not depend on React, the DOM, Figma or any icon library.
 - Contracts, design definitions and tokens are pure data. No functions, classes or non-JSON values.
 - Ids are full `namespace.name` ids everywhere but specs, where Engine aliases are allowed. A new definition belongs to a definition set in its own namespace.
-- A block is a definition plus React source in `registry/blocks/<name>/`. No package depends on `registry/`, and blocks and fixtures import only public entry points.
+- A block is a definition plus React source in `registry/blocks/<name>/`. No package depends on `registry/`, and blocks, fixtures and the site import only public entry points.
+- Never edit `registry/releases/`. A released snapshot never changes; a fix is a new release.
+- The site's guides are in `apps/site/content/`. Commands in docs run Engine tools by their scoped names: `npx @uiuxengine/cli …` and `npx @uiuxengine/mcp`.
 - `access` is registry metadata only. Never let it reach a definition, the manifest, CSS or Figma, and keep commercial code, credentials and Pro files out of this repository.
 - The MCP server only reads. Its tools never write files or install anything.
 - Never hand-edit files in `generated/`. Change the source definition and run `pnpm generate`.
 - Use UI/UX Icons through `@uiuxicons/*` packages only, with per-icon imports (`@uiuxicons/react/icons/<name>`). Never import the barrel, copy SVGs, or add another icon library.
 - Icon ids must exist in `@uiuxicons/core/uiuxicons.json`. Don't guess names.
 - Don't add dependencies, packages or abstractions without a concrete need. Record significant decisions as an ADR.
+- Never push, publish to npm, tag a release, change repository settings or deploy without explicit approval.
 - Before finishing: `pnpm lint && pnpm typecheck && pnpm test`. After changing the CLI, the MCP server, a block or what packages export, also `pnpm build && pnpm pack:check && pnpm block:check`.

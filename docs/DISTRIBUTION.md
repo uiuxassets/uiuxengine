@@ -1,6 +1,6 @@
 # Distribution
 
-Status: **Implemented locally.** Nothing is published yet. Publishing requires explicit approval.
+Status: **Implemented**, and ready for the first release. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
 
 ## Two channels
 
@@ -22,21 +22,32 @@ A registry is a folder of JSON files, served from disk or over HTTP. This repo's
 
 An item is a shadcn registry item. The Engine's fields are in `meta`: the definition id, version, content hash, Engine range, icons, license and access. Free and Pro items share the format, and access never changes an id, class, hash or Figma node. Enforcing access is a registry server's job, and downloaded files work offline.
 
+### Hosted registry and snapshots
+
+uiuxengine.com serves the registry ([ADR 0021](adr/0021-site.md)):
+
+- `https://uiuxengine.com/r/v/<version>/`: the registry of each release, copied from `registry/releases/<version>/`, which `pnpm release version` writes with a `hashes.json` of its files. A snapshot never changes; tests compare it with its hashes and its release tag, and a deploy stops if the site serves different hashes for a released version ([ADR 0020](adr/0020-registry-snapshots.md)).
+- `https://uiuxengine.com/r/`: the latest release, for browsing, agents and `shadcn add`.
+- `https://uiuxengine.com/llms.txt`: the latest registry's `llms.txt` and the site's guides.
+
+Snapshots hold free items only. Pro items will come from their own registry ([COMMERCIAL.md](COMMERCIAL.md)).
+
 ## Engine CLI
 
-`@uiuxengine/cli` installs blocks into a project and generates the project's CSS and manifest. It installs no npm packages and reports the ones a block imports that the project lacks.
+`@uiuxengine/cli` installs blocks into a project and generates the project's CSS and manifest. Its command is `engine`; outside a project that has it installed, run it as `npx @uiuxengine/cli`, because `engine` on npm is someone else's package. It installs no npm packages and reports the ones a block imports that the project lacks.
 
 ```sh
-engine add empty-state --registry ../uiuxengine/registry/generated
-engine upgrade empty-state
-engine generate
-engine generate --check
-engine figma
-engine figma --serve
+npx @uiuxengine/cli add empty-state
+npx @uiuxengine/cli add empty-state --registry ../uiuxengine/registry/generated
+npx @uiuxengine/cli upgrade empty-state
+npx @uiuxengine/cli generate
+npx @uiuxengine/cli generate --check
+npx @uiuxengine/cli figma
+npx @uiuxengine/cli figma --serve
 ```
 
-- **`add <item>`** copies the item's files into the blocks folder and records them in `engine.lock.json`. `<item>` is a name in the registry, a path to an item file, or a URL. It refuses an item that is installed, one whose Engine range excludes the project's `@uiuxengine/core`, and files that exist with other content.
-- **`upgrade <item>`** reads the new version from the same source, or `--registry`. It exits with 1 while conflicts remain.
+- **`add <item>`** copies the item's files into the blocks folder and records them in `engine.lock.json`. `<item>` is a name in the registry, a path to an item file, or a URL. Without `--registry` or `registry` in `engine.config.ts`, it reads `https://uiuxengine.com/r/v/<version>`, the snapshot of the project's `@uiuxengine/core` version. It refuses an item that is installed, one whose format or Engine range doesn't fit the project, and files that exist with other content.
+- **`upgrade <item>`** reads the new version from `--registry`, or else the item's recorded source. Items installed from uiuxengine.com move to the snapshot of the project's Engine version, so upgrading a block is: update the Engine packages, then `upgrade`. It exits with 1 while conflicts remain.
 - **`generate`** writes `engine.manifest.json` and `engine.css` to the output folder, from the Engine set, the installed blocks as the project's files now define them, and the project's own sets. `--check` writes nothing and fails when the files are stale. The Engine's own CSS stays in `@uiuxengine/react/styles.css`.
 - **`figma`** writes `engine.figma.json`, the project's manifest with the SVG of every icon it uses, which the Figma plugin imports without a network. `--serve` serves the same to the plugin on `localhost:5174` and follows edits. Either way the plugin syncs the project's own definitions and installed blocks, not just the Engine's ([apps/figma-plugin/README.md](../apps/figma-plugin/README.md)).
 
@@ -61,7 +72,7 @@ import { acme } from "./src/acme/index.ts";
 export default defineConfig({
   blocks: "src/blocks", // where add puts blocks
   output: "src/engine", // where generate writes
-  registry: "http://localhost:4400/r", // default for add and upgrade
+  registry: "http://localhost:4400/r", // instead of uiuxengine.com, for add and upgrade
   sets: [acme], // the project's own definitions, in their own namespace
 });
 ```
@@ -78,7 +89,7 @@ Every field is optional. Installed blocks come from the lockfile, not the config
       "name": "empty-state",
       "version": "0.1.0",
       "hash": "768a1f…",
-      "source": "../uiuxengine/registry/generated/empty-state.json",
+      "source": "https://uiuxengine.com/r/v/0.1.0/empty-state.json",
       "engine": "0.1.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
@@ -98,11 +109,11 @@ Items are keyed by definition id. `source` is where the item came from, and `eng
 { "mcpServers": { "uiuxengine": { "command": "npx", "args": ["@uiuxengine/mcp", "--cwd", "."] } } }
 ```
 
-It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)).
+It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)). It reads a registry only when the project names one, in `engine.config.ts` or with `--registry`, so it makes no network request by default ([ADR 0020](adr/0020-registry-snapshots.md)).
 
 ## Checked outside the workspace
 
-`pnpm block:check`, run in CI after `pnpm build`, packs every package and proves the Empty State in a new project built from the tarballs:
+`pnpm block:check`, run in CI after `pnpm build` and by `pnpm release publish` on the tarballs it is about to publish, packs every package and proves the Empty State in a new project built from the tarballs. After a release, `node scripts/block-check.ts --published <version>` does the same with the packages from npm and the snapshot on uiuxengine.com, with nothing from this repository:
 
 - an item for another Engine version is refused, and writes nothing;
 - `engine add` installs it, and a duplicate id or a component outside its set's namespace fails `engine generate`, while same-named components in two namespaces get distinct classes;
@@ -116,8 +127,8 @@ It lists the project's definitions as `installed` and the registry's other items
 Checked with shadcn 4.23.1 on the Empty State item, in a project outside the workspace:
 
 - `shadcn add ./empty-state.json` reads the item, and writes its three files byte for byte to their `target` paths, `src/blocks/empty-state/`.
-- It then installs `dependencies` from npm. Until the Engine is published that step fails with a 404, and with dependencies removed from a copy of the item the install completes.
-- Installs through shadcn aren't in `engine.lock.json`, so `engine upgrade` doesn't know them and can't protect their edits. `engine generate` doesn't see them either.
+- It then installs `dependencies` from npm, so it needs the Engine's packages there. Before they were published, that step failed with a 404, and with dependencies removed from a copy of the item the install completed.
+- Installs through shadcn aren't in `engine.lock.json`, so `upgrade` doesn't know them and can't protect their edits. `generate` doesn't see them either.
 
 Nothing depends on shadcn. It is a way to try a block, and the Engine CLI is the supported path.
 
@@ -125,5 +136,5 @@ Nothing depends on shadcn. It is a way to try a block, and the Engine CLI is the
 
 - Packages follow semver and are released together at one version ([ADR 0009](adr/0009-version-policy.md)).
 - Contracts carry their own `version`. Figma components store the version and hash they were synced from.
-- Registry items declare the Engine range they support, and the CLI refuses items outside it.
+- Registry items declare the Engine range they support, and the CLI refuses items outside it. Each release's registry is a snapshot that never changes.
 - UI/UX Icons keeps its own release cycle. Engine declares a compatible range of `@uiuxicons/*`.
