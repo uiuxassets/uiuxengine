@@ -32,12 +32,14 @@ export interface ComponentRoot<C extends ComponentContract> {
 /**
  * The wiring every Engine component shares: applies contract defaults, reports contract violations
  * in development, and computes the root element's class and data attributes from the design.
+ * `state` is the component's current state, for the dimensions and ARIA states that follow it.
  */
 export function useComponent<C extends ComponentContract>(
   contract: C,
   design: DesignDefinition,
   input: { [K in keyof InferProps<C>]?: InferProps<C>[K] | undefined },
   className?: string,
+  state: Readonly<Record<string, unknown>> = {},
 ): ComponentRoot<C> {
   const props = applyDefaults(contract, definedEntries(input));
   const message = isDev
@@ -53,8 +55,8 @@ export function useComponent<C extends ComponentContract>(
   return {
     props,
     rootProps: {
-      ...dataAttributes(design, props),
-      ...ariaAttributes(contract, props),
+      ...dataAttributes(design, props, state),
+      ...ariaAttributes(contract, props, state),
       className: className ? `${base} ${className}` : base,
     },
   };

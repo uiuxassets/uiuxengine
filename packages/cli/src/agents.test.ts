@@ -35,6 +35,30 @@ describe("agentIndex", () => {
     expect(button).not.toHaveProperty("access");
   });
 
+  it("lists each component's events with their payloads, and the state a spec may set", () => {
+    const definitions = agentIndex(manifest).definitions;
+    const select = definitions.find((definition) => definition.id === "engine.select");
+    expect(select?.events).toEqual([
+      expect.objectContaining({
+        name: "valueChange",
+        payload: {
+          type: "object",
+          properties: { value: { type: ["string", "null"] } },
+          required: ["value"],
+          additionalProperties: false,
+        },
+      }),
+      expect.objectContaining({ name: "openChange" }),
+    ]);
+    expect(Object.keys(select?.state?.properties ?? {})).toEqual(["value", "open"]);
+    const option = definitions.find((definition) => definition.id === "engine.option");
+    expect(option?.events).toEqual([]);
+    expect(option).not.toHaveProperty("state");
+    expect(llmsTxt({ ...agentIndex(manifest) })).toContain(
+      "Events: `valueChange` (value), `openChange` (open).",
+    );
+  });
+
   it("marks definitions with a registry item, with their install command and access", () => {
     const [button] = agentIndex(manifest, [item], { registry: "./r" }).definitions;
     expect(button).toMatchObject({

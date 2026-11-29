@@ -6,8 +6,16 @@ import {
 } from "@uiuxengine/core";
 import { iconDefaults } from "@uiuxengine/tokens";
 import type { IconVariant, IconWeight } from "@uiuxicons/react";
+import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
 import { IconSpinner } from "@uiuxicons/react/icons/spinner";
-import { type ComponentType, createContext, type ReactNode, use, useMemo } from "react";
+import {
+  type ComponentType,
+  createContext,
+  type ReactNode,
+  use,
+  useCallback,
+  useMemo,
+} from "react";
 import { warnOnce } from "./dev.ts";
 
 /** Props the Engine passes to icon components. UI/UX Icons components accept them directly. */
@@ -35,7 +43,10 @@ interface IconCatalog {
   defaults: { style: string; weight: string };
 }
 
-const builtInIcons: Record<string, IconComponent> = { spinner: IconSpinner };
+const builtInIcons: Record<string, IconComponent> = {
+  "chevron-down": IconChevronDown,
+  spinner: IconSpinner,
+};
 
 const IconCatalogContext = createContext<IconCatalog>({
   icons: builtInIcons,
@@ -121,8 +132,8 @@ function renderIcon(source: IconSource | undefined, catalog: IconCatalog): React
 
 /** Returns whether the nearest catalog contains an icon id. Ids handled by `resolve` aren't included. */
 export function useCatalogHasIcon(): (id: string) => boolean {
-  const catalog = use(IconCatalogContext);
-  return (id) => Object.hasOwn(catalog.icons, id);
+  const { icons } = use(IconCatalogContext);
+  return useCallback((id) => Object.hasOwn(icons, id), [icons]);
 }
 
 /** Returns a function that renders icon sources with the nearest catalog. */

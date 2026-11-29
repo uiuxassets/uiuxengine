@@ -1,5 +1,32 @@
-import { type PreviewCase, previewCases } from "@uiuxengine/core";
+import {
+  type ComponentContract,
+  isContentItem,
+  type PreviewCase,
+  previewCases,
+  slotItems,
+} from "@uiuxengine/core";
+import type { ReactNode } from "react";
 import { designs, siteComponents } from "../definitions.ts";
+
+const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry.component]));
+
+/** Preview props with content slot items rendered as components, as a spec renders them. */
+function withElements(
+  contract: ComponentContract,
+  props: Record<string, unknown>,
+): Record<string, unknown> {
+  const result = { ...props };
+  for (const [name, slot] of Object.entries(contract.slots ?? {})) {
+    if (slot.kind !== "content" || props[name] === undefined) continue;
+    result[name] = slotItems(props[name]).map((item, index) => {
+      if (!isContentItem(item)) return item as ReactNode;
+      const Child = byId.get(item.component);
+      // biome-ignore lint/suspicious/noArrayIndexKey: placeholder items are static
+      return Child ? <Child key={index} {...item.props} /> : null;
+    });
+  }
+  return result;
+}
 
 /** Preview cases in rows of one axis combination each, with a cell per state. */
 function rows(cases: readonly PreviewCase[]): PreviewCase[][] {
@@ -13,7 +40,8 @@ function rows(cases: readonly PreviewCase[]): PreviewCase[][] {
 
 /**
  * A component in every axis combination and state, from the matrix the conformance tests and the
- * Figma sync use. Pointer and focus states are forced with attributes.
+ * Figma sync use. Pointer and focus states are forced with attributes. An option is shown inside
+ * the listbox its role needs.
  */
 export function Matrix({ id }: { id: string }) {
   const registered = siteComponents.find(({ contract }) => contract.id === id);
@@ -22,6 +50,7 @@ export function Matrix({ id }: { id: string }) {
   const { contract, component: Component } = registered;
   const matrix = rows(previewCases(contract, design));
   const states = matrix[0]?.map((preview) => preview.state) ?? [];
+  const isItem = contract.semantics.role === "option";
   return (
     <section
       className="matrix-scroll"
@@ -36,7 +65,7 @@ export function Matrix({ id }: { id: string }) {
         <thead>
           <tr>
             <th scope="col">
-              <span className="sr-only">{design.axes.join(" and ")}</span>
+              <span className="sr-only">{design.axes.join(" and ") || "Component"}</span>
             </th>
             {states.map((state) => (
               <th key={state} scope="col">
@@ -51,11 +80,22 @@ export function Matrix({ id }: { id: string }) {
             return (
               <tr key={axes}>
                 <th scope="row">{axes}</th>
-                {row.map((preview) => (
-                  <td key={preview.state} inert>
-                    <Component {...preview.props} {...preview.forced} />
-                  </td>
-                ))}
+                {row.map((preview) => {
+                  const rendered = (
+                    <Component {...withElements(contract, preview.props)} {...preview.forced} />
+                  );
+                  return (
+                    <td key={preview.state} inert>
+                      {isItem ? (
+                        <div role="listbox" aria-label={`${axes}, ${preview.state}`}>
+                          {rendered}
+                        </div>
+                      ) : (
+                        rendered
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             );
           })}

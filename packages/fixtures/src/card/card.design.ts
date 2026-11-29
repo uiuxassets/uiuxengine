@@ -77,8 +77,8 @@ export const cardDesign = defineDesign({
             props: {
               label: "Folders",
               items: [
-                { component: "fixture.list-item", props: { label: "Inbox" } },
-                { component: "fixture.list-item", props: { label: "Sent" } },
+                { component: "fixture.list-item", props: { value: "inbox", label: "Inbox" } },
+                { component: "fixture.list-item", props: { value: "sent", label: "Sent" } },
               ],
             },
           },

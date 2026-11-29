@@ -27,6 +27,8 @@ export interface TextPropDef extends PropBase {
   kind: "text";
   default?: string;
   maxLength?: number;
+  /** `null` is a value, for an empty one. Only in payloads. */
+  nullable?: boolean;
 }
 
 export interface NumberPropDef extends PropBase {
@@ -66,8 +68,67 @@ export interface ContentSlotDef {
 
 export type SlotDef = IconSlotDef | ContentSlotDef;
 
+/** A list of strings, such as the keys of a multiple selection. Only in payloads. */
+export interface ListFieldDef {
+  kind: "list";
+  description?: string;
+  /** See `PayloadDef`. */
+  required?: boolean;
+}
+
+export type PayloadFieldDef = PropDef | ListFieldDef;
+
+/**
+ * The data an event reports or an action takes, in the prop vocabulary. Unlike props, a field is
+ * required unless it sets `required: false`.
+ */
+export type PayloadDef = Readonly<Record<string, PayloadFieldDef>>;
+
 export interface EventDef {
   description?: string;
+  payload?: PayloadDef;
+}
+
+interface StateBase {
+  description?: string;
+  /**
+   * The event that requests a change, which makes the state controllable: the host may hold it, and
+   * a spec may set its initial value. Without one, only the component that contains this one sets
+   * it.
+   */
+  event?: string;
+}
+
+export interface BooleanStateDef extends StateBase {
+  kind: "boolean";
+  /** Defaults to `false`. */
+  initial?: boolean;
+}
+
+/** Text whose empty value is `null`, so that `""` is a value like any other. */
+export interface TextStateDef extends StateBase {
+  kind: "text";
+  /** Defaults to `null`. */
+  initial?: string | null;
+}
+
+export interface ListStateDef extends StateBase {
+  kind: "list";
+  /** Defaults to `[]`. */
+  initial?: readonly string[];
+}
+
+/** A value that changes while the component is used (ADR 0024). */
+export type StateDef = BooleanStateDef | TextStateDef | ListStateDef;
+
+/** How an item of a collection is identified, named and disabled, by its props (ADR 0025). */
+export interface ItemDescriptor {
+  /** A required text prop, unique among the collection's items. */
+  key: string;
+  /** A text prop: what typeahead matches and what an owner shows for the item. */
+  text: string;
+  /** A boolean prop. Disabled items can't be chosen and navigation skips them. */
+  disabled?: string;
 }
 
 /** At least one of the listed props or slots must be present (not empty). */
@@ -77,7 +138,15 @@ export interface RequireOneOfConstraint {
   message?: string;
 }
 
-export type Constraint = RequireOneOfConstraint;
+/** A state's value, or each of its values, is the key of an item in a content slot, or empty. */
+export interface KeyOfConstraint {
+  kind: "keyOf";
+  state: string;
+  slot: string;
+  message?: string;
+}
+
+export type Constraint = RequireOneOfConstraint | KeyOfConstraint;
 
 export type AriaState =
   | "aria-disabled"
@@ -85,17 +154,43 @@ export type AriaState =
   | "aria-checked"
   | "aria-pressed"
   | "aria-expanded"
-  | "aria-busy";
+  | "aria-busy"
+  | "aria-invalid"
+  | "aria-required";
 
-export interface Semantics {
-  /** The ARIA role the rendered component exposes. */
+/** What assistive technology is told about an element. */
+interface ElementSemantics {
+  /** The ARIA role the element exposes. */
   role: string;
   /** The native HTML element renderers should use, when there is one. */
   nativeElement?: string;
-  /** What assistive technology is told about boolean props: `{ disabled: "aria-disabled" }`. */
+  /**
+   * What assistive technology is told about boolean props and states:
+   * `{ disabled: "aria-disabled" }`.
+   */
   states?: Readonly<Record<string, AriaState>>;
-  /** A text prop that names the component (`aria-label`), when no visible text does. */
+  /** A text prop that names the element (`aria-label`), when no visible text does. */
   label?: string;
+  /** Whether more than one item can be selected (`aria-multiselectable`). */
+  multiselectable?: boolean;
+  /**
+   * The element whose collection's active item this one points at (`aria-activedescendant`): a
+   * semantic part, or `root`.
+   */
+  activeDescendant?: string;
+}
+
+/** An element inside the component, by the name of its design part (ADR 0026). */
+export interface PartSemantics extends ElementSemantics {
+  /** A design part whose text names this one (`aria-labelledby`). */
+  labelledBy?: string;
+  /** A semantic part this one opens or controls (`aria-controls`). */
+  controls?: string;
+}
+
+export interface Semantics extends ElementSemantics {
+  /** Elements other than the root, by design part. Designs must have each of them. */
+  parts?: Readonly<Record<string, PartSemantics>>;
 }
 
 export interface ComponentContract {
@@ -115,6 +210,9 @@ export interface ComponentContract {
   props: Readonly<Record<string, PropDef>>;
   slots?: Readonly<Record<string, SlotDef>>;
   events?: Readonly<Record<string, EventDef>>;
+  state?: Readonly<Record<string, StateDef>>;
+  /** Present on contracts whose instances are items of a collection. */
+  item?: ItemDescriptor;
   semantics: Semantics;
   constraints?: readonly Constraint[];
 }
@@ -135,7 +233,7 @@ export const prop = {
   boolean<const O extends Options<boolean> = NoOptions>(options?: O): BooleanPropDef & O {
     return { kind: "boolean", ...options } as BooleanPropDef & O;
   },
-  text<const O extends Options<string> & { maxLength?: number } = NoOptions>(
+  text<const O extends Options<string> & { maxLength?: number; nullable?: boolean } = NoOptions>(
     options?: O,
   ): TextPropDef & O {
     return { kind: "text", ...options } as TextPropDef & O;
@@ -144,6 +242,26 @@ export const prop = {
     const O extends Options<number> & { min?: number; max?: number; integer?: boolean } = NoOptions,
   >(options?: O): NumberPropDef & O {
     return { kind: "number", ...options } as NumberPropDef & O;
+  },
+  /** A list of strings, for payloads only. */
+  list<const O extends { description?: string; required?: boolean } = NoOptions>(
+    options?: O,
+  ): ListFieldDef & O {
+    return { kind: "list", ...options } as ListFieldDef & O;
+  },
+};
+
+type StateOptions<T> = { description?: string; event?: string; initial?: T };
+
+export const state = {
+  boolean<const O extends StateOptions<boolean> = NoOptions>(options?: O): BooleanStateDef & O {
+    return { kind: "boolean", ...options } as BooleanStateDef & O;
+  },
+  text<const O extends StateOptions<string | null> = NoOptions>(options?: O): TextStateDef & O {
+    return { kind: "text", ...options } as TextStateDef & O;
+  },
+  list<const O extends StateOptions<readonly string[]> = NoOptions>(options?: O): ListStateDef & O {
+    return { kind: "list", ...options } as ListStateDef & O;
   },
 };
 
@@ -166,12 +284,16 @@ export const slot = {
   },
 };
 
-export function event(options: EventDef = {}): EventDef {
-  return { ...options };
+export function event<const E extends EventDef = NoOptions>(options?: E): E {
+  return { ...options } as E;
 }
 
 export function requireOneOf(props: readonly string[], message?: string): RequireOneOfConstraint {
   return message ? { kind: "requireOneOf", props, message } : { kind: "requireOneOf", props };
+}
+
+export function keyOf(state: string, slot: string, message?: string): KeyOfConstraint {
+  return message ? { kind: "keyOf", state, slot, message } : { kind: "keyOf", state, slot };
 }
 
 /** Declares a contract. The definition is plain data and is returned unchanged. */
@@ -223,3 +345,53 @@ export type InferProps<C extends ComponentContract> = Simplify<
 /** The names of a contract's events. */
 export type EventName<C extends ComponentContract> =
   C["events"] extends Readonly<Record<string, EventDef>> ? keyof C["events"] & string : never;
+
+type FieldValue<F> = F extends { kind: "list" }
+  ? readonly string[]
+  : F extends { kind: "text"; nullable: true }
+    ? string | null
+    : PropValue<F>;
+
+type IsOptionalField<F> = F extends { required: false } ? true : false;
+
+/** The value of a payload, typed from its definition. */
+export type InferPayload<P extends PayloadDef> = Simplify<
+  {
+    -readonly [K in keyof P as IsOptionalField<P[K]> extends true ? never : K]: FieldValue<P[K]>;
+  } & {
+    -readonly [K in keyof P as IsOptionalField<P[K]> extends true ? K : never]?: FieldValue<P[K]>;
+  }
+>;
+
+/** What an event reports, or `undefined` for an event without a payload. */
+export type EventPayload<
+  C extends ComponentContract,
+  E extends EventName<C>,
+> = C["events"] extends {
+  [K in E]: { payload: infer P extends PayloadDef };
+}
+  ? InferPayload<P>
+  : undefined;
+
+type StateValue<S> = S extends { kind: "boolean" }
+  ? boolean
+  : S extends { kind: "text" }
+    ? string | null
+    : S extends { kind: "list" }
+      ? readonly string[]
+      : never;
+
+/** A contract's state values, typed from the contract. */
+export type InferState<C extends ComponentContract> =
+  C["state"] extends Readonly<Record<string, StateDef>>
+    ? { -readonly [K in keyof C["state"]]: StateValue<C["state"][K]> }
+    : NoOptions;
+
+/** The names of a contract's controllable states: those with an event. */
+export type ControllableStateName<C extends ComponentContract> =
+  C["state"] extends Readonly<Record<string, StateDef>>
+    ? {
+        [K in keyof C["state"]]: C["state"][K] extends { event: string } ? K : never;
+      }[keyof C["state"]] &
+        string
+    : never;

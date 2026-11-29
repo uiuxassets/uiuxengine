@@ -115,13 +115,22 @@ try {
     `import "@uiuxengine/react/styles.css";
 import { buttonContract } from "@uiuxengine/components";
 import manifest from "@uiuxengine/components/engine.manifest.json" with { type: "json" };
-import { type Issue, validateProps } from "@uiuxengine/core";
-import { Button, IconCatalogProvider } from "@uiuxengine/react";
+import { type Issue, prop, validateProps } from "@uiuxengine/core";
+import { Button, IconCatalogProvider, Option, Select } from "@uiuxengine/react";
 import { createActionRegistry, SpecRenderer } from "@uiuxengine/react/runtime";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 
 export const actions = createActionRegistry({
   "analysis.run": { description: "Runs the analysis.", allowAgent: true, handler: () => {} },
+  "report.setPeriod": {
+    description: "Sets the period the report covers.",
+    payload: { value: prop.text({ nullable: true }) },
+    allowAgent: true,
+    handler: ({ payload }) => {
+      const period: string | null = payload.value;
+      void period;
+    },
+  },
 });
 
 export const spec = {
@@ -129,6 +138,20 @@ export const spec = {
   props: { variant: "primary", label: "Run analysis" },
   slots: { leadingIcon: { type: "icon", id: "play" } },
   events: { press: { action: "analysis.run" } },
+};
+
+export const periodSpec = {
+  component: "select",
+  key: "period",
+  props: { accessibleLabel: "Period" },
+  state: { value: "month" },
+  slots: {
+    options: [
+      { component: "option", props: { value: "week", label: "This week" } },
+      { component: "option", props: { value: "month", label: "This month" } },
+    ],
+  },
+  events: { valueChange: { action: "report.setPeriod" } },
 };
 
 export const issues: Issue[] = validateProps(buttonContract, { label: "Run" }).issues;
@@ -139,6 +162,11 @@ export function App() {
     <IconCatalogProvider icons={{ play: IconPlay }}>
       <Button variant="primary" label="Save" leadingIcon={IconPlay} onPress={() => {}} />
       <SpecRenderer spec={spec} actions={actions} />
+      <SpecRenderer spec={periodSpec} actions={actions} />
+      <Select name="fruit" accessibleLabel="Fruit" defaultValue="pear" onValueChange={() => {}}>
+        <Option value="apple" label="Apple" />
+        <Option value="pear" label="Pear" />
+      </Select>
     </IconCatalogProvider>
   );
 }
@@ -271,6 +299,7 @@ declare const process: { stdout: { write(text: string): void } };
       "--ue-color-action-primary-bg:",
       ".ue-button:where([data-variant=primary])",
       "user-select: none",
+      ".ue-select",
     ],
   );
   run(
@@ -293,6 +322,10 @@ declare const process: { stdout: { write(text: string): void } };
     ">Save<",
     ">Run analysis<",
     "<svg",
+    'role="combobox"',
+    ">This month<",
+    ">Pear<",
+    'role="option"',
   ]);
   console.log("The packed packages install, typecheck, bundle and render.");
 } finally {

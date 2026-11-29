@@ -45,7 +45,14 @@ function editedFiles(state: ProjectState, id: string): string[] | undefined {
 }
 
 function summary(definition: AgentDefinition) {
-  const { schema: _schema, example: _example, guidelines: _guidelines, ...rest } = definition;
+  const {
+    schema: _schema,
+    example: _example,
+    guidelines: _guidelines,
+    events: _events,
+    state: _state,
+    ...rest
+  } = definition;
   return rest;
 }
 
@@ -113,7 +120,7 @@ export const tools: readonly Tool[] = [
     name: "get_definition",
     title: "Get a definition",
     description:
-      "Gets one definition by id or Engine alias: description, usage guidelines, the JSON Schema of its props, an example spec, its CSS class and how to install it, and whether the project has it.",
+      "Gets one definition by id or Engine alias: description, usage guidelines, the JSON Schema of its props, the events it reports with their payloads, the state a spec may set, an example spec, its CSS class and how to install it, and whether the project has it.",
     inputSchema: {
       type: "object",
       properties: { id: { type: "string", description: "A full id, or an Engine alias." } },
@@ -216,7 +223,8 @@ export const tools: readonly Tool[] = [
       type: "object",
       properties: {
         spec: {
-          description: "One spec node or a list of them: { component, props?, slots?, events? }.",
+          description:
+            "One spec node or a list of them: { component, key?, props?, state?, slots?, events? }.",
         },
         actions: {
           type: "array",

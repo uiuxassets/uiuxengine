@@ -6,6 +6,7 @@ import {
   stateDimensions,
   walkDesign,
 } from "./design.ts";
+import { textContentProp } from "./design-resolve.ts";
 import { forcedStateAttributes, stateCombinations, stateLabel } from "./states.ts";
 
 /** One cell of a component's preview matrix: a combination of axis values in one state. */
@@ -20,10 +21,11 @@ export interface PreviewCase {
    * Contract props and slots for this case: the axis values, the props of prop states, the
    * design's placeholders for every text prop and slot, including props bound to owned instances,
    * and `true` for boolean props that show a part, so that every optional part shows. A label
-   * prop with no part is the component's name.
+   * prop with no part is the component's name, and another required text prop with no part is
+   * its own name.
    */
   props: Record<string, unknown>;
-  /** Attributes that force pointer and focus states. */
+  /** Attributes that force pointer, focus and state dimensions. */
   forced: Record<string, string>;
 }
 
@@ -69,7 +71,10 @@ export function previewCases(contract: ComponentContract, design: DesignDefiniti
   );
   const content: Record<string, unknown> = {};
   walkDesign(design.root, (node) => {
-    if (node.kind === "text") content[node.content.prop] = node.placeholder;
+    if (node.kind === "text") {
+      const prop = textContentProp(node);
+      if (prop) content[prop] = node.placeholder;
+    }
     if (node.kind === "icon" && "slot" in node.source && node.placeholder) {
       content[node.source.slot] = node.placeholder;
     }
@@ -91,9 +96,12 @@ export function previewCases(contract: ComponentContract, design: DesignDefiniti
       }
     }
   });
-  const label = contract.semantics.label;
-  if (label && content[label] === undefined) {
-    content[label] = contract.name.charAt(0).toUpperCase() + contract.name.slice(1);
+  const name = contract.name.charAt(0).toUpperCase() + contract.name.slice(1);
+  for (const semantics of [contract.semantics, ...Object.values(contract.semantics.parts ?? {})]) {
+    if (semantics.label && content[semantics.label] === undefined) content[semantics.label] = name;
+  }
+  for (const [prop, def] of Object.entries(contract.props)) {
+    if (def.kind === "text" && def.required && content[prop] === undefined) content[prop] = prop;
   }
   const axes = design.axes.map((axis): [string, readonly string[]] => {
     const def = contract.props[axis];

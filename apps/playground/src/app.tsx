@@ -1,4 +1,4 @@
-import { Button, IconCatalogProvider } from "@uiuxengine/react";
+import { Button, IconCatalogProvider, Option, Select } from "@uiuxengine/react";
 import { IconCheck } from "@uiuxicons/react/icons/check";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
 import { IconFilter } from "@uiuxicons/react/icons/filter";
@@ -61,6 +61,53 @@ function Segmented<T extends string>(props: {
   );
 }
 
+const fruit = [
+  { value: "apple", label: "Apple" },
+  { value: "apricot", label: "Apricot" },
+  { value: "banana", label: "Banana", disabled: true },
+  { value: "blueberry", label: "Blueberry" },
+  { value: "cherry", label: "Cherry" },
+];
+
+function SelectDemo() {
+  const [value, setValue] = useState<string | null>("cherry");
+  const [submitted, setSubmitted] = useState<string>("");
+  const options = fruit.map((option) => <Option key={option.value} {...option} />);
+  return (
+    <Section
+      title="Select in use"
+      description="Keyboard, pointer, typeahead, a native label, and form submission, validation and reset."
+    >
+      <form
+        className="row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmitted(JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))));
+        }}
+      >
+        <label htmlFor="playground-fruit">Fruit</label>
+        <Select id="playground-fruit" name="fruit" required placeholder="Choose a fruit">
+          {options}
+        </Select>
+        <Button type="submit" label="Submit" />
+        <Button type="reset" variant="ghost" label="Reset" />
+        <output>{submitted}</output>
+      </form>
+      <div className="row">
+        <Select
+          accessibleLabel="Controlled fruit"
+          value={value}
+          onValueChange={(event) => setValue(event.value)}
+        >
+          {options}
+        </Select>
+        <Button variant="ghost" label="Clear" onPress={() => setValue(null)} />
+        <output>{value ?? "No value"}</output>
+      </div>
+    </Section>
+  );
+}
+
 export function App() {
   const [theme, setTheme] = useState<Theme>("system");
   const [density, setDensity] = useState<Density>("standard");
@@ -95,6 +142,8 @@ export function App() {
             <Button variant="danger" size="lg" accessibleLabel="Delete" leadingIcon="x" />
           </div>
         </Section>
+
+        <SelectDemo />
 
         <AgentSpecPanel />
       </main>

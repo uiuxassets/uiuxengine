@@ -9,7 +9,8 @@ export {
   toIconRef,
   useIconRenderer,
 } from "./icons.tsx";
-export { type PartContent, renderParts } from "./parts.tsx";
+export { Option, type OptionProps } from "./option.tsx";
+export { type PartBinding, type PartBindings, type PartContent, renderParts } from "./parts.tsx";
 export {
   componentsById,
   defineReactComponent,
@@ -17,4 +18,5 @@ export {
   reactComponents,
   type SpecProps,
 } from "./registry.ts";
+export { Select, type SelectProps } from "./select.tsx";
 export { type ComponentRoot, useComponent } from "./use-component.ts";

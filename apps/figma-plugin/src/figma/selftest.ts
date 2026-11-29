@@ -6,6 +6,8 @@ import {
   flattenNodes,
   type IconKeyMap,
   iconVariantId,
+  migrateSnapshot,
+  planMigration,
   propertyKey,
   type SyncPlan,
   summarize,
@@ -14,7 +16,8 @@ import {
 } from "../plan/index.ts";
 import { applySync, loadInstanceFonts, removeObjects } from "./apply.ts";
 import { createIconIdentifier, prepareIcons } from "./icons.ts";
-import { type Handles, NAMESPACE, propertyBaseName, readDocument } from "./read.ts";
+import { finishMigration, runMigration } from "./migrate.ts";
+import { type Handles, NAMESPACE, overlayBox, propertyBaseName, readDocument } from "./read.ts";
 
 export interface SelfTestStep {
   name: string;
@@ -184,7 +187,8 @@ function engineIds(plan: SyncPlan): Set<string> {
 
 /**
  * Syncs fixture revisions onto a scratch page and checks the guarantees the sync makes against the
- * real Figma API: creation reads back as applied, updates keep nodes and instance overrides,
+ * real Figma API: a set synced with focus as a variant migrates in place, creation reads back as
+ * applied, rings and overlays are placed, updates keep nodes and instance overrides,
  * manual edits are kept as conflicts until overwritten, removal is opt-in, added variants get
  * their own place, renames edit objects in place, and overrides on nested instances survive
  * updates to the parent and the child. The revisions include a block, the Empty State under a
@@ -195,6 +199,7 @@ function engineIds(plan: SyncPlan): Set<string> {
  */
 export async function runSelfTest(
   revisions: readonly SyncPlan[],
+  legacy: SyncPlan,
   scratchCollections: readonly string[],
   engineSets: readonly string[],
   block: string,
@@ -286,13 +291,22 @@ export async function runSelfTest(
       target: SyncPlan,
       options: { overwriteConflicts: boolean; removeObsolete?: boolean },
     ) => {
-      const { snapshot, handles } = await read();
+      const before = await read();
+      const { handles } = before;
+      const migration = planMigration(
+        target,
+        Object.keys(before.snapshot.nodes).filter((id) => isFixture(id)),
+      );
+      const snapshot = migrateSnapshot(before.snapshot, migration);
       const changes = diffSync(target, snapshot);
+      const migrated = await runMigration(migration, handles);
       const result = await applySync(target, changes, handles, {
         overwriteConflicts: options.overwriteConflicts,
         icons: icons.components,
         page,
+        relayout: new Set(Object.values(migration.replaced).map((replaced) => replaced.set)),
       });
+      const migrationErrors = [...migrated.errors, ...finishMigration(migrated, handles)];
       const obsolete = summarize(changes, snapshot).obsolete.filter(isFixture);
       const removal = options.removeObsolete
         ? removeObjects(obsolete, handles)
@@ -301,6 +315,8 @@ export async function runSelfTest(
       const afterChanges = diffSync(target, after.snapshot);
       return {
         changes,
+        migration,
+        migrationErrors,
         result,
         obsolete,
         removal,
@@ -315,8 +331,60 @@ export async function runSelfTest(
         .map(([id, node]) => `${id}=${node.id}`)
         .sort();
 
+    // Create, as an earlier plugin did, then migrate focus variants to the ring toggle
+    const legacyFixtures = fixturesOf(legacy);
+    const old = await sync(legacyFixtures, { overwriteConflicts: false });
+    step(
+      "Creates the fixtures as an earlier plugin did, with focus as a variant property",
+      old.result.errors.length === 0 && old.unverified.length === 0,
+      describe(old.unverified, old.result.errors),
+    );
+    const toggled = plan.componentSets.find(
+      (set) =>
+        set.toggles?.length &&
+        legacyFixtures.componentSets.some((before) => before.id === set.id && !before.toggles),
+    );
+    const toggle = toggled?.toggles?.[0];
+    const focusedVariant = legacyFixtures.componentSets
+      .find((set) => set.id === toggled?.id)
+      ?.variants.find((variant) => toggle && variant.values[toggle] === "true");
+    const focusedMain = focusedVariant && old.after.handles.nodes.get(focusedVariant.root.id);
+    if (!toggled || !toggle || !focusedVariant || focusedMain?.type !== "COMPONENT") {
+      throw new Error("No fixture changes focus from a variant property to a toggle.");
+    }
+    const legacyInstance = focusedMain.createInstance();
+    page.appendChild(legacyInstance);
+    legacyInstance.y = -1200;
+    const legacyIds = new Map([...old.after.handles.nodes].map(([id, node]) => [id, node.id]));
+
     // Create
     const created = await sync(plan, { overwriteConflicts: false });
+    const { renamed: migratedIds, replaced } = created.migration;
+    const target = replaced[focusedVariant.root.id]?.variant;
+    const migratedMain = await legacyInstance.getMainComponentAsync();
+    const focusProperty = Object.entries(legacyInstance.componentProperties).find(
+      ([name, property]) => property.type === "BOOLEAN" && propertyBaseName(name) === toggle,
+    );
+    const migratedSet = created.after.handles.componentSets.get(toggled.id);
+    const moved = Object.entries(migratedIds).filter(
+      ([from, to]) => created.after.handles.nodes.get(to)?.id !== legacyIds.get(from),
+    );
+    legacyInstance.remove();
+    step(
+      `Migrates "${toggle}" to a property: unfocused layers keep their nodes, and an instance of a focused variant moves to its unfocused variant with "${toggle}" on`,
+      created.migrationErrors.length === 0 &&
+        Object.keys(migratedIds).length > 0 &&
+        moved.length === 0 &&
+        target !== undefined &&
+        migratedMain?.id === created.after.handles.nodes.get(target)?.id &&
+        focusProperty?.[1].value === true &&
+        migratedSet?.componentPropertyDefinitions[toggle] === undefined,
+      [
+        ...created.migrationErrors,
+        `renamed: ${Object.keys(migratedIds).length}, moved to new nodes: ${moved.length}, replaced: ${Object.keys(replaced).length}`,
+        `instance of ${migratedMain?.name ?? "nothing"}, ${toggle}: ${String(focusProperty?.[1].value)}`,
+      ].join("\n"),
+    );
     step(
       "Creates the fixture components and reads them back as applied",
       created.result.errors.length === 0 && created.unverified.length === 0,
@@ -494,6 +562,14 @@ export async function runSelfTest(
       expect("has a fill", figmaNode.fills !== figma.mixed && figmaNode.fills.length === 0);
       expect("frame clips content", !frame.clipsContent);
       expect(
+        typeof props.visible === "boolean"
+          ? "visibility isn't fixed"
+          : `visibility isn't bound to "${props.visible.property}"`,
+        typeof props.visible === "boolean"
+          ? figmaNode.visible === props.visible
+          : figmaNode.componentPropertyReferences?.visible !== undefined,
+      );
+      expect(
         `not ${props.offset}px outside the frame`,
         Math.abs(figmaNode.x + props.offset) < 0.01 &&
           Math.abs(figmaNode.y + props.offset) < 0.01 &&
@@ -503,7 +579,7 @@ export async function runSelfTest(
       return problems;
     });
     step(
-      `${rings.length} focus rings are outside strokes bound to the ring's color and width, around frames that don't clip them`,
+      `${rings.length} focus rings are outside strokes bound to the ring's color and width, around frames that don't clip them, shown by their focus property`,
       rings.length > 0 && ringProblems.length === 0,
       ringProblems.join("\n"),
     );
@@ -521,7 +597,12 @@ export async function runSelfTest(
     page.appendChild(ringed);
     ringed.y = -900;
     await loadInstanceFonts(ringed);
-    const ringLayer = ringed.findOne((child) => child.name === "focus-ring");
+    const shown = Object.entries(ringed.componentProperties).find(
+      ([name, property]) => property.type === "BOOLEAN" && propertyBaseName(name) === "focus",
+    );
+    if (shown) ringed.setProperties({ [shown[0]]: true });
+    // Nested instances have hidden rings of their own; the root's ring is its own child.
+    const ringLayer = ringed.children.find((child) => child.name === "focus-ring") ?? null;
     const offset = textRing.props.offset;
     const sizes: string[] = [];
     const surrounds = () => {
@@ -531,7 +612,8 @@ export async function runSelfTest(
       return (
         ringLayer !== null &&
         Math.abs(ringLayer.width - ringed.width - offset * 2) < 0.01 &&
-        Math.abs(ringLayer.height - ringed.height - offset * 2) < 0.01
+        Math.abs(ringLayer.height - ringed.height - offset * 2) < 0.01 &&
+        ringLayer.visible
       );
     };
     for (const [name, property] of Object.entries(ringed.componentProperties)) {
@@ -547,6 +629,50 @@ export async function runSelfTest(
       "A focused instance keeps its ring around it when its text changes and when it's resized",
       afterText && afterResize,
       sizes.join("; "),
+    );
+
+    // Overlays
+    const overlays = full.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .flatMap((node) =>
+        node.props.kind === "frame" && node.props.overlay
+          ? [{ node, props: node.props, placement: node.props.overlay }]
+          : [],
+      );
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
+    const overlayProblems = overlays.flatMap(({ node, props, placement }) => {
+      const figmaNode = styled.nodes.get(node.id);
+      const anchor = styled.nodes.get(placement.anchor);
+      if (figmaNode?.type !== "FRAME" || !anchor) return [`${node.id} is missing`];
+      const problems: string[] = [];
+      const expect = (label: string, ok: boolean) => {
+        if (!ok) problems.push(`${node.id}: ${label}`);
+      };
+      const parent = figmaNode.parent;
+      const box = overlayBox(anchor, figmaNode, placement);
+      expect("not absolute", figmaNode.layoutPositioning === "ABSOLUTE");
+      expect("parent clips it", !(parent && "clipsContent" in parent && parent.clipsContent));
+      expect(
+        `not ${placement.side} its anchor`,
+        near(figmaNode.x, box.x) && near(figmaNode.y, box.y),
+      );
+      expect("not as wide as its anchor", near(figmaNode.width, box.width));
+      if (props.scroll) {
+        expect(
+          "doesn't clip and scroll at its maximum height",
+          figmaNode.clipsContent &&
+            figmaNode.overflowDirection === "VERTICAL" &&
+            figmaNode.maxHeight !== null &&
+            figmaNode.height <= figmaNode.maxHeight + 0.01,
+        );
+      }
+      return problems;
+    });
+    step(
+      `${overlays.length} overlays sit against their anchors outside the flow, and scrolling ones clip at their maximum height`,
+      overlays.length > 0 && overlayProblems.length === 0,
+      overlayProblems.join("\n"),
     );
 
     // Text layout
@@ -885,13 +1011,13 @@ export async function runSelfTest(
         (name) => propertyBaseName(name) === "focus",
       );
     if (!blockButton || !focus) throw new Error(`${block}'s action shows no Button.`);
-    blockButton.setProperties({ [focus]: "true" });
-    const blockRing = blockButton.findOne((node) => node.name === "focus-ring");
+    blockButton.setProperties({ [focus]: true });
+    const blockRing = blockButton.children.find((node) => node.name === "focus-ring");
     const [ringStroke] = blockRing && "strokes" in blockRing ? blockRing.strokes : [];
     const ringColor = renamed.after.handles.variables.get("color.focus.ring")?.id;
     const ringBound =
       ringStroke?.type === "SOLID" && ringStroke.boundVariables?.color?.id === ringColor;
-    blockButton.setProperties({ [focus]: "false" });
+    blockButton.setProperties({ [focus]: false });
     step(
       "The block's Button shows its focus ring, bound to the ring color, and keeps its label",
       ringBound && nestedOverrides().length === 0,

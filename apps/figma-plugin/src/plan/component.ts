@@ -6,6 +6,7 @@ import {
   conditionHolds,
   contentHash,
   type DesignContext,
+  type DesignDefinition,
   type DesignNode,
   type Sizing as DesignSizing,
   type Dimension,
@@ -24,6 +25,8 @@ import {
   stateCombinations,
   stateDimensions,
   type TextLayout,
+  type TextNode,
+  textContentProp,
   type VisibilityCondition,
   valueKey,
   walkDesign,
@@ -98,6 +101,14 @@ function variantKey(
     .join(",");
 }
 
+/** The TEXT property a text part sets: its prop, or for derived text, the part itself. */
+function textProperty(contract: ComponentContract, node: TextNode): { name: string; key: string } {
+  if ("prop" in node.content) {
+    return { name: node.content.prop, key: propKey(contract, node.content.prop) };
+  }
+  return { name: node.id, key: node.key ?? node.id };
+}
+
 /** A non-variant property, with its key when that differs from its name. */
 function keyed<P extends Exclude<ComponentPropertyPlan, { type: "VARIANT" }>>(
   property: P,
@@ -129,6 +140,11 @@ interface Context {
   staticProps: Set<string>;
   /** Boolean props that show parts. Each is a Figma BOOLEAN property of the same name. */
   toggles: Set<string>;
+  /**
+   * The focus dimension a BOOLEAN property toggles rings with, and the parts whose ring shows
+   * without focus, which stays visible.
+   */
+  ring: { property: string; always: ReadonlySet<string> } | undefined;
   unsupported: Set<string>;
 }
 
@@ -190,6 +206,7 @@ function childVariant(id: string, props: Readonly<Record<string, unknown>>, chil
     if (typeof chosen === "string") wanted[axis] = chosen;
   }
   for (const [name, dimension] of stateDimensions(design)) {
+    if (set.toggles?.includes(name)) continue;
     wanted[name] =
       dimension.kind === "prop"
         ? String(props[dimension.prop] === true)
@@ -282,29 +299,48 @@ function visibility(
   return property ? { property } : true;
 }
 
+/** Whether a part shows in this variant: an overlay shows only in the variants where it is open. */
+function overlayOpen(resolved: ResolvedNode, context: Context): boolean {
+  if (resolved.kind !== "frame" || !resolved.overlay) return true;
+  const { open } = resolved.overlay;
+  const dimension = stateDimensions(context.component.design).find(
+    ([, candidate]) => candidate.kind === "state" && candidate.state === open,
+  );
+  return dimension !== undefined && context.design.states?.[dimension[0]] === true;
+}
+
+/** The plans of a frame's children, which can place an overlay against one another by node id. */
+function childNodes(
+  frame: ResolvedFrame,
+  sources: readonly DesignNode[],
+  id: string,
+  context: Context,
+): NodePlan[] {
+  const siblings = new Map(sources.map((source) => [source.id, `${id}/${partKey(source)}`]));
+  return frame.children.map((child, index) => {
+    const source = sources[index];
+    if (!source) throw new Error(`Part "${child.id}" has no source node.`);
+    return node(child, source, id, context, siblings);
+  });
+}
+
 function node(
   resolved: ResolvedNode,
   source: DesignNode,
   parentId: string,
   context: Context,
+  siblings: ReadonlyMap<string, string>,
 ): NodePlan {
   const id = `${parentId}/${partKey(source)}`;
-  const visible = visibility(source.visibleWhen, context);
+  const visible = overlayOpen(resolved, context) && visibility(source.visibleWhen, context);
   const contract = context.component.contract;
   if (resolved.kind === "frame") {
-    const props: FrameProps = frameProps(resolved, resolved.id, visible, false, context);
+    const props = frameProps(resolved, resolved.id, visible, false, context, siblings);
     const sources = source.kind === "frame" ? source.children : [];
     return {
       id,
       props,
-      children: [
-        ...resolved.children.map((child, index) => {
-          const childSource = sources[index];
-          if (!childSource) throw new Error(`Part "${child.id}" has no source node.`);
-          return node(child, childSource, id, context);
-        }),
-        ...ringNode(resolved, id, context),
-      ],
+      children: [...childNodes(resolved, sources, id, context), ...ringNode(resolved, id, context)],
     };
   }
   if (resolved.kind === "instance") {
@@ -359,7 +395,7 @@ function node(
   }
   if (resolved.kind === "text") {
     const characters = {
-      property: propKey(contract, resolved.content.prop),
+      property: textProperty(contract, resolved).key,
       default: resolved.placeholder,
     };
     const fill = color(resolved.style.color, context);
@@ -444,6 +480,7 @@ function frameProps(
   visible: Visibility,
   root: boolean,
   context: Context,
+  siblings: ReadonlyMap<string, string> = new Map(),
 ): FrameProps {
   const { layout, style } = frame;
   const stroke = style.stroke && style.stroke !== "none" ? style.stroke : undefined;
@@ -481,33 +518,103 @@ function frameProps(
   if (style.shadow && style.shadow !== "none") {
     props.shadow = context.resolver.id(style.shadow.token);
   }
+  if (frame.overlay) {
+    const { anchor, side, offset, matchAnchorWidth } = frame.overlay;
+    const anchorId = siblings.get(anchor);
+    if (anchorId) {
+      props.overlay = {
+        anchor: anchorId,
+        side: side === "block-start" ? "above" : "below",
+        align: align[frame.overlay.align],
+        offset: resolvedNumber(offset, context),
+        matchWidth: matchAnchorWidth === true,
+      };
+      if (matchAnchorWidth) props.width = "hug";
+    } else {
+      context.unsupported.add(
+        `Overlay "${name}" is placed against "${anchor}", which isn't beside it, so Figma keeps it in the flow.`,
+      );
+    }
+  }
+  if (frame.scroll) {
+    props.maxHeight = value(frame.scroll.block, 0, context);
+    props.scroll = true;
+  }
   return props;
+}
+
+function resolvedNumber(dimension: Dimension | undefined, context: Context): number {
+  return typeof dimension === "object"
+    ? Number(context.resolver.resolve(dimension.token))
+    : (dimension ?? 0);
 }
 
 /** The ring layer of a frame with a focus ring, or nothing. */
 function ringNode(frame: ResolvedFrame, frameId: string, context: Context): NodePlan[] {
   const { ring, radius } = frame.style;
   if (!ring || ring === "none") return [];
-  const number = (dimension: Dimension | undefined) =>
-    typeof dimension === "object"
-      ? Number(context.resolver.resolve(dimension.token))
-      : (dimension ?? 0);
-  const offset = number(ring.offset);
+  const offset = resolvedNumber(ring.offset, context);
+  const toggle = context.ring?.always.has(frame.id) ? undefined : context.ring?.property;
   const props: RingProps = {
     kind: "ring",
     name: "focus-ring",
-    visible: true,
+    visible: toggle ? { property: toggle } : true,
     color: context.resolver.id(ring.color.token),
     width: value(ring.width, 0, context),
     offset,
-    radius: number(radius) + offset,
+    radius: resolvedNumber(radius, context) + offset,
   };
   return [{ id: `${frameId}/:ring`, props, children: [] }];
 }
 
 /**
+ * The focus dimension a BOOLEAN property can toggle: one whose rules set only rings (ADR 0029). A
+ * focus dimension that changes anything else stays a variant property, and so does a second one.
+ */
+function focusToggle(design: DesignDefinition, unsupported: Set<string>): string | undefined {
+  let toggle: string | undefined;
+  for (const [name, dimension] of stateDimensions(design)) {
+    if (dimension.kind !== "focus") continue;
+    const other = design.rules.find(
+      (rule) =>
+        rule.when.states?.[name] !== undefined &&
+        Object.values(rule.set).some(
+          (override) =>
+            override.layout !== undefined ||
+            Object.keys(override.style ?? {}).some((field) => field !== "ring"),
+        ),
+    );
+    if (other) {
+      unsupported.add(
+        `Rule "${other.id}" changes more than focus rings, so "${name}" is a variant property rather than a toggle.`,
+      );
+    } else if (toggle) {
+      unsupported.add(
+        `Only one focus dimension can toggle rings, so "${name}" is a variant property.`,
+      );
+    } else {
+      toggle = name;
+    }
+  }
+  return toggle;
+}
+
+/** The parts with a ring, by part id. */
+function ringParts(root: ResolvedFrame): Set<string> {
+  const parts = new Set<string>();
+  const visit = (node: ResolvedNode) => {
+    if (node.kind !== "frame") return;
+    if (node.style.ring && node.style.ring !== "none") parts.add(node.id);
+    node.children.forEach(visit);
+  };
+  visit(root);
+  return parts;
+}
+
+/**
  * Plans the Figma component set for a component: a VARIANT property per axis and state dimension,
- * and a variant for every combination, without the ones suppression rules out.
+ * and a variant for every combination, without the ones suppression rules out. A focus dimension
+ * that only shows rings is a BOOLEAN property instead.
  */
 export function planComponentSet(
   component: ManifestComponent,
@@ -532,6 +639,8 @@ export function planComponentSet(
     dimension.kind === "prop" ? [dimension.prop] : [],
   );
   const staticProps = new Set([...design.axes, ...stateProps]);
+  const ringToggle = focusToggle(design, unsupported);
+  const variantDimensions = dimensions.filter(([name]) => name !== ringToggle);
 
   const properties: ComponentPropertyPlan[] = axes.map(([name, values]) => {
     const def = contract.props[name];
@@ -540,11 +649,12 @@ export function planComponentSet(
       def?.kind === "enum" && typeof def.default === "string" ? def.default : fallback;
     return { name, type: "VARIANT", values: [...values], default: preferred };
   });
-  for (const [name, dimension] of dimensions) {
+  for (const [name, dimension] of variantDimensions) {
     const values = dimensionValues(dimension).map(String);
     properties.push({ name, type: "VARIANT", values, default: values[0] ?? "" });
   }
-  const single = axes.length === 0 && dimensions.length === 0;
+  if (ringToggle) properties.push({ name: ringToggle, type: "BOOLEAN", default: false });
+  const single = axes.length === 0 && variantDimensions.length === 0;
   if (single) {
     const [[name, value]] = Object.entries(SINGLE_VARIANT) as [[string, string]];
     properties.push({ name, type: "VARIANT", values: [value], default: value });
@@ -563,11 +673,10 @@ export function planComponentSet(
       }
     }
     if (part.kind === "text") {
-      const prop = part.content.prop;
-      represented.add(prop);
-      properties.push(
-        keyed({ name: prop, type: "TEXT", default: part.placeholder }, propKey(contract, prop)),
-      );
+      const { name, key } = textProperty(contract, part);
+      const shown = textContentProp(part);
+      if (shown) represented.add(shown);
+      properties.push(keyed({ name, type: "TEXT", default: part.placeholder }, key));
     }
     if (part.kind === "instance") {
       for (const bound of Object.values(part.props)) {
@@ -630,6 +739,8 @@ export function planComponentSet(
       unsupported.add(
         `"${name}" names the component for assistive technology, which Figma doesn't model.`,
       );
+    } else if (name === contract.item?.key && !represented.has(name)) {
+      unsupported.add(`"${name}" is the item's key in code, which Figma doesn't model.`);
     } else if (!represented.has(name)) {
       unsupported.add(`"${name}" has no visual part, so it isn't a Figma property.`);
     }
@@ -642,18 +753,29 @@ export function planComponentSet(
     }
   }
 
-  /** Each variant's state: a value for every dimension. */
-  const states = stateCombinations(design).map((combination) => ({
-    values: Object.fromEntries(
-      Object.entries(combination).map(([name, value]) => [name, String(value)]),
-    ),
-    dimensions: combination,
-  }));
-  const stateKeys = new Set(dimensions.map(([name]) => name));
+  /**
+   * Each variant's state: a value for every dimension. With a ring toggle, a variant is planned
+   * focused wherever focus can show, so it has the ring layers the property shows.
+   */
+  const all = stateCombinations(design);
+  const focusable = new Set(all.map((combination) => stableStringify(combination)));
+  const states = all
+    .filter((combination) => !ringToggle || combination[ringToggle] === false)
+    .map((combination) => {
+      const shown = ringToggle ? { ...combination, [ringToggle]: true } : combination;
+      return {
+        values: Object.fromEntries(
+          variantDimensions.map(([name]) => [name, String(combination[name])]),
+        ),
+        rest: combination,
+        dimensions: focusable.has(stableStringify(shown)) ? shown : combination,
+      };
+    });
+  const stateKeys = new Set(variantDimensions.map(([name]) => name));
 
   const variants: VariantPlan[] = [];
   for (const axisValues of combinations(axes)) {
-    for (const { values: stateValues, dimensions: forced } of states) {
+    for (const { values: stateValues, rest, dimensions: forced } of states) {
       const values = { ...axisValues, ...stateValues };
       const props: Record<string, unknown> = { ...axisValues };
       for (const [name, dimension] of dimensions) {
@@ -672,6 +794,12 @@ export function planComponentSet(
         design: designContext,
         staticProps,
         toggles,
+        ring: ringToggle
+          ? {
+              property: ringToggle,
+              always: ringParts(resolveDesign(design, { ...designContext, states: rest })),
+            }
+          : undefined,
         unsupported,
       };
       const resolved = resolveDesign(design, designContext);
@@ -681,11 +809,7 @@ export function planComponentSet(
         id: rootId,
         props: frameProps(resolved, variantName(named), true, true, context),
         children: [
-          ...resolved.children.map((child, index) => {
-            const source = design.root.children[index];
-            if (!source) throw new Error(`Part "${child.id}" has no source node.`);
-            return node(child, source, rootId, context);
-          }),
+          ...childNodes(resolved, design.root.children, rootId, context),
           ...ringNode(resolved, rootId, context),
         ],
       };
@@ -705,6 +829,7 @@ export function planComponentSet(
     ...(resolver.has(BACKDROP) ? { fill: resolver.id(BACKDROP) } : {}),
     properties,
     columns: [...stateKeys],
+    ...(ringToggle ? { toggles: [ringToggle] } : {}),
     variants,
     unsupported: [...unsupported],
   };

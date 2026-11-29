@@ -32,13 +32,28 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
       const def = contract.props[axis];
       return count * (def?.kind === "enum" ? def.values.length : 1);
     }, 1);
-    expect(set?.variants).toHaveLength(axisCombinations * stateCombinations(design).length);
+    const toggles = set?.toggles ?? [];
+    const states = stateCombinations(design).filter((combination) =>
+      toggles.every((name) => combination[name] === false),
+    );
+    expect(set?.variants).toHaveLength(axisCombinations * states.length);
+  });
+
+  it("toggles rings with a property rather than variants, when focus only shows rings", () => {
+    for (const name of set?.toggles ?? []) {
+      expect(set?.properties).toContainEqual({ name, type: "BOOLEAN", default: false });
+      expect(set?.columns).not.toContain(name);
+      for (const variant of set?.variants ?? []) {
+        expect(variant.values).not.toHaveProperty(name);
+        expect(variant.root.id).not.toContain(`${name}=`);
+      }
+    }
   });
 
   it("exposes the content of every text and slot part as a component property", () => {
     const expected: string[] = [];
     walkDesign(design.root, (node) => {
-      if (node.kind === "text") expected.push(node.content.prop);
+      if (node.kind === "text") expected.push("prop" in node.content ? node.content.prop : node.id);
       if (node.kind === "icon" && "slot" in node.source) expected.push(node.source.slot);
     });
     const names = new Set(set?.properties.map((property) => property.name));
@@ -61,9 +76,9 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
     }
   });
 
-  // Figma has no accessible names, so a label for assistive technology is a known difference.
+  // Figma has no accessible names or item keys, so props for those are known differences.
   it.runIf(!shipped)("maps to Figma with nothing unsupported, only known differences", () => {
-    const known = ["assistive technology"];
+    const known = ["assistive technology", "item's key"];
     expect(
       set?.unsupported.filter((message) => !known.some((part) => message.includes(part))),
     ).toEqual([]);

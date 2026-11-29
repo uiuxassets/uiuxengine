@@ -8,6 +8,7 @@ import {
   type InstanceProps,
   type NodeProps,
   normalizeProperties,
+  type OverlayPlacement,
   type VariableValue as PlanVariableValue,
   type Rgba,
   type RingProps,
@@ -269,6 +270,8 @@ function readFrame(
     if (literal !== null) limits[limit] = value(limit, literal);
   }
   const shadow = styleOf(node.effectStyleId, handles);
+  const overlay = node.type === "FRAME" ? readOverlay(node) : undefined;
+  const scroll = node.clipsContent && node.overflowDirection === "VERTICAL";
   return {
     kind: "frame",
     name: node.name,
@@ -285,7 +288,7 @@ function readFrame(
       node.paddingTop === node.paddingBottom
         ? value("paddingTop", node.paddingTop)
         : { value: Number.NaN },
-    width: readSizing(node, "horizontal", handles),
+    width: overlay?.matchWidth ? "hug" : readSizing(node, "horizontal", handles),
     height: readSizing(node, "vertical", handles),
     ...limits,
     fill: readPaint(node.fills, handles),
@@ -298,7 +301,48 @@ function readFrame(
           },
     radius: value("topLeftRadius", node.topLeftRadius),
     ...(shadow ? { shadow } : {}),
+    ...(overlay ? { overlay } : {}),
+    ...(scroll ? { scroll } : {}),
   };
+}
+
+/**
+ * An absolutely positioned frame's placement. Figma keeps only its position, so the placement is
+ * the one last applied, and `staleFields` checks the position against it. A frame positioned by
+ * hand has none.
+ */
+function readOverlay(node: FrameNode): OverlayPlacement | undefined {
+  if (node.layoutPositioning !== "ABSOLUTE") return undefined;
+  const applied = readApplied<NodeProps>(node);
+  if (applied?.kind === "frame" && applied.overlay) return applied.overlay;
+  return { anchor: "", side: "below", align: "MIN", offset: Number.NaN, matchWidth: false };
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Where an overlay of this size goes against its anchor, in their parent's coordinates. */
+export function overlayBox(
+  anchor: Box,
+  overlay: Pick<Box, "width" | "height">,
+  placement: OverlayPlacement,
+): Box {
+  const width = placement.matchWidth ? anchor.width : overlay.width;
+  const x =
+    placement.align === "MIN"
+      ? anchor.x
+      : placement.align === "MAX"
+        ? anchor.x + anchor.width - width
+        : anchor.x + (anchor.width - width) / 2;
+  const y =
+    placement.side === "below"
+      ? anchor.y + anchor.height + placement.offset
+      : anchor.y - overlay.height - placement.offset;
+  return { x, y, width, height: overlay.height };
 }
 
 /** Figma keeps a bound stroke weight on each side's weight rather than on `strokeWeight`. */
@@ -600,6 +644,29 @@ function staleFields(node: SceneNode, props: NodeProps, handles: Handles): strin
     fields.push("effects");
   }
   if (props.kind === "ring" && node.type === "FRAME") fields.push(...ringPlacement(node, props));
+  if (props.kind === "frame" && props.overlay && node.type === "FRAME") {
+    fields.push(...overlayPlacement(node, props.overlay, handles));
+  }
+  return fields;
+}
+
+/** How an overlay differs from one placed against its anchor, outside a parent that clips. */
+function overlayPlacement(
+  node: FrameNode,
+  placement: OverlayPlacement,
+  handles: Handles,
+): string[] {
+  const anchor = handles.nodes.get(placement.anchor);
+  if (!anchor) return ["position: no anchor"];
+  const fields: string[] = [];
+  const parent = node.parent;
+  if (parent && "clipsContent" in parent && parent.clipsContent)
+    fields.push("parent clips content");
+  const box = overlayBox(anchor, node, placement);
+  if (round(node.x) !== round(box.x) || round(node.y) !== round(box.y)) {
+    fields.push("position: not against its anchor");
+  }
+  if (round(node.width) !== round(box.width)) fields.push("size: not as wide as its anchor");
   return fields;
 }
 

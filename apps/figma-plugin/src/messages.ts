@@ -13,6 +13,7 @@ export type UiMessage =
       type: "self-test";
       fixtures: {
         revisions: unknown[];
+        legacy: unknown;
         scratchCollections: string[];
         engineSets: string[];
         block: string;
@@ -26,6 +27,8 @@ export type UiMessage =
 export interface Preview {
   engineVersion: string;
   summary: SyncSummary;
+  /** What syncing migrates from an earlier plan, one line per component set. */
+  migration: string[];
   /** Every change except unchanged ones. */
   changes: Change[];
   unsupported: string[];

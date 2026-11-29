@@ -1,4 +1,11 @@
-import type { ComponentContract, PropDef } from "./contract.ts";
+import type {
+  ComponentContract,
+  PayloadDef,
+  PayloadFieldDef,
+  PropDef,
+  RequireOneOfConstraint,
+  StateDef,
+} from "./contract.ts";
 import { ICON_ID_PATTERN } from "./icon.ts";
 
 export type JsonSchema = { [key: string]: unknown };
@@ -26,7 +33,7 @@ export function propSchema(def: PropDef): JsonSchema {
     case "text":
       return {
         ...base,
-        type: "string",
+        type: def.nullable ? ["string", "null"] : "string",
         ...(def.maxLength === undefined ? {} : { maxLength: def.maxLength }),
         ...withDefault(def.default),
       };
@@ -43,6 +50,60 @@ export function propSchema(def: PropDef): JsonSchema {
 
 function withDefault(value: unknown): JsonSchema {
   return value === undefined ? {} : { default: value };
+}
+
+function fieldSchema(def: PayloadFieldDef): JsonSchema {
+  if (def.kind !== "list") return propSchema(def);
+  return {
+    ...(def.description ? { description: def.description } : {}),
+    type: "array",
+    items: { type: "string" },
+  };
+}
+
+/** A JSON Schema for a payload, or for its absence when there's no definition. */
+export function payloadSchema(def: PayloadDef | undefined): JsonSchema {
+  if (def === undefined) return { not: {} };
+  const properties: Record<string, JsonSchema> = {};
+  const required: string[] = [];
+  for (const [name, field] of Object.entries(def)) {
+    properties[name] = fieldSchema(field);
+    if (field.required !== false) required.push(name);
+  }
+  return {
+    type: "object",
+    properties,
+    ...(required.length > 0 ? { required } : {}),
+    additionalProperties: false,
+  };
+}
+
+export function stateValueSchema(def: StateDef): JsonSchema {
+  const description = def.description ? { description: def.description } : {};
+  switch (def.kind) {
+    case "boolean":
+      return { ...description, type: "boolean" };
+    case "text":
+      return { ...description, type: ["string", "null"] };
+    case "list":
+      return { ...description, type: "array", items: { type: "string" } };
+  }
+}
+
+/** A JSON Schema for the initial values of a contract's controllable state, as a spec sets them. */
+export function stateSchema(contract: ComponentContract): JsonSchema {
+  const properties: Record<string, JsonSchema> = {};
+  for (const [name, def] of Object.entries(contract.state ?? {})) {
+    if (def.event !== undefined) properties[name] = stateValueSchema(def);
+  }
+  return { type: "object", properties, additionalProperties: false };
+}
+
+/** The constraints JSON Schema can express: at least one of some props. */
+export function requireOneOfConstraints(contract: ComponentContract): RequireOneOfConstraint[] {
+  return (contract.constraints ?? []).filter(
+    (constraint): constraint is RequireOneOfConstraint => constraint.kind === "requireOneOf",
+  );
 }
 
 /** A JSON Schema (draft 2020-12) for a component's props and slots. */
@@ -72,7 +133,7 @@ export function toJSONSchema(contract: ComponentContract): JsonSchema {
     if (def.required) required.push(name);
   }
 
-  const constraints = (contract.constraints ?? []).map((constraint) => ({
+  const constraints = requireOneOfConstraints(contract).map((constraint) => ({
     anyOf: constraint.props.map((name) => ({ required: [name] })),
   }));
 

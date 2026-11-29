@@ -1,12 +1,22 @@
-import type { ComponentContract, ContentSlotDef } from "./contract.ts";
+import { createCollection } from "./behavior/collection.ts";
+import type { ComponentContract, ContentSlotDef, KeyOfConstraint, PayloadDef } from "./contract.ts";
 import type { IconRef } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
 import { resolveComponentId } from "./ids.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
-import { iconRefSchema, type JsonSchema, propSchema } from "./json-schema.ts";
-import { validateProps } from "./validate.ts";
+import {
+  iconRefSchema,
+  type JsonSchema,
+  propSchema,
+  requireOneOfConstraints,
+  stateSchema,
+} from "./json-schema.ts";
+import { initialStateValue, payloadFitProblem, validateProps, validateState } from "./validate.ts";
 
-export const SPEC_VERSION = 1;
+export const SPEC_VERSION = 2;
+
+/** The longest key a spec node may have. */
+const MAX_KEY_LENGTH = 200;
 
 /**
  * A declarative description of one component instance, as an agent writes it:
@@ -17,7 +27,11 @@ export const SPEC_VERSION = 1;
  */
 export interface SpecNode {
   component: string;
+  /** The node's identity among its siblings. Without one, its identity is its position. */
+  key?: string;
   props?: Record<string, unknown>;
+  /** Initial values for the component's controllable state, which the runtime then holds. */
+  state?: Record<string, unknown>;
   slots?: Record<string, IconRef | SpecNode | SpecNode[]>;
   events?: Record<string, { action: string }>;
 }
@@ -27,7 +41,10 @@ export interface ValidatedSpecNode {
   /** The component's id, also when the spec used an alias. */
   component: string;
   contract: ComponentContract;
+  key?: string;
   props: Record<string, unknown>;
+  /** The initial values the spec gives, without the contract's defaults. */
+  state: Record<string, unknown>;
   slots: Record<string, IconRef | ValidatedSpecNode | ValidatedSpecNode[]>;
   events: Record<string, { action: string }>;
 }
@@ -37,7 +54,12 @@ export interface SpecRegistry {
   components: readonly ComponentContract[];
   hasIcon: (id: string) => boolean;
   hasAction: (name: string) => boolean;
-  /** Rejects specs with more nodes than this, counting nested ones. Defaults to 100. */
+  /**
+   * The payload an action takes, so an event is only bound to an action its payload fits. Without
+   * it, bindings are checked by name only.
+   */
+  actionPayload?: (name: string) => PayloadDef | undefined;
+  /** Rejects specs with more nodes than this, counting nested ones. Defaults to 500. */
   maxNodes?: number;
   /** Rejects specs that nest deeper than this. Top-level nodes are at depth 1. Defaults to 8. */
   maxDepth?: number;
@@ -45,10 +67,81 @@ export interface SpecRegistry {
   records?: readonly IdentityRecord[];
 }
 
-const NODE_KEYS = new Set(["component", "props", "slots", "events"]);
+const NODE_KEYS = new Set(["component", "key", "props", "state", "slots", "events"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Reports a key that an earlier sibling already has, at the later node. */
+function checkSiblingKeys(nodes: readonly unknown[], path: (index: number) => string, walk: Walk) {
+  const seen = new Set<string>();
+  nodes.forEach((node, index) => {
+    const key = isRecord(node) ? node.key : undefined;
+    if (typeof key !== "string") return;
+    if (seen.has(key)) {
+      walk.issues.push({
+        code: "duplicate_key",
+        path: joinPath(path(index), "key"),
+        message: `Key "${key}" is used by an earlier node.`,
+      });
+    }
+    seen.add(key);
+  });
+}
+
+/**
+ * Checks that a state names items of its slot, and that the slot's item keys are unique. The
+ * items' issues are reported at their key props.
+ */
+function checkKeyOf(
+  constraint: KeyOfConstraint,
+  contract: ComponentContract,
+  state: Record<string, unknown>,
+  slots: ValidatedSpecNode["slots"],
+  path: string,
+  walk: Walk,
+) {
+  const content = slots[constraint.slot];
+  const nodes = content === undefined ? [] : Array.isArray(content) ? content : [content];
+  const items = nodes.filter((node): node is ValidatedSpecNode => "component" in node);
+  const { collection, issues } = createCollection(
+    items.map((node) => ({ component: node.component, props: node.props })),
+    walk.registry.components,
+  );
+  const slotPath = joinPath(path, `slots.${constraint.slot}`);
+  for (const issue of issues) {
+    const [index = "", ...rest] = issue.path.split(".");
+    const at = Array.isArray(content) ? joinPath(slotPath, index) : slotPath;
+    walk.issues.push({
+      ...issue,
+      path: rest.length > 0 ? joinPath(at, `props.${rest.join(".")}`) : at,
+    });
+  }
+  const def = contract.state?.[constraint.state];
+  if (!def) return;
+  const value = Object.hasOwn(state, constraint.state)
+    ? state[constraint.state]
+    : initialStateValue(def);
+  const values = Array.isArray(value) ? value : value === null ? [] : [value];
+  for (const key of values) {
+    if (typeof key === "string" && !collection.items.has(key)) {
+      walk.issues.push({
+        code: "constraint",
+        path: joinPath(path, `state.${constraint.state}`),
+        message: constraint.message ?? `"${key}" isn't the key of an item in "${constraint.slot}".`,
+      });
+    }
+  }
+}
+
+/**
+ * Props that name a semantic part, such as a Select's `accessibleLabel`. A spec has no ids, so it
+ * can't point at a label outside the component, and these props are the only way to name a part.
+ */
+function partLabelProps(contract: ComponentContract): string[] {
+  const labels = Object.values(contract.semantics.parts ?? {}).map((part) => part.label);
+  return [...new Set(labels.filter((label): label is string => label !== undefined))];
 }
 
 function validateEvents(
@@ -87,6 +180,16 @@ function validateEvents(
         code: "unknown_action",
         path: joinPath(at, "action"),
         message: `"${binding.action}" is not a registered action.`,
+      });
+      continue;
+    }
+    const takes = registry.actionPayload?.(binding.action);
+    const problem = takes && payloadFitProblem(contract.events?.[name]?.payload, takes);
+    if (problem) {
+      issues.push({
+        code: "invalid_payload",
+        path: joinPath(at, "action"),
+        message: `"${name}" doesn't report what "${binding.action}" takes: ${problem}`,
       });
       continue;
     }
@@ -138,9 +241,23 @@ function validateNode(
       issues.push({
         code: "unknown_prop",
         path: joinPath(path, key),
-        message: `Unknown key "${key}". A spec node has component, props, slots and events.`,
+        message: `Unknown key "${key}". A spec node has component, key, props, state, slots and events.`,
       });
     }
+  }
+  const { key } = input;
+  if (key !== undefined && (typeof key !== "string" || key === "")) {
+    issues.push({
+      code: "invalid_type",
+      path: joinPath(path, "key"),
+      message: "Expected a non-empty string.",
+    });
+  } else if (typeof key === "string" && key.length > MAX_KEY_LENGTH) {
+    issues.push({
+      code: "too_long",
+      path: joinPath(path, "key"),
+      message: `A key may have at most ${MAX_KEY_LENGTH} characters.`,
+    });
   }
 
   const id = typeof input.component === "string" ? resolveComponentId(input.component) : undefined;
@@ -217,6 +334,21 @@ function validateNode(
     const group = Object.hasOwn(declaredSlots, key) ? "slots" : "props";
     issues.push({ ...issue, path: issue.path ? joinPath(path, `${group}.${issue.path}`) : path });
   }
+  for (const label of partLabelProps(contract)) {
+    if (merged[label] !== undefined || contract.props[label]?.required) continue;
+    issues.push({
+      code: "missing_required",
+      path: joinPath(path, `props.${label}`),
+      message: `Required in a spec: a spec can't point at a label, so "${label}" names the component.`,
+    });
+  }
+
+  let state: Record<string, unknown> = {};
+  if (input.state !== undefined) {
+    const checked = validateState(contract, input.state, { path: joinPath(path, "state") });
+    if (checked.ok) state = checked.value;
+    else issues.push(...checked.issues);
+  }
 
   const props: Record<string, unknown> = {};
   const slots: ValidatedSpecNode["slots"] = {};
@@ -244,9 +376,23 @@ function validateNode(
     }
   }
 
+  if (issues.length === before) {
+    for (const constraint of contract.constraints ?? []) {
+      if (constraint.kind === "keyOf") checkKeyOf(constraint, contract, state, slots, path, walk);
+    }
+  }
+
   const events = validateEvents(contract, input.events, joinPath(path, "events"), registry, issues);
   if (issues.length > before) return undefined;
-  return { component: contract.id, contract, props, slots, events };
+  return {
+    component: contract.id,
+    contract,
+    ...(typeof key === "string" ? { key } : {}),
+    props,
+    state,
+    slots,
+    events,
+  };
 }
 
 function validateContent(
@@ -261,6 +407,7 @@ function validateContent(
     return undefined;
   }
   const items = Array.isArray(value) ? value : [value];
+  checkSiblingKeys(items, (index) => joinPath(path, String(index)), walk);
   const validated = items.map((item, index) =>
     validateNode(
       item,
@@ -282,7 +429,7 @@ function validateContent(
  */
 export function validateSpec(input: unknown, registry: SpecRegistry): Result<ValidatedSpecNode[]> {
   const nodes = Array.isArray(input) ? input : [input];
-  const maxNodes = registry.maxNodes ?? 100;
+  const maxNodes = registry.maxNodes ?? 500;
   if (nodes.length > maxNodes) {
     return {
       ok: false,
@@ -293,6 +440,7 @@ export function validateSpec(input: unknown, registry: SpecRegistry): Result<Val
   }
   const issues: Issue[] = [];
   const walk: Walk = { registry, issues, maxNodes, maxDepth: registry.maxDepth ?? 8, nodes: 0 };
+  if (Array.isArray(input)) checkSiblingKeys(nodes, String, walk);
   const validated: ValidatedSpecNode[] = [];
   nodes.forEach((node, index) => {
     const result = validateNode(node, Array.isArray(input) ? String(index) : "", walk, 1);
@@ -314,9 +462,10 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
   const slots: Record<string, JsonSchema> = {};
   const requiredProps: string[] = [];
   const requiredSlots: string[] = [];
+  const labels = partLabelProps(contract);
   for (const [name, def] of Object.entries(contract.props)) {
     props[name] = propSchema(def);
-    if (def.required) requiredProps.push(name);
+    if (def.required || labels.includes(name)) requiredProps.push(name);
   }
   for (const [name, def] of Object.entries(contract.slots ?? {})) {
     const description = def.description ? { description: def.description } : {};
@@ -347,7 +496,7 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
       additionalProperties: false,
     };
   }
-  const constraints = (contract.constraints ?? []).map((constraint) => ({
+  const constraints = requireOneOfConstraints(contract).map((constraint) => ({
     anyOf: constraint.props.map((name) => {
       const group = Object.hasOwn(contract.slots ?? {}, name) ? "slots" : "props";
       return { required: [group], properties: { [group]: { required: [name] } } };
@@ -366,7 +515,16 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
     type: "object",
     properties: {
       component: { const: contract.id },
+      key: {
+        description: "The node's identity among its siblings. Defaults to its position.",
+        type: "string",
+        minLength: 1,
+        maxLength: MAX_KEY_LENGTH,
+      },
       props: object(props, requiredProps),
+      ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
+        ? { state: stateSchema(contract) }
+        : {}),
       slots: object(slots, requiredSlots),
       events: object(events, []),
     },

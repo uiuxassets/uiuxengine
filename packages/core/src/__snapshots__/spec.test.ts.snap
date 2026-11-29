@@ -89,6 +89,12 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
               },
               "type": "object",
             },
+            "key": {
+              "description": "The node's identity among its siblings. Defaults to its position.",
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string",
+            },
             "props": {
               "additionalProperties": false,
               "properties": {
@@ -129,7 +135,7 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
       ],
     },
   },
-  "$id": "urn:uiuxengine:spec@1",
+  "$id": "urn:uiuxengine:spec@2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One component instance or an array of them.",
   "oneOf": [

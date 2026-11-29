@@ -116,6 +116,24 @@ export interface FrameProps {
   radius: Value;
   /** The effect style, by Engine id. Present only when the design sets a shadow. */
   shadow?: string;
+  /** Present for an overlay, which is placed against a sibling instead of in the flow. */
+  overlay?: OverlayPlacement;
+  /** Clips its content and scrolls vertically, up to `maxHeight`. */
+  scroll?: true;
+}
+
+/**
+ * An overlay as an absolutely positioned layer next to its anchor, a sibling by node id. Its height
+ * is its content, up to `maxHeight` when it scrolls. With `matchWidth`, it is as wide as the anchor,
+ * and the plan's width is `hug`, since the anchor's width is only known in Figma.
+ */
+export interface OverlayPlacement {
+  anchor: string;
+  side: "above" | "below";
+  align: "MIN" | "CENTER" | "MAX";
+  /** Positions can't be bound to variables, so the gap is a resolved number. */
+  offset: number;
+  matchWidth: boolean;
 }
 
 /**
@@ -238,6 +256,11 @@ export interface ComponentSetPlan {
   properties: ComponentPropertyPlan[];
   /** The VARIANT properties whose value combinations are the columns of the grid: the states. */
   columns: string[];
+  /**
+   * Focus dimensions that only show rings, which a BOOLEAN property of the same name toggles
+   * instead of doubling the variants (ADR 0029). Absent when there are none.
+   */
+  toggles?: string[];
   variants: VariantPlan[];
   unsupported: string[];
 }

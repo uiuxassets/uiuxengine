@@ -88,12 +88,40 @@ interface NodeBase {
   visibleWhen?: readonly VisibilityCondition[];
 }
 
+/**
+ * A part that sits above the page next to another part while a state is on (ADR 0027). It names
+ * intent only; each platform chooses how to deliver it.
+ */
+export interface Overlay {
+  /** The part it is placed against. */
+  anchor: string;
+  /** The boolean state that shows it. A state dimension must follow the same state. */
+  open: string;
+  /** Logical: `block-end` is below in horizontal writing modes. */
+  side: "block-start" | "block-end";
+  /** Where it lines up with the anchor along the other axis. */
+  align: "start" | "center" | "end";
+  /** The gap between the anchor and the overlay. */
+  offset?: Dimension;
+  /** At least as wide as the anchor. */
+  matchAnchorWidth?: boolean;
+  /** Moves to the opposite side when there isn't room. */
+  flip?: "block";
+}
+
+/** Scrolls along the block axis once its content is taller than `block`. */
+export interface Scroll {
+  block: Dimension;
+}
+
 export interface FrameNode extends NodeBase {
   kind: "frame";
   /** Renders inline (`inline-flex`) rather than as a block. */
   inline?: boolean;
   layout: Layout;
   style?: FrameStyle;
+  overlay?: Overlay;
+  scroll?: Scroll;
   children: readonly DesignNode[];
 }
 
@@ -116,10 +144,18 @@ export interface TextLayout {
   maxWidth?: Dimension;
 }
 
+/**
+ * Where a text part's content comes from: a text prop, or the text of the item a state selects in
+ * a content slot, as a select's trigger shows its chosen option (ADR 0025). `empty` is the text
+ * prop shown while nothing is selected.
+ */
+export type TextContent =
+  | { prop: string }
+  | { selectedText: { state: string; slot: string; empty?: string } };
+
 export interface TextNode extends NodeBase {
   kind: "text";
-  /** The text prop that provides the content. */
-  content: { prop: string };
+  content: TextContent;
   /** Text shown in design tools when the prop has no value. */
   placeholder: string;
   layout?: TextLayout;
@@ -185,14 +221,19 @@ export type PointerState = "rest" | "hover" | "pressed";
  * dimension can suppress others, which then look as they do at rest.
  */
 export type StateDimension =
-  /** Hover and press. `rest` comes first. Forced with `data-<name>="hover"`. */
-  | { kind: "pointer"; values: readonly PointerState[] }
-  /** Keyboard focus, `:focus-visible`. Forced with `data-<name>`. */
-  | { kind: "focus" }
-  /** A boolean prop. It can suppress the pointer and focus dimensions. */
-  | { kind: "prop"; prop: string; suppresses?: readonly string[] };
+  /**
+   * Hover and press. `rest` comes first. Forced with `data-<name>="hover"`. Follows `part` when the
+   * part, not the whole component, is what a pointer interacts with.
+   */
+  | { kind: "pointer"; values: readonly PointerState[]; part?: string }
+  /** Keyboard focus, `:focus-visible`, on the root or on `part`. Forced with `data-<name>`. */
+  | { kind: "focus"; part?: string }
+  /** A boolean prop. It can suppress the pointer, focus and state dimensions. */
+  | { kind: "prop"; prop: string; suppresses?: readonly string[] }
+  /** A boolean state of the contract (ADR 0024). Renderers and previews set `data-<name>`. */
+  | { kind: "state"; state: string };
 
-/** A value per state dimension: a pointer state, or whether a focus or prop dimension is on. */
+/** A value per state dimension: a pointer state, or whether another dimension is on. */
 export type StateValues = Readonly<Record<string, string | boolean>>;
 
 export interface RuleCondition {

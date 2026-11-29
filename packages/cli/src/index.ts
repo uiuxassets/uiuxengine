@@ -1,6 +1,7 @@
 export {
   AGENT_INDEX_VERSION,
   type AgentDefinition,
+  type AgentEvent,
   type AgentIndex,
   type AgentIndexOptions,
   addCommand,

@@ -6,7 +6,7 @@ import {
 } from "./design.ts";
 import { kebab } from "./kebab.ts";
 
-/** A dimension's value at rest: `rest` for pointers, off for focus and props. */
+/** A dimension's value at rest: `rest` for pointers, off for the others. */
 export function restValue(dimension: StateDimension): string | boolean {
   return dimension.kind === "pointer" ? "rest" : false;
 }
@@ -28,21 +28,23 @@ export function suppressorsOf(
 }
 
 /**
- * The value of every dimension after suppression. Prop dimensions follow their props; pointer and
- * focus dimensions follow `forced`, and are at rest when it doesn't name them.
+ * The value of every dimension after suppression. Prop dimensions follow their props. State
+ * dimensions follow `forced`, then the component's state. Pointer and focus dimensions follow
+ * `forced`, and are at rest when it doesn't name them.
  */
 export function effectiveStates(
   design: Pick<DesignDefinition, "states">,
   props: Readonly<Record<string, unknown>>,
   forced: StateValues = {},
+  state: Readonly<Record<string, unknown>> = {},
 ): Record<string, string | boolean> {
   const dimensions = stateDimensions(design);
   const values: Record<string, string | boolean> = {};
   for (const [name, dimension] of dimensions) {
-    values[name] =
-      dimension.kind === "prop"
-        ? props[dimension.prop] === true
-        : (forced[name] ?? restValue(dimension));
+    if (dimension.kind === "prop") values[name] = props[dimension.prop] === true;
+    else if (dimension.kind === "state") {
+      values[name] = forced[name] ?? state[dimension.state] === true;
+    } else values[name] = forced[name] ?? restValue(dimension);
   }
   for (const [name, dimension] of dimensions) {
     if (dimension.kind !== "prop" || values[name] !== true) continue;
@@ -87,8 +89,8 @@ export function stateLabel(design: Pick<DesignDefinition, "states">, values: Sta
 }
 
 /**
- * The attributes that force pointer and focus states, for previews: `data-<name>="hover"` and
- * `data-<name>`. Forcing changes looks only, never behavior.
+ * The attributes that force pointer, focus and state dimensions, for previews:
+ * `data-<name>="hover"` and `data-<name>`. Forcing changes looks only, never behavior.
  */
 export function forcedStateAttributes(
   design: Pick<DesignDefinition, "states">,
@@ -100,6 +102,20 @@ export function forcedStateAttributes(
     if (dimension.kind === "prop" || value === undefined || value === restValue(dimension))
       continue;
     attributes[`data-${kebab(name)}`] = typeof value === "string" ? value : "";
+  }
+  return attributes;
+}
+
+/** The attributes that show a component's own state dimensions, from its state: `data-<name>`. */
+export function stateAttributes(
+  design: Pick<DesignDefinition, "states">,
+  state: Readonly<Record<string, unknown>>,
+): Record<string, string> {
+  const attributes: Record<string, string> = {};
+  for (const [name, dimension] of stateDimensions(design)) {
+    if (dimension.kind === "state" && state[dimension.state] === true) {
+      attributes[`data-${kebab(name)}`] = "";
+    }
   }
   return attributes;
 }

@@ -139,6 +139,15 @@
           }
         }
       },
+      "events": [
+        {
+          "name": "press",
+          "description": "The button was activated by pointer, keyboard or an authorized agent.",
+          "payload": {
+            "not": {}
+          }
+        }
+      ],
       "example": {
         "component": "engine.button",
         "props": {
@@ -153,6 +162,282 @@
             "type": "icon",
             "id": "chevron-down"
           }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.option",
+      "alias": "option",
+      "name": "option",
+      "version": "0.3.0",
+      "source": "npm",
+      "description": "One choice in a select's list.",
+      "guidelines": [
+        "Use only inside a select.",
+        "Values are unique within a select and stay the same when labels change; the label is what people read.",
+        "Disable an option that can't be chosen now rather than removing it, so the list keeps its shape."
+      ],
+      "className": "ue-option",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.option@0.3.0",
+        "title": "option",
+        "description": "One choice in a select's list.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the option. The select's value is the chosen option's value.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "disabled": {
+            "description": "Shown, but can't be chosen.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "engine.option",
+        "props": {
+          "label": "Option",
+          "value": "value"
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.select",
+      "alias": "select",
+      "name": "select",
+      "version": "0.3.0",
+      "source": "npm",
+      "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
+      "guidelines": [
+        "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
+        "Name every select: with accessibleLabel, or with a label element that points at its id. A spec can only use accessibleLabel.",
+        "The placeholder says what to choose, for example 'Choose a region'. It isn't a label.",
+        "Set invalid while the host shows a validation message for it. The select doesn't set it by itself.",
+        "Keep options short. Long lists scroll; a select is not a search field."
+      ],
+      "className": "ue-select",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.select@0.3.0",
+        "title": "select",
+        "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no label element names the select.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "placeholder": {
+            "description": "Shown while no option is selected.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted empty.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the value as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
+          },
+          "options": {
+            "description": "The options, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.option"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "options"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "valueChange",
+          "description": "A person or an authorized agent chose an option, or a form reset the select.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "openChange",
+          "description": "The list was opened or closed.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "open"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "The selected option's value.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open": {
+            "description": "Whether the list is shown.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "engine.select",
+        "props": {
+          "placeholder": "Choose an option",
+          "accessibleLabel": "Select"
+        },
+        "slots": {
+          "options": [
+            {
+              "component": "engine.option",
+              "props": {
+                "value": "apple",
+                "label": "Apple"
+              }
+            },
+            {
+              "component": "engine.option",
+              "props": {
+                "value": "banana",
+                "label": "Banana"
+              }
+            },
+            {
+              "component": "engine.option",
+              "props": {
+                "value": "cherry",
+                "label": "Cherry"
+              }
+            }
+          ]
         }
       },
       "install": "npm install @uiuxengine/react"
@@ -253,6 +538,7 @@
           }
         }
       },
+      "events": [],
       "example": {
         "component": "engine.empty-state",
         "props": {

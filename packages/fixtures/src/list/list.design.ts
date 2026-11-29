@@ -29,9 +29,15 @@ export const listDesign = defineDesign({
         layout: { direction: "vertical", width: "fill" },
         items: { width: "fill" },
         placeholder: [
-          { component: "fixture.list-item", props: { label: "Inbox", detail: "12 unread" } },
-          { component: "fixture.list-item", props: { label: "Drafts" } },
-          { component: "fixture.list-item", props: { label: "Archive", disabled: true } },
+          {
+            component: "fixture.list-item",
+            props: { value: "inbox", label: "Inbox", detail: "12 unread" },
+          },
+          { component: "fixture.list-item", props: { value: "drafts", label: "Drafts" } },
+          {
+            component: "fixture.list-item",
+            props: { value: "archive", label: "Archive", disabled: true },
+          },
         ],
       },
     ],

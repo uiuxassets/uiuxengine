@@ -35,7 +35,7 @@
       },
       "strong": {
         "$type": "color",
-        "$value": "{palette.neutral.300}"
+        "$value": "{palette.neutral.500}"
       }
     },
     "focus": {
@@ -48,6 +48,22 @@
       "accent": {
         "$type": "color",
         "$value": "{palette.violet.500}"
+      }
+    },
+    "item": {
+      "bg-active": {
+        "$type": "color",
+        "$value": "{palette.neutral.100}"
+      },
+      "indicator": {
+        "$type": "color",
+        "$value": "{palette.blue.600}"
+      }
+    },
+    "invalid": {
+      "border": {
+        "$type": "color",
+        "$value": "{palette.red.600}"
       }
     },
     "shadow": {

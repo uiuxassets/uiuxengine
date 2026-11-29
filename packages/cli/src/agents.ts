@@ -6,7 +6,10 @@ import {
   isPropBinding,
   type JsonSchema,
   type ManifestComponent,
+  payloadSchema,
   type SpecNode,
+  stateSchema,
+  textContentProp,
   walkDesign,
 } from "@uiuxengine/core";
 import type { Access, RegistryItem } from "./registry-item.ts";
@@ -33,11 +36,25 @@ export interface AgentDefinition {
   className: string;
   /** JSON Schema of the props. */
   schema: JsonSchema;
+  /**
+   * The events it reports, each with JSON Schema for its payload, which bound actions take.
+   * Indexes from before Engine 0.3.0 don't have it.
+   */
+  events?: AgentEvent[];
+  /** JSON Schema for the controllable state a spec node may set in `state`. */
+  state?: JsonSchema;
   /** A valid spec built from the design's placeholders. */
   example: SpecNode;
   /** How a project gets it, when it doesn't have it already. */
   install?: string;
   access?: Access;
+}
+
+export interface AgentEvent {
+  name: string;
+  description?: string;
+  /** JSON Schema for the payload. `{ "not": {} }` when the event reports nothing. */
+  payload: JsonSchema;
 }
 
 export interface AgentIndex {
@@ -61,8 +78,9 @@ export function exampleSpec(component: ManifestComponent): SpecNode {
   const slots: Record<string, IconRef | SpecNode | SpecNode[]> = {};
   const textProp = (name: string) => contract.props[name]?.kind === "text";
   walkDesign(design.root, (node) => {
-    if (node.kind === "text" && node.placeholder && textProp(node.content.prop)) {
-      props[node.content.prop] ??= node.placeholder;
+    const shown = node.kind === "text" ? textContentProp(node) : undefined;
+    if (node.kind === "text" && node.placeholder && shown && textProp(shown)) {
+      props[shown] ??= node.placeholder;
     }
     if (node.kind === "instance") {
       for (const binding of Object.values(node.props)) {
@@ -84,6 +102,13 @@ export function exampleSpec(component: ManifestComponent): SpecNode {
         slot?.kind === "content" && slot.multiple ? items : (items[0] ?? []);
     }
   });
+  const name = contract.name.charAt(0).toUpperCase() + contract.name.slice(1);
+  for (const semantics of [contract.semantics, ...Object.values(contract.semantics.parts ?? {})]) {
+    if (semantics.label) props[semantics.label] ??= name;
+  }
+  for (const [prop, def] of Object.entries(contract.props)) {
+    if (def.kind === "text" && def.required) props[prop] ??= prop;
+  }
   return {
     component: contract.id,
     ...(Object.keys(props).length > 0 ? { props } : {}),
@@ -142,6 +167,14 @@ export function agentIndex(
         guidelines: [...(contract.guidelines ?? [])],
         className: component.className,
         schema: component.schema,
+        events: Object.entries(contract.events ?? {}).map(([name, def]) => ({
+          name,
+          ...(def.description ? { description: def.description } : {}),
+          payload: payloadSchema(def.payload),
+        })),
+        ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
+          ? { state: stateSchema(contract) }
+          : {}),
         example: exampleSpec(component),
         ...(install ? { install } : {}),
         ...(item ? { access: item.access } : {}),
@@ -178,6 +211,23 @@ export function llmsTxt(index: AgentIndex): string {
       );
       if (definition.guidelines.length > 0) {
         lines.push("", ...definition.guidelines.map((guideline) => `- ${guideline}`));
+      }
+      if (definition.events?.length) {
+        const events = definition.events.map((event) => {
+          const fields = Object.keys(
+            (event.payload.properties as Record<string, unknown> | undefined) ?? {},
+          );
+          return fields.length > 0
+            ? `\`${event.name}\` (${fields.join(", ")})`
+            : `\`${event.name}\``;
+        });
+        lines.push("", `Events: ${events.join(", ")}.`);
+      }
+      const state = Object.keys(
+        (definition.state?.properties as Record<string, unknown> | undefined) ?? {},
+      );
+      if (state.length > 0) {
+        lines.push("", `State a spec may set: ${state.map((name) => `\`${name}\``).join(", ")}.`);
       }
       if (definition.install) lines.push("", `Install: \`${definition.install}\``);
       lines.push("", "Example spec:", "", "```json", JSON.stringify(definition.example), "```");

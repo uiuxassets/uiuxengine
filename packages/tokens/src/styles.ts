@@ -46,5 +46,24 @@ export const styleTokens = {
       ],
       "Surfaces that sit above the page, such as cards.",
     ),
+    overlay: shadow(
+      [
+        {
+          color: "color.shadow.ambient",
+          offsetX: "size.0",
+          offsetY: "size.2",
+          blur: "size.4",
+          spread: "size.0",
+        },
+        {
+          color: "color.shadow.key",
+          offsetX: "size.0",
+          offsetY: "size.8",
+          blur: "size.24",
+          spread: "size.0",
+        },
+      ],
+      "Overlays that sit above everything, such as a select's list.",
+    ),
   },
 } satisfies TokenGroup;

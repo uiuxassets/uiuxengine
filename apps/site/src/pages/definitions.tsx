@@ -175,16 +175,44 @@ function Reference({ contract }: { contract: ComponentContract }) {
               <code>{prop}</code> is announced as <code>{attribute}</code>.
             </li>
           ))}
-          {(contract.constraints ?? []).map((constraint) => (
-            <li key={constraint.props.join()}>{constraint.message}</li>
-          ))}
+          {(contract.constraints ?? []).map((constraint, index) =>
+            constraint.message ? (
+              // biome-ignore lint/suspicious/noArrayIndexKey: constraints are a fixed list
+              <li key={index}>{constraint.message}</li>
+            ) : null,
+          )}
         </ul>
       </Section>
     </>
   );
 }
 
-function definitionPage(definition: AgentDefinition, item: RegistryItem | undefined): Page {
+/**
+ * The definition a component's items render in, such as the Select an Option belongs to, when the
+ * item's role needs that container around it.
+ */
+function containerOf(
+  definition: AgentDefinition,
+  definitions: readonly AgentDefinition[],
+): { example: unknown; title: string } | undefined {
+  const contractOf = (id: string) =>
+    siteComponents.find((entry) => entry.contract.id === id)?.contract;
+  if (contractOf(definition.id)?.semantics.role !== "option") return undefined;
+  for (const candidate of definitions) {
+    const contract = contractOf(candidate.id);
+    const accepts = Object.values(contract?.slots ?? {}).some(
+      (slot) => slot.kind === "content" && slot.accepts.includes(definition.id),
+    );
+    if (contract && accepts) return { example: candidate.example, title: words(contract.name) };
+  }
+  return undefined;
+}
+
+function definitionPage(
+  definition: AgentDefinition,
+  item: RegistryItem | undefined,
+  container: { example: unknown; title: string } | undefined,
+): Page {
   const registered = siteComponents.find(({ contract }) => contract.id === definition.id);
   if (!registered) throw new Error(`The site doesn't render ${definition.id}.`);
   const { contract } = registered;
@@ -257,8 +285,18 @@ function definitionPage(definition: AgentDefinition, item: RegistryItem | undefi
           <p>
             Agents describe interfaces as JSON specs. A spec renders only after it validates against
             the installed contracts, the approved icons and the host's actions. Edit it to see.
+            {container
+              ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
+              : null}
           </p>
-          <Island name="spec" props={{ spec: example, label: `${title} spec` }} />
+          <Island
+            name="spec"
+            props={
+              container
+                ? { spec: container.example, label: `${title}s in a spec` }
+                : { spec: example, label: `${title} spec` }
+            }
+          />
           <details>
             <summary>JSON Schema of the props</summary>
             <CodeBlock code={JSON.stringify(definition.schema, null, 2)} language="json" />
@@ -357,9 +395,14 @@ function indexPage(
 
 export function definitionPages(data: SiteData): Page[] {
   const items = new Map(data.registry.items.map((item) => [item.id, item]));
-  const built = data.registry.agents.definitions.map((definition) => ({
+  const { definitions } = data.registry.agents;
+  const built = definitions.map((definition) => ({
     definition,
-    page: definitionPage(definition, items.get(definition.id)),
+    page: definitionPage(
+      definition,
+      items.get(definition.id),
+      containerOf(definition, definitions),
+    ),
   }));
   const components = built.filter(({ definition }) => definition.source === "npm");
   const blocks = built.filter(({ definition }) => definition.source === "registry");

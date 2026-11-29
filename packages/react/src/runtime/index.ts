@@ -7,5 +7,5 @@ export {
   createActionRegistry,
   type DispatchResult,
 } from "./actions.ts";
-export { describeRuntime, type RuntimeDescription } from "./describe.ts";
+export { describeRuntime, type EventDescription, type RuntimeDescription } from "./describe.ts";
 export { SpecRenderer, type SpecRendererProps, specComponents } from "./spec-renderer.tsx";

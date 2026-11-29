@@ -450,6 +450,25 @@ describe("the site in a browser", () => {
     await page.close();
   });
 
+  it("hydrates a Select from a spec that opens, chooses and keeps its choice", async () => {
+    const { page, errors } = await open("/components/select/");
+    const demo = page.locator(".spec");
+    const select = demo.getByRole("combobox", { name: "Select" });
+    expect(await select.textContent()).toBe("Choose an option");
+    await select.click();
+    await expect.poll(() => select.getAttribute("aria-expanded")).toBe("true");
+    await demo.getByRole("option", { name: "Banana" }).click();
+    await expect.poll(() => select.textContent()).toBe("Banana");
+    expect(await select.getAttribute("aria-expanded")).toBe("false");
+
+    const input = demo.getByRole("textbox");
+    const spec = JSON.parse(await input.inputValue());
+    await input.fill(JSON.stringify({ ...spec, props: { ...spec.props, placeholder: "Pick" } }));
+    await expect.poll(() => select.textContent()).toBe("Banana");
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
   it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {
     const page = await context.newPage();
     await page.route(`${SITE_URL}/**`, (route) => route.abort());

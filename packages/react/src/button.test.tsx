@@ -4,7 +4,7 @@ import { IconGear } from "@uiuxicons/react/icons/gear";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { server, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Button } from "./button.tsx";
 import { IconCatalogProvider } from "./icons.tsx";
@@ -183,7 +183,8 @@ describe("Button interaction", () => {
     expect(onPress).toHaveBeenCalledTimes(3);
   });
 
-  it("is reachable with Tab", async () => {
+  // WebKit on macOS moves Tab to buttons only when the system's "Press Tab to highlight each item" is on.
+  it.skipIf(server.browser === "webkit")("is reachable with Tab", async () => {
     const screen = await render(
       <>
         <input aria-label="Before" />
