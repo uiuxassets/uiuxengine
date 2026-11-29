@@ -1,21 +1,34 @@
 import { COMPONENT_ID_PATTERN, ICON_ID_PATTERN } from "@uiuxengine/core";
 import { isPlainPath } from "./paths.ts";
-import { ITEM_FORMAT, itemHash, type RegistryIndex, type RegistryItem } from "./registry-item.ts";
+import {
+  INDEX_SCHEMA_URL,
+  ITEM_FORMAT,
+  ITEM_SCHEMA_URL,
+  itemHash,
+  type RegistryIndex,
+  type RegistryItem,
+} from "./registry-item.ts";
 import { satisfies } from "./semver.ts";
 
 /** Item and block folder names. */
 export const ITEM_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PACKAGE_PATTERN = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
-const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
-const HASH_PATTERN = /^[0-9a-f]{64}$/;
+export const PACKAGE_PATTERN = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
+export const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+export const HASH_PATTERN = /^[0-9a-f]{64}$/;
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isString = (value: unknown): value is string => typeof value === "string";
-const isStringArray = (value: unknown, pattern: RegExp): boolean =>
-  Array.isArray(value) && value.every((entry) => isString(entry) && pattern.test(entry));
+const isFilled = (value: unknown): value is string => isString(value) && value !== "";
 
-function isRange(value: unknown): boolean {
-  if (!isString(value)) return false;
+function isUniqueList(value: unknown, pattern: RegExp): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every((entry) => isString(entry) && pattern.test(entry)) &&
+    new Set(value).size === value.length
+  );
+}
+
+function isRange(value: string): boolean {
   try {
     satisfies("0.0.0", value);
     return true;
@@ -24,77 +37,109 @@ function isRange(value: unknown): boolean {
   }
 }
 
-/** What is wrong with an item, or with an index entry when `content` is false. */
-function itemProblems(value: unknown, content: boolean): string[] {
-  if (!isObject(value)) return ["it isn't an object"];
+/** The item's format, from `itemFormat`, or from `meta` where format 1 kept it. */
+function formatOf(value: Record<string, unknown>): unknown {
+  return value.itemFormat ?? (isObject(value.meta) ? value.meta.itemFormat : undefined);
+}
+
+/**
+ * What the item's JSON Schema also checks: fields, types, values and patterns. `content` is false
+ * for index entries, whose files have no content.
+ */
+function structuralProblems(value: Record<string, unknown>, content: boolean): string[] {
   const problems: string[] = [];
-  const meta = isObject(value.meta) ? value.meta : undefined;
-  if (meta?.itemFormat !== ITEM_FORMAT) {
-    return [`itemFormat ${String(meta?.itemFormat)}, expected ${ITEM_FORMAT}`];
+  if (value.$schema !== undefined && value.$schema !== ITEM_SCHEMA_URL) {
+    problems.push(`$schema isn't ${ITEM_SCHEMA_URL}`);
   }
-  const name = value.name;
-  if (!isString(name) || !ITEM_NAME_PATTERN.test(name))
+  if (value.kind !== "block") problems.push('kind isn\'t "block"');
+  if (!isString(value.name) || !ITEM_NAME_PATTERN.test(value.name)) {
     problems.push("name isn't a kebab-case name");
-  if (value.type !== "registry:block") problems.push('type isn\'t "registry:block"');
+  }
+  if (!isString(value.id) || !COMPONENT_ID_PATTERN.test(value.id))
+    problems.push("id isn't a full id");
+  if (!isString(value.version) || !VERSION_PATTERN.test(value.version)) {
+    problems.push("version isn't a version");
+  }
   if (!isString(value.title) || !isString(value.description)) {
     problems.push("title and description must be strings");
   }
-  if (!isStringArray(value.dependencies, PACKAGE_PATTERN)) {
-    problems.push("dependencies must be npm package names");
+  if (!isFilled(value.engine)) problems.push("engine must be a version range");
+  if (!isFilled(value.license)) problems.push("license must be a string");
+  if (value.access !== "free" && value.access !== "pro") {
+    problems.push('access must be "free" or "pro"');
   }
-  if (!isStringArray(value.registryDependencies, ITEM_NAME_PATTERN)) {
-    problems.push("registryDependencies must be item names");
+  if (!isString(value.hash) || !HASH_PATTERN.test(value.hash))
+    problems.push("hash isn't a SHA-256");
+  if (!isUniqueList(value.dependencies, PACKAGE_PATTERN)) {
+    problems.push("dependencies must be distinct npm package names");
   }
-  const files: string[] = [];
+  if (!isUniqueList(value.requires, ITEM_NAME_PATTERN)) {
+    problems.push("requires must be distinct item names");
+  }
+  if (!isUniqueList(value.icons, ICON_ID_PATTERN)) problems.push("icons must be distinct icon ids");
+  const definition = value.definition;
+  if (
+    !isObject(definition) ||
+    !isString(definition.contract) ||
+    !isPlainPath(definition.contract) ||
+    !isString(definition.design) ||
+    !isPlainPath(definition.design)
+  ) {
+    problems.push("definition must name a contract and a design file by plain path");
+  }
   if (!Array.isArray(value.files) || value.files.length === 0) {
     problems.push("files must be a non-empty list");
   } else {
     for (const [index, file] of value.files.entries()) {
-      const prefix = `blocks/${String(name)}/`;
       if (
         !isObject(file) ||
         !isString(file.path) ||
-        !file.path.startsWith(prefix) ||
         !isPlainPath(file.path) ||
-        file.type !== "registry:file" ||
-        !isString(file.target) ||
-        !isPlainPath(file.target) ||
         (content && !isString(file.content))
       ) {
         problems.push(
-          `files.${index} must have a plain path under ${prefix}, a plain target${content ? " and string content" : ""}`,
+          `files.${index} must have a plain relative path${content ? " and string content" : ""}`,
         );
-      } else {
-        files.push(file.path.slice(prefix.length));
       }
     }
-    if (new Set(files).size !== files.length) problems.push("files has duplicate paths");
-  }
-  if (!isString(meta.id) || !COMPONENT_ID_PATTERN.test(meta.id))
-    problems.push("meta.id isn't a full id");
-  if (!isString(meta.version) || !VERSION_PATTERN.test(meta.version)) {
-    problems.push("meta.version isn't a version");
-  }
-  if (!isString(meta.hash) || !HASH_PATTERN.test(meta.hash))
-    problems.push("meta.hash isn't a SHA-256");
-  if (!isRange(meta.engine)) problems.push("meta.engine isn't a version range");
-  if (!isStringArray(meta.icons, ICON_ID_PATTERN)) problems.push("meta.icons must be icon ids");
-  for (const field of ["contract", "design"] as const) {
-    if (!isString(meta[field]) || !files.includes(meta[field])) {
-      problems.push(`meta.${field} must name one of the item's files`);
-    }
-  }
-  if (!isString(meta.license)) problems.push("meta.license must be a string");
-  if (meta.access !== "free" && meta.access !== "pro")
-    problems.push('meta.access must be "free" or "pro"');
-  if (
-    content &&
-    problems.length === 0 &&
-    itemHash(value as unknown as RegistryItem) !== meta.hash
-  ) {
-    problems.push("meta.hash doesn't match the item's content");
   }
   return problems;
+}
+
+/** What only the CLI checks, on an item that is structurally valid. */
+function semanticProblems(item: RegistryItem, content: boolean): string[] {
+  const problems: string[] = [];
+  if (!isRange(item.engine)) problems.push(`engine "${item.engine}" isn't a version range`);
+  const paths = item.files.map(({ path }) => path);
+  const destinations = new Set(paths.map((path) => path.toLowerCase()));
+  if (destinations.size !== paths.length) {
+    problems.push("files has two paths with the same destination");
+  }
+  for (const field of ["contract", "design"] as const) {
+    if (!paths.includes(item.definition[field])) {
+      problems.push(`definition.${field} must name one of the item's files`);
+    }
+  }
+  if (content && problems.length === 0 && itemHash(item) !== item.hash) {
+    problems.push("hash doesn't match the item's content");
+  }
+  return problems;
+}
+
+/** What is wrong with an item, or with an index entry when `content` is false. */
+function itemProblems(value: unknown, content: boolean): string[] {
+  if (!isObject(value)) return ["it isn't an object"];
+  const format = formatOf(value);
+  if (format !== ITEM_FORMAT) {
+    return [
+      format === undefined
+        ? `it has no itemFormat; this CLI reads item format ${ITEM_FORMAT}`
+        : `it is in item format ${String(format)}; this CLI reads item format ${ITEM_FORMAT}`,
+    ];
+  }
+  const structural = structuralProblems(value, content);
+  if (structural.length > 0) return structural;
+  return semanticProblems(value as unknown as RegistryItem, content);
 }
 
 function fail(location: string, what: string, problems: readonly string[]): never {
@@ -113,9 +158,22 @@ export function checkIndex(value: unknown, location: string): RegistryIndex {
   if (!isObject(value) || !isString(value.name) || !Array.isArray(value.items)) {
     fail(location, "a registry index", ["it needs a name and a list of items"]);
   }
-  const problems = value.items.flatMap((item, index) =>
-    itemProblems(item, false).map((problem) => `items.${index}: ${problem}`),
+  const problems: string[] = [];
+  if (value.$schema !== undefined && value.$schema !== INDEX_SCHEMA_URL) {
+    problems.push(`$schema isn't ${INDEX_SCHEMA_URL}`);
+  }
+  if (value.homepage !== undefined && !isString(value.homepage)) {
+    problems.push("homepage must be a string");
+  }
+  problems.push(
+    ...value.items.flatMap((item, index) =>
+      itemProblems(item, false).map((problem) => `items.${index}: ${problem}`),
+    ),
   );
+  const names = value.items.map((item) => (isObject(item) ? item.name : undefined));
+  if (problems.length === 0 && new Set(names).size !== names.length) {
+    problems.push("two items have the same name");
+  }
   if (problems.length > 0) fail(location, "a registry index", problems);
   return value as unknown as RegistryIndex;
 }

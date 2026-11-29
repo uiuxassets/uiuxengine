@@ -15,14 +15,38 @@ import { dirname, extname, join, posix } from "node:path";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type BuiltSite, buildSite, releasedVersions, releasesFolder } from "./scripts/build.ts";
+import {
+  type BuiltSite,
+  buildSite,
+  releasedVersions,
+  releasesFolder,
+  SNAPSHOT_FILE,
+  schemaFiles,
+  schemaFolder,
+  siteRoot,
+} from "./scripts/build.ts";
 import { liveProblems } from "./scripts/live-check.ts";
 import { SITE_URL } from "./src/config.ts";
 import { islands } from "./src/islands/index.tsx";
 
 const released = releasedVersions();
-/** What CI deploys: the latest release when the packages are at it, or else a preview. */
-const preview = released.at(-1) !== ENGINE_VERSION;
+const generated = join(siteRoot, "../../registry/generated");
+
+/** Whether the registry `pnpm generate` writes is, byte for byte, the snapshot of a release. */
+function isSnapshot(version: string): boolean {
+  return readdirSync(generated)
+    .filter((file) => SNAPSHOT_FILE.test(file))
+    .every((file) => {
+      const snapshot = join(releasesFolder, version, file);
+      return (
+        existsSync(snapshot) && readFileSync(snapshot).equals(readFileSync(join(generated, file)))
+      );
+    });
+}
+
+/** What a release deploys: the latest snapshot when nothing changed since, or else a preview. */
+const latest = released.at(-1);
+const preview = latest !== ENGINE_VERSION || !isSnapshot(latest);
 const out = mkdtempSync(join(tmpdir(), "uiuxengine-site-"));
 let site: BuiltSite;
 
@@ -145,9 +169,7 @@ describe("the built site", () => {
 
   it("serves the registry at /r/ byte for byte", () => {
     const expected = preview
-      ? readdirSync(site.registry).filter((file) =>
-          /^(registry|agents|[a-z0-9-]+)\.json$|^llms\.txt$/.test(file),
-        )
+      ? readdirSync(site.registry).filter((file) => SNAPSHOT_FILE.test(file))
       : readdirSync(site.registry);
     const served = filesUnder(join(out, "r")).filter((file) => !file.startsWith("v/"));
     expect(served).toEqual([...expected].sort());
@@ -169,6 +191,18 @@ describe("the built site", () => {
           readFileSync(join(releasesFolder, version, file)),
         );
       }
+    }
+  });
+
+  it("serves the JSON Schemas at /schema/ byte for byte", () => {
+    expect(schemaFiles()).toEqual(
+      expect.arrayContaining(["v2/registry-item.json", "v2/registry.json"]),
+    );
+    expect(filesUnder(join(out, "schema"))).toEqual(schemaFiles());
+    for (const file of schemaFiles()) {
+      expect(readFileSync(join(out, "schema", file)), file).toEqual(
+        readFileSync(join(schemaFolder, file)),
+      );
     }
   });
 
@@ -207,25 +241,63 @@ describe("the built site", () => {
 
 describe("the live check", () => {
   const releases = mkdtempSync(join(tmpdir(), "uiuxengine-releases-"));
+  const schemas = mkdtempSync(join(tmpdir(), "uiuxengine-schemas-"));
   const hashes = { version: "1.2.3", files: { "registry.json": "a".repeat(64) } };
+  const index = '{ "name": "engine", "items": [] }\n';
+  const schema = { $id: "https://uiuxengine.com/schema/v9/registry.json" };
   mkdirSync(join(releases, "1.2.3"));
   writeFileSync(join(releases, "1.2.3/hashes.json"), JSON.stringify(hashes, null, 2));
-  afterAll(() => rmSync(releases, { recursive: true, force: true }));
+  writeFileSync(join(releases, "1.2.3/registry.json"), index);
+  mkdirSync(join(schemas, "v9"));
+  writeFileSync(join(schemas, "v9/registry.json"), JSON.stringify(schema));
+  afterAll(() => {
+    rmSync(releases, { recursive: true, force: true });
+    rmSync(schemas, { recursive: true, force: true });
+  });
 
-  const serving = (status: number, body?: unknown) => ({
+  /** A site that serves these paths, with JSON bodies stringified, and 404 for others. */
+  const site = (files: Record<string, unknown>, deployed = false) => ({
     releases,
-    fetcher: async () => new Response(body === undefined ? null : JSON.stringify(body), { status }),
+    schemas,
+    deployed,
+    fetcher: (async (url: string) => {
+      const body = files[new URL(url).pathname];
+      if (typeof body === "number") return new Response(null, { status: body });
+      if (body === undefined) return new Response(null, { status: 404 });
+      return new Response(typeof body === "string" ? body : JSON.stringify(body));
+    }) as typeof fetch,
+  });
+  const everything = {
+    "/r/v/1.2.3/hashes.json": hashes,
+    "/r/v/1.2.3/registry.json": index,
+    "/r/registry.json": index,
+    "/schema/v9/registry.json": schema,
+  };
+
+  it("accepts files the site doesn't serve yet, and ones it serves unchanged", async () => {
+    expect(await liveProblems(["1.2.3"], site({}))).toEqual([]);
+    expect(await liveProblems(["1.2.3"], site(everything))).toEqual([]);
   });
 
-  it("accepts a release the site doesn't serve yet, and one it serves unchanged", async () => {
-    expect(await liveProblems(["1.2.3"], serving(404))).toEqual([]);
-    expect(await liveProblems(["1.2.3"], serving(200, hashes))).toEqual([]);
-  });
-
-  it("stops on served hashes that differ, and on errors", async () => {
+  it("stops on served hashes or schemas that differ, and on errors", async () => {
     const changed = { ...hashes, files: { "registry.json": "b".repeat(64) } };
-    expect(await liveProblems(["1.2.3"], serving(200, changed))).toHaveLength(1);
-    expect(await liveProblems(["1.2.3"], serving(500))).toHaveLength(1);
+    expect(await liveProblems(["1.2.3"], site({ "/r/v/1.2.3/hashes.json": changed }))).toHaveLength(
+      1,
+    );
+    expect(await liveProblems(["1.2.3"], site({ "/r/v/1.2.3/hashes.json": 500 }))).toHaveLength(1);
+    const edited = { "/schema/v9/registry.json": { ...schema, title: "edited" } };
+    expect(await liveProblems(["1.2.3"], site(edited))).toEqual([
+      { version: "v9/registry.json", message: expect.stringContaining("differs") },
+    ]);
+  });
+
+  it("after a deploy, needs every snapshot, schema and the latest registry served", async () => {
+    expect(await liveProblems(["1.2.3"], site(everything, true))).toEqual([]);
+    const { "/r/registry.json": _latest, ...missing } = everything;
+    expect(await liveProblems(["1.2.3"], site(missing, true))).toEqual([
+      { version: "1.2.3", message: expect.stringContaining("/r/registry.json answered 404") },
+    ]);
+    expect(await liveProblems(["1.2.3"], site({}, true))).toHaveLength(4);
   });
 });
 

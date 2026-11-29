@@ -74,12 +74,12 @@ function edit(root: string, path: string, from: string, to: string): void {
 /** The registry item with changes applied, rehashed as `pnpm generate` would hash it. */
 function revise(
   item: RegistryItem,
-  meta: Partial<RegistryItem["meta"]>,
+  fields: Partial<RegistryItem>,
   files: Record<string, (content: string) => string> = {},
 ): RegistryItem {
   const revised: RegistryItem = {
     ...item,
-    meta: { ...item.meta, ...meta },
+    ...fields,
     files: item.files.map((file) => {
       const change = files[file.path];
       if (!change) return file;
@@ -88,7 +88,7 @@ function revise(
       return { ...file, content };
     }),
   };
-  return { ...revised, meta: { ...revised.meta, hash: itemHash(revised) } };
+  return { ...revised, hash: itemHash(revised) };
 }
 
 const noticeContract = `import { defineContract, prop } from "@uiuxengine/core";
@@ -360,8 +360,8 @@ declare const process: { stdout: { write(text: string): void } };
     "registry-future/empty-state.json",
     JSON.stringify(revise(item, { engine: "^99.0.0" })),
   );
-  const contractPath = "blocks/empty-state/empty-state.contract.ts";
-  const designPath = "blocks/empty-state/empty-state.design.ts";
+  const contractPath = "empty-state.contract.ts";
+  const designPath = "empty-state.design.ts";
   const revision = revise(
     item,
     { version: "0.2.0" },
@@ -392,7 +392,7 @@ declare const process: { stdout: { write(text: string): void } };
   ]);
   const lock = (): Lockfile => JSON.parse(readFileSync(join(project, "engine.lock.json"), "utf8"));
   const installed = lock().items["engine.empty-state"];
-  check(installed?.hash === item.meta.hash, "The lockfile doesn't record the item's hash.");
+  check(installed?.hash === item.hash, "The lockfile doesn't record the item's hash.");
 
   console.log("Rejecting namespace collisions…");
   for (const [label, extra, expected] of [
@@ -533,9 +533,9 @@ declare const process: { stdout: { write(text: string): void } };
     'version: "0.2.0"',
   ]);
   const upgraded = lock().items["engine.empty-state"];
-  const fileOf = (path: string) => revision.files.find((file) => file.target === path);
+  const fileOf = (path: string) => revision.files.find((file) => `${block}/${file.path}` === path);
   check(
-    upgraded?.version === "0.2.0" && upgraded.hash === revision.meta.hash,
+    upgraded?.version === "0.2.0" && upgraded.hash === revision.hash,
     "The lockfile doesn't record the new revision.",
   );
   check(

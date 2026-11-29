@@ -1,49 +1,43 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "$schema": "https://uiuxengine.com/schema/v2/registry.json",
   "name": "engine",
   "homepage": "https://uiuxengine.com",
   "items": [
     {
+      "itemFormat": 2,
+      "kind": "block",
       "name": "empty-state",
-      "type": "registry:block",
+      "id": "engine.empty-state",
+      "version": "0.1.0",
       "title": "Empty State",
       "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
+      "engine": "^0.1.0",
+      "license": "MIT",
+      "access": "free",
+      "hash": "501888c0dab0fb60d2024ea7c119cb819f592305ba415a9cf3c12fd22be8b02f",
       "dependencies": [
         "@uiuxengine/core",
         "@uiuxengine/react",
         "@uiuxengine/tokens",
         "react"
       ],
-      "registryDependencies": [],
-      "meta": {
-        "itemFormat": 1,
-        "id": "engine.empty-state",
-        "version": "0.1.0",
-        "hash": "768a1f719c204f4481682231f6a619e796ce3accc54a3dff06c135ac3f635c18",
-        "engine": "^0.1.0",
-        "icons": [
-          "inbox"
-        ],
+      "requires": [],
+      "icons": [
+        "inbox"
+      ],
+      "definition": {
         "contract": "empty-state.contract.ts",
-        "design": "empty-state.design.ts",
-        "license": "MIT",
-        "access": "free"
+        "design": "empty-state.design.ts"
       },
       "files": [
         {
-          "path": "blocks/empty-state/empty-state.contract.ts",
-          "type": "registry:file",
-          "target": "src/blocks/empty-state/empty-state.contract.ts"
+          "path": "empty-state.contract.ts"
         },
         {
-          "path": "blocks/empty-state/empty-state.design.ts",
-          "type": "registry:file",
-          "target": "src/blocks/empty-state/empty-state.design.ts"
+          "path": "empty-state.design.ts"
         },
         {
-          "path": "blocks/empty-state/empty-state.tsx",
-          "type": "registry:file",
-          "target": "src/blocks/empty-state/empty-state.tsx"
+          "path": "empty-state.tsx"
         }
       ]
     }

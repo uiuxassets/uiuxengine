@@ -37,9 +37,9 @@ describe("access", () => {
   it("changes no id, class, hash or Figma node id", () => {
     const free = tier("free");
     const pro = tier("pro");
-    expect([free.item.meta.access, pro.item.meta.access]).toEqual(["free", "pro"]);
-    expect(pro.item.meta.id).toBe(free.item.meta.id);
-    expect(pro.item.meta.hash).toBe(free.item.meta.hash);
+    expect([free.item.access, pro.item.access]).toEqual(["free", "pro"]);
+    expect(pro.item.id).toBe(free.item.id);
+    expect(pro.item.hash).toBe(free.item.hash);
     expect(pro.component?.className).toBe(free.component?.className);
     expect(pro.component?.hash).toBe(free.component?.hash);
     expect(pro.manifest).toBe(free.manifest);

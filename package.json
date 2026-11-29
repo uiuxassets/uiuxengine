@@ -41,6 +41,7 @@
     "@uiuxengine/tokens": "workspace:*",
     "@vitejs/plugin-react": "6.3.0",
     "@vitest/browser-playwright": "5.1.2",
+    "ajv": "8.20.0",
     "axe-core": "4.14.1",
     "playwright": "1.65.1",
     "react": "19.3.1",

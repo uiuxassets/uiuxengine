@@ -65,25 +65,25 @@ export function installedEngine(root: string): string {
 }
 
 function checkEngine(item: RegistryItem, engine: string): void {
-  if (!satisfies(engine, item.meta.engine)) {
+  if (!satisfies(engine, item.engine)) {
     throw new Error(
-      `${item.meta.id} ${item.meta.version} needs Engine ${item.meta.engine}; this project has ${engine}.`,
+      `${item.id} ${item.version} needs Engine ${item.engine}; this project has ${engine}.`,
     );
   }
 }
 
-/** Where a file of the item goes in the project, relative to it. */
-function targetOf(config: ResolvedConfig, path: string): string {
-  return `${config.blocks.replace(/\/$/, "")}/${path.replace(/^blocks\//, "")}`;
+/** Where a file of the item goes in the project, relative to it: `<blocks>/<name>/<path>`. */
+function targetOf(config: ResolvedConfig, item: RegistryItem, path: string): string {
+  return `${config.blocks.replace(/\/$/, "")}/${item.name}/${path}`;
 }
 
-/** The item's files and where they go, all inside the project's blocks folder. */
+/** The item's files and where they go, all inside the item's folder in the blocks folder. */
 function targetsOf(root: string, config: ResolvedConfig, item: RegistryItem) {
-  const blocks = resolve(root, config.blocks);
+  const folder = resolve(root, config.blocks, item.name);
   return item.files.map((file) => {
-    const path = targetOf(config, file.path);
-    if (!isInside(blocks, resolve(root, path))) {
-      throw new Error(`${item.meta.id} has a file outside ${config.blocks}: ${file.path}.`);
+    const path = targetOf(config, item, file.path);
+    if (!isInside(folder, resolve(root, path))) {
+      throw new Error(`${item.id} has a file outside its folder: ${file.path}.`);
     }
     return { path, file };
   });
@@ -121,12 +121,12 @@ function locked(
 ): LockedItem {
   return {
     name: item.name,
-    version: item.meta.version,
-    hash: item.meta.hash,
+    version: item.version,
+    hash: item.hash,
     source,
     engine,
-    contract: targetOf(config, `${item.name}/${item.meta.contract}`),
-    design: targetOf(config, `${item.name}/${item.meta.design}`),
+    contract: targetOf(config, item, item.definition.contract),
+    design: targetOf(config, item, item.definition.design),
     files,
   };
 }
@@ -154,14 +154,14 @@ export async function add(
   const item = await readItem(location);
   checkEngine(item, engine);
   const lock = readLockfile(root);
-  if (lock.items[item.meta.id]) {
+  if (lock.items[item.id]) {
     throw new Error(
-      `${item.meta.id} is installed already. Run npx @uiuxengine/cli upgrade ${item.name}.`,
+      `${item.id} is installed already. Run npx @uiuxengine/cli upgrade ${item.name}.`,
     );
   }
-  const missing = item.registryDependencies.filter((name) => !find(root, name));
+  const missing = item.requires.filter((name) => !find(root, name));
   if (missing.length > 0) {
-    throw new Error(`${item.meta.id} needs ${missing.join(", ")}. Add them first.`);
+    throw new Error(`${item.id} needs ${missing.join(", ")}. Add them first.`);
   }
 
   const targets = targetsOf(root, config, item);
@@ -183,12 +183,12 @@ export async function add(
     files[path] = fileHash(file.content);
     changes.push({ path, status: unchanged ? "unchanged" : "added" });
   }
-  lock.items[item.meta.id] = locked(config, item, sourceOf(root, location), engine, files);
+  lock.items[item.id] = locked(config, item, sourceOf(root, location), engine, files);
   writeLockfile(root, lock);
   return {
-    id: item.meta.id,
+    id: item.id,
     name: item.name,
-    version: item.meta.version,
+    version: item.version,
     files: changes,
     missingDependencies: missingDependencies(root, item),
   };
@@ -219,7 +219,7 @@ export async function upgrade(
     ? itemLocation(root, installed.name, registry)
     : itemLocation(root, installed.source, undefined);
   const item = await readItem(location);
-  if (item.meta.id !== id) throw new Error(`${location} is ${item.meta.id}, not ${id}.`);
+  if (item.id !== id) throw new Error(`${location} is ${item.id}, not ${id}.`);
   checkEngine(item, engine);
 
   const overwrite = new Set(options.overwrite ?? []);
@@ -272,7 +272,7 @@ export async function upgrade(
   return {
     id,
     name: item.name,
-    version: item.meta.version,
+    version: item.version,
     from: installed.version,
     files: changes,
     missingDependencies: missingDependencies(root, item),

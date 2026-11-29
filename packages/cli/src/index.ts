@@ -39,7 +39,8 @@ export {
   installedEngine,
   upgrade,
 } from "./install.ts";
-export { ITEM_NAME_PATTERN } from "./item-check.ts";
+export { checkIndex, checkItem, ITEM_NAME_PATTERN } from "./item-check.ts";
+export { registryIndexSchema, registryItemSchema } from "./item-schema.ts";
 export {
   LOCK_FILE,
   LOCK_VERSION,
@@ -52,7 +53,12 @@ export {
   type BuildItemOptions,
   buildRegistryItem,
   fileHash,
+  INDEX_SCHEMA_URL,
+  type IndexEntry,
   ITEM_FORMAT,
+  ITEM_SCHEMA_URL,
+  type ItemContent,
+  type ItemKind,
   itemHash,
   type RegistryEntry,
   type RegistryFile,

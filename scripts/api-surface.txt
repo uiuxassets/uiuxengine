@@ -16,6 +16,8 @@
   type AgentIndexOptions
   type BuildItemOptions
   buildRegistryItem
+  checkIndex
+  checkItem
   CONFIG_FILE
   defineConfig
   type DefinitionSource
@@ -32,14 +34,19 @@
   generate
   type IconKeys
   iconSvg
+  INDEX_SCHEMA_URL
   type IndexedItem
+  type IndexEntry
   installedEngine
   installedSets
   type InstallOptions
   type InstallReport
   ITEM_FORMAT
   ITEM_NAME_PATTERN
+  ITEM_SCHEMA_URL
+  type ItemContent
   itemHash
+  type ItemKind
   itemLocation
   llmsTxt
   loadConfig
@@ -56,7 +63,9 @@
   type RegistryFile
   registryIndex
   type RegistryIndex
+  registryIndexSchema
   type RegistryItem
+  registryItemSchema
   releaseRegistry
   type Reply
   type ResolvedConfig

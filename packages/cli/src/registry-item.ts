@@ -7,58 +7,75 @@ import {
 } from "@uiuxengine/core";
 
 /** Format of registry items. Goes up when a reader of the previous format would misread one. */
-export const ITEM_FORMAT = 1;
+export const ITEM_FORMAT = 2;
+
+/** The published JSON Schema of an item in this format. Released schemas never change. */
+export const ITEM_SCHEMA_URL = `https://uiuxengine.com/schema/v${ITEM_FORMAT}/registry-item.json`;
+
+/** The published JSON Schema of a registry index in this format. */
+export const INDEX_SCHEMA_URL = `https://uiuxengine.com/schema/v${ITEM_FORMAT}/registry.json`;
 
 /**
  * Who may download an item. Distribution metadata only: definitions, the manifest, CSS classes
- * and Figma ids never see it (ADR 0017).
+ * and Figma ids never see it, and neither does the item's hash (ADR 0017).
  */
 export type Access = "free" | "pro";
 
-/** A file the CLI copies into a project, at its path under the project's blocks folder. */
+/** What an item installs. Blocks are the only kind so far. */
+export type ItemKind = "block";
+
+/** A file the CLI copies into the project, under the blocks folder in the item's own folder. */
 export interface RegistryFile {
-  /** Relative to the registry root: `blocks/<name>/<file>`. */
+  /** Relative to the item's folder, with `/` separators. */
   path: string;
-  type: "registry:file";
-  /** Where `shadcn add` writes the file, relative to the project root. */
-  target: string;
   content: string;
 }
 
-/**
- * One installable block. The top level follows the shadcn registry item schema, so `shadcn add`
- * can read it, and everything the Engine adds is in `meta`.
- */
+/** One installable item (ADR 0022). */
 export interface RegistryItem {
-  $schema: "https://ui.shadcn.com/schema/registry-item.json";
+  $schema?: typeof ITEM_SCHEMA_URL;
+  itemFormat: typeof ITEM_FORMAT;
+  kind: ItemKind;
+  /** The item's folder name, kebab-case. */
   name: string;
-  type: "registry:block";
+  /** The definition's full id, as in the manifest. */
+  id: string;
+  /** The contract's version, which goes up when the content does. */
+  version: string;
   title: string;
   description: string;
+  /** Engine versions the content was made and checked for, as a range. */
+  engine: string;
+  /** The license the files are under. */
+  license: string;
+  access: Access;
+  /** SHA-256 of the installable content, as `itemHash` computes it. */
+  hash: string;
   /** npm packages the files import. The CLI reports missing ones and installs nothing. */
   dependencies: string[];
-  /** Other items this one needs. */
-  registryDependencies: string[];
+  /** Other items this one needs installed first, by name. */
+  requires: string[];
+  /** Icon ids the design uses directly or as placeholders. */
+  icons: string[];
+  /** The files, relative to the item's folder, that export the contract and the design. */
+  definition: { contract: string; design: string };
   files: RegistryFile[];
-  meta: {
-    itemFormat: typeof ITEM_FORMAT;
-    /** The definition's full id, as in the manifest. */
-    id: string;
-    /** The contract's version. */
-    version: string;
-    /** SHA-256 of everything in the item except `access` and the hash itself. */
-    hash: string;
-    /** Engine versions the files work with, as a range. */
-    engine: string;
-    /** Icon ids the design uses directly or as placeholders. */
-    icons: string[];
-    /** Files, relative to the block folder, that export the contract and the design. */
-    contract: string;
-    design: string;
-    license: string;
-    access: Access;
-  };
 }
+
+/** The fields the hash covers: what a project receives, not how a registry presents or gates it. */
+export type ItemContent = Pick<
+  RegistryItem,
+  | "kind"
+  | "name"
+  | "id"
+  | "version"
+  | "license"
+  | "dependencies"
+  | "requires"
+  | "icons"
+  | "definition"
+  | "files"
+>;
 
 /** What a registry knows about a block besides its definition and files. */
 export interface RegistryEntry {
@@ -83,6 +100,35 @@ export function fileHash(content: string): string {
   return createHash("sha256").update(content).digest("hex");
 }
 
+/** Orders strings by UTF-16 code unit, as the hash specification requires. */
+function byCodeUnit(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * The hash of an item's content: SHA-256, as lowercase hex, of the UTF-8 bytes of the covered
+ * fields serialized as JSON with object keys sorted, no whitespace, and `dependencies`, `requires`,
+ * `icons` and `files` (by path) sorted by UTF-16 code unit. File content is hashed as given.
+ */
+export function itemHash(item: ItemContent): string {
+  const sorted = (values: readonly string[]) => [...values].sort(byCodeUnit);
+  const content = {
+    kind: item.kind,
+    name: item.name,
+    id: item.id,
+    version: item.version,
+    license: item.license,
+    dependencies: sorted(item.dependencies),
+    requires: sorted(item.requires),
+    icons: sorted(item.icons),
+    definition: { contract: item.definition.contract, design: item.definition.design },
+    files: item.files
+      .map(({ path, content }) => ({ path, content }))
+      .sort((a, b) => byCodeUnit(a.path, b.path)),
+  };
+  return fileHash(stableStringify(content));
+}
+
 /** The npm package of a bare import specifier, or undefined for relative and builtin ones. */
 function packageOf(specifier: string): string | undefined {
   if (specifier.startsWith(".") || specifier.startsWith("/") || specifier.startsWith("node:")) {
@@ -100,21 +146,13 @@ function importedPackages(files: Readonly<Record<string, string>>): string[] {
       if (name) packages.add(name);
     }
   }
-  return [...packages].sort();
+  return [...packages].sort(byCodeUnit);
 }
 
 function definitionFile(files: Readonly<Record<string, string>>, folder: string, kind: string) {
   const file = `${folder}.${kind}.ts`;
   if (!(file in files)) throw new Error(`The ${folder} block has no ${file}.`);
   return file;
-}
-
-/** The hash of an item, which `access` and the hash itself don't affect. */
-export function itemHash(item: Omit<RegistryItem, "meta"> & { meta: object }): string {
-  const { hash: _hash, access: _access, ...meta } = item.meta as Record<string, unknown>;
-  return createHash("sha256")
-    .update(stableStringify({ ...item, meta }))
-    .digest("hex");
 }
 
 /** Builds the registry item of one block from its definition and files. */
@@ -129,46 +167,45 @@ export function buildRegistryItem(entry: RegistryEntry, options: BuildItemOption
     if ("icon" in node.source) icons.add(node.source.icon.id);
     if (node.placeholder) icons.add(node.placeholder.id);
   });
-  const paths = Object.keys(options.files).sort();
   const item: RegistryItem = {
-    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    $schema: ITEM_SCHEMA_URL,
+    itemFormat: ITEM_FORMAT,
+    kind: "block",
     name: folder,
-    type: "registry:block",
+    id: contract.id,
+    version: contract.version,
     title: entry.title,
     description: contract.description ?? "",
+    engine: options.engine,
+    license: entry.license,
+    access: entry.access,
+    hash: "",
     dependencies: importedPackages(options.files),
-    registryDependencies: [],
-    files: paths.map((path) => ({
-      path: `blocks/${folder}/${path}`,
-      type: "registry:file",
-      target: `src/blocks/${folder}/${path}`,
-      content: options.files[path] ?? "",
-    })),
-    meta: {
-      itemFormat: ITEM_FORMAT,
-      id: contract.id,
-      version: contract.version,
-      hash: "",
-      engine: options.engine,
-      icons: [...icons].sort(),
+    requires: [],
+    icons: [...icons].sort(byCodeUnit),
+    definition: {
       contract: definitionFile(options.files, folder, "contract"),
       design: definitionFile(options.files, folder, "design"),
-      license: entry.license,
-      access: entry.access,
     },
+    files: Object.keys(options.files)
+      .sort(byCodeUnit)
+      .map((path) => ({ path, content: options.files[path] ?? "" })),
   };
-  item.meta.hash = itemHash(item);
+  item.hash = itemHash(item);
   return item;
 }
 
-/** A registry's index: every item without file contents, in the shadcn `registry.json` shape. */
+/** An index entry: an item without `$schema` and without file contents. */
+export type IndexEntry = Omit<RegistryItem, "$schema" | "files"> & {
+  files: Omit<RegistryFile, "content">[];
+};
+
+/** A registry's index: every item without file contents. */
 export interface RegistryIndex {
-  $schema: "https://ui.shadcn.com/schema/registry.json";
+  $schema?: typeof INDEX_SCHEMA_URL;
   name: string;
-  homepage: string;
-  items: (Omit<RegistryItem, "$schema" | "files"> & {
-    files: Omit<RegistryFile, "content">[];
-  })[];
+  homepage?: string;
+  items: IndexEntry[];
 }
 
 export function registryIndex(
@@ -177,12 +214,12 @@ export function registryIndex(
   items: readonly RegistryItem[],
 ): RegistryIndex {
   return {
-    $schema: "https://ui.shadcn.com/schema/registry.json",
+    $schema: INDEX_SCHEMA_URL,
     name,
     homepage,
     items: items.map(({ $schema: _schema, files, ...item }) => ({
       ...item,
-      files: files.map(({ content: _content, ...file }) => file),
+      files: files.map(({ path }) => ({ path })),
     })),
   };
 }

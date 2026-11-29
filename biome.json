@@ -13,6 +13,7 @@
       "!apps/figma-plugin/build",
       "!**/__snapshots__",
       "!registry/releases",
+      "!registry/schema",
       "!apps/site/src/engine"
     ]
   },

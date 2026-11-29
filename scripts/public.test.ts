@@ -18,13 +18,18 @@ describe("the public repository", () => {
 
   it("publishes only free, MIT registry items", () => {
     const items = tracked.filter((path) =>
-      /^registry\/(generated|releases\/[^/]+)\/(?!registry|agents|hashes)[^/]+\.json$/.test(path),
+      /^registry\/(generated|releases\/[^/]+)\/(?!(registry|agents|hashes|engine\.manifest)\.json)[^/]+\.json$/.test(
+        path,
+      ),
     );
     expect(items.length).toBeGreaterThan(0);
     for (const path of items) {
-      const item = JSON.parse(readFileSync(join(repoRoot, path), "utf8")) as RegistryItem;
-      if (!item.meta) continue;
-      expect(item.meta, path).toMatchObject({ access: "free", license: "MIT" });
+      // Item format 1 kept these fields in `meta`.
+      const item = JSON.parse(readFileSync(join(repoRoot, path), "utf8")) as RegistryItem & {
+        meta?: Pick<RegistryItem, "access" | "license">;
+      };
+      const { access, license } = item.meta ?? item;
+      expect({ access, license }, path).toEqual({ access: "free", license: "MIT" });
     }
   });
 

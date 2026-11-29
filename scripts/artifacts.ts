@@ -4,9 +4,12 @@ import { fileURLToPath } from "node:url";
 import {
   agentIndex,
   buildRegistryItem,
+  ITEM_FORMAT,
   llmsTxt,
   type RegistryItem,
   registryIndex,
+  registryIndexSchema,
+  registryItemSchema,
 } from "@uiuxengine/cli";
 import {
   buildManifest,
@@ -27,6 +30,12 @@ export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
  * writes it with `identityEntries` and resets the records (ADR 0012).
  */
 export const identityBaseline = join(repoRoot, "packages/components/identity.baseline.json");
+
+/**
+ * The published JSON Schemas, one folder per item format, served at `/schema/`. A released
+ * schema never changes (ADR 0022); `pnpm generate` writes only the current format's.
+ */
+export const schemaFolder = join(repoRoot, "registry/schema");
 
 /** Every generated file in the repository, keyed by absolute path. */
 export function generateArtifacts(): Map<string, string> {
@@ -65,6 +74,9 @@ export function generateArtifacts(): Map<string, string> {
   const agents = agentIndex(manifest, items);
   files.set(join(registry, "agents.json"), json(agents));
   files.set(join(registry, "llms.txt"), llmsTxt(agents));
+  const schemas = join(schemaFolder, `v${ITEM_FORMAT}`);
+  files.set(join(schemas, "registry-item.json"), json(registryItemSchema));
+  files.set(join(schemas, "registry.json"), json(registryIndexSchema));
   return files;
 }
 

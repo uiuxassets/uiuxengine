@@ -4,21 +4,7 @@ import { describe, expect, it } from "vitest";
 import { agentIndex, type IndexedItem, llmsTxt } from "./agents.ts";
 
 const manifest = buildManifest();
-const item: IndexedItem = {
-  name: "button",
-  meta: {
-    itemFormat: 1,
-    id: "engine.button",
-    version: "0.1.0",
-    hash: "",
-    engine: "^0.1.0",
-    icons: [],
-    contract: "button.contract.ts",
-    design: "button.design.ts",
-    license: "MIT",
-    access: "pro",
-  },
-};
+const item: IndexedItem = { name: "button", id: "engine.button", access: "pro" };
 
 describe("agentIndex", () => {
   it("gives every definition an example spec that validates", () => {

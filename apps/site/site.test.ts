@@ -16,9 +16,9 @@ describe("the site as an Engine project", () => {
 
   it.each(installed)("has %s as the registry publishes it, unedited", async (_id, locked) => {
     const item = await readItem(join(site, locked.source));
-    expect(locked.hash).toBe(item.meta.hash);
+    expect(locked.hash).toBe(item.hash);
     for (const file of item.files) {
-      const target = file.target;
+      const target = `src/blocks/${item.name}/${file.path}`;
       expect(locked.files[target]).toBe(fileHash(file.content));
       expect(fileHash(readFileSync(join(site, target), "utf8"))).toBe(locked.files[target]);
     }

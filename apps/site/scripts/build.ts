@@ -17,7 +17,7 @@ import {
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { AgentIndex, RegistryIndex, RegistryItem } from "@uiuxengine/cli";
+import { readItem, readRegistryAgents, readRegistryIndex } from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import { build } from "vite";
 import { SITE_URL } from "../src/config.ts";
@@ -28,9 +28,11 @@ export const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(siteRoot, "../..");
 export const defaultDist = join(siteRoot, "dist");
 export const releasesFolder = join(repoRoot, "registry/releases");
+/** The published JSON Schemas, one folder per item format, served at `/schema/`. */
+export const schemaFolder = join(repoRoot, "registry/schema");
 
 /** What a registry snapshot holds, and what `/r/` serves in a preview. */
-const SNAPSHOT_FILE = /^(registry|agents|hashes|[a-z0-9-]+)\.json$|^llms\.txt$/;
+export const SNAPSHOT_FILE = /^(registry|agents|hashes|[a-z0-9-]+)\.json$|^llms\.txt$/;
 
 const compare = (a: string, b: string) => {
   const [x, y] = [a, b].map((version) => version.split(".").map(Number));
@@ -51,10 +53,28 @@ export function releasedVersions(): string[] {
 
 const readJson = <T>(path: string) => JSON.parse(readFileSync(path, "utf8")) as T;
 
-function readRegistry(folder: string): SiteData["registry"] {
-  const index = readJson<RegistryIndex>(join(folder, "registry.json"));
-  const items = index.items.map(({ name }) => readJson<RegistryItem>(join(folder, `${name}.json`)));
-  return { index, items, agents: readJson<AgentIndex>(join(folder, "agents.json")) };
+/** The registry, checked as the CLI checks it, so a format it doesn't read fails the build. */
+async function readRegistry(folder: string): Promise<SiteData["registry"]> {
+  const index = await readRegistryIndex(repoRoot, folder);
+  const items = await Promise.all(
+    index.items.map(({ name }) => readItem(join(folder, `${name}.json`))),
+  );
+  const agents = await readRegistryAgents(repoRoot, folder);
+  if (!agents) throw new Error(`${folder} has no agents.json this CLI reads.`);
+  return { index, items, agents };
+}
+
+/** The schema folders, such as `v2`, each with its JSON Schemas. */
+export function schemaFiles(folder = schemaFolder): string[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((name) => /^v\d+$/.test(name))
+    .flatMap((version) =>
+      readdirSync(join(folder, version))
+        .filter((file) => file.endsWith(".json"))
+        .map((file) => `${version}/${file}`),
+    )
+    .sort();
 }
 
 function readContent(): Record<string, string> {
@@ -93,6 +113,7 @@ ${guides.join("\n")}
 - [Index](${SITE_URL}/r/registry.json): every block, without file contents
 - [Agent index](${SITE_URL}/r/agents.json): every definition's JSON Schema and example spec
 - Snapshots of each release: ${SITE_URL}/r/v/<version>/
+- [Registry format](${SITE_URL}/docs/registry/), with the JSON Schemas at ${SITE_URL}/schema/v<itemFormat>/
 `;
 }
 
@@ -133,7 +154,7 @@ export async function buildSite(options: {
   const data: SiteData = {
     version: ENGINE_VERSION,
     released,
-    registry: readRegistry(registryFolder),
+    registry: await readRegistry(registryFolder),
     content: readContent(),
     preview: options.preview,
   };
@@ -187,6 +208,10 @@ export async function buildSite(options: {
   }
   for (const version of released) {
     cpSync(join(releasesFolder, version), join(r, "v", version), { recursive: true });
+  }
+  for (const file of schemaFiles()) {
+    mkdirSync(dirname(join(dist, "schema", file)), { recursive: true });
+    cpSync(join(schemaFolder, file), join(dist, "schema", file));
   }
 
   const registryLlms = readFileSync(join(registryFolder, "llms.txt"), "utf8");

@@ -47,7 +47,7 @@ export interface AgentIndex {
 }
 
 /** Item fields the index reads, so a registry index entry without file contents is enough. */
-export type IndexedItem = Pick<RegistryItem, "name" | "meta">;
+export type IndexedItem = Pick<RegistryItem, "name" | "id" | "access">;
 
 const npmIds = new Set<string>(engineComponents.map(({ contract }) => contract.id));
 
@@ -113,7 +113,7 @@ export function agentIndex(
   items: readonly IndexedItem[] = [],
   options: AgentIndexOptions = {},
 ): AgentIndex {
-  const byId = new Map(items.map((item) => [item.meta.id, item]));
+  const byId = new Map(items.map((item) => [item.id, item]));
   return {
     agentIndexVersion: AGENT_INDEX_VERSION,
     engineVersion: manifest.engineVersion,
@@ -144,7 +144,7 @@ export function agentIndex(
         schema: component.schema,
         example: exampleSpec(component),
         ...(install ? { install } : {}),
-        ...(item ? { access: item.meta.access } : {}),
+        ...(item ? { access: item.access } : {}),
       };
     }),
   };

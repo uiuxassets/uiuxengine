@@ -9,6 +9,7 @@ export const GUIDES = [
   { name: "theming", path: "/docs/theming/" },
   { name: "icons", path: "/docs/icons/" },
   { name: "blocks", path: "/docs/blocks/" },
+  { name: "registry", path: "/docs/registry/" },
   { name: "figma", path: "/docs/figma/" },
   { name: "agents", path: "/docs/agents/" },
   { name: "own-components", path: "/docs/own-components/" },

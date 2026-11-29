@@ -273,7 +273,7 @@ function definitionPage(definition: AgentDefinition, item: RegistryItem | undefi
                 <dd>
                   {item.files.map((file) => (
                     <code key={file.path} className="block">
-                      {file.target ?? file.path}
+                      {`src/blocks/${item.name}/${file.path}`}
                     </code>
                   ))}
                 </dd>
@@ -289,17 +289,18 @@ function definitionPage(definition: AgentDefinition, item: RegistryItem | undefi
               <div>
                 <dt>Engine</dt>
                 <dd>
-                  <code>{item.meta.engine}</code>
+                  <code>{item.engine}</code>
                 </dd>
               </div>
               <div>
                 <dt>License</dt>
-                <dd>{item.meta.license}, free</dd>
+                <dd>{item.license}, free</dd>
               </div>
               <div>
                 <dt>Item</dt>
                 <dd>
-                  <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>
+                  <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>, in{" "}
+                  <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
                 </dd>
               </div>
             </dl>
@@ -355,7 +356,7 @@ function indexPage(
 }
 
 export function definitionPages(data: SiteData): Page[] {
-  const items = new Map(data.registry.items.map((item) => [item.meta.id, item]));
+  const items = new Map(data.registry.items.map((item) => [item.id, item]));
   const built = data.registry.agents.definitions.map((definition) => ({
     definition,
     page: definitionPage(definition, items.get(definition.id)),

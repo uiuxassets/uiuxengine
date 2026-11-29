@@ -2,7 +2,13 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readItem, readRegistryIndex, satisfies } from "@uiuxengine/cli";
+import {
+  ITEM_FORMAT,
+  type RegistryItem,
+  readItem,
+  readRegistryIndex,
+  satisfies,
+} from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { repoRoot } from "./artifacts.ts";
@@ -11,7 +17,6 @@ import {
   HASHES_FILE,
   readSnapshot,
   releasedVersions,
-  releasesFolder,
   snapshotFiles,
   snapshotProblems,
   unreleasedChanges,
@@ -19,6 +24,29 @@ import {
 } from "./snapshots.ts";
 
 const versions = releasedVersions();
+const generatedFolder = join(repoRoot, "registry/generated");
+
+interface ReleasedItem {
+  name: string;
+  format: number | undefined;
+  fields: Partial<Pick<RegistryItem, "version" | "engine" | "license" | "access" | "hash">>;
+}
+
+/**
+ * A snapshot's items as released, read without the CLI, which reads only the current format.
+ * Item format 1 kept these fields in `meta`.
+ */
+function releasedItems(version: string): ReleasedItem[] {
+  const snapshot = readSnapshot(version);
+  const index = JSON.parse(snapshot.get("registry.json") ?? "{}") as { items?: { name: string }[] };
+  return (index.items ?? []).map(({ name }) => {
+    const item = JSON.parse(snapshot.get(`${name}.json`) ?? "{}") as Record<string, unknown> & {
+      meta?: ReleasedItem["fields"] & { itemFormat?: number };
+    };
+    const format = item.meta?.itemFormat ?? (item.itemFormat as number | undefined);
+    return { name, format, fields: item.meta ?? (item as ReleasedItem["fields"]) };
+  });
+}
 
 /** A file as the release tag recorded it, or undefined when the tag isn't in this checkout. */
 function atTag(version: string, name: string): string | undefined {
@@ -118,14 +146,29 @@ describe("registry snapshots", () => {
     }
   });
 
-  it.each(versions)("%s has free MIT items that need that Engine", async (version) => {
-    const folder = join(releasesFolder, version);
-    const index = await readRegistryIndex(repoRoot, folder);
-    expect(index.items.length).toBeGreaterThan(0);
+  it.each(versions)("%s has free MIT items that need that Engine", (version) => {
+    const items = releasedItems(version);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.fields, item.name).toMatchObject({ access: "free", license: "MIT" });
+      expect(satisfies(version, item.fields.engine ?? "")).toBe(true);
+    }
+  });
+
+  it("raise an item's version exactly when its content changes", async () => {
+    const latest = versions.findLast((version) =>
+      releasedItems(version).every(({ format }) => format === ITEM_FORMAT),
+    );
+    if (!latest) return;
+    const released = new Map(releasedItems(latest).map((item) => [item.name, item.fields]));
+    const index = await readRegistryIndex(repoRoot, generatedFolder);
     for (const { name } of index.items) {
-      const item = await readItem(join(folder, `${name}.json`));
-      expect(item.meta).toMatchObject({ access: "free", license: "MIT" });
-      expect(satisfies(version, item.meta.engine)).toBe(true);
+      const item = await readItem(join(generatedFolder, `${name}.json`));
+      const before = released.get(name);
+      if (!before?.version) continue;
+      const order = compareVersions(item.version, before.version);
+      if (item.hash === before.hash) expect(order, name).toBe(0);
+      else expect(order, name).toBeGreaterThan(0);
     }
   });
 

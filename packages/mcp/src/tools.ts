@@ -94,15 +94,15 @@ export const tools: readonly Tool[] = [
             status: "installed" as Status,
           })),
           ...registryItems(state)
-            .filter((item) => !installed.has(item.meta.id))
+            .filter((item) => !installed.has(item.id))
             .map((item) => ({
-              id: item.meta.id,
+              id: item.id,
               name: item.name,
-              version: item.meta.version,
+              version: item.version,
               source: "registry",
               description: item.description,
               install: installCommand(state, item),
-              access: item.meta.access,
+              access: item.access,
               status: "available" as Status,
             })),
         ],
@@ -133,19 +133,19 @@ export const tools: readonly Tool[] = [
             : {}),
         };
       }
-      const item = registryItems(state).find((candidate) => candidate.meta.id === id);
+      const item = registryItems(state).find((candidate) => candidate.id === id);
       if (!item) throw new Error(`Neither the project nor its registry has "${id}".`);
       const published = state.registry?.agents?.definitions.find((entry) => entry.id === id);
       return {
         ...(published ?? {
           id,
           name: item.name,
-          version: item.meta.version,
+          version: item.version,
           source: "registry",
           description: item.description,
         }),
         install: installCommand(state, item),
-        access: item.meta.access,
+        access: item.access,
         status: "available",
         note: "The project doesn't have this yet. Install it before using it in code or specs.",
       };
@@ -155,22 +155,22 @@ export const tools: readonly Tool[] = [
     name: "list_registry_items",
     title: "List registry items",
     description:
-      "Lists the items of the project's registry, with which ones are installed, at which version, and whether a newer revision exists.",
+      "Lists the items of the project's registry, with which ones are installed, at which version, and whether an upgrade is available: whether the registry's content (files, npm packages, required items, icons, license or definition files) differs from what was installed.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     run: (state) => ({
       ...registryStatus(state),
       items: registryItems(state).map((item) => {
-        const locked = state.lock.items[item.meta.id];
+        const locked = state.lock.items[item.id];
         return {
           name: item.name,
-          id: item.meta.id,
+          id: item.id,
           title: item.title,
           description: item.description,
-          version: item.meta.version,
-          access: item.meta.access,
+          version: item.version,
+          access: item.access,
           status: (locked ? "installed" : "available") as Status,
           ...(locked
-            ? { installedVersion: locked.version, upgradeAvailable: locked.hash !== item.meta.hash }
+            ? { installedVersion: locked.version, upgradeAvailable: locked.hash !== item.hash }
             : { install: installCommand(state, item) }),
         };
       }),
@@ -180,7 +180,7 @@ export const tools: readonly Tool[] = [
     name: "get_registry_item",
     title: "Get a registry item",
     description:
-      "Gets one registry item by name: the files it copies and where, the npm packages they import, the Engine versions it supports, its icons, license and access, and the project's installed state.",
+      "Gets one registry item by name: the files it copies into its folder in the project's blocks folder, the npm packages they import, the Engine versions it was made for, its icons, license and access, and the project's installed state: whether an upgrade is available, which means its content differs from what was installed, and which installed files have been edited.",
     inputSchema: {
       type: "object",
       properties: {
@@ -193,15 +193,15 @@ export const tools: readonly Tool[] = [
       const name = stringArg(args, "name");
       const item = registryItems(state).find((candidate) => candidate.name === name);
       if (!item) throw new Error(`The registry has no item "${name}".`);
-      const locked = state.lock.items[item.meta.id];
+      const locked = state.lock.items[item.id];
       return {
         ...item,
         status: locked ? "installed" : "available",
         ...(locked
           ? {
               installedVersion: locked.version,
-              upgradeAvailable: locked.hash !== item.meta.hash,
-              editedFiles: editedFiles(state, item.meta.id),
+              upgradeAvailable: locked.hash !== item.hash,
+              editedFiles: editedFiles(state, item.id),
             }
           : { install: installCommand(state, item) }),
       };
@@ -239,7 +239,7 @@ export const tools: readonly Tool[] = [
       if (result.ok) {
         return { ok: true, components: result.value.map(({ component }) => component) };
       }
-      const available = new Map(registryItems(state).map((item) => [item.meta.id, item]));
+      const available = new Map(registryItems(state).map((item) => [item.id, item]));
       return {
         ok: false,
         issues: result.issues.map((issue: Issue) => {

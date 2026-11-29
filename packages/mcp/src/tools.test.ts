@@ -4,7 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { add, loadConfig } from "@uiuxengine/cli";
+import { add, itemHash, loadConfig, type RegistryItem, registryIndex } from "@uiuxengine/cli";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readProject } from "./project.ts";
 import { createServer } from "./server.ts";
@@ -146,11 +146,34 @@ describe("registry items", () => {
     const item = await run(installed, "get_registry_item", { name: "empty-state" });
     expect(item).toMatchObject({
       name: "empty-state",
-      meta: { id: "engine.empty-state", license: "MIT", access: "free" },
+      id: "engine.empty-state",
+      license: "MIT",
+      access: "free",
       status: "installed",
       editedFiles: [],
     });
     expect(item.dependencies).toContain("@uiuxengine/react");
+  });
+
+  it("reports an upgrade when the installable content differs, not when metadata does", async () => {
+    const state = await readProject(installed);
+    const original = JSON.parse(
+      readFileSync(join(registry, "empty-state.json"), "utf8"),
+    ) as RegistryItem;
+    const list = tools.find(({ name }) => name === "list_registry_items");
+    const upgradeAvailable = (change: Partial<RegistryItem>) => {
+      const revised = { ...original, ...change };
+      const index = registryIndex("test", "", [{ ...revised, hash: itemHash(revised) }]);
+      const result = list?.run({ ...state, registry: { location: registry, index } }, {}) as {
+        items: { upgradeAvailable?: boolean }[];
+      };
+      return result.items[0]?.upgradeAvailable;
+    };
+    expect(upgradeAvailable({})).toBe(false);
+    expect(upgradeAvailable({ dependencies: [...original.dependencies, "clsx"] })).toBe(true);
+    expect(upgradeAvailable({ icons: [] })).toBe(true);
+    expect(upgradeAvailable({ engine: "^9.0.0" })).toBe(false);
+    expect(upgradeAvailable({ title: "Another title", access: "pro" })).toBe(false);
   });
 });
 

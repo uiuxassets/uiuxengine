@@ -107,8 +107,10 @@ describe("add", () => {
   });
 
   it("refuses an item format it doesn't know", async () => {
-    writeFileSync(join(root, "registry/button.json"), JSON.stringify({ meta: { itemFormat: 2 } }));
-    await expect(add(root, config, "button")).rejects.toThrow("itemFormat 2, expected 1");
+    writeFileSync(join(root, "registry/button.json"), JSON.stringify({ meta: { itemFormat: 1 } }));
+    await expect(add(root, config, "button")).rejects.toThrow(
+      "it is in item format 1; this CLI reads item format 2",
+    );
   });
 
   it("reads items from a localhost URL", async () => {
@@ -157,7 +159,7 @@ describe("registry content", () => {
 
   it("writes nothing for an item that fails its checks", async () => {
     const tampered = item();
-    tampered.files[0].path = "blocks/button/../../../escape.ts";
+    tampered.files[0].path = "../../../escape.ts";
     writeFileSync(join(root, "registry/button.json"), JSON.stringify(tampered));
     await expect(add(root, config, "button")).rejects.toThrow("isn't an Engine item");
     expect(() => readFileSync(join(root, "engine.lock.json"))).toThrow();
