@@ -398,6 +398,24 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "color.item.bg-active",
+    "name": "color.item.bg-active"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.item.indicator",
+    "name": "color.item.indicator"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.invalid.border",
+    "name": "color.invalid.border"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "color.shadow.ambient",
     "name": "color.shadow.ambient"
   },
@@ -720,6 +738,12 @@
     "name": "shadow.raised"
   },
   {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "shadow.overlay",
+    "name": "shadow.overlay"
+  },
+  {
     "kind": "component",
     "scope": "components",
     "key": "engine.button",
@@ -871,5 +895,150 @@
     "key": "trailingIcon",
     "name": "trailingIcon",
     "component": "engine.button"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.option",
+    "name": "engine.option"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.option",
+    "key": "root",
+    "name": "root",
+    "component": "engine.option"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.option",
+    "key": "indicator",
+    "name": "indicator",
+    "component": "engine.option"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.option",
+    "key": "label",
+    "name": "label",
+    "component": "engine.option"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.option/props",
+    "key": "value",
+    "name": "value",
+    "component": "engine.option"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.option/props",
+    "key": "label",
+    "name": "label",
+    "component": "engine.option"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.option/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "engine.option"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.select",
+    "name": "engine.select"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.select",
+    "key": "root",
+    "name": "root",
+    "component": "engine.select"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.select",
+    "key": "trigger",
+    "name": "trigger",
+    "component": "engine.select"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.select",
+    "key": "value",
+    "name": "value",
+    "component": "engine.select"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.select",
+    "key": "chevron",
+    "name": "chevron",
+    "component": "engine.select"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.select",
+    "key": "list",
+    "name": "list",
+    "component": "engine.select"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.select",
+    "key": "options",
+    "name": "options",
+    "component": "engine.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.select/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "engine.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.select/props",
+    "key": "placeholder",
+    "name": "placeholder",
+    "component": "engine.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.select/props",
+    "key": "name",
+    "name": "name",
+    "component": "engine.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.select/props",
+    "key": "required",
+    "name": "required",
+    "component": "engine.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.select/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "engine.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.select/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "engine.select"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.select/props",
+    "key": "options",
+    "name": "options",
+    "component": "engine.select"
   }
 ]

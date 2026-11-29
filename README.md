@@ -4,7 +4,7 @@ The interface engine for humans and machines.
 
 UI/UX Engine is an open-source, framework-independent interface SDK for professional, information-dense applications. Each component is described once, as serializable data, and that description drives every representation: React components for developers, native Figma components for designers, and validated declarative specs for agents.
 
-> **Status: early preview, version 0.2.0.** The architecture is proven with one component, the Button, and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
+> **Status: early preview, version 0.3.0.** The architecture is proven with three components, Button, Select and Option, and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
 
 To use the Engine in a project, start with the [docs](https://uiuxengine.com/docs/).
 

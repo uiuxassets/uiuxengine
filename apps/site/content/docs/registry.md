@@ -24,7 +24,7 @@ The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<v
   "version": "0.1.0",
   "title": "Empty State",
   "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
-  "engine": "^0.2.0",
+  "engine": "^0.3.0",
   "license": "MIT",
   "access": "free",
   "hash": "501888c0…",

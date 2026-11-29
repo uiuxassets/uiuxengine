@@ -6,7 +6,7 @@ Accepted. The Empty State builds, renders and syncs through the same conformance
 
 ## Context
 
-Components ship in npm packages, and a project uses them as they are. Blocks, such as an empty state, a sign-in form or a settings page, are compositions that a project adapts: it changes copy, wiring and behavior. Shadcn-style distribution, where the project receives the source and owns it from then on, fits them. [ADR 0007](0007-npm-for-components-registry-for-compositions.md) proposed this split.
+Components ship in npm packages, and a project uses them as they are. Blocks, such as an empty state, a sign-in form or a settings page, are compositions that a project adapts: it changes copy, wiring and behavior. Distribution as source, where the project receives the files and owns them from then on, fits them. [ADR 0007](0007-npm-for-components-registry-for-compositions.md) proposed this split.
 
 Owned source creates a question that npm packages don't have: once a project edits a block, which side is the truth for CSS, the manifest and Figma? Reading edited React source back into a definition can't be done reliably, and a second model just for blocks would split every tool in two.
 

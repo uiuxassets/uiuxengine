@@ -1,6 +1,6 @@
 # Distribution
 
-Status: **Implemented**, and published as 0.2.0. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
+Status: **Implemented**, and published as 0.3.0. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
 
 ## Two channels
 
@@ -92,8 +92,8 @@ Every field is optional. Installed blocks come from the lockfile, not the config
       "name": "empty-state",
       "version": "0.1.0",
       "hash": "501888…",
-      "source": "https://uiuxengine.com/r/v/0.2.0/empty-state.json",
-      "engine": "0.2.0",
+      "source": "https://uiuxengine.com/r/v/0.3.0/empty-state.json",
+      "engine": "0.3.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": { "src/blocks/empty-state/empty-state.tsx": "3f0c…" }

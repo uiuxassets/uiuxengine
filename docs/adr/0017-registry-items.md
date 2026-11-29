@@ -13,7 +13,7 @@ A paid tier is planned. If being paid were part of a definition, or of anything 
 ## Decision
 
 - **One JSON item per block.** `pnpm generate` writes `registry/generated/<name>.json` from the block's definition and its folder's files, tests excluded, and `registry/generated/registry.json` as the index, without file contents. `@uiuxengine/cli` builds items (`buildRegistryItem`), so a private registry builds its items with the same public code.
-- **Shadcn's item shape where it costs nothing.** The top level is a shadcn registry item: `name`, `type: "registry:block"`, `title`, `description`, `dependencies`, `registryDependencies` and `files` with their content. Everything the Engine adds is in `meta`:
+- **An existing registry format's shape where it costs nothing.** The top level follows a widely used registry item format: `name`, `type: "registry:block"`, `title`, `description`, `dependencies`, `registryDependencies` and `files` with their content and a `target` each. Everything the Engine adds is in `meta`:
 
 | Field                | Meaning                                                                  |
 | -------------------- | ------------------------------------------------------------------------ |
@@ -30,11 +30,10 @@ A paid tier is planned. If being paid were part of a definition, or of anything 
 - **Derived, not written.** The description comes from the contract, dependencies from the files' imports, icons from the design, and the Engine range from the Engine's version. Only the title, the license and access are written by hand, next to each block in `registry/index.ts`.
 - **Access is data only.** Definitions, definition sets, the manifest, CSS and the Figma plan never see it, and the item hash leaves it out, so a block that changes tier is not an upgrade. `apps/figma-plugin/src/plan/access.test.ts` builds the Empty State as free and as Pro and compares the item's id and hash, the component's class and hash, the whole manifest, and every Figma node id. Enforcing access is a registry server's job, out of scope here. Downloaded files work offline whatever their access.
 - **Versions.** A block's contract version is its item version. Before the first publish nothing counts ([ADR 0009](0009-version-policy.md)). From then on, a release that changes an item's hash raises its version, and the hash tells revisions apart in the meantime.
-- **The Engine CLI installs items, and the lockfile protects edits.** `engine add` copies an item's files and records, in `engine.lock.json` (with its own `lockVersion`), the item's id, version, hash, source, the project's Engine version and a SHA-256 per file. `engine upgrade` compares the recorded hash, the file now and the new item, so it never overwrites an edit silently, and it records new hashes only for files it wrote. `engine generate` builds the project's manifest and CSS from the installed files, so a project's edits to a definition reach Figma. Shadcn can install the same items, but it keeps no lockfile, so the CLI stays the supported path whatever shadcn supports ([DISTRIBUTION.md](../DISTRIBUTION.md)).
+- **The Engine CLI installs items, and the lockfile protects edits.** `engine add` copies an item's files and records, in `engine.lock.json` (with its own `lockVersion`), the item's id, version, hash, source, the project's Engine version and a SHA-256 per file. `engine upgrade` compares the recorded hash, the file now and the new item, so it never overwrites an edit silently, and it records new hashes only for files it wrote. `engine generate` builds the project's manifest and CSS from the installed files, so a project's edits to a definition reach Figma.
 - **The repo's registry also emits** `blocks.css` and `engine.manifest.json` for the Engine and every block, as a project with every block installed would have. Tools in this repo, such as the Figma plugin's dev server, read those.
 
 ## Consequences
 
 - A registry is a folder of JSON files. The CLI reads it from a path or an HTTP URL, and a static host or a localhost server can serve it.
-- `shadcn add` can read an Engine item, and whether it installs one correctly is checked rather than assumed (see [DISTRIBUTION.md](../DISTRIBUTION.md)).
 - Pro items later are the same files with `access: "pro"`, served by a registry that checks access. Nothing in the Engine changes for them.
