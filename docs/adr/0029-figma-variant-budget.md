@@ -55,6 +55,7 @@ Button's Figma set exists in files people use, and its variant ids change when `
 - Instances in other files that use a published library can't be swapped by the plugin. They keep their last appearance until the library update is accepted and someone swaps them. Focused instances are rare outside documentation, and the changelog says so.
 - The migration is verified on a duplicate of a real file before it runs on the original: instance overrides, component properties, variable bindings and node identities must all survive. Whether to migrate published Button sets is decided at checkpoint C on that result.
 - **Verified in Figma on 29 November 2026**: the sync migrated Button from 120 variants to 72 and created Select (10) and Option (6), and the self-test then passed in full, including the migration of a Card synced with focus as a variant, the ring toggle on a resized instance and overlay placement.
+- **Decided at checkpoint C on 29 November 2026: migrate.** No published library holds the 0.2.0 Button set, and no other file uses it, so the risk this verification guards against didn't apply. The migration ran on the original file, the only one with the set, and passed there. Anyone with a published library migrates it with the next sync, publishes it, and swaps focused instances in the files that use it, as the changelog says.
 
 ## Compatibility
 

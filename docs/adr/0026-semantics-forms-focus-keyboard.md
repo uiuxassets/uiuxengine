@@ -123,13 +123,13 @@ Automated tests check roles, names, relationships that resolve to real ids, axe 
 - Enter and Space announce the new value on the closed trigger, and Escape and Tab close without changing it.
 - Submitting an empty required Select moves focus to the trigger, which announces "required", and the host's message when it sets `invalid` and `aria-describedby`.
 
-| Screen reader | Version | Browser | Version | Result  |
-| ------------- | ------- | ------- | ------- | ------- |
-| VoiceOver     |         | Safari  |         | Pending |
-| NVDA          |         | Firefox |         | Pending |
-| NVDA          |         | Chrome  |         | Pending |
+| Screen reader | Version | Browser | Version | Result     |
+| ------------- | ------- | ------- | ------- | ---------- |
+| VoiceOver     |         | Safari  |         | Pending    |
+| NVDA          |         | Firefox |         | Not tested |
+| NVDA          |         | Chrome  |         | Not tested |
 
-A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Select is called accessible in a release.
+A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Select is called accessible in a release. On 29 November 2026 it was decided that 0.3.0 ships without the NVDA rows, because no Windows machine was available. The release notes say Select hasn't been tested with NVDA, and a later release fills in the rows.
 
 ## Compatibility
 
