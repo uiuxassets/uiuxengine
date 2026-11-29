@@ -20,7 +20,7 @@ export const noticeContract = defineContract({
 });
 ```
 
-Props are `enum`, `boolean`, `text` or `number`. Slots are `icon` or `content`, for other components. Contracts also declare events, accessibility semantics and constraints such as "one of these props is required". From the contract come the TypeScript props, a JSON Schema and validation.
+Props are `enum`, `boolean`, `text` or `number`. Slots are `icon` or `content`, for other components. Contracts also declare the state a component holds, such as a select's value, events with their payloads, accessibility semantics and constraints such as "one of these props is required". From the contract come the TypeScript props, a JSON Schema and validation.
 
 ## The design
 
