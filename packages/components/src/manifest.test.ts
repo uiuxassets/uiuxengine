@@ -30,10 +30,13 @@ describe("manifest", () => {
     const merged = buildManifest({ sets: [fixtureSet] });
     expect(merged.components.map(({ id, namespace }) => `${namespace} ${id}`)).toEqual([
       "engine engine.button",
+      "engine engine.option",
+      "engine engine.select",
       "fixture fixture.badge",
       "fixture fixture.list-item",
       "fixture fixture.list",
       "fixture fixture.card",
+      "fixture fixture.disclosure",
     ]);
   });
 

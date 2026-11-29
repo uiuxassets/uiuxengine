@@ -18,7 +18,7 @@ import type {
   VisibilityCondition,
 } from "./design.ts";
 import { kebab } from "./kebab.ts";
-import { effectiveStates } from "./states.ts";
+import { effectiveStates, stateAttributes } from "./states.ts";
 import { isPresent } from "./validate.ts";
 
 export { kebab };
@@ -26,8 +26,13 @@ export { kebab };
 /** What a design is resolved for: prop values, the active states and which props are present. */
 export interface DesignContext {
   props: Readonly<Record<string, unknown>>;
-  /** Pointer and focus values. Prop dimensions follow the props, and unnamed ones are at rest. */
+  /**
+   * Forced values of pointer, focus and state dimensions. Prop dimensions follow the props, state
+   * dimensions the component's state, and unnamed ones are at rest.
+   */
   states?: StateValues;
+  /** The component's state, which state dimensions follow when they aren't forced. */
+  state?: Readonly<Record<string, unknown>>;
   /** Defaults to `isPresent(props[name])`. */
   present?: (name: string) => boolean;
 }
@@ -103,7 +108,7 @@ function mergeLayout(base: Layout, override: Partial<Layout> | undefined): Layou
  */
 export function resolveDesign(design: DesignDefinition, input: DesignContext): ResolvedFrame {
   const context = input;
-  const states = effectiveStates(design, context.props, context.states);
+  const states = effectiveStates(design, context.props, context.states, context.state);
   const overrides = new Map<string, PartOverride[]>();
   for (const rule of design.rules) {
     if (!ruleMatches(rule, context, states)) continue;
@@ -188,11 +193,12 @@ export function presenceProps(design: DesignDefinition): string[] {
 
 /**
  * The DOM attributes a renderer sets on the root element so the generated CSS applies:
- * axis values, active prop states and presence flags.
+ * axis values, active prop states, presence flags and the component's own state dimensions.
  */
 export function dataAttributes(
   design: DesignDefinition,
   props: Readonly<Record<string, unknown>>,
+  state: Readonly<Record<string, unknown>> = {},
 ): Record<string, string> {
   const attributes: Record<string, string> = {};
   for (const axis of design.axes) {
@@ -207,5 +213,13 @@ export function dataAttributes(
   for (const name of presenceProps(design)) {
     if (isPresent(props[name])) attributes[`data-has-${kebab(name)}`] = "";
   }
-  return attributes;
+  return { ...attributes, ...stateAttributes(design, state) };
+}
+
+/**
+ * The prop a text part shows: its content prop, or for derived text, the prop it shows while
+ * nothing is selected.
+ */
+export function textContentProp(node: TextNode): string | undefined {
+  return "prop" in node.content ? node.content.prop : node.content.selectedText.empty;
 }

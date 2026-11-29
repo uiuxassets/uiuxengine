@@ -29,6 +29,7 @@ import {
   type Handles,
   markApplied,
   NAMESPACE,
+  overlayBox,
   propertyBaseName,
   propertyKeyOf,
   writePropertyKeys,
@@ -38,6 +39,8 @@ export interface ApplyOptions {
   overwriteConflicts: boolean;
   /** Icon components by `id/style/weight`, imported from the library or created from SVG. */
   icons: Map<string, ComponentNode>;
+  /** Component sets whose variants a migration removed, so the grid is laid out again. */
+  relayout?: ReadonlySet<string>;
   /** Where new component sets go. Defaults to the "Components" page, or the current page. */
   page?: PageNode;
 }
@@ -356,7 +359,39 @@ class Applier {
       if (node.effectStyleId) await node.setEffectStyleIdAsync("");
       if (node.effects.length > 0) node.effects = [];
     }
-    if (node.type === "FRAME") this.visibility(node, props.visible);
+    if (props.scroll) {
+      node.clipsContent = true;
+      node.overflowDirection = "VERTICAL";
+    } else if (node.overflowDirection !== "NONE") {
+      node.overflowDirection = "NONE";
+    }
+    if (node.type === "FRAME") {
+      if (props.overlay) {
+        const parent = node.parent;
+        if (parent && "clipsContent" in parent) parent.clipsContent = false;
+        node.layoutPositioning = "ABSOLUTE";
+      } else if (node.layoutPositioning === "ABSOLUTE") {
+        node.layoutPositioning = "AUTO";
+      }
+      this.visibility(node, props.visible);
+    }
+  }
+
+  /** Places an overlay against its anchor, once both are laid out. */
+  private placeOverlay(node: SceneNode, props: FrameProps): void {
+    const { overlay } = props;
+    const anchor = overlay && this.handles.nodes.get(overlay.anchor);
+    if (!overlay || !anchor || node.type !== "FRAME") {
+      throw new Error(`The overlay "${node.name}" has no anchor beside it.`);
+    }
+    if (overlay.matchWidth) {
+      node.layoutSizingHorizontal = "FIXED";
+      node.resize(anchor.width, node.height);
+      this.sizing(node, "vertical", props.height);
+    }
+    const box = overlayBox(anchor, node, overlay);
+    node.x = box.x;
+    node.y = box.y;
   }
 
   /** The ring layer: absolutely positioned around its frame, which mustn't clip it. */
@@ -366,7 +401,7 @@ class Applier {
       throw new Error(`The focus ring "${node.name}" isn't inside a frame.`);
     }
     node.name = props.name;
-    node.visible = true;
+    this.visibility(node, props.visible);
     frame.clipsContent = false;
     node.layoutPositioning = "ABSOLUTE";
     node.constraints = { horizontal: "STRETCH", vertical: "STRETCH" };
@@ -603,6 +638,12 @@ class Applier {
       if (parent.children[index] !== child) parent.insertChild(index, child);
       await this.syncTree(child, childPlan);
     }
+    for (const childPlan of plan.children) {
+      const child = this.handles.nodes.get(childPlan.id);
+      if (child && childPlan.props.kind === "frame" && childPlan.props.overlay) {
+        if (this.shouldWrite(childPlan.id)) this.placeOverlay(child, childPlan.props);
+      }
+    }
   }
 
   // Component sets
@@ -742,7 +783,9 @@ class Applier {
       const component = components[index];
       if (component) await this.syncTree(component, variant.root);
     }
-    if (created || addedVariants) layoutVariants(set, plan, components);
+    if (created || addedVariants || this.options.relayout?.has(plan.id)) {
+      layoutVariants(set, plan, components);
+    }
     markApplied(set, plan.id, componentSetState(plan));
   }
 }
@@ -771,7 +814,15 @@ function layoutVariants(
   const rows = [...new Set(plan.variants.map((variant) => rowKey(variant.values)))];
   const columnCount = Math.max(columns.length, 1);
   const columnWidth = Math.max(...components.map((component) => component.width)) + gap * 2;
-  const rowHeight = Math.max(...components.map((component) => component.height)) + gap;
+  // An open overlay hangs below its variant, so rows make room for it.
+  const bottom = (component: ComponentNode) =>
+    Math.max(
+      component.height,
+      ...component.children
+        .filter((child) => child.visible && "layoutPositioning" in child)
+        .map((child) => child.y + child.height),
+    );
+  const rowHeight = Math.max(...components.map(bottom)) + gap;
   plan.variants.forEach((variant, index) => {
     const component = components[index];
     if (!component) return;

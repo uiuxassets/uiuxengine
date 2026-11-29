@@ -93,8 +93,10 @@ function render(next: Preview) {
   const changes = [...next.changes].sort((a, b) =>
     a.status === b.status ? 0 : a.status === "conflict" ? -1 : b.status === "conflict" ? 1 : 0,
   );
-  ui.changesSection.hidden = changes.length === 0 && next.summary.obsolete.length === 0;
+  ui.changesSection.hidden =
+    changes.length === 0 && next.summary.obsolete.length === 0 && next.migration.length === 0;
   ui.changes.replaceChildren(
+    ...next.migration.map((text) => item(`migrate: ${text}`, "conflict")),
     ...changes
       .slice(0, MAX_LISTED)
       .map((change) =>
@@ -214,6 +216,7 @@ ui.selfTest.addEventListener("click", async () => {
   try {
     const fixtures = (await fetchJson("fixtures.manifest.json")) as {
       revisions: unknown[];
+      legacy: unknown;
       scratchCollections: string[];
       engineSets: string[];
       block: string;

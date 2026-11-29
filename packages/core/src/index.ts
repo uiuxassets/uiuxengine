@@ -1,4 +1,42 @@
-export { ARIA_STATES, ariaAttributes, ariaStateProblem } from "./aria.ts";
+export {
+  ARIA_STATES,
+  ariaAttributes,
+  ariaStateProblem,
+  type PartAriaContext,
+  partAriaAttributes,
+} from "./aria.ts";
+export {
+  type Collection,
+  type CollectionItem,
+  createCollection,
+  emptyCollection,
+  isEnabled,
+  itemText,
+} from "./behavior/collection.ts";
+export {
+  type KeyInput,
+  type ListboxKeyAction,
+  listboxKeyAction,
+  printableCharacter,
+  type SelectKeyAction,
+  selectKeyAction,
+} from "./behavior/keyboard.ts";
+export {
+  firstEnabled,
+  lastEnabled,
+  type Move,
+  moveActive,
+  PAGE_SIZE,
+  repairActive,
+} from "./behavior/navigation.ts";
+export { clearSelection, selectItem, toggleItem } from "./behavior/selection.ts";
+export {
+  emptyTypeahead,
+  isTyping,
+  TYPEAHEAD_TIMEOUT,
+  type TypeaheadState,
+  typeahead,
+} from "./behavior/typeahead.ts";
 export {
   dependencies,
   instanceProps,
@@ -9,25 +47,41 @@ export {
 export {
   type AriaState,
   type BooleanPropDef,
+  type BooleanStateDef,
   type ComponentContract,
   type Constraint,
   type ContentSlotDef,
+  type ControllableStateName,
   defineContract,
   type EnumPropDef,
   type EventDef,
   type EventName,
+  type EventPayload,
   event,
   type IconSlotDef,
+  type InferPayload,
   type InferProps,
+  type InferState,
+  type ItemDescriptor,
+  type KeyOfConstraint,
+  keyOf,
+  type ListFieldDef,
+  type ListStateDef,
   type NumberPropDef,
+  type PartSemantics,
+  type PayloadDef,
+  type PayloadFieldDef,
   type PropDef,
   prop,
   type RequireOneOfConstraint,
   requireOneOf,
   type Semantics,
   type SlotDef,
+  type StateDef,
   slot,
+  state,
   type TextPropDef,
+  type TextStateDef,
 } from "./contract.ts";
 export {
   type ChildSizing,
@@ -45,6 +99,7 @@ export {
   isPropBinding,
   isTokenRef,
   type Layout,
+  type Overlay,
   type Padding,
   type PartOverride,
   type PointerState,
@@ -52,12 +107,14 @@ export {
   type Ring,
   type Rule,
   type RuleCondition,
+  type Scroll,
   type Sizing,
   type SlotNode,
   type StateDimension,
   type StateValues,
   type Stroke,
   stateDimensions,
+  type TextContent,
   type TextLayout,
   type TextNode,
   type TextStyle,
@@ -82,6 +139,7 @@ export {
   type ResolvedText,
   resolveDesign,
   ruleMatches,
+  textContentProp,
 } from "./design-resolve.ts";
 export { collectTokenRefs, type ValidateDesignOptions, validateDesign } from "./design-validate.ts";
 export { contentHash, stableStringify } from "./hash.ts";
@@ -119,7 +177,15 @@ export {
   resolveComponentId,
 } from "./ids.ts";
 export type { Issue, IssueCode, Result } from "./issues.ts";
-export { iconRefSchema, type JsonSchema, propSchema, toJSONSchema } from "./json-schema.ts";
+export {
+  iconRefSchema,
+  type JsonSchema,
+  payloadSchema,
+  propSchema,
+  stateSchema,
+  stateValueSchema,
+  toJSONSchema,
+} from "./json-schema.ts";
 export {
   createManifest,
   type DefinitionSet,
@@ -147,14 +213,21 @@ export {
   effectiveStates,
   forcedStateAttributes,
   restValue,
+  stateAttributes,
   stateCombinations,
   stateLabel,
   suppressorsOf,
 } from "./states.ts";
 export {
   applyDefaults,
+  emptyStateValue,
+  initialStateValue,
   isPresent,
+  payloadFitProblem,
+  stateValueProblem,
   type ValidateOptions,
   validateContract,
+  validatePayload,
   validateProps,
+  validateState,
 } from "./validate.ts";

@@ -1,0 +1,332 @@
+import { optionContract, selectContract, selectDesign } from "@uiuxengine/components";
+import {
+  firstEnabled,
+  type InferProps,
+  isEnabled,
+  itemText,
+  lastEnabled,
+  moveActive,
+  partAriaAttributes,
+  selectItem,
+  selectKeyAction,
+} from "@uiuxengine/core";
+import {
+  type ComponentPropsWithRef,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { type ItemTypes, useActiveKey, useItems } from "./behavior/collection.ts";
+import { useControllableState } from "./behavior/controllable.ts";
+import { ItemOwnerProvider, useItemIds } from "./behavior/items.tsx";
+import { usePopover } from "./behavior/overlay.ts";
+import { useTypeahead } from "./behavior/typeahead.ts";
+import { isDev } from "./dev.ts";
+import { useIconRenderer } from "./icons.tsx";
+import { Option } from "./option.tsx";
+import { renderParts } from "./parts.tsx";
+import { useComponent } from "./use-component.ts";
+
+type ContractProps = InferProps<typeof selectContract>;
+
+export interface SelectProps
+  extends Omit<ContractProps, "options">,
+    Omit<
+      ComponentPropsWithRef<"div">,
+      keyof ContractProps | "children" | "defaultValue" | "onChange" | "id"
+    > {
+  /** The selected option's value, `null` for none. Passing it makes the select controlled. */
+  value?: string | null;
+  /** The value an uncontrolled select starts with, and returns to on a form reset. */
+  defaultValue?: string | null;
+  /** Called when a person or an authorized agent chooses an option, or a form resets. */
+  onValueChange?: (payload: { value: string | null }) => void;
+  /** Whether the list is shown. Passing it makes the list controlled. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (payload: { open: boolean }) => void;
+  /** The trigger's id, for a `<label htmlFor>`. */
+  id?: string;
+  /** Labels the trigger, instead of `accessibleLabel`. */
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  /** The options, as `<Option>` elements. */
+  children?: ReactNode;
+  /** The options, as a spec renders them. `children` take precedence. */
+  options?: ReactNode;
+}
+
+const itemTypes: ItemTypes = new Map([[Option, optionContract]]);
+
+const preventDefault = (event: { preventDefault: () => void }) => event.preventDefault();
+
+/**
+ * Chooses one option from a list in the top layer, below a combobox button (ADR 0026, ADR 0027).
+ * Focus stays on the button while the active option moves. A visually hidden input carries the
+ * value, so the select takes part in forms, validation and reset like a native one.
+ */
+export function Select({
+  accessibleLabel,
+  placeholder,
+  name,
+  required,
+  disabled,
+  invalid,
+  value: controlledValue,
+  defaultValue,
+  onValueChange,
+  open: controlledOpen,
+  defaultOpen,
+  onOpenChange,
+  id,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
+  children,
+  options,
+  className,
+  ...rest
+}: SelectProps) {
+  const renderIcon = useIconRenderer();
+  const items = useItems(children ?? options, itemTypes);
+  const { collection } = items;
+  const value = useControllableState<string | null>({
+    name: "Select value",
+    controlled: controlledValue,
+    defaultValue,
+    fallback: null,
+    onChange: (next) => onValueChange?.({ value: next }),
+  });
+  const openState = useControllableState<boolean>({
+    name: "Select open",
+    controlled: controlledOpen,
+    defaultValue: defaultOpen,
+    fallback: false,
+    onChange: (next) => onOpenChange?.({ open: next }),
+  });
+  const isDisabled = disabled === true;
+  const open = openState.value && !isDisabled;
+  const forced = (rest as Record<string, unknown>)["data-open"] !== undefined;
+
+  const [active, setActive] = useActiveKey(collection);
+  const ids = useItemIds();
+  const typeahead = useTypeahead();
+  const baseId = useId();
+  const triggerId = id ?? `${baseId}trigger`;
+  const listId = `${baseId}list`;
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const input = useRef<HTMLInputElement | null>(null);
+
+  const initialActive = () =>
+    isEnabled(collection, value.value) ? value.value : firstEnabled(collection);
+  const requestOpen = (next: boolean) => {
+    if (next && isDisabled) return;
+    if (next) setActive(initialActive());
+    else typeahead.reset();
+    openState.request(next);
+  };
+  const choose = (key: string) => {
+    if (!isEnabled(collection, key)) return;
+    value.request(selectItem(collection, value.value, key));
+    requestOpen(false);
+  };
+  const popover = usePopover({ id: listId, open, forced, request: requestOpen, trigger });
+
+  // Disabled rules out open: a select disabled while open asks to close.
+  const { value: wantsOpen, request: requestOpenState } = openState;
+  useEffect(() => {
+    if (isDisabled && wantsOpen) requestOpenState(false);
+  }, [isDisabled, wantsOpen, requestOpenState]);
+
+  // A host that opens the list starts it at the selected option, as opening by key does.
+  if (open && active === null) {
+    const key = initialActive();
+    if (key !== null) setActive(key);
+  }
+
+  const activeElementId = open && active !== null ? ids(active) : undefined;
+  useEffect(() => {
+    if (activeElementId === undefined) return;
+    document.getElementById(activeElementId)?.scrollIntoView({ block: "nearest" });
+  }, [activeElementId]);
+
+  const { request: requestValue, initial: initialValue } = value;
+  useEffect(() => {
+    const form = input.current?.form;
+    if (!form) return;
+    const onReset = () => requestValue(initialValue);
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, [requestValue, initialValue]);
+
+  const stale = value.value !== null && !collection.items.has(value.value) ? value.value : null;
+  const problems = [
+    ...items.issues.map((issue) => `options ${issue.path}: ${issue.message}`),
+    ...(items.unread > 0 ? [`${items.unread} children aren't <Option> elements.`] : []),
+    ...(stale === null ? [] : [`The value "${stale}" isn't the value of any option.`]),
+  ].join("\n");
+  useEffect(() => {
+    if (isDev && problems) console.error(`[uiuxengine] <Select> ${problems}`);
+  }, [problems]);
+
+  // The list is named by the select's label, never by the trigger, which would give its value.
+  const unnamed = accessibleLabel === undefined && labelledBy === undefined;
+  const [labelText, setLabelText] = useState<string>();
+  useEffect(() => {
+    if (!unnamed || !open) return;
+    const labels = [...(trigger.current?.labels ?? [])];
+    const text = labels
+      .map((label) => label.textContent?.trim() ?? "")
+      .join(" ")
+      .trim();
+    setLabelText(text === "" ? undefined : text);
+  }, [unnamed, open]);
+  useEffect(() => {
+    if (!isDev || !unnamed || (trigger.current?.labels?.length ?? 0) > 0) return;
+    console.error(
+      "[uiuxengine] <Select> has no accessible name. Set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the select's id.",
+    );
+  }, [unnamed]);
+  let listName: Record<string, string> = {};
+  if (labelledBy !== undefined) listName = { "aria-labelledby": labelledBy };
+  else if (unnamed && labelText !== undefined) listName = { "aria-label": labelText };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (forced) return;
+    const action = selectKeyAction({ open, typing: typeahead.typing(event.timeStamp) }, event);
+    if (action.type === "none") return;
+    if (!(action.type === "close" && action.by === "tab")) event.preventDefault();
+    switch (action.type) {
+      case "open": {
+        let key = initialActive();
+        if (action.active === "first") key = firstEnabled(collection);
+        else if (action.active === "last") key = lastEnabled(collection);
+        else if (action.active === "match") {
+          key = typeahead.type(collection, value.value, action.character, event.timeStamp) ?? key;
+        }
+        openState.request(true);
+        setActive(key);
+        break;
+      }
+      case "move":
+        setActive(moveActive(collection, active, action.move));
+        break;
+      case "choose":
+        if (active !== null && isEnabled(collection, active)) choose(active);
+        else requestOpen(false);
+        break;
+      case "close":
+        if (action.by === "escape") event.stopPropagation();
+        requestOpen(false);
+        break;
+      case "typeahead": {
+        const match = typeahead.type(collection, active, action.character, event.timeStamp);
+        if (match !== null) setActive(match);
+        break;
+      }
+    }
+  };
+  // A button activates on Space when the key comes up, so that has to be prevented too.
+  const onKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === " ") event.preventDefault();
+  };
+
+  const { props, rootProps } = useComponent(
+    selectContract,
+    selectDesign,
+    {
+      accessibleLabel,
+      placeholder,
+      name,
+      required,
+      disabled,
+      invalid,
+      options: items.children.map(({ node }) => node),
+    },
+    className,
+    { open, value: value.value },
+  );
+  const partId = (part: string) => (part === "list" ? listId : triggerId);
+  const activeId =
+    open && active !== null && collection.items.has(active) ? ids(active) : undefined;
+  const aria = (part: string) =>
+    partAriaAttributes(selectContract, part, {
+      props,
+      state: { open },
+      id: partId,
+      activeId,
+    });
+
+  const owner = {
+    item: (key: string) => ({
+      state: { active: open && key === active, selected: key === value.value },
+      id: ids(key),
+      onPointerMove: () => {
+        if (open && key !== active && isEnabled(collection, key)) setActive(key);
+      },
+      onClick: () => {
+        if (forced) return;
+        choose(key);
+        trigger.current?.focus({ preventScroll: true });
+      },
+    }),
+  };
+  const values = props as Record<string, unknown>;
+
+  return (
+    <div {...rest} {...rootProps}>
+      <ItemOwnerProvider owner={owner}>
+        {renderParts(
+          selectDesign,
+          { props: values },
+          {
+            text: (prop) => String(values[prop] ?? ""),
+            icon: (node) => renderIcon("icon" in node.source ? node.source.icon : undefined),
+            derivedText: () => itemText(collection, value.value) ?? placeholder ?? "",
+            itemKey: (_, index) => items.children[index]?.key,
+          },
+          {
+            trigger: {
+              element: "button",
+              props: {
+                ...aria("trigger"),
+                ...popover.triggerProps,
+                ref: trigger,
+                id: triggerId,
+                type: "button",
+                disabled: isDisabled,
+                "aria-labelledby": labelledBy,
+                "aria-describedby": describedBy,
+                onKeyDown,
+                onKeyUp,
+                onClick: () => trigger.current?.focus({ preventScroll: true }),
+              },
+            },
+            list: {
+              props: {
+                ...aria("list"),
+                ...listName,
+                ...popover.listProps,
+                onMouseDown: preventDefault,
+              },
+            },
+          },
+        )}
+      </ItemOwnerProvider>
+      <input
+        ref={input}
+        aria-hidden="true"
+        tabIndex={-1}
+        autoComplete="off"
+        name={name}
+        value={value.value ?? ""}
+        required={required}
+        disabled={isDisabled}
+        onChange={() => {}}
+        onFocus={() => trigger.current?.focus()}
+      />
+    </div>
+  );
+}

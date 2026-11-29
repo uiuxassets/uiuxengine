@@ -195,6 +195,7 @@ describe("contrast", () => {
     ["color.fg.default", "color.bg.canvas"],
     ["color.fg.default", "color.bg.surface"],
     ["color.fg.muted", "color.bg.surface"],
+    ["color.fg.default", "color.item.bg-active"],
   ];
   for (const variant of ["primary", "secondary", "ghost", "danger"]) {
     for (const state of ["bg", "bg-hover", "bg-pressed"]) {
@@ -210,6 +211,20 @@ describe("contrast", () => {
     for (const [foreground, background] of pairs) {
       const value = ratio(colorAt(foreground, mode), colorAt(background, mode));
       expect(value, `${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  const indicators: [indicator: string, background: string][] = [
+    ["color.border.strong", "color.bg.surface"],
+    ["color.invalid.border", "color.bg.surface"],
+    ["color.item.indicator", "color.bg.surface"],
+    ["color.item.indicator", "color.item.bg-active"],
+  ];
+
+  it.each(["light", "dark"])("meets WCAG AA for strokes and indicators in the %s theme", (mode) => {
+    for (const [indicator, background] of indicators) {
+      const value = ratio(colorAt(indicator, mode), colorAt(background, mode));
+      expect(value, `${indicator} on ${background}`).toBeGreaterThanOrEqual(3);
     }
   });
 });

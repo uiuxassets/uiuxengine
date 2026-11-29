@@ -1,0 +1,31 @@
+/*
+ * Browser-only option behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in option.design.ts.
+ */
+
+.ue-option {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ue-option:where([data-disabled]) {
+  cursor: not-allowed;
+}
+
+/* Forced colors replace backgrounds, which draw the active option and the selected indicator. */
+@media (forced-colors: active) {
+  .ue-option:where([data-active]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ue-option:where([data-selected]) > [data-part="indicator"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
+  .ue-option:where([data-disabled]) {
+    color: GrayText;
+  }
+}

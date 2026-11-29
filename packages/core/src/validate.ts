@@ -1,5 +1,13 @@
-import { ariaStateProblem } from "./aria.ts";
-import type { ComponentContract, InferProps, PropDef } from "./contract.ts";
+import { ariaStateProblem, multiselectableProblem } from "./aria.ts";
+import type {
+  ComponentContract,
+  InferProps,
+  PayloadDef,
+  PayloadFieldDef,
+  PropDef,
+  Semantics,
+  StateDef,
+} from "./contract.ts";
 import { iconRefProblem } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
 import { COMPONENT_ID_PATTERN as ID } from "./ids.ts";
@@ -57,31 +65,281 @@ export function validateContract(contract: ComponentContract): Issue[] {
           if (!ID.test(id)) problem(path, `"${id}" must be a component id like "engine.button".`);
         }
       }
+      if (def.kind === "text" && def.nullable !== undefined) {
+        problem(path, "Only payload fields can be nullable.");
+      }
     }
   }
-  for (const name of Object.keys(contract.events ?? {})) {
-    if (!NAME.test(name)) problem(`events.${name}`, `"${name}" must be camelCase.`);
+  const events = contract.events ?? {};
+  for (const [name, def] of Object.entries(events)) {
+    const path = `events.${name}`;
+    if (!NAME.test(name)) problem(path, `"${name}" must be camelCase.`);
+    if (names.has(name)) problem(path, `"${name}" is also a prop or slot.`);
+    for (const [field, fieldDef] of Object.entries(def.payload ?? {})) {
+      if (!NAME.test(field)) problem(`${path}.payload.${field}`, `"${field}" must be camelCase.`);
+      if (fieldDef.kind === "enum" && fieldDef.values.length === 0) {
+        problem(`${path}.payload.${field}`, "An enum needs at least one value.");
+      }
+    }
+  }
+  const state = contract.state ?? {};
+  for (const [name, def] of Object.entries(state)) {
+    const path = `state.${name}`;
+    if (!NAME.test(name)) problem(path, `"${name}" must be camelCase.`);
+    if (names.has(name) || Object.hasOwn(events, name)) {
+      problem(path, `"${name}" is also a prop, slot or event.`);
+    }
+    if (def.initial !== undefined && stateValueProblem(def, def.initial)) {
+      problem(path, `initial ${stateValueProblem(def, def.initial)}`);
+    }
+    if (def.event === undefined) continue;
+    const field = events[def.event]?.payload?.[name];
+    if (!Object.hasOwn(events, def.event)) {
+      problem(path, `Its event "${def.event}" isn't declared.`);
+    } else if (!field || !fieldFits(def, field)) {
+      problem(path, `"${def.event}" needs a payload field "${name}" that holds a ${def.kind}.`);
+    }
+  }
+  if (contract.item) {
+    const { key, text, disabled } = contract.item;
+    const keyDef = contract.props[key];
+    if (keyDef?.kind !== "text" || !keyDef.required) {
+      problem("item.key", `"${key}" must be a required text prop.`);
+    }
+    if (contract.props[text]?.kind !== "text")
+      problem("item.text", `"${text}" must be a text prop.`);
+    if (disabled !== undefined && contract.props[disabled]?.kind !== "boolean") {
+      problem("item.disabled", `"${disabled}" must be a boolean prop.`);
+    }
   }
   for (const [index, constraint] of (contract.constraints ?? []).entries()) {
+    const path = `constraints.${index}`;
+    if (constraint.kind === "keyOf") {
+      const kind = state[constraint.state]?.kind;
+      if (kind !== "text" && kind !== "list") {
+        problem(path, `"${constraint.state}" must be a text or list state.`);
+      }
+      if (contract.slots?.[constraint.slot]?.kind !== "content") {
+        problem(path, `"${constraint.slot}" must be a content slot.`);
+      }
+      continue;
+    }
     for (const name of constraint.props) {
-      if (!names.has(name)) problem(`constraints.${index}`, `"${name}" is not a prop or slot.`);
+      if (!names.has(name)) problem(path, `"${name}" is not a prop or slot.`);
     }
   }
-  const attributes = new Set<string>();
-  for (const [name, attribute] of Object.entries(contract.semantics.states ?? {})) {
-    const path = `semantics.states.${name}`;
-    if (contract.props[name]?.kind !== "boolean")
-      problem(path, `"${name}" must be a boolean prop.`);
-    const ariaProblem = ariaStateProblem(attribute, contract.semantics.role);
-    if (ariaProblem) problem(path, ariaProblem);
-    if (attributes.has(attribute)) problem(path, `"${attribute}" is set by more than one prop.`);
-    attributes.add(attribute);
+  const { parts = {}, ...root } = contract.semantics;
+  checkSemantics(contract, root, "semantics", problem);
+  if (root.activeDescendant !== undefined && root.activeDescendant !== "root") {
+    if (!Object.hasOwn(parts, root.activeDescendant)) {
+      problem(
+        "semantics.activeDescendant",
+        `"${root.activeDescendant}" must be a semantic part or "root".`,
+      );
+    }
   }
-  const { label } = contract.semantics;
-  if (label !== undefined && contract.props[label]?.kind !== "text") {
-    problem("semantics.label", `"${label}" must be a text prop.`);
+  for (const [part, semantics] of Object.entries(parts)) {
+    const path = `semantics.parts.${part}`;
+    checkSemantics(contract, semantics, path, problem);
+    for (const key of ["labelledBy", "controls", "activeDescendant"] as const) {
+      const target = semantics[key];
+      if (target === undefined || (target === "root" && key === "activeDescendant")) continue;
+      if (target === part || !Object.hasOwn(parts, target)) {
+        problem(`${path}.${key}`, `"${target}" must be another semantic part.`);
+      }
+    }
+    // A combobox or listbox named by reference gives its chosen value, not its label.
+    const labeller = semantics.labelledBy && parts[semantics.labelledBy]?.role;
+    if (labeller === "combobox" || labeller === "listbox") {
+      problem(
+        `${path}.labelledBy`,
+        `A ${labeller} names other elements by its value. Label "${part}" with a prop instead.`,
+      );
+    }
   }
   return issues;
+}
+
+/** Checks the role, states and label of the root or of a part. */
+function checkSemantics(
+  contract: ComponentContract,
+  semantics: Omit<Semantics, "parts">,
+  path: string,
+  problem: (path: string, message: string) => void,
+) {
+  const attributes = new Set<string>();
+  for (const [name, attribute] of Object.entries(semantics.states ?? {})) {
+    const at = `${path}.states.${name}`;
+    const boolean =
+      contract.props[name]?.kind === "boolean" || contract.state?.[name]?.kind === "boolean";
+    if (!boolean) problem(at, `"${name}" must be a boolean prop or state.`);
+    const ariaProblem = ariaStateProblem(attribute, semantics.role);
+    if (ariaProblem) problem(at, ariaProblem);
+    if (attributes.has(attribute)) problem(at, `"${attribute}" is set by more than one prop.`);
+    attributes.add(attribute);
+  }
+  const { label } = semantics;
+  if (label !== undefined && contract.props[label]?.kind !== "text") {
+    problem(`${path}.label`, `"${label}" must be a text prop.`);
+  }
+  if (semantics.multiselectable) {
+    const roleProblem = multiselectableProblem(semantics.role);
+    if (roleProblem) problem(`${path}.multiselectable`, roleProblem);
+  }
+}
+
+/** Whether a payload field can carry a state's value. */
+function fieldFits(def: StateDef, field: PayloadFieldDef): boolean {
+  if (def.kind === "text") return field.kind === "text" && field.nullable === true;
+  return field.kind === def.kind;
+}
+
+/** Why a value can't be a state's value, or undefined if it can. */
+export function stateValueProblem(def: StateDef, value: unknown): string | undefined {
+  switch (def.kind) {
+    case "boolean":
+      return typeof value === "boolean" ? undefined : "must be a boolean.";
+    case "text":
+      return value === null || typeof value === "string" ? undefined : "must be a string or null.";
+    case "list":
+      return Array.isArray(value) && value.every((item) => typeof item === "string")
+        ? undefined
+        : "must be a list of strings.";
+  }
+}
+
+/** A state's empty value: `false`, `null` or `[]`. */
+export function emptyStateValue(def: StateDef): boolean | null | readonly string[] {
+  return def.kind === "boolean" ? false : def.kind === "text" ? null : [];
+}
+
+/** A state's initial value when nothing else sets it: the contract's `initial`, or empty. */
+export function initialStateValue(def: StateDef): boolean | string | null | readonly string[] {
+  return def.initial ?? emptyStateValue(def);
+}
+
+/**
+ * Validates untrusted initial values for a contract's controllable state, as a spec gives them.
+ * Owner-set state can't be set. Never throws.
+ */
+export function validateState(
+  contract: ComponentContract,
+  input: unknown,
+  options: { path?: string } = {},
+): Result<Record<string, unknown>> {
+  const path = options.path ?? "";
+  if (!isRecord(input)) {
+    return { ok: false, issues: [{ code: "not_object", path, message: "Expected an object." }] };
+  }
+  const issues: Issue[] = [];
+  const value: Record<string, unknown> = {};
+  for (const [name, raw] of Object.entries(input)) {
+    const at = joinPath(path, name);
+    const def = Object.hasOwn(contract.state ?? {}, name) ? contract.state?.[name] : undefined;
+    if (!def) {
+      issues.push({
+        code: "unknown_state",
+        path: at,
+        message: `"${contract.id}" has no state "${name}".`,
+      });
+      continue;
+    }
+    if (def.event === undefined) {
+      issues.push({
+        code: "unknown_state",
+        path: at,
+        message: `"${name}" is set by the component that contains "${contract.id}".`,
+      });
+      continue;
+    }
+    const problem = stateValueProblem(def, raw);
+    if (problem) issues.push({ code: "invalid_type", path: at, message: `Value ${problem}` });
+    else value[name] = Array.isArray(raw) ? [...raw] : raw;
+  }
+  return issues.length === 0 ? { ok: true, value, issues } : { ok: false, issues };
+}
+
+/** Why a payload field's value is wrong, or undefined if it fits. */
+function payloadFieldProblem(def: PayloadFieldDef, value: unknown): string | undefined {
+  if (def.kind === "list") {
+    return Array.isArray(value) && value.every((item) => typeof item === "string")
+      ? undefined
+      : "Expected a list of strings.";
+  }
+  if (value === null && def.kind === "text" && def.nullable) return undefined;
+  return checkProp("", def, value, "", () => undefined)?.message;
+}
+
+/**
+ * Validates an untrusted payload against its definition. Every field is required unless it sets
+ * `required: false`, and fields it doesn't declare are rejected. Without a definition, a payload
+ * must be absent. Never throws.
+ */
+export function validatePayload(
+  def: PayloadDef | undefined,
+  input: unknown,
+  options: { path?: string } = {},
+): Result<Record<string, unknown> | undefined> {
+  const path = options.path ?? "";
+  if (def === undefined) {
+    return input === undefined
+      ? { ok: true, value: undefined, issues: [] }
+      : { ok: false, issues: [{ code: "invalid_payload", path, message: "Takes no payload." }] };
+  }
+  if (!isRecord(input)) {
+    return { ok: false, issues: [{ code: "not_object", path, message: "Expected an object." }] };
+  }
+  const issues: Issue[] = [];
+  const value: Record<string, unknown> = {};
+  for (const key of Object.keys(input)) {
+    if (!Object.hasOwn(def, key)) {
+      issues.push({
+        code: "invalid_payload",
+        path: joinPath(path, key),
+        message: `Unknown field "${key}".`,
+      });
+    }
+  }
+  for (const [name, field] of Object.entries(def)) {
+    const at = joinPath(path, name);
+    const raw = Object.hasOwn(input, name) ? input[name] : undefined;
+    if (raw === undefined) {
+      if (field.required !== false) {
+        issues.push({ code: "missing_required", path: at, message: "Required." });
+      }
+      continue;
+    }
+    const problem = payloadFieldProblem(field, raw);
+    if (problem) issues.push({ code: "invalid_payload", path: at, message: problem });
+    else value[name] = Array.isArray(raw) ? [...raw] : raw;
+  }
+  return issues.length === 0 ? { ok: true, value, issues } : { ok: false, issues };
+}
+
+/**
+ * Why a payload can't be passed where another is expected, or undefined if it can: every field the
+ * target requires is in the source, with the same kind and no values the target lacks.
+ */
+export function payloadFitProblem(
+  source: PayloadDef | undefined,
+  target: PayloadDef | undefined,
+): string | undefined {
+  for (const [name, field] of Object.entries(target ?? {})) {
+    const given = source?.[name];
+    if (!given) {
+      if (field.required === false) continue;
+      return `"${name}" is required but not provided.`;
+    }
+    if (given.kind !== field.kind) return `"${name}" is ${given.kind}, not ${field.kind}.`;
+    if (given.kind === "text" && given.nullable && !(field.kind === "text" && field.nullable)) {
+      return `"${name}" can be null.`;
+    }
+    if (given.kind === "enum" && field.kind === "enum") {
+      const missing = given.values.filter((value) => !field.values.includes(value));
+      if (missing.length > 0) return `"${name}" can be ${missing.map((v) => `"${v}"`).join(", ")}.`;
+    }
+  }
+  return undefined;
 }
 
 function checkProp(
@@ -240,6 +498,7 @@ export function validateProps<C extends ComponentContract>(
   }
 
   for (const constraint of contract.constraints ?? []) {
+    if (constraint.kind !== "requireOneOf") continue;
     if (!constraint.props.some((name) => isPresent(value[name]))) {
       issues.push({
         code: "constraint",

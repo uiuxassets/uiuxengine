@@ -7,8 +7,9 @@ import {
   isContentItem,
   isNodeVisible,
   slotItems,
+  type TextNode,
 } from "@uiuxengine/core";
-import { Fragment, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 
 export interface PartContent {
   text: (prop: string) => ReactNode;
@@ -22,7 +23,26 @@ export interface PartContent {
     props: Record<string, unknown>,
     part?: { "data-part": string },
   ) => ReactNode;
+  /**
+   * The content of a text part that shows derived text, such as a select's chosen option.
+   * Defaults to the text of its `empty` prop.
+   */
+  derivedText?: (node: TextNode) => ReactNode;
+  /** A slot item's key, when it has one. Items without one are keyed by position. */
+  itemKey?: (item: unknown, index: number) => string | undefined;
 }
+
+/**
+ * What a component puts on one of its parts: the element to render instead of a `span`, and its
+ * attributes, handlers and ref. The design still decides the part's layout and style.
+ */
+export interface PartBinding {
+  /** The element to render the part as, a `span` when unset. */
+  element?: string | undefined;
+  props?: Record<string, unknown>;
+}
+
+export type PartBindings = Readonly<Record<string, PartBinding>>;
 
 function renderComponent(
   content: PartContent,
@@ -34,7 +54,19 @@ function renderComponent(
   return content.component(id, props, part);
 }
 
-function renderNode(node: DesignNode, context: DesignContext, content: PartContent): ReactNode {
+function textContent(node: TextNode, content: PartContent): ReactNode {
+  if ("prop" in node.content) return content.text(node.content.prop);
+  if (content.derivedText) return content.derivedText(node);
+  const { empty } = node.content.selectedText;
+  return empty === undefined ? null : content.text(empty);
+}
+
+function renderNode(
+  node: DesignNode,
+  context: DesignContext,
+  content: PartContent,
+  bindings: PartBindings,
+): ReactNode {
   if (!isNodeVisible(node, context)) return null;
   if (node.kind === "instance") {
     return (
@@ -47,35 +79,40 @@ function renderNode(node: DesignNode, context: DesignContext, content: PartConte
   }
   let children: ReactNode;
   if (node.kind === "frame")
-    children = node.children.map((child) => renderNode(child, context, content));
-  else if (node.kind === "text") children = content.text(node.content.prop);
+    children = node.children.map((child) => renderNode(child, context, content, bindings));
+  else if (node.kind === "text") children = textContent(node, content);
   else if (node.kind === "icon") children = content.icon(node);
   else {
-    children = slotItems(context.props[node.source.slot]).map((item, index) => (
-      // biome-ignore lint/suspicious/noArrayIndexKey: slot items have no identity of their own.
-      <Fragment key={index}>
-        {isContentItem(item)
-          ? renderComponent(content, item.component, { ...item.props })
-          : (item as ReactNode)}
-      </Fragment>
-    ));
+    children = slotItems(context.props[node.source.slot]).map((item, index) => {
+      const key = content.itemKey?.(item, index);
+      return (
+        <Fragment key={key === undefined ? `#${index}` : `=${key}`}>
+          {isContentItem(item)
+            ? renderComponent(content, item.component, { ...item.props })
+            : (item as ReactNode)}
+        </Fragment>
+      );
+    });
   }
-  return (
-    <span key={node.id} data-part={node.id}>
-      {children}
-    </span>
+  const binding = bindings[node.id];
+  return createElement(
+    binding?.element ?? "span",
+    { ...binding?.props, key: node.id, "data-part": node.id },
+    children,
   );
 }
 
 /**
  * Renders the children of a design's root in definition order, as `data-part` spans the generated
  * CSS targets. The component renders the root element itself. Owned instances and slot items
- * render through `content.component`; core resolves their props.
+ * render through `content.component`; core resolves their props. `bindings` give parts their own
+ * element, attributes, handlers and refs.
  */
 export function renderParts(
   design: DesignDefinition,
   context: DesignContext,
   content: PartContent,
+  bindings: PartBindings = {},
 ): ReactNode[] {
-  return design.root.children.map((node) => renderNode(node, context, content));
+  return design.root.children.map((node) => renderNode(node, context, content, bindings));
 }

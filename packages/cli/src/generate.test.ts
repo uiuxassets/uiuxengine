@@ -72,6 +72,8 @@ describe("generate", () => {
     const { manifest } = await projectArtifacts(root, config);
     expect(manifest.components.map(({ id }) => id)).toEqual([
       "engine.button",
+      "engine.option",
+      "engine.select",
       "engine.empty-state",
       "acme.notice",
     ]);

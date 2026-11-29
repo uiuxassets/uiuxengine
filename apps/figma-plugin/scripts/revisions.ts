@@ -54,11 +54,48 @@ export function blockRevision(index: number): DefinitionSet {
 }
 
 /**
+ * The first revision as a file synced before focus became a ring toggle had it (ADR 0029): the
+ * Card's focus rule also sets its fill, so focus stays a variant property.
+ */
+function legacyRevision(): DefinitionSet {
+  const [first] = fixtureRevisions;
+  if (!first) throw new Error("No fixture revisions.");
+  return {
+    ...first,
+    components: first.components.map((component) => {
+      if (component.contract.id !== `${FIXTURE_NAMESPACE}.card`) return component;
+      const { design } = component;
+      const fill = design.root.style?.fill;
+      if (!fill) throw new Error("The Card has no fill.");
+      return {
+        ...component,
+        design: {
+          ...design,
+          rules: design.rules.map((rule) =>
+            rule.id === "focus"
+              ? {
+                  ...rule,
+                  set: {
+                    ...rule.set,
+                    root: { ...rule.set.root, style: { ...rule.set.root?.style, fill } },
+                  },
+                }
+              : rule,
+          ),
+        },
+      };
+    }),
+  };
+}
+
+/**
  * What the plugin's self-test syncs: the Engine set plus each fixture revision and the matching
- * revision of the Empty State, because both contain Engine components.
+ * revision of the Empty State, because both contain Engine components, and the first revision
+ * as an earlier plugin synced it, to migrate from.
  */
 export function selfTestManifests(): {
   revisions: EngineManifest[];
+  legacy: EngineManifest;
   scratchCollections: string[];
   engineSets: string[];
   block: string;
@@ -68,6 +105,7 @@ export function selfTestManifests(): {
     revisions: fixtureRevisions.map((revision, index) =>
       buildManifest({ sets: [revision, blockRevision(index)] }),
     ),
+    legacy: buildManifest({ sets: [legacyRevision(), blockRevision(0)] }),
     scratchCollections: [SCRATCH_COLLECTION],
     engineSets: components.map(({ contract }) => componentKey(contract)),
   };

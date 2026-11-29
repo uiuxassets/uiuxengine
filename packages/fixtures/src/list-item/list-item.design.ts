@@ -34,7 +34,9 @@ export const listItemDesign = defineDesign({
   axes: ["size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },
-    disabled: { kind: "prop", prop: "disabled", suppresses: ["pointer"] },
+    active: { kind: "state", state: "active" },
+    selected: { kind: "state", state: "selected" },
+    disabled: { kind: "prop", prop: "disabled", suppresses: ["pointer", "active"] },
   },
   root: {
     id: "root",
@@ -111,6 +113,16 @@ export const listItemDesign = defineDesign({
       id: "pressed",
       when: { states: { pointer: "pressed" } },
       set: { root: { style: { fill: token("color.action.ghost.bg-hover") } } },
+    },
+    {
+      id: "active",
+      when: { states: { active: true } },
+      set: { root: { style: { fill: token("color.bg.canvas") } } },
+    },
+    {
+      id: "selected",
+      when: { states: { selected: true } },
+      set: { chevron: { style: { color: token("color.icon.accent") } } },
     },
     {
       id: "disabled",

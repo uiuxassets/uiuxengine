@@ -1,7 +1,16 @@
-import { buttonContract } from "@uiuxengine/components";
-import type { ComponentContract, EventName, InferProps } from "@uiuxengine/core";
+import { buttonContract, optionContract, selectContract } from "@uiuxengine/components";
+import type {
+  ComponentContract,
+  ControllableStateName,
+  EventName,
+  EventPayload,
+  InferProps,
+  InferState,
+} from "@uiuxengine/core";
 import type { ComponentType, ReactNode } from "react";
 import { Button } from "./button.tsx";
+import { Option } from "./option.tsx";
+import { Select } from "./select.tsx";
 
 /** The React prop that receives a contract event: `press` is `onPress`. */
 export function eventProp(event: string): string {
@@ -9,7 +18,14 @@ export function eventProp(event: string): string {
 }
 
 type EventProps<C extends ComponentContract> = {
-  [E in EventName<C> as `on${Capitalize<E>}`]?: () => void;
+  [E in EventName<C> as `on${Capitalize<E>}`]?: EventPayload<C, E> extends undefined
+    ? () => void
+    : (payload: EventPayload<C, E>) => void;
+};
+
+/** Controllable state, which the spec runtime holds and passes in as controlled props. */
+type StateProps<C extends ComponentContract> = {
+  [K in ControllableStateName<C>]?: K extends keyof InferState<C> ? InferState<C>[K] : never;
 };
 
 type ContentSlotName<C extends ComponentContract> = {
@@ -19,11 +35,12 @@ type ContentSlotName<C extends ComponentContract> = {
 
 /**
  * What the spec renderer passes to a component: validated props and slots, with content slots as
- * rendered nodes, and event handlers.
+ * rendered nodes, controllable state as controlled props, and event handlers with their payloads.
  */
 export type SpecProps<C extends ComponentContract> = Omit<InferProps<C>, ContentSlotName<C>> & {
   [K in ContentSlotName<C>]?: ReactNode;
-} & EventProps<C>;
+} & StateProps<C> &
+  EventProps<C>;
 
 export interface RegisteredComponent {
   contract: ComponentContract;
@@ -44,6 +61,8 @@ export function defineReactComponent<C extends ComponentContract>(entry: {
 /** Every React component, one per Engine definition. */
 export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: buttonContract, component: Button }),
+  defineReactComponent({ contract: optionContract, component: Option }),
+  defineReactComponent({ contract: selectContract, component: Select }),
 ];
 
 /**

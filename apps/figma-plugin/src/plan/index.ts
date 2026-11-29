@@ -8,6 +8,7 @@ import { planCollections } from "./variables.ts";
 export * from "./component.ts";
 export * from "./diff.ts";
 export * from "./icons.ts";
+export * from "./migrate.ts";
 export * from "./styles.ts";
 export type * from "./types.ts";
 export * from "./variables.ts";

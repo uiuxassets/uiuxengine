@@ -1,6 +1,13 @@
 import { components } from "@uiuxengine/components";
-import { type PreviewCase, previewCases } from "@uiuxengine/core";
+import {
+  type ComponentContract,
+  isContentItem,
+  type PreviewCase,
+  previewCases,
+  slotItems,
+} from "@uiuxengine/core";
 import { reactComponents } from "@uiuxengine/react";
+import type { ReactNode } from "react";
 import { Section } from "./section.tsx";
 
 function title(name: string): string {
@@ -17,9 +24,30 @@ function rows(cases: readonly PreviewCase[]): PreviewCase[][] {
   return [...byAxes.values()];
 }
 
+const byId = new Map(reactComponents.map((entry) => [entry.contract.id, entry.component]));
+
+/** Preview props with content slot items rendered as components, as a spec renders them. */
+function withElements(
+  contract: ComponentContract,
+  props: Record<string, unknown>,
+): Record<string, unknown> {
+  const result = { ...props };
+  for (const [name, slot] of Object.entries(contract.slots ?? {})) {
+    if (slot.kind !== "content" || props[name] === undefined) continue;
+    result[name] = slotItems(props[name]).map((item, index) => {
+      if (!isContentItem(item)) return item as ReactNode;
+      const Child = byId.get(item.component);
+      // biome-ignore lint/suspicious/noArrayIndexKey: placeholder items are static
+      return Child ? <Child key={index} {...item.props} /> : null;
+    });
+  }
+  return result;
+}
+
 /**
  * Every registered component in every axis combination and state, from the same matrix the
  * conformance tests and the Figma sync use. Pointer and focus states are forced with attributes.
+ * An option is shown inside the listbox its role needs.
  */
 export function ComponentGallery() {
   return reactComponents.map(({ contract, component: Component }) => {
@@ -27,6 +55,7 @@ export function ComponentGallery() {
     if (!design) return null;
     const matrix = rows(previewCases(contract, design));
     const states = matrix[0]?.map((preview) => preview.state) ?? [];
+    const isItem = contract.semantics.role === "option";
     return (
       <Section
         key={contract.id}
@@ -37,7 +66,7 @@ export function ComponentGallery() {
           <thead>
             <tr>
               <th scope="col">
-                <span className="sr-only">{design.axes.join(" and ")}</span>
+                <span className="sr-only">{design.axes.join(" and ") || "Component"}</span>
               </th>
               {states.map((state) => (
                 <th key={state} scope="col">
@@ -52,11 +81,22 @@ export function ComponentGallery() {
               return (
                 <tr key={axes}>
                   <th scope="row">{axes}</th>
-                  {row.map((preview) => (
-                    <td key={preview.state}>
-                      <Component {...preview.props} {...preview.forced} />
-                    </td>
-                  ))}
+                  {row.map((preview) => {
+                    const rendered = (
+                      <Component {...withElements(contract, preview.props)} {...preview.forced} />
+                    );
+                    return (
+                      <td key={preview.state}>
+                        {isItem ? (
+                          <div role="listbox" aria-label={`${axes}, ${preview.state}`}>
+                            {rendered}
+                          </div>
+                        ) : (
+                          rendered
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })}

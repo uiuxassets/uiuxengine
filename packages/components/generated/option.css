@@ -1,0 +1,56 @@
+/* Generated from the engine.option design definition. Do not edit. */
+
+.ue-option {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ue-control-gap-md);
+  padding-inline: var(--ue-control-padding-x-sm);
+  width: 100%;
+  min-height: var(--ue-control-height-md);
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-option > [data-part="indicator"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.ue-option > [data-part="label"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-control-font-size-md);
+  line-height: var(--ue-control-line-height-md);
+  font-weight: var(--ue-font-weight-control);
+}
+
+/* active */
+.ue-option:where([data-active]:not([data-disabled])) {
+  background-color: var(--ue-color-item-bg-active);
+}
+
+/* selected */
+.ue-option:where([data-selected]) > [data-part="indicator"] {
+  background-color: var(--ue-color-item-indicator);
+}
+
+/* disabled */
+.ue-option:where([data-disabled]) {
+  color: var(--ue-color-fg-disabled);
+}
+
+/* disabled-selected */
+.ue-option:where([data-disabled][data-selected]) > [data-part="indicator"] {
+  background-color: var(--ue-color-fg-disabled);
+}

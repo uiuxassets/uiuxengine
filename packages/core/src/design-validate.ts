@@ -112,7 +112,12 @@ export function validateDesign(
       if (kinds.has(dimension.kind))
         problem(path, `Only one ${dimension.kind} dimension is allowed.`);
       kinds.add(dimension.kind);
-      if (known(name)) problem(path, `"${name}" is also a prop or slot, so its attribute clashes.`);
+    }
+    if (dimension.kind !== "prop" && known(name)) {
+      problem(path, `"${name}" is also a prop or slot, so its attribute clashes.`);
+    }
+    if (dimension.kind === "state" && contract.state?.[dimension.state]?.kind !== "boolean") {
+      problem(path, `"${dimension.state}" must be a boolean state.`);
     }
     if (dimension.kind === "pointer") {
       const values = dimension.values;
@@ -127,7 +132,7 @@ export function validateDesign(
         const suppressed = design.states[target] as StateDimension | undefined;
         if (!suppressed) problem(path, `Can't suppress unknown dimension "${target}".`);
         else if (suppressed.kind === "prop") {
-          problem(path, `Can't suppress "${target}". Only pointer and focus can be suppressed.`);
+          problem(path, `Can't suppress "${target}". Props can't be suppressed.`);
         }
       }
     }
@@ -165,10 +170,41 @@ export function validateDesign(
         problem(path, `visibleWhen uses unknown prop "${condition.prop}".`);
     }
     if (node.kind === "text") {
-      if (props[node.content.prop]?.kind !== "text") {
-        problem(path, `Content "${node.content.prop}" must be a text prop.`);
+      if ("prop" in node.content) {
+        if (props[node.content.prop]?.kind !== "text") {
+          problem(path, `Content "${node.content.prop}" must be a text prop.`);
+        }
+      } else {
+        const { state, slot, empty } = node.content.selectedText;
+        if (contract.state?.[state]?.kind !== "text") {
+          problem(path, `"${state}" must be a text state.`);
+        }
+        if (slots[slot]?.kind !== "content") problem(path, `"${slot}" isn't a content slot.`);
+        const keyed = contract.constraints?.some(
+          (constraint) =>
+            constraint.kind === "keyOf" && constraint.state === state && constraint.slot === slot,
+        );
+        if (!keyed) problem(path, `Needs a keyOf("${state}", "${slot}") constraint.`);
+        if (empty !== undefined && props[empty]?.kind !== "text") {
+          problem(path, `"${empty}" must be a text prop.`);
+        }
       }
       for (const message of textLayoutProblems(node.layout ?? {})) problem(path, message);
+    }
+    if (node.kind === "frame" && node.overlay) {
+      const { open, side, align, flip } = node.overlay;
+      if (contract.state?.[open]?.kind !== "boolean")
+        problem(path, `"${open}" must be a boolean state.`);
+      const followed = Object.values(design.states).some(
+        (dimension) => dimension.kind === "state" && dimension.state === open,
+      );
+      if (!followed) problem(path, `A state dimension must follow "${open}".`);
+      if (side !== "block-start" && side !== "block-end")
+        problem(path, `side "${side}" isn't a block side.`);
+      if (align !== "start" && align !== "center" && align !== "end") {
+        problem(path, `align "${align}" isn't start, center or end.`);
+      }
+      if (flip !== undefined && flip !== "block") problem(path, `flip "${flip}" isn't "block".`);
     }
     if (node.kind === "icon") {
       if ("slot" in node.source) {
@@ -209,6 +245,37 @@ export function validateDesign(
     checkStyleKeys(node.kind, style, path, problem);
     styles.set(node.id, [style]);
   });
+
+  for (const [name, dimension] of states) {
+    if ((dimension.kind === "pointer" || dimension.kind === "focus") && dimension.part) {
+      if (!nodes.has(dimension.part))
+        problem(`states.${name}`, `Unknown part "${dimension.part}".`);
+    }
+  }
+  walkDesign(design.root, (node) => {
+    if (node.kind !== "frame" || !node.overlay) return;
+    const { anchor } = node.overlay;
+    const anchorNode = nodes.get(anchor);
+    const contains = (outer: DesignNode, id: string) => {
+      let found = false;
+      walkDesign(outer, (child) => {
+        found ||= child.id === id;
+      });
+      return found;
+    };
+    if (!anchorNode) problem(`nodes.${node.id}`, `Unknown anchor part "${anchor}".`);
+    else if (contains(node, anchor) || contains(anchorNode, node.id)) {
+      problem(`nodes.${node.id}`, `The overlay and "${anchor}" can't be or contain each other.`);
+    }
+  });
+  for (const [part, semantics] of Object.entries(contract.semantics.parts ?? {})) {
+    const path = `semantics.parts.${part}`;
+    if (!nodes.has(part))
+      problem(path, `The contract's semantic part "${part}" has no design part.`);
+    if (semantics.labelledBy !== undefined && !nodes.has(semantics.labelledBy)) {
+      problem(path, `labelledBy names "${semantics.labelledBy}", which isn't a part.`);
+    }
+  }
 
   const ruleIds = new Set<string>();
   for (const rule of design.rules) {
@@ -403,7 +470,7 @@ function checkInstance(
     if (bound.has(name)) continue;
     if (
       issue.code === "constraint" &&
-      child.constraints?.some((c) => c.props.some((p) => bound.has(p)))
+      child.constraints?.some((c) => c.kind === "requireOneOf" && c.props.some((p) => bound.has(p)))
     ) {
       continue;
     }

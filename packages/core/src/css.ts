@@ -15,6 +15,7 @@ import {
   type IconStyle,
   isTokenRef,
   type Layout,
+  type Overlay,
   type PartOverride,
   type RuleCondition,
   type Sizing,
@@ -238,6 +239,15 @@ function baseDeclarations(
       return [
         ["display", node.inline ? "inline-flex" : "flex"],
         ["box-sizing", "border-box"],
+        // What a popover gets from the user agent and the design doesn't set otherwise.
+        ...(node.overlay
+          ? ([
+              ["border", "0"],
+              ["padding", "0"],
+              ["background", "none"],
+              ["color", "inherit"],
+            ] satisfies Declarations)
+          : []),
         ...layoutDeclarations({ align: "start", ...node.layout }, parent),
         ...frameStyleDeclarations(node.style ?? {}, expand, composed ? "base" : undefined),
       ];
@@ -297,35 +307,57 @@ function overrideDeclarations(
   }
 }
 
-/** A selector for one value of a dimension, without suppression. */
-function valueSelector(name: string, dimension: StateDimension, value: string | boolean): string {
+/**
+ * A selector for one value of a dimension, without suppression. `chain` gives the path from the
+ * root to a part, for pointer and focus dimensions that follow a part.
+ */
+function valueSelector(
+  name: string,
+  dimension: StateDimension,
+  value: string | boolean,
+  chain: (part: string) => string,
+): string {
   const attribute = `data-${kebab(name)}`;
+  /** The root's own pseudo-class, or the part's through `:has()`. */
+  const on = (pseudo: string) =>
+    "part" in dimension && dimension.part ? `:has(> ${chain(dimension.part)}${pseudo})` : pseudo;
   switch (dimension.kind) {
     case "prop":
       return value ? `[data-${kebab(dimension.prop)}]` : `:not([data-${kebab(dimension.prop)}])`;
-    case "focus":
-      return value ? `:is(:focus-visible, [${attribute}])` : `:not(:focus-visible, [${attribute}])`;
+    case "state":
+      return value ? `[${attribute}]` : `:not([${attribute}])`;
+    case "focus": {
+      const focus = on(":focus-visible");
+      return value ? `:is(${focus}, [${attribute}])` : `:not(${focus}, [${attribute}])`;
+    }
     case "pointer": {
       const pressable = dimension.values.includes("pressed");
-      const pressed = `:active, [${attribute}="pressed"]`;
+      const pressed = `${on(":active")}, [${attribute}="pressed"]`;
       if (value === "pressed") return `:is(${pressed})`;
       if (value === "hover") {
-        const hover = `:is(:hover, [${attribute}="hover"])`;
+        const hover = `:is(${on(":hover")}, [${attribute}="hover"])`;
         return pressable ? `${hover}:not(${pressed})` : hover;
       }
-      return pressable ? `:not(:hover, :active, [${attribute}])` : `:not(:hover, [${attribute}])`;
+      return pressable
+        ? `:not(${on(":hover")}, ${on(":active")}, [${attribute}])`
+        : `:not(${on(":hover")}, [${attribute}])`;
     }
   }
 }
 
 /**
  * A selector for one value of a dimension. While a suppressing prop is on, the dimension is at
- * rest whatever the pointer or focus does.
+ * rest whatever the pointer, focus or state does.
  */
-function stateSelector(design: DesignDefinition, name: string, value: string | boolean): string {
+function stateSelector(
+  design: DesignDefinition,
+  name: string,
+  value: string | boolean,
+  chain: (part: string) => string,
+): string {
   const dimension = design.states[name] as StateDimension | undefined;
   if (!dimension) throw new Error(`Unknown state dimension "${name}".`);
-  const selector = valueSelector(name, dimension, value);
+  const selector = valueSelector(name, dimension, value, chain);
   const suppressors = suppressorsOf(design, name).map(
     ([, suppressor]) => `[data-${kebab(suppressor.prop)}]`,
   );
@@ -341,6 +373,42 @@ function ringDeclarations(ring: FrameStyle["ring"]): Declarations {
   return [
     ["outline", `${length(ring.width)} solid ${tokenValue(ring.color)}`],
     ["outline-offset", length(ring.offset ?? 0)],
+  ];
+}
+
+const POSITION_AREA_ALIGN = {
+  start: " span-inline-end",
+  center: "",
+  end: " span-inline-start",
+} as const;
+
+/**
+ * The web projection of an overlay (ADR 0027). Renderers give the part `popover`, and the browser
+ * puts it in the top layer and dismisses it. Anchor positioning places it next to its anchor, which
+ * the popover's invoker is implicitly. Without anchor positioning it stays where the user agent
+ * puts a popover, centred, which is why the reset is inside `@supports`. A part rendered without
+ * `popover`, as a forced preview does, sits in place and shows while the open state is on.
+ */
+function overlayBlocks(overlay: Overlay, selector: string, closedSelector: string): string[] {
+  const placement: Declarations = [
+    ["margin", "0"],
+    ["inset", "auto"],
+    ["position-area", `${overlay.side}${POSITION_AREA_ALIGN[overlay.align]}`],
+  ];
+  if (overlay.offset !== undefined) {
+    const margin = overlay.side === "block-end" ? "margin-block-start" : "margin-block-end";
+    placement.push([margin, length(overlay.offset)]);
+  }
+  if (overlay.matchAnchorWidth) placement.push(["min-inline-size", "anchor-size(inline)"]);
+  if (overlay.flip) placement.push(["position-try-fallbacks", `flip-${overlay.flip}`]);
+  const supported = block(`${selector}[popover]`, placement)
+    .split("\n")
+    .map((line) => `  ${line}`)
+    .join("\n");
+  return [
+    block(`${selector}[popover]:not(:popover-open)`, [["display", "none"]]),
+    block(`${closedSelector}:not([popover])`, [["display", "none"]]),
+    `@supports (position-area: block-end) {\n${supported}\n}`,
   ];
 }
 
@@ -381,20 +449,26 @@ export function emitCSS(
       selector += `[data-${kebab(name)}="${value}"]`;
     }
     for (const [name, value] of Object.entries(when.states ?? {})) {
-      selector += stateSelector(design, name, value);
+      selector += stateSelector(design, name, value, partChain);
     }
     for (const name of when.absent ?? []) selector += `:not([data-has-${kebab(name)}])`;
     return selector;
   };
 
-  const partSelector = (rootSelector: string, id: string): string => {
+  /** The selector from the root's children to a part: `[data-part="a"] > [data-part="b"]`. */
+  function partChain(id: string): string {
     const chain: string[] = [];
     let current = nodes.get(id);
     while (current && current.id !== design.root.id) {
       chain.unshift(`[data-part="${current.id}"]`);
       current = parents.get(current.id);
     }
-    return [rootSelector, ...chain].join(" > ");
+    return chain.join(" > ");
+  }
+
+  const partSelector = (rootSelector: string, id: string): string => {
+    const chain = partChain(id);
+    return chain ? `${rootSelector} > ${chain}` : rootSelector;
   };
 
   const blocks: string[] = [
@@ -415,6 +489,23 @@ export function emitCSS(
           ["display", "block"],
           ["width", "100%"],
           ["height", "100%"],
+        ]),
+      );
+    }
+    if (node.kind === "frame" && node.overlay) {
+      const open = Object.entries(design.states).find(
+        ([, dimension]) => dimension.kind === "state" && dimension.state === node.overlay?.open,
+      )?.[0];
+      if (!open) throw new Error(`No state dimension follows "${node.overlay.open}".`);
+      const closed = partSelector(`${root}:where(:not([data-${kebab(open)}]))`, node.id);
+      blocks.push(...overlayBlocks(node.overlay, selector, closed));
+    }
+    if (node.kind === "frame" && node.scroll) {
+      blocks.push(
+        block(selector, [
+          ["max-block-size", length(node.scroll.block)],
+          ["overflow-y", "auto"],
+          ["overscroll-behavior", "contain"],
         ]),
       );
     }

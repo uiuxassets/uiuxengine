@@ -1,8 +1,8 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
   "engineVersion": "0.2.0",
   "tokens": {
-    "hash": "0884f4af215c7d",
+    "hash": "09b77e243231e6",
     "collections": [
       {
         "id": "primitives",
@@ -911,10 +911,10 @@
             "cssVar": "--ue-color-border-strong",
             "values": {
               "light": {
-                "alias": "palette.neutral.300"
+                "alias": "palette.neutral.500"
               },
               "dark": {
-                "alias": "palette.neutral.700"
+                "alias": "palette.neutral.500"
               }
             }
           },
@@ -941,6 +941,45 @@
               },
               "dark": {
                 "alias": "palette.violet.400"
+              }
+            }
+          },
+          {
+            "path": "color.item.bg-active",
+            "type": "color",
+            "cssVar": "--ue-color-item-bg-active",
+            "values": {
+              "light": {
+                "alias": "palette.neutral.100"
+              },
+              "dark": {
+                "alias": "palette.neutral.800"
+              }
+            }
+          },
+          {
+            "path": "color.item.indicator",
+            "type": "color",
+            "cssVar": "--ue-color-item-indicator",
+            "values": {
+              "light": {
+                "alias": "palette.blue.600"
+              },
+              "dark": {
+                "alias": "palette.blue.400"
+              }
+            }
+          },
+          {
+            "path": "color.invalid.border",
+            "type": "color",
+            "cssVar": "--ue-color-invalid-border",
+            "values": {
+              "light": {
+                "alias": "palette.red.600"
+              },
+              "dark": {
+                "alias": "palette.red.400"
               }
             }
           },
@@ -1780,6 +1819,50 @@
               ]
             },
             "description": "Surfaces that sit above the page, such as cards."
+          },
+          {
+            "path": "shadow.overlay",
+            "type": "shadow",
+            "cssVar": "--ue-shadow-overlay",
+            "values": {
+              "value": [
+                {
+                  "color": {
+                    "alias": "color.shadow.ambient"
+                  },
+                  "offsetX": {
+                    "alias": "size.0"
+                  },
+                  "offsetY": {
+                    "alias": "size.2"
+                  },
+                  "blur": {
+                    "alias": "size.4"
+                  },
+                  "spread": {
+                    "alias": "size.0"
+                  }
+                },
+                {
+                  "color": {
+                    "alias": "color.shadow.key"
+                  },
+                  "offsetX": {
+                    "alias": "size.0"
+                  },
+                  "offsetY": {
+                    "alias": "size.8"
+                  },
+                  "blur": {
+                    "alias": "size.24"
+                  },
+                  "spread": {
+                    "alias": "size.0"
+                  }
+                }
+              ]
+            },
+            "description": "Overlays that sit above everything, such as a select's list."
           }
         ]
       }
@@ -2676,6 +2759,813 @@
             ]
           }
         ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.option",
+      "namespace": "engine",
+      "name": "option",
+      "version": "0.3.0",
+      "hash": "064fbce5e400e3",
+      "className": "ue-option",
+      "contract": {
+        "id": "engine.option",
+        "name": "option",
+        "version": "0.3.0",
+        "description": "One choice in a select's list.",
+        "guidelines": [
+          "Use only inside a select.",
+          "Values are unique within a select and stay the same when labels change; the label is what people read.",
+          "Disable an option that can't be chosen now rather than removing it, so the list keeps its shape."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "Identifies the option. The select's value is the chosen option's value."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "The text people read."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Shown, but can't be chosen."
+          }
+        },
+        "item": {
+          "key": "value",
+          "text": "label",
+          "disabled": "disabled"
+        },
+        "state": {
+          "active": {
+            "kind": "boolean",
+            "description": "The option the keyboard or pointer is on."
+          },
+          "selected": {
+            "kind": "boolean",
+            "description": "The option the select's value names."
+          }
+        },
+        "semantics": {
+          "role": "option",
+          "nativeElement": "div",
+          "states": {
+            "selected": "aria-selected",
+            "disabled": "aria-disabled"
+          }
+        }
+      },
+      "design": {
+        "component": "engine.option",
+        "axes": [],
+        "states": {
+          "active": {
+            "kind": "state",
+            "state": "active"
+          },
+          "selected": {
+            "kind": "state",
+            "state": "selected"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "active"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.md"
+            },
+            "padding": {
+              "x": {
+                "token": "control.padding-x.sm"
+              }
+            },
+            "width": "fill",
+            "minHeight": {
+              "token": "control.height.md"
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "indicator",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "width": {
+                  "fixed": 3
+                },
+                "height": {
+                  "fixed": 16
+                }
+              },
+              "style": {
+                "radius": 2
+              },
+              "children": []
+            },
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Option",
+              "layout": {
+                "truncate": "end",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.control.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "active",
+            "when": {
+              "states": {
+                "active": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.bg-active"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "selected",
+            "when": {
+              "states": {
+                "selected": true
+              }
+            },
+            "set": {
+              "indicator": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.indicator"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.disabled"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled-selected",
+            "when": {
+              "states": {
+                "disabled": true,
+                "selected": true
+              }
+            },
+            "set": {
+              "indicator": {
+                "style": {
+                  "fill": {
+                    "token": "color.fg.disabled"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.option@0.3.0",
+        "title": "option",
+        "description": "One choice in a select's list.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the option. The select's value is the chosen option's value.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "disabled": {
+            "description": "Shown, but can't be chosen.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.select",
+      "namespace": "engine",
+      "name": "select",
+      "version": "0.3.0",
+      "hash": "1b0ba50e9515c1",
+      "className": "ue-select",
+      "contract": {
+        "id": "engine.select",
+        "name": "select",
+        "version": "0.3.0",
+        "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
+        "guidelines": [
+          "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
+          "Name every select: with accessibleLabel, or with a label element that points at its id. A spec can only use accessibleLabel.",
+          "The placeholder says what to choose, for example 'Choose a region'. It isn't a label.",
+          "Set invalid while the host shows a validation message for it. The select doesn't set it by itself.",
+          "Keep options short. Long lists scroll; a select is not a search field."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no label element names the select."
+          },
+          "placeholder": {
+            "kind": "text",
+            "maxLength": 80,
+            "description": "Shown while no option is selected."
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "The field name the value is submitted as."
+          },
+          "required": {
+            "kind": "boolean",
+            "default": false,
+            "description": "A form can't be submitted empty."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Prevents interaction."
+          },
+          "invalid": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Marks the value as invalid, while the host shows why."
+          }
+        },
+        "slots": {
+          "options": {
+            "kind": "content",
+            "accepts": [
+              "engine.option"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The options, in order."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "text",
+            "event": "valueChange",
+            "description": "The selected option's value."
+          },
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "description": "Whether the list is shown."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person or an authorized agent chose an option, or a form reset the select.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "nullable": true
+              }
+            }
+          },
+          "openChange": {
+            "description": "The list was opened or closed.",
+            "payload": {
+              "open": {
+                "kind": "boolean"
+              }
+            }
+          }
+        },
+        "constraints": [
+          {
+            "kind": "keyOf",
+            "state": "value",
+            "slot": "options",
+            "message": "The value must be the value of one of the options."
+          }
+        ],
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div",
+          "parts": {
+            "trigger": {
+              "role": "combobox",
+              "nativeElement": "button",
+              "label": "accessibleLabel",
+              "controls": "list",
+              "activeDescendant": "list",
+              "states": {
+                "open": "aria-expanded",
+                "invalid": "aria-invalid",
+                "required": "aria-required"
+              }
+            },
+            "list": {
+              "role": "listbox",
+              "label": "accessibleLabel"
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "engine.select",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ],
+            "part": "trigger"
+          },
+          "focus": {
+            "kind": "focus",
+            "part": "trigger"
+          },
+          "open": {
+            "kind": "state",
+            "state": "open"
+          },
+          "invalid": {
+            "kind": "prop",
+            "prop": "invalid"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "pointer",
+              "focus",
+              "open"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "width": "fill",
+            "minWidth": 160,
+            "maxWidth": 240
+          },
+          "children": [
+            {
+              "id": "trigger",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "justify": "space-between",
+                "gap": {
+                  "token": "control.gap.md"
+                },
+                "padding": {
+                  "x": {
+                    "token": "control.padding-x.md"
+                  }
+                },
+                "width": "fill",
+                "height": {
+                  "fixed": {
+                    "token": "control.height.md"
+                  }
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                },
+                "fill": {
+                  "token": "color.bg.surface"
+                },
+                "foreground": {
+                  "token": "color.fg.default"
+                },
+                "stroke": {
+                  "color": {
+                    "token": "color.border.strong"
+                  },
+                  "width": {
+                    "token": "stroke.control"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "id": "value",
+                  "kind": "text",
+                  "content": {
+                    "selectedText": {
+                      "state": "value",
+                      "slot": "options",
+                      "empty": "placeholder"
+                    }
+                  },
+                  "placeholder": "Choose an option",
+                  "layout": {
+                    "truncate": "end",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.control.md"
+                    }
+                  }
+                },
+                {
+                  "id": "chevron",
+                  "kind": "icon",
+                  "source": {
+                    "icon": {
+                      "type": "icon",
+                      "id": "chevron-down"
+                    }
+                  },
+                  "style": {
+                    "size": {
+                      "token": "icon.size.md"
+                    },
+                    "color": {
+                      "token": "color.fg.muted"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "list",
+              "kind": "frame",
+              "overlay": {
+                "anchor": "trigger",
+                "open": "open",
+                "side": "block-end",
+                "align": "start",
+                "offset": 4,
+                "matchAnchorWidth": true,
+                "flip": "block"
+              },
+              "scroll": {
+                "block": 240
+              },
+              "layout": {
+                "direction": "vertical",
+                "padding": {
+                  "x": 4,
+                  "y": 4
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                },
+                "fill": {
+                  "token": "color.bg.surface"
+                },
+                "foreground": {
+                  "token": "color.fg.default"
+                },
+                "stroke": {
+                  "color": {
+                    "token": "color.border.default"
+                  },
+                  "width": {
+                    "token": "stroke.control"
+                  }
+                },
+                "shadow": {
+                  "token": "shadow.overlay"
+                }
+              },
+              "children": [
+                {
+                  "id": "options",
+                  "kind": "slot",
+                  "source": {
+                    "slot": "options"
+                  },
+                  "layout": {
+                    "direction": "vertical",
+                    "width": "fill"
+                  },
+                  "items": {
+                    "width": "fill"
+                  },
+                  "placeholder": [
+                    {
+                      "component": "engine.option",
+                      "props": {
+                        "value": "apple",
+                        "label": "Apple"
+                      }
+                    },
+                    {
+                      "component": "engine.option",
+                      "props": {
+                        "value": "banana",
+                        "label": "Banana"
+                      }
+                    },
+                    {
+                      "component": "engine.option",
+                      "props": {
+                        "value": "cherry",
+                        "label": "Cherry"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "trigger": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.secondary.bg-hover"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "trigger": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "invalid",
+            "when": {
+              "states": {
+                "invalid": true
+              }
+            },
+            "set": {
+              "trigger": {
+                "style": {
+                  "stroke": {
+                    "color": {
+                      "token": "color.invalid.border"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "trigger": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.disabled.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.disabled.fg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.disabled.border"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              },
+              "chevron": {
+                "style": {
+                  "color": {
+                    "token": "color.action.disabled.fg"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.select@0.3.0",
+        "title": "select",
+        "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no label element names the select.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "placeholder": {
+            "description": "Shown while no option is selected.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted empty.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the value as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
+          },
+          "options": {
+            "description": "The options, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.option"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "options"
+        ],
+        "additionalProperties": false,
         "$defs": {
           "iconRef": {
             "type": "object",

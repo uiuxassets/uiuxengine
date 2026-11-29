@@ -5,16 +5,20 @@ import {
   missingIconKeys,
   prepareIcons,
 } from "./figma/icons.ts";
+import { finishMigration, runMigration } from "./figma/migrate.ts";
 import { readDocument } from "./figma/read.ts";
 import { runSelfTest } from "./figma/selftest.ts";
 import type { PluginMessage, Preview, UiMessage } from "./messages.ts";
 import {
   type Change,
+  describeMigration,
   diffSync,
   emptyIconKeys,
   type IconKeyMap,
   isIconKeyMap,
+  migrateSnapshot,
   parseManifest,
+  planMigration,
   planSync,
   type SyncPlan,
   summarize,
@@ -36,12 +40,15 @@ function post(message: PluginMessage) {
 }
 
 async function preview(plan: SyncPlan, keys: IconKeyMap): Promise<Preview> {
-  const { snapshot } = await readDocument(createIconIdentifier(keys));
+  const read = await readDocument(createIconIdentifier(keys));
+  const migration = planMigration(plan, Object.keys(read.snapshot.nodes));
+  const snapshot = migrateSnapshot(read.snapshot, migration);
   const changes = diffSync(plan, snapshot);
   current = { plan, keys, changes };
   return {
     engineVersion: plan.engineVersion,
     summary: summarize(changes, snapshot),
+    migration: describeMigration(plan, migration),
     changes: changes.filter((change) => change.status !== "unchanged"),
     unsupported: plan.unsupported,
     missingIconKeys: missingIconKeys(plan.icons, keys),
@@ -56,17 +63,23 @@ async function apply(options: {
   if (!current) throw new Error("Check for changes before applying.");
   const { plan, keys } = current;
   const { overwriteConflicts } = options;
-  const { snapshot, handles } = await readDocument(createIconIdentifier(keys));
+  const read = await readDocument(createIconIdentifier(keys));
+  const { handles } = read;
+  const migration = planMigration(plan, Object.keys(read.snapshot.nodes));
+  const snapshot = migrateSnapshot(read.snapshot, migration);
   const changes = diffSync(plan, snapshot);
   const page = figma.root.children.find((p) => p.name === "Components") ?? figma.currentPage;
   const icons = await prepareIcons(plan.icons, keys, options.svgs, page);
   if (icons.errors.length > 0 && icons.components.size < plan.icons.length) {
     throw new Error(icons.errors.join("\n"));
   }
+  const migrated = await runMigration(migration, handles);
   const result = await applySync(plan, changes, handles, {
     overwriteConflicts,
     icons: icons.components,
+    relayout: new Set(Object.values(migration.replaced).map((replaced) => replaced.set)),
   });
+  const migrationErrors = [...migrated.errors, ...finishMigration(migrated, handles)];
   const removal = options.removeObsolete
     ? removeObjects(summarize(changes, snapshot).obsolete, handles)
     : { removed: 0, errors: [] };
@@ -82,6 +95,7 @@ async function apply(options: {
       fallbackIcons: icons.fallback,
       errors: [
         ...icons.errors,
+        ...migrationErrors,
         ...result.errors,
         ...removal.errors,
         ...(removal.errors.length === 0 ? leftovers.map((id) => `Couldn't remove ${id}.`) : []),
@@ -119,6 +133,7 @@ figma.ui.onmessage = async (message: UiMessage) => {
         const keys = isIconKeyMap(message.iconKeys) ? message.iconKeys : emptyIconKeys();
         const steps = await runSelfTest(
           revisions,
+          planSync(parseManifest(message.fixtures.legacy)),
           message.fixtures.scratchCollections,
           message.fixtures.engineSets,
           message.fixtures.block,

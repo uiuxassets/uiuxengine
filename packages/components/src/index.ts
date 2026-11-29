@@ -11,13 +11,25 @@ import { collections, iconDefaults, tokenRecords } from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
+import { optionContract } from "./option/option.contract.ts";
+import { optionDesign } from "./option/option.design.ts";
+import { selectContract } from "./select/select.contract.ts";
+import { selectDesign } from "./select/select.design.ts";
 
 export { buttonContract } from "./button/button.contract.ts";
 export { buttonDesign } from "./button/button.design.ts";
 export { ENGINE_VERSION } from "./generated/version.ts";
+export { optionContract } from "./option/option.contract.ts";
+export { optionDesign } from "./option/option.design.ts";
+export { selectContract } from "./select/select.contract.ts";
+export { selectDesign } from "./select/select.design.ts";
 
 /** Every Engine component, as contract and design pairs. */
-export const components = [{ contract: buttonContract, design: buttonDesign }] as const;
+export const components = [
+  { contract: buttonContract, design: buttonDesign },
+  { contract: optionContract, design: optionDesign },
+  { contract: selectContract, design: selectDesign },
+] as const;
 
 /**
  * Renamed and removed components, parts, props, values and slots, oldest first (ADR 0012).

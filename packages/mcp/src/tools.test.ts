@@ -69,6 +69,8 @@ describe("list_definitions", () => {
     const before = (await run(fresh, "list_definitions")).definitions;
     expect(before).toEqual([
       expect.objectContaining({ id: "engine.button", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.option", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.select", source: "npm", status: "installed" }),
       expect.objectContaining({
         id: "engine.empty-state",
         source: "registry",
@@ -80,6 +82,8 @@ describe("list_definitions", () => {
     const after = (await run(installed, "list_definitions")).definitions;
     expect(after).toEqual([
       expect.objectContaining({ id: "engine.button", status: "installed" }),
+      expect.objectContaining({ id: "engine.option", status: "installed" }),
+      expect.objectContaining({ id: "engine.select", status: "installed" }),
       expect.objectContaining({
         id: "engine.empty-state",
         source: "registry",
@@ -120,6 +124,17 @@ describe("get_definition", () => {
       install: `npx @uiuxengine/cli add empty-state --registry ${registry}`,
     });
     expect(definition.note).toContain("Install it");
+  });
+
+  it("gives a component's events with their payloads and the state a spec may set", async () => {
+    const definition = await run(fresh, "get_definition", { id: "select" });
+    expect(definition).toMatchObject({
+      id: "engine.select",
+      events: [{ name: "valueChange" }, { name: "openChange" }],
+      state: { properties: { value: {}, open: {} } },
+    });
+    const list = (await run(fresh, "list_definitions")).definitions as Record<string, unknown>[];
+    expect(list.find((entry) => entry.id === "engine.select")).not.toHaveProperty("events");
   });
 
   it("rejects an id neither has", async () => {

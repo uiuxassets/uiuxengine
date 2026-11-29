@@ -185,7 +185,7 @@ describe("state dimensions", () => {
       '"dragged" isn\'t a pointer state.',
       '"label" is also a prop or slot, so its attribute clashes.',
       "Only one focus dimension is allowed.",
-      'Can\'t suppress "disabled". Only pointer and focus can be suppressed.',
+      "Can't suppress \"disabled\". Props can't be suppressed.",
       'Can\'t suppress unknown dimension "missing".',
       '"pressed" is not a value of "pointer".',
       'Unknown state dimension "nope".',
@@ -223,7 +223,7 @@ describe("semantic states", () => {
     } as never;
     expect(validateContract(broken).map((issue) => issue.message)).toEqual([
       '"aria-selected" isn\'t allowed on role "button".',
-      '"label" must be a boolean prop.',
+      '"label" must be a boolean prop or state.',
       '"aria-busy" is set by more than one prop.',
     ]);
   });

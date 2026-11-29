@@ -26,13 +26,20 @@ export const lightTheme = {
     },
     border: {
       default: c("palette.neutral.200"),
-      strong: c("palette.neutral.300"),
+      strong: c("palette.neutral.500"),
     },
     focus: {
       ring: c("palette.blue.500"),
     },
     icon: {
       accent: c("palette.violet.500"),
+    },
+    item: {
+      "bg-active": c("palette.neutral.100"),
+      indicator: c("palette.blue.600"),
+    },
+    invalid: {
+      border: c("palette.red.600"),
     },
     shadow: {
       ambient: c("palette.black.8"),
@@ -108,13 +115,20 @@ export const darkTheme = {
     },
     border: {
       default: c("palette.neutral.800"),
-      strong: c("palette.neutral.700"),
+      strong: c("palette.neutral.500"),
     },
     focus: {
       ring: c("palette.blue.400"),
     },
     icon: {
       accent: c("palette.violet.400"),
+    },
+    item: {
+      "bg-active": c("palette.neutral.800"),
+      indicator: c("palette.blue.400"),
+    },
+    invalid: {
+      border: c("palette.red.400"),
     },
     shadow: {
       ambient: c("palette.black.40"),

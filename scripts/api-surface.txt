@@ -11,6 +11,7 @@
   addCommand
   AGENT_INDEX_VERSION
   type AgentDefinition
+  type AgentEvent
   agentIndex
   type AgentIndex
   type AgentIndexOptions
@@ -85,7 +86,11 @@
   components
   ENGINE_VERSION
   engineSet
+  optionContract
+  optionDesign
   records
+  selectContract
+  selectDesign
 
 @uiuxengine/core
   applyDefaults
@@ -94,8 +99,12 @@
   type AriaState
   ariaStateProblem
   type BooleanPropDef
+  type BooleanStateDef
   checkIdentity
   type ChildSizing
+  clearSelection
+  type Collection
+  type CollectionItem
   collectTokenRefs
   COMPONENT_ID_PATTERN
   componentAlias
@@ -108,6 +117,8 @@
   contentHash
   type ContentItem
   type ContentSlotDef
+  type ControllableStateName
+  createCollection
   createManifest
   dataAttributes
   defineContract
@@ -120,13 +131,18 @@
   type Dimension
   dimensionValues
   effectiveStates
+  emptyCollection
+  emptyStateValue
+  emptyTypeahead
   ENGINE_NAMESPACE
   type EngineManifest
   type EnumPropDef
   event
   type EventDef
   type EventName
+  type EventPayload
   findNode
+  firstEnabled
   forcedStateAttributes
   type FrameNode
   type FrameStyle
@@ -144,10 +160,14 @@
   identityIssues
   type IdentityKind
   type IdentityRecord
+  type InferPayload
   type InferProps
+  type InferState
+  initialStateValue
   type InstanceNode
   instanceProps
   isContentItem
+  isEnabled
   isIconRef
   isNodeVisible
   isPartVisible
@@ -156,9 +176,20 @@
   type Issue
   type IssueCode
   isTokenRef
+  isTyping
+  type ItemDescriptor
+  itemText
   type JsonSchema
   kebab
+  type KeyInput
+  keyOf
+  type KeyOfConstraint
+  lastEnabled
   type Layout
+  listboxKeyAction
+  type ListboxKeyAction
+  type ListFieldDef
+  type ListStateDef
   MANIFEST_VERSION
   type ManifestCollection
   type ManifestComponent
@@ -167,22 +198,35 @@
   type ManifestToken
   type ManifestTokenValue
   mergeDefinitionSets
+  type Move
+  moveActive
   NAMESPACE_PATTERN
   namespaceOf
   type NumberPropDef
   orderByDependency
+  type Overlay
   type Padding
+  PAGE_SIZE
+  partAriaAttributes
+  type PartAriaContext
   partKey
   type PartOverride
+  type PartSemantics
+  type PayloadDef
+  type PayloadFieldDef
+  payloadFitProblem
+  payloadSchema
   type PointerState
   presenceProps
   type PreviewCase
   previewCases
+  printableCharacter
   prop
   type PropBinding
   type PropDef
   propKey
   propSchema
+  repairActive
   requireOneOf
   type RequireOneOfConstraint
   resolveComponentId
@@ -202,6 +246,10 @@
   type Rule
   type RuleCondition
   ruleMatches
+  type Scroll
+  selectItem
+  selectKeyAction
+  type SelectKeyAction
   type Semantics
   type Sizing
   slot
@@ -213,27 +261,42 @@
   type SpecRegistry
   type SpecSchemaOptions
   stableStringify
+  state
+  stateAttributes
   stateCombinations
+  type StateDef
   type StateDimension
   stateDimensions
   stateLabel
+  stateSchema
+  stateValueProblem
   type StateValues
+  stateValueSchema
   type Stroke
   suppressorsOf
+  type TextContent
+  textContentProp
   type TextLayout
   type TextNode
   type TextPropDef
+  type TextStateDef
   type TextStyle
+  toggleItem
   toJSONSchema
   type TokenRef
   toSpecSchema
+  typeahead
+  TYPEAHEAD_TIMEOUT
+  type TypeaheadState
   validateContract
   validateDesign
   type ValidateDesignOptions
   type ValidatedSpecNode
   type ValidateOptions
+  validatePayload
   validateProps
   validateSpec
+  validateState
   valueKey
   type VisibilityCondition
   walkDesign
@@ -264,10 +327,16 @@
   type IconComponent
   type IconResolver
   type IconSource
+  Option
+  type OptionProps
+  type PartBinding
+  type PartBindings
   type PartContent
   reactComponents
   type RegisteredComponent
   renderParts
+  Select
+  type SelectProps
   type SpecProps
   toIconRef
   useComponent
@@ -282,6 +351,7 @@
   createActionRegistry
   describeRuntime
   type DispatchResult
+  type EventDescription
   type RuntimeDescription
   specComponents
   SpecRenderer

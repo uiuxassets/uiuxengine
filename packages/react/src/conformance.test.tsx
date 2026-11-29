@@ -11,13 +11,16 @@ import {
   dataAttributes,
   defineContract,
   defineDesign,
+  isContentItem,
   isNodeVisible,
+  partAriaAttributes,
   previewCases,
   prop,
   type ResolvedFrame,
   type ResolvedNode,
   resolveDesign,
   slotItems,
+  textContentProp,
 } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { fixtures } from "@uiuxengine/fixtures";
@@ -31,12 +34,12 @@ import {
   token,
 } from "@uiuxengine/tokens";
 import axe from "axe-core";
-import type { ComponentType } from "react";
+import { type ComponentType, useId } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { IconCatalogProvider, type IconSource, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
-import { reactComponents } from "./registry.ts";
+import { eventProp, reactComponents } from "./registry.ts";
 import { useComponent } from "./use-component.ts";
 
 type AnyProps = Record<string, unknown>;
@@ -68,6 +71,17 @@ function Fixture({
     input as Parameters<typeof useComponent<ComponentContract>>[2],
   );
   const values = props as AnyProps;
+  const baseId = useId();
+  const partId = (part: string) => `${baseId}-${part}`;
+  const bindings = Object.fromEntries(
+    Object.entries(contract.semantics.parts ?? {}).map(([part, semantics]) => [
+      part,
+      {
+        element: semantics.nativeElement,
+        props: { id: partId(part), ...partAriaAttributes(contract, part, { props, id: partId }) },
+      },
+    ]),
+  );
   return (
     <Root {...rootProps} {...attributes}>
       {renderParts(
@@ -86,6 +100,7 @@ function Fixture({
             return <Child {...childProps} {...fixed} {...part} />;
           },
         },
+        bindings,
       )}
     </Root>
   );
@@ -114,6 +129,27 @@ const entries: Entry[] = [
 
 function entryById(): Map<string, Entry> {
   return new Map(entries.map((entry) => [entry.contract.id, entry]));
+}
+
+/**
+ * Props as a component receives them: content slot items given as data become elements, as the
+ * spec renderer passes them. Fixtures render data items themselves.
+ */
+function asElements(entry: Entry, props: AnyProps): AnyProps {
+  if (entry.fixed) return props;
+  const result = { ...props };
+  for (const [name, def] of Object.entries(entry.contract.slots ?? {})) {
+    if (def.kind !== "content" || props[name] === undefined) continue;
+    result[name] = slotItems(props[name]).map((item, index) => {
+      if (!isContentItem(item)) return item;
+      const child = entryById().get(item.component);
+      if (!child) throw new Error(`No component "${item.component}"`);
+      const { component: Child, fixed } = child;
+      // biome-ignore lint/suspicious/noArrayIndexKey: placeholder items are static
+      return <Child key={index} {...item.props} {...fixed} />;
+    });
+  }
+  return result;
 }
 
 const rootClasses = entries.map(({ contract }) => componentClass(contract));
@@ -275,187 +311,230 @@ describe("composite tokens in React", () => {
   }
 });
 
-describe.each(entries)(
-  "$contract.id in React",
-  ({ contract, design, component: Component, fixed }) => {
-    const cases = previewCases(contract, design);
-    // Options only make sense inside a listbox.
-    const container =
-      contract.semantics.role === "option" ? { role: "listbox", "aria-label": "Options" } : {};
+describe.each(entries)("$contract.id in React", (entry) => {
+  const { contract, design, component: Component, fixed } = entry;
+  const cases = previewCases(contract, design);
+  // Options only make sense inside a listbox.
+  const container =
+    contract.semantics.role === "option" ? { role: "listbox", "aria-label": "Options" } : {};
 
-    for (const theme of ["light", "dark"]) {
-      it(`renders every preview case in the ${theme} theme as designed, with no axe violations`, async () => {
-        const error = vi.spyOn(console, "error");
-        const warn = vi.spyOn(console, "warn");
-        const screen = await render(
-          <IconCatalogProvider
-            resolve={(ref) => <svg data-icon={ref.id} viewBox="0 0 16 16" aria-hidden="true" />}
-          >
-            <div
-              data-theme={theme}
-              style={{ background: "var(--ue-color-bg-canvas)", padding: 16 }}
-            >
-              {cases.map((preview, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
-                <div key={index} data-case={index} {...container}>
-                  <Component {...preview.props} {...fixed} {...preview.forced} />
-                </div>
-              ))}
-            </div>
-          </IconCatalogProvider>,
-        );
+  it("shows forced states without firing events, opening a popover or moving focus", async () => {
+    const handlers = Object.fromEntries(
+      Object.keys(contract.events ?? {}).map((event) => [eventProp(event), vi.fn()]),
+    );
+    const before = document.activeElement;
+    await render(
+      <IconCatalogProvider resolve={() => <svg viewBox="0 0 16 16" aria-hidden="true" />}>
+        {cases.map((preview, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
+          <div key={index} {...container}>
+            <Component
+              {...asElements(entry, preview.props)}
+              {...fixed}
+              {...handlers}
+              {...preview.forced}
+            />
+          </div>
+        ))}
+      </IconCatalogProvider>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    for (const [name, handler] of Object.entries(handlers)) {
+      expect(handler, name).not.toHaveBeenCalled();
+    }
+    expect(document.querySelector(":popover-open")).toBeNull();
+    expect(document.activeElement).toBe(before);
+  });
 
-        cases.forEach((preview, index) => {
-          const name = `${JSON.stringify(preview.axes)} ${preview.state}`;
-          const root = screen.container.querySelector(`[data-case="${index}"]`)?.firstElementChild;
-          if (!(root instanceof HTMLElement)) throw new Error(`${name}: nothing rendered`);
-          const props = applyDefaults(contract, preview.props);
+  for (const theme of ["light", "dark"]) {
+    it(`renders every preview case in the ${theme} theme as designed, with no axe violations`, async () => {
+      const error = vi.spyOn(console, "error");
+      const warn = vi.spyOn(console, "warn");
+      const screen = await render(
+        <IconCatalogProvider
+          resolve={(ref) => <svg data-icon={ref.id} viewBox="0 0 16 16" aria-hidden="true" />}
+        >
+          <div data-theme={theme} style={{ background: "var(--ue-color-bg-canvas)", padding: 16 }}>
+            {cases.map((preview, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
+              <div key={index} data-case={index} {...container}>
+                <Component {...asElements(entry, preview.props)} {...fixed} {...preview.forced} />
+              </div>
+            ))}
+          </div>
+        </IconCatalogProvider>,
+      );
 
-          if (contract.semantics.nativeElement) {
-            expect(root.tagName.toLowerCase(), name).toBe(contract.semantics.nativeElement);
-          }
-          expect(root.classList.contains(componentClass(contract)), name).toBe(true);
-          for (const [attribute, value] of Object.entries(dataAttributes(design, props))) {
-            expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(value);
-          }
-          for (const [attribute, value] of Object.entries(preview.forced)) {
-            expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(value);
-          }
-          const aria = ariaAttributes(contract, props);
-          for (const attribute of ["role", ...Object.values(contract.semantics.states ?? {})]) {
-            expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(
-              aria[attribute] ?? null,
+      cases.forEach((preview, index) => {
+        const name = `${JSON.stringify(preview.axes)} ${preview.state}`;
+        const root = screen.container.querySelector(`[data-case="${index}"]`)?.firstElementChild;
+        if (!(root instanceof HTMLElement)) throw new Error(`${name}: nothing rendered`);
+        const props = applyDefaults(contract, preview.props);
+
+        if (contract.semantics.nativeElement) {
+          expect(root.tagName.toLowerCase(), name).toBe(contract.semantics.nativeElement);
+        }
+        expect(root.classList.contains(componentClass(contract)), name).toBe(true);
+        for (const [attribute, value] of Object.entries(dataAttributes(design, props))) {
+          expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(value);
+        }
+        for (const [attribute, value] of Object.entries(preview.forced)) {
+          expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(value);
+        }
+        const aria = ariaAttributes(contract, props);
+        for (const attribute of ["role", ...Object.values(contract.semantics.states ?? {})]) {
+          expect(root.getAttribute(attribute), `${name} ${attribute}`).toBe(
+            aria[attribute] ?? null,
+          );
+        }
+
+        const expected = visibleParts(design.root.children, props);
+        const rendered = ownParts(root);
+        expect(
+          rendered.map((part) => part.dataset.part),
+          name,
+        ).toEqual(expected.map((node) => node.id));
+        expected.forEach((node, position) => {
+          const part = rendered[position];
+          if (node.kind === "text") {
+            const shown = textContentProp(node);
+            expect(part?.textContent, `${name} ${node.id}`).toBe(
+              shown === undefined ? "" : String(props[shown]),
             );
           }
+          if (node.kind === "icon") {
+            expect(part?.querySelector("svg"), `${name} ${node.id}`).not.toBeNull();
+          }
+          if (node.kind === "instance") {
+            const child = entryById().get(node.component);
+            if (!child) throw new Error(`No component "${node.component}"`);
+            expect(part?.classList.contains(componentClass(child.contract)), node.id).toBe(true);
+          }
+          if (node.kind === "slot") {
+            const items = slotItems(props[node.source.slot]);
+            expect(part?.children.length, `${name} ${node.id} items`).toBe(items.length);
+            for (const item of part?.children ?? []) {
+              expect(isComponentRoot(item), `${name} ${node.id} item`).toBe(true);
+            }
+          }
+        });
+        const partOf = new Map(rendered.map((part) => [part.dataset.part, part]));
+        for (const [id, semantics] of Object.entries(contract.semantics.parts ?? {})) {
+          const part = partOf.get(id);
+          if (semantics.nativeElement) {
+            expect(part?.tagName.toLowerCase(), `${name} ${id}`).toBe(semantics.nativeElement);
+          }
+          const expected = partAriaAttributes(contract, id, {
+            props,
+            id: (other) => partOf.get(other)?.id ?? "",
+          });
+          for (const [attribute, value] of Object.entries(expected)) {
+            expect(part?.getAttribute(attribute), `${name} ${id} ${attribute}`).toBe(value);
+          }
+        }
 
-          const expected = visibleParts(design.root.children, props);
-          const rendered = ownParts(root);
-          expect(
-            rendered.map((part) => part.dataset.part),
-            name,
-          ).toEqual(expected.map((node) => node.id));
-          expected.forEach((node, position) => {
-            const part = rendered[position];
-            if (node.kind === "text") {
-              expect(part?.textContent, `${name} ${node.id}`).toBe(
-                String(props[node.content.prop]),
-              );
-            }
-            if (node.kind === "icon") {
-              expect(part?.querySelector("svg"), `${name} ${node.id}`).not.toBeNull();
-            }
-            if (node.kind === "instance") {
-              const child = entryById().get(node.component);
-              if (!child) throw new Error(`No component "${node.component}"`);
-              expect(part?.classList.contains(componentClass(child.contract)), node.id).toBe(true);
-            }
-            if (node.kind === "slot") {
-              const items = slotItems(props[node.source.slot]);
-              expect(part?.children.length, `${name} ${node.id} items`).toBe(items.length);
-              for (const item of part?.children ?? []) {
-                expect(isComponentRoot(item), `${name} ${node.id} item`).toBe(true);
+        const resolved = resolveDesign(design, {
+          props,
+          states: preview.states,
+        });
+        const visit = (node: ResolvedNode, element: HTMLElement, parent?: ResolvedFrame) => {
+          const label = `${name} ${node.id}`;
+          const style = getComputedStyle(element);
+          if (node.kind === "frame" && node.overlay) {
+            const { overlay } = node;
+            const dimension = Object.entries(design.states).find(
+              ([, candidate]) => candidate.kind === "state" && candidate.state === overlay.open,
+            )?.[0];
+            const open = dimension !== undefined && preview.states[dimension] === true;
+            expect(style.display === "none", `${label} hidden while closed`).toBe(!open);
+            if (!open) return;
+          }
+          if (node.kind === "instance" || node.kind === "slot") {
+            const sizing = node.kind === "instance" ? (node.layout ?? {}) : node.layout;
+            for (const axis of ["width", "height"] as const) {
+              if (parent && sizing[axis] === "fill") {
+                expect(fillGap(element, axis, parent), `${label} fills its parent's ${axis}`).toBe(
+                  0,
+                );
+              }
+              if (node.kind === "slot" && node.items?.[axis] === "fill") {
+                for (const item of element.children) {
+                  expect(
+                    fillGap(item as HTMLElement, axis, node),
+                    `${label} item fills the slot's ${axis}`,
+                  ).toBe(0);
+                }
               }
             }
-          });
-          const partOf = new Map(rendered.map((part) => [part.dataset.part, part]));
-
-          const resolved = resolveDesign(design, {
-            props,
-            states: preview.states,
-          });
-          const visit = (node: ResolvedNode, element: HTMLElement, parent?: ResolvedFrame) => {
-            const label = `${name} ${node.id}`;
-            const style = getComputedStyle(element);
-            if (node.kind === "instance" || node.kind === "slot") {
-              const sizing = node.kind === "instance" ? (node.layout ?? {}) : node.layout;
+          } else if (node.kind === "frame") {
+            if (node.style.fill) {
+              expect(style.backgroundColor, `${label} fill`).toBe(
+                colorOf(cssVar(node.style.fill.token), root),
+              );
+            }
+            const { ring } = node.style;
+            if (ring === "none") expect(style.outlineStyle, `${label} ring`).toBe("none");
+            else if (ring) {
+              expect(style.outlineStyle, `${label} ring`).toBe("solid");
+              expect(style.outlineColor, `${label} ring color`).toBe(
+                colorOf(cssVar(ring.color.token), root),
+              );
+              expect(style.outlineWidth, `${label} ring width`).toBe(
+                computed("outlineWidth", cssLength(ring.width), root),
+              );
+              expect(style.outlineOffset, `${label} ring offset`).toBe(
+                computed("outlineOffset", cssLength(ring.offset ?? 0), root),
+              );
+            }
+            if (parent && element.parentElement) {
               for (const axis of ["width", "height"] as const) {
-                if (parent && sizing[axis] === "fill") {
+                if (node.layout[axis] === "fill") {
                   expect(
                     fillGap(element, axis, parent),
                     `${label} fills its parent's ${axis}`,
                   ).toBe(0);
                 }
-                if (node.kind === "slot" && node.items?.[axis] === "fill") {
-                  for (const item of element.children) {
-                    expect(
-                      fillGap(item as HTMLElement, axis, node),
-                      `${label} item fills the slot's ${axis}`,
-                    ).toBe(0);
-                  }
-                }
-              }
-            } else if (node.kind === "frame") {
-              if (node.style.fill) {
-                expect(style.backgroundColor, `${label} fill`).toBe(
-                  colorOf(cssVar(node.style.fill.token), root),
-                );
-              }
-              const { ring } = node.style;
-              if (ring === "none") expect(style.outlineStyle, `${label} ring`).toBe("none");
-              else if (ring) {
-                expect(style.outlineStyle, `${label} ring`).toBe("solid");
-                expect(style.outlineColor, `${label} ring color`).toBe(
-                  colorOf(cssVar(ring.color.token), root),
-                );
-                expect(style.outlineWidth, `${label} ring width`).toBe(
-                  computed("outlineWidth", cssLength(ring.width), root),
-                );
-                expect(style.outlineOffset, `${label} ring offset`).toBe(
-                  computed("outlineOffset", cssLength(ring.offset ?? 0), root),
-                );
-              }
-              if (parent && element.parentElement) {
-                for (const axis of ["width", "height"] as const) {
-                  if (node.layout[axis] === "fill") {
-                    expect(
-                      fillGap(element, axis, parent),
-                      `${label} fills its parent's ${axis}`,
-                    ).toBe(0);
-                  }
-                }
-              }
-              for (const child of node.children) {
-                const childElement = partOf.get(child.id);
-                if (childElement) visit(child, childElement, node);
-              }
-            } else {
-              if (node.kind === "text") {
-                const layout = node.layout ?? {};
-                const wraps = layout.wrap === "words";
-                expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
-                if (layout.truncate === "end") {
-                  expect(style.overflow, `${label} truncate`).toBe("hidden");
-                  expect(style.textOverflow, `${label} truncate`).toBe("ellipsis");
-                }
-                if (wraps && layout.maxLines !== undefined) {
-                  expect(style.webkitLineClamp, `${label} lines`).toBe(String(layout.maxLines));
-                }
-                if (parent && layout.width === "fill") {
-                  expect(fillGap(element, "width", parent), `${label} fills its parent`).toBe(0);
-                }
-              }
-              if (node.style.color) {
-                expect(style.color, `${label} color`).toBe(
-                  colorOf(cssVar(node.style.color.token), root),
-                );
               }
             }
-          };
-          visit(resolved, root);
-        });
-
-        const results = await axe.run(screen.container, {
-          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
-        });
-        expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
-          [],
-        );
-        expect(error).not.toHaveBeenCalled();
-        expect(warn).not.toHaveBeenCalled();
+            for (const child of node.children) {
+              const childElement = partOf.get(child.id);
+              if (childElement) visit(child, childElement, node);
+            }
+          } else {
+            if (node.kind === "text") {
+              const layout = node.layout ?? {};
+              const wraps = layout.wrap === "words";
+              expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
+              if (layout.truncate === "end") {
+                expect(style.overflow, `${label} truncate`).toBe("hidden");
+                expect(style.textOverflow, `${label} truncate`).toBe("ellipsis");
+              }
+              if (wraps && layout.maxLines !== undefined) {
+                expect(style.webkitLineClamp, `${label} lines`).toBe(String(layout.maxLines));
+              }
+              if (parent && layout.width === "fill") {
+                expect(fillGap(element, "width", parent), `${label} fills its parent`).toBe(0);
+              }
+            }
+            if (node.style.color) {
+              expect(style.color, `${label} color`).toBe(
+                colorOf(cssVar(node.style.color.token), root),
+              );
+            }
+          }
+        };
+        visit(resolved, root);
       });
-    }
-  },
-);
+
+      const results = await axe.run(screen.container, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+      });
+      expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+      expect(error).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+    });
+  }
+});
 
 describe("text layout in React", () => {
   const card = fixtures.find((definition) => definition.contract.id === "fixture.card");
@@ -481,7 +560,7 @@ describe("text layout in React", () => {
   it("truncates a list item's label to one line inside its row", async () => {
     const screen = await render(
       <div data-theme="light" style={{ width: 240 }}>
-        <Fixture definition={listItem} label={long} />
+        <Fixture definition={listItem} value="long" label={long} />
       </div>,
     );
     const root = screen.container.querySelector<HTMLElement>(".ue-fixture_list-item");
@@ -542,7 +621,7 @@ describe("composed CSS", () => {
             id: "item",
             kind: "instance",
             component: "fixture.list-item",
-            props: { label: "Inbox", detail: "12 unread" },
+            props: { value: "inbox", label: "Inbox", detail: "12 unread" },
             layout: { width: "fill" },
           },
         ],
@@ -585,7 +664,7 @@ describe("composed CSS", () => {
         <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
           <div data-theme="light">
             <Fixture definition={shell} heading="Folders" />
-            <Fixture definition={listItem} label="Inbox" detail="12 unread" />
+            <Fixture definition={listItem} value="inbox" label="Inbox" detail="12 unread" />
           </div>
         </IconCatalogProvider>,
       );

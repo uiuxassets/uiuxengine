@@ -1,13 +1,23 @@
 import {
   componentAlias,
   type JsonSchema,
+  payloadSchema,
   SPEC_VERSION,
+  stateSchema,
   toJSONSchema,
   toSpecSchema,
 } from "@uiuxengine/core";
 import { iconDefaults } from "@uiuxengine/tokens";
 import { componentsById, type RegisteredComponent } from "../registry.ts";
 import type { ActionDescription, ActionRegistry } from "./actions.ts";
+
+/** An event a component reports, and what it reports with it. */
+export interface EventDescription {
+  name: string;
+  description?: string;
+  /** JSON Schema for the payload. `{ "not": {} }` when the event reports nothing. */
+  payload: JsonSchema;
+}
 
 export interface RuntimeDescription {
   specVersion: number;
@@ -21,7 +31,9 @@ export interface RuntimeDescription {
     version: string;
     description?: string;
     guidelines?: readonly string[];
-    events: string[];
+    events: EventDescription[];
+    /** JSON Schema for the controllable state a spec node may set in `state`. */
+    state: JsonSchema;
     schema: JsonSchema;
   }[];
   actions: ActionDescription[];
@@ -51,7 +63,12 @@ export function describeRuntime(options: {
         version: contract.version,
         ...(contract.description ? { description: contract.description } : {}),
         ...(contract.guidelines ? { guidelines: contract.guidelines } : {}),
-        events: Object.keys(contract.events ?? {}),
+        events: Object.entries(contract.events ?? {}).map(([name, def]) => ({
+          name,
+          ...(def.description ? { description: def.description } : {}),
+          payload: payloadSchema(def.payload),
+        })),
+        state: stateSchema(contract),
         schema: toJSONSchema(contract),
       };
     }),

@@ -23,7 +23,8 @@ import { componentClass, NAMESPACE_PATTERN, namespaceOf } from "./ids.ts";
 import { type JsonSchema, toJSONSchema } from "./json-schema.ts";
 import { validateContract } from "./validate.ts";
 
-export const MANIFEST_VERSION = 1;
+/** 2 adds component state, state dimensions, overlays, scrolling and derived text (ADR 0024). */
+export const MANIFEST_VERSION = 2;
 
 /** The fields of a composite, each an alias to a token path. */
 export type ManifestCompositeFields = Record<string, { alias: string }>;

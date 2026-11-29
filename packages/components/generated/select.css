@@ -1,0 +1,137 @@
+/* Generated from the engine.select design definition. Do not edit. */
+
+.ue-select {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 160px;
+  max-width: 240px;
+}
+
+.ue-select > [data-part="trigger"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ue-control-gap-md);
+  padding-inline: var(--ue-control-padding-x-md);
+  align-self: stretch;
+  height: var(--ue-control-height-md);
+  background-color: var(--ue-color-bg-surface);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-strong);
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-select > [data-part="trigger"] > [data-part="value"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-control-font-size-md);
+  line-height: var(--ue-control-line-height-md);
+  font-weight: var(--ue-font-weight-control);
+}
+
+.ue-select > [data-part="trigger"] > [data-part="chevron"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--ue-icon-size-md);
+  height: var(--ue-icon-size-md);
+  color: var(--ue-color-fg-muted);
+}
+
+.ue-select > [data-part="trigger"] > [data-part="chevron"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ue-select > [data-part="list"] {
+  display: flex;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: 4px;
+  padding-block: 4px;
+  background-color: var(--ue-color-bg-surface);
+  --_ue-shadow: var(--ue-size-0) var(--ue-size-2) var(--ue-size-4) var(--ue-size-0) var(--ue-color-shadow-ambient), var(--ue-size-0) var(--ue-size-8) var(--ue-size-24) var(--ue-size-0) var(--ue-color-shadow-key);
+  --_ue-stroke: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-default);
+  box-shadow: var(--_ue-shadow), var(--_ue-stroke);
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-select > [data-part="list"][popover]:not(:popover-open) {
+  display: none;
+}
+
+.ue-select:where(:not([data-open])) > [data-part="list"]:not([popover]) {
+  display: none;
+}
+
+@supports (position-area: block-end) {
+  .ue-select > [data-part="list"][popover] {
+    margin: 0;
+    inset: auto;
+    position-area: block-end span-inline-end;
+    margin-block-start: 4px;
+    min-inline-size: anchor-size(inline);
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.ue-select > [data-part="list"] {
+  max-block-size: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ue-select > [data-part="list"] > [data-part="options"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.ue-select > [data-part="list"] > [data-part="options"] > * {
+  align-self: stretch;
+}
+
+/* hover */
+.ue-select:where(:is(:has(> [data-part="trigger"]:hover), [data-pointer="hover"]):not([data-disabled])) > [data-part="trigger"] {
+  background-color: var(--ue-color-action-secondary-bg-hover);
+}
+
+/* focus */
+.ue-select:where(:is(:has(> [data-part="trigger"]:focus-visible), [data-focus]):not([data-disabled])) > [data-part="trigger"] {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
+}
+
+/* invalid */
+.ue-select:where([data-invalid]) > [data-part="trigger"] {
+  box-shadow: inset 0 0 0 var(--ue-stroke-focus) var(--ue-color-invalid-border);
+}
+
+/* disabled */
+.ue-select:where([data-disabled]) > [data-part="trigger"] {
+  background-color: var(--ue-color-action-disabled-bg);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-disabled-border);
+  color: var(--ue-color-action-disabled-fg);
+}
+
+/* disabled */
+.ue-select:where([data-disabled]) > [data-part="trigger"] > [data-part="chevron"] {
+  color: var(--ue-color-action-disabled-fg);
+}

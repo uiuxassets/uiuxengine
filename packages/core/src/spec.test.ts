@@ -52,6 +52,7 @@ describe("validateSpec", () => {
         component: "test.chip",
         contract: chip,
         props: { tone: "accent", label: "Open" },
+        state: {},
         slots: { icon: { type: "icon", id: "check" } },
         events: { press: { action: "filter.apply" } },
       },
@@ -124,7 +125,7 @@ describe("validateSpec", () => {
     expect(
       codes(JSON.parse('{"component":"test.chip","props":{"label":"x","__proto__":{"a":1}}}')),
     ).toEqual(["unknown_prop props.__proto__"]);
-    expect(codes(Array.from({ length: 101 }, () => validNode))).toEqual(["out_of_range "]);
+    expect(codes(Array.from({ length: 501 }, () => validNode))).toEqual(["out_of_range "]);
   });
 });
 

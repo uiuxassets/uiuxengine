@@ -2,3 +2,7 @@
 
 @import "./button.css";
 @import "../src/button/button.platform.css";
+@import "./option.css";
+@import "../src/option/option.platform.css";
+@import "./select.css";
+@import "../src/select/select.platform.css";
