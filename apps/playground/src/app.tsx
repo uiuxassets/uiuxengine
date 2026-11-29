@@ -7,7 +7,7 @@ import { IconPlay } from "@uiuxicons/react/icons/play";
 import { IconPlus } from "@uiuxicons/react/icons/plus";
 import { IconSearch } from "@uiuxicons/react/icons/search";
 import { IconX } from "@uiuxicons/react/icons/x";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AgentSpecPanel } from "./agent-spec.tsx";
 import { ComponentGallery } from "./gallery.tsx";
 import { Section } from "./section.tsx";
@@ -72,6 +72,15 @@ const fruit = [
 function SelectDemo() {
   const [value, setValue] = useState<string | null>("cherry");
   const [submitted, setSubmitted] = useState<string>("");
+  const [missing, setMissing] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const element = form.current;
+    const onInvalid = () => setMissing(true);
+    // `invalid` doesn't bubble, so the form hears it while capturing.
+    element?.addEventListener("invalid", onInvalid, true);
+    return () => element?.removeEventListener("invalid", onInvalid, true);
+  }, []);
   const options = fruit.map((option) => <Option key={option.value} {...option} />);
   return (
     <Section
@@ -79,18 +88,29 @@ function SelectDemo() {
       description="Keyboard, pointer, typeahead, a native label, and form submission, validation and reset."
     >
       <form
+        ref={form}
         className="row"
         onSubmit={(event) => {
           event.preventDefault();
           setSubmitted(JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))));
         }}
+        onReset={() => setMissing(false)}
       >
         <label htmlFor="playground-fruit">Fruit</label>
-        <Select id="playground-fruit" name="fruit" required placeholder="Choose a fruit">
+        <Select
+          id="playground-fruit"
+          name="fruit"
+          required
+          placeholder="Choose a fruit"
+          invalid={missing}
+          {...(missing ? { "aria-describedby": "playground-fruit-error" } : {})}
+          onValueChange={() => setMissing(false)}
+        >
           {options}
         </Select>
         <Button type="submit" label="Submit" />
         <Button type="reset" variant="ghost" label="Reset" />
+        {missing && <p id="playground-fruit-error">Choose a fruit to submit the form.</p>}
         <output>{submitted}</output>
       </form>
       <div className="row">
