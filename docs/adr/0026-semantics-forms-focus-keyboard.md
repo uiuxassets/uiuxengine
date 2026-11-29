@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, with [ADR 0023](0023-interaction-architecture.md).
+Accepted, with [ADR 0023](0023-interaction-architecture.md). Select's semantics, forms and keyboard contract are tested in Chromium, Firefox and WebKit, and it passes with VoiceOver and Safari. NVDA isn't tested yet.
 
 ## Context
 
@@ -123,13 +123,13 @@ Automated tests check roles, names, relationships that resolve to real ids, axe 
 - Enter and Space announce the new value on the closed trigger, and Escape and Tab close without changing it.
 - Submitting an empty required Select moves focus to the trigger, which announces "required", and the host's message when it sets `invalid` and `aria-describedby`.
 
-| Screen reader | Version | Browser | Version | Result     |
-| ------------- | ------- | ------- | ------- | ---------- |
-| VoiceOver     |         | Safari  |         | Pending    |
-| NVDA          |         | Firefox |         | Not tested |
-| NVDA          |         | Chrome  |         | Not tested |
+| Screen reader | Version      | Browser | Version | Result     |
+| ------------- | ------------ | ------- | ------- | ---------- |
+| VoiceOver     | macOS 27.0.1 | Safari  | 27.0.1  | Passes     |
+| NVDA          |              | Firefox |         | Not tested |
+| NVDA          |              | Chrome  |         | Not tested |
 
-A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Select is called accessible in a release. On 29 November 2026 it was decided that 0.3.0 ships without the NVDA rows, because no Windows machine was available. The release notes say Select hasn't been tested with NVDA, and a later release fills in the rows.
+A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Select is called accessible in a release. The VoiceOver pass was run on 29 November 2026 with the playground's required Select. On the same day it was decided that 0.3.0 ships without the NVDA rows, because no Windows machine was available. The release notes say Select hasn't been tested with NVDA, and a later release fills in the rows.
 
 ## Compatibility
 

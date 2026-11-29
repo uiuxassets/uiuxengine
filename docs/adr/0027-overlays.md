@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, with [ADR 0023](0023-interaction-architecture.md).
+Accepted, with [ADR 0023](0023-interaction-architecture.md). Select's list is a popover anchored to its trigger in browsers and an absolute layer against its anchor in Figma.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. Select and Option in 0.3.0 are its reference implementation. ADRs [0024](0024-component-state-and-events.md) to [0029](0029-figma-variant-budget.md) decide the parts.
+Accepted. Select and Option in 0.3.0 are its reference implementation, across React, CSS, Figma, specs and agents, and the browser tests pass in Chromium, Firefox and WebKit. ADRs [0024](0024-component-state-and-events.md) to [0029](0029-figma-variant-budget.md) decide the parts.
 
 ## Context
 

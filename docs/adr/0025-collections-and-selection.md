@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, with [ADR 0023](0023-interaction-architecture.md).
+Accepted, with [ADR 0023](0023-interaction-architecture.md). Select and the test-only multi-select listbox share the collection, selection, navigation and typeahead logic in core.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, with [ADR 0023](0023-interaction-architecture.md).
+Accepted, with [ADR 0023](0023-interaction-architecture.md). Select's value and open state are controlled or uncontrolled, and its events carry typed payloads in React, specs and the agent index.
 
 ## Context
 
