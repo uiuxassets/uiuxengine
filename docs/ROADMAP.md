@@ -46,7 +46,7 @@ The model for interactive components, proven by Select and Option across React, 
 - A focus ring toggle in Figma that takes Button from 120 variants to 72, with an in-place migration.
 - Browser tests in Chromium, Firefox and WebKit, and a browser support policy: Baseline newly available, with no polyfills.
 
-The Figma self-test and the Button migration passed in Figma on 29 November 2026, the browser tests pass in CI in all three engines, and Button's set is migrated (ADR 0029). Before release: the VoiceOver pass in ADR 0026. The NVDA rows wait for a later release.
+The Figma self-test and the Button migration passed in Figma on 29 November 2026, the browser tests pass in CI in all three engines, Button's set is migrated (ADR 0029), and Select passes with VoiceOver and Safari (ADR 0026). The NVDA rows wait for a later release.
 
 ## Next
 

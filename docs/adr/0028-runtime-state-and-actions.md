@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, with [ADR 0023](0023-interaction-architecture.md).
+Accepted, with [ADR 0023](0023-interaction-architecture.md). The spec renderer holds state by node identity, and every dispatch is validated against its action's payload schema.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, with [ADR 0023](0023-interaction-architecture.md).
+Accepted, with [ADR 0023](0023-interaction-architecture.md). Button's set has 72 variants with a focus toggle, and the migration and the self-test passed in Figma.
 
 ## Context
 

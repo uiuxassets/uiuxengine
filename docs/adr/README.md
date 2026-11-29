@@ -26,12 +26,12 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0020](0020-registry-snapshots.md)                           | Immutable registry snapshots for each release                    | Accepted |
 | [0021](0021-site.md)                                         | uiuxengine.com, a static site built from the definitions         | Accepted |
 | [0022](0022-native-registry-format.md)                       | The Engine's own registry format, with published JSON Schemas    | Accepted |
-| [0023](0023-interaction-architecture.md)                     | Interaction architecture and browser support policy              | Proposed |
-| [0024](0024-component-state-and-events.md)                   | Component state and typed events                                 | Proposed |
-| [0025](0025-collections-and-selection.md)                    | Keyed collections and selection                                  | Proposed |
-| [0026](0026-semantics-forms-focus-keyboard.md)               | Part semantics, labelling, forms, focus and keyboard             | Proposed |
-| [0027](0027-overlays.md)                                     | Overlays as intent, delivered by the platform                    | Proposed |
-| [0028](0028-runtime-state-and-actions.md)                    | Runtime state, node identity and action payloads                 | Proposed |
-| [0029](0029-figma-variant-budget.md)                         | Figma variant budget and the focus ring toggle                   | Proposed |
+| [0023](0023-interaction-architecture.md)                     | Interaction architecture and browser support policy              | Accepted |
+| [0024](0024-component-state-and-events.md)                   | Component state and typed events                                 | Accepted |
+| [0025](0025-collections-and-selection.md)                    | Keyed collections and selection                                  | Accepted |
+| [0026](0026-semantics-forms-focus-keyboard.md)               | Part semantics, labelling, forms, focus and keyboard             | Accepted |
+| [0027](0027-overlays.md)                                     | Overlays as intent, delivered by the platform                    | Accepted |
+| [0028](0028-runtime-state-and-actions.md)                    | Runtime state, node identity and action payloads                 | Accepted |
+| [0029](0029-figma-variant-budget.md)                         | Figma variant budget and the focus ring toggle                   | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.
