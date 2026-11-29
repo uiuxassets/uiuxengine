@@ -20,14 +20,17 @@ A registry is a folder of JSON files, served from disk or over HTTP. This repo's
 - `blocks.css` and `engine.manifest.json`: the CSS and manifest of the Engine with every block, for tools in this repo.
 - `agents.json` and `llms.txt`: what agents need to know about every definition, so they can see a block before a project installs it ([ADR 0018](adr/0018-agent-access.md)).
 
-An item is a shadcn registry item. The Engine's fields are in `meta`: the definition id, version, content hash, Engine range, icons, license and access. Free and Pro items share the format, and access never changes an id, class, hash or Figma node. Enforcing access is a registry server's job, and downloaded files work offline.
+Items are in item format 2, the Engine's own ([ADR 0022](adr/0022-native-registry-format.md)): the definition id, version, Engine range, license, access, content hash, npm packages, required items, icons, definition files and the files with their content, all at the top level. The hash covers only what a project installs, so metadata such as the description or the Engine range can be corrected without a new version. The JSON Schemas, `registry-item.json` and `registry.json`, are exported by `@uiuxengine/cli` and written by `pnpm generate` to `registry/schema/v2/`. A released schema never changes. The [registry format guide](../apps/site/content/docs/registry.md) specifies the fields, the hash and the validation.
+
+Free and Pro items share the format, and access never changes an id, class, hash or Figma node. Enforcing access is a registry server's job, and downloaded files work offline.
 
 ### Hosted registry and snapshots
 
 uiuxengine.com serves the registry ([ADR 0021](adr/0021-site.md)):
 
 - `https://uiuxengine.com/r/v/<version>/`: the registry of each release, copied from `registry/releases/<version>/`, which `pnpm release version` writes with a `hashes.json` of its files. A snapshot never changes; tests compare it with its hashes and its release tag, and a deploy stops if the site serves different hashes for a released version ([ADR 0020](adr/0020-registry-snapshots.md)).
-- `https://uiuxengine.com/r/`: the latest release, for browsing, agents and `shadcn add`.
+- `https://uiuxengine.com/r/`: the latest release, for browsing and agents.
+- `https://uiuxengine.com/schema/v<itemFormat>/`: the JSON Schemas of each item format, copied from `registry/schema/`. The live check stops a deploy that would serve a released schema with other content.
 - `https://uiuxengine.com/llms.txt`: the latest registry's `llms.txt` and the site's guides.
 
 Snapshots hold free items only. Pro items will come from their own registry ([COMMERCIAL.md](COMMERCIAL.md)).
@@ -88,7 +91,7 @@ Every field is optional. Installed blocks come from the lockfile, not the config
     "engine.empty-state": {
       "name": "empty-state",
       "version": "0.1.0",
-      "hash": "768a1f…",
+      "hash": "501888…",
       "source": "https://uiuxengine.com/r/v/0.1.0/empty-state.json",
       "engine": "0.1.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
@@ -122,19 +125,10 @@ It lists the project's definitions as `installed` and the registry's other items
 - the MCP server reports what is installed, and `engine figma` writes a bundle with the project's components and icons;
 - an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote.
 
-## Shadcn as an extra channel
-
-Checked with shadcn 4.23.1 on the Empty State item, in a project outside the workspace:
-
-- `shadcn add ./empty-state.json` reads the item, and writes its three files byte for byte to their `target` paths, `src/blocks/empty-state/`.
-- It then installs `dependencies` from npm, so it needs the Engine's packages there. Before they were published, that step failed with a 404, and with dependencies removed from a copy of the item the install completed.
-- Installs through shadcn aren't in `engine.lock.json`, so `upgrade` doesn't know them and can't protect their edits. `generate` doesn't see them either.
-
-Nothing depends on shadcn. It is a way to try a block, and the Engine CLI is the supported path.
-
 ## Versioning
 
 - Packages follow semver and are released together at one version ([ADR 0009](adr/0009-version-policy.md)).
 - Contracts carry their own `version`. Figma components store the version and hash they were synced from.
 - Registry items declare the Engine range they support, and the CLI refuses items outside it. Each release's registry is a snapshot that never changes.
+- `itemFormat` is the format of an item file, and each format has its own schema folder. The CLI reads one format and names both when an item is in another ([ADR 0022](adr/0022-native-registry-format.md)).
 - UI/UX Icons keeps its own release cycle. Engine declares a compatible range of `@uiuxicons/*`.

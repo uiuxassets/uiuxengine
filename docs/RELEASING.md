@@ -55,7 +55,8 @@ Set once, before the first push:
 Check the release from outside the repository:
 
 ```bash
+pnpm site:live-check --deployed
 node scripts/block-check.ts --published <version>
 ```
 
-It installs the packages from npm and the Empty State from `https://uiuxengine.com/r/v/<version>/` in a new project, then generates, renders and asks the MCP server as `pnpm block:check` does.
+The live check needs the site to serve every snapshot at `/r/v/<version>/` and every schema at `/schema/`, unchanged, and `/r/` equal to the latest snapshot. The block check installs the packages from npm and the Empty State from `https://uiuxengine.com/r/v/<version>/` in a new project, then generates, renders and asks the MCP server as `pnpm block:check` does.

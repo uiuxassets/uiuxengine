@@ -95,12 +95,16 @@ export default defineConfig({
 
 ## Registries
 
-A registry is a folder of JSON files, served from disk or over HTTP:
+A registry is a folder of JSON files that the CLI installs blocks from, served from disk or over HTTP. Anyone can host one: the [registry format](/docs/registry/) and its JSON Schemas are public.
 
 - `registry.json`, the index of every block.
 - `<name>.json`, one block with its files.
 - `agents.json` and `llms.txt`, what agents need to know about each definition.
 
-The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release. Items follow the [shadcn registry item](https://ui.shadcn.com/docs/registry) format, with the Engine's fields in `meta`, so `shadcn add` can also read them. Installs through shadcn aren't in `engine.lock.json`, though, so `upgrade` can't protect their edits.
+The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release. To install from another, set `registry` in `engine.config.ts` or pass `--registry`.
+
+### Security
 
 A block is source code your app runs. Install blocks only from registries you trust, as you would npm packages.
+
+Before it writes anything, the CLI checks each item: its format and fields, that its hash matches its content, and that every file stays inside the block's folder. It installs no npm packages.

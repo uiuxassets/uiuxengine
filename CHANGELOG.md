@@ -2,6 +2,14 @@
 
 The six published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.2.0
+
+The registry has its own format, item format 2, with JSON Schemas at `https://uiuxengine.com/schema/v2/`.
+
+- Breaking: the CLI and the MCP server read item format 2 only, so they no longer read the 0.1.0 registry. In format 2 every field is at the top level, file paths are relative to the block's folder, and the content hash covers only what a project installs. The registry format guide at `https://uiuxengine.com/docs/registry/` specifies the fields, the hash and the validation.
+- `@uiuxengine/cli` exports the schemas as `registryItemSchema` and `registryIndexSchema`, and the checks it runs on every item as `checkItem` and `checkIndex`.
+- The Empty State is unchanged and stays 0.1.0. After updating the packages, `npx @uiuxengine/cli upgrade empty-state` records its new hash and leaves its files alone.
+
 ## 0.1.0
 
 The first public preview. The architecture is proven with one component and one block. APIs may change in any minor version before 1.0.

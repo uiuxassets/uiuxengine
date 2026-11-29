@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. `pnpm generate` writes the Empty State's item, and a test proves that changing its access changes no id, class, manifest hash or Figma node id.
+Accepted. `pnpm generate` writes the Empty State's item, and a test proves that changing its access changes no id, class, manifest hash or Figma node id. The item shape and the hash are superseded by item format 2 ([ADR 0022](0022-native-registry-format.md)); access as metadata, derived fields and the lockfile stand.
 
 ## Context
 

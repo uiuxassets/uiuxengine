@@ -18,6 +18,7 @@ Six packages are published: `tokens`, `core`, `components`, `react`, and since M
 - **A contract's `version` is semver for that component's API.** A major change is one that makes a valid set of props invalid or changes its meaning: removing or renaming a prop, value, slot or event, changing a default, or adding a required prop. Adding props, values, slots or events is minor. Changes to descriptions and guidelines are patch changes. Design changes don't touch the contract version; the content hash in the manifest covers them.
 - The public API is recorded in `scripts/api-surface.txt`, which a test compares with every entry point, so each change to it is visible in review.
 - **Before the first publish, nothing counts.** Format versions start counting at the first publish. Until then `manifestVersion` and `SPEC_VERSION` stay 1 whatever changes, there are no migration notes, and Figma files made from unpublished versions may need a one-time reset, as Button's component set had with the state model ([ADR 0011](0011-state-model.md)). Identity keys and rename records reset at the same point ([ADR 0012](0012-rename-identity.md)).
+- **During the early preview, a breaking release needs no migration tooling.** Before 1.0, a breaking change, such as item format 2 ([ADR 0022](0022-native-registry-format.md)), ships without a compatibility reader or migration tool. The changelog still names every breaking change.
 - Releases follow [ADR 0019](0019-releases.md). With one version for everything, no Changesets-style tooling is needed.
 
 ## Consequences

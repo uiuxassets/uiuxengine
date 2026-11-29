@@ -25,5 +25,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0019](0019-releases.md)                                     | Releases from tags, a person's first publish, trusted publishing | Accepted |
 | [0020](0020-registry-snapshots.md)                           | Immutable registry snapshots for each release                    | Accepted |
 | [0021](0021-site.md)                                         | uiuxengine.com, a static site built from the definitions         | Accepted |
+| [0022](0022-native-registry-format.md)                       | The Engine's own registry format, with published JSON Schemas    | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Consequences.
