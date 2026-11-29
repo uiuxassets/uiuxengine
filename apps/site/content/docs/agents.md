@@ -100,6 +100,44 @@ export function AgentView({ spec }: { spec: unknown }) {
 - **Actions are yours.** A press in a spec dispatches a named action, never code. A person's press reaches the handler; an agent can dispatch an action itself only if it's marked `allowAgent`.
 - **Icons are approved.** A spec can only use icons in the nearest `IconCatalogProvider`.
 
-`describeRuntime` from `@uiuxengine/react/runtime` returns all of it as JSON, with a JSON Schema for a whole spec restricted to your components, icons and actions, ready to put in an agent's prompt or tool definition.
+## State and payloads
+
+A component that holds state, such as a Select, takes its initial value from the spec, and its events carry a payload to the action they're bound to:
+
+```json
+{
+  "component": "select",
+  "key": "period",
+  "props": { "accessibleLabel": "Period" },
+  "state": { "value": "month" },
+  "slots": {
+    "options": [
+      { "component": "option", "props": { "value": "week", "label": "This week" } },
+      { "component": "option", "props": { "value": "month", "label": "This month" } }
+    ]
+  },
+  "events": { "valueChange": { "action": "report.setPeriod" } }
+}
+```
+
+```tsx
+import { prop } from "@uiuxengine/core";
+import { createActionRegistry } from "@uiuxengine/react/runtime";
+
+const actions = createActionRegistry({
+  "report.setPeriod": {
+    description: "Sets the period the report covers.",
+    payload: { value: prop.text({ nullable: true }) },
+    allowAgent: true,
+    handler: ({ payload }) => setPeriod(payload.value),
+  },
+});
+```
+
+- **The renderer holds the state.** A person's choice shows at once, without a round trip through your app. The state belongs to the node's identity, its `key` or else its position, so it survives when an agent sends a new spec, and goes when the node does. A new spec replaces it only by giving a different value.
+- **Payloads are checked.** Every dispatch is validated against the action's `payload`, from a person, an agent or your own code, and an action without one takes no payload. Validation spots a binding whose event doesn't carry what the action needs before anything renders.
+- **Authorization comes first.** An agent that isn't allowed to dispatch an action is refused, however valid its payload.
+
+`describeRuntime` from `@uiuxengine/react/runtime` returns all of it as JSON: your components with their events, payloads and the state a spec may set, your actions with their payloads, your icons, and a JSON Schema for a whole spec restricted to them, ready to put in an agent's prompt or tool definition.
 
 Edit the spec on the [Empty State](/blocks/empty-state/) page to see validation at work.

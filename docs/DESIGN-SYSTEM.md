@@ -6,12 +6,12 @@ Tokens are authored in TypeScript in the shape of the [Design Tokens Community G
 
 Tokens are organized in four collections:
 
-| Collection   | Modes                                | Contents                                                                     |
-| ------------ | ------------------------------------ | ---------------------------------------------------------------------------- |
-| `primitives` | one                                  | Raw palette, size scale, font families, font weights                         |
-| `theme`      | `light`, `dark`                      | Semantic colors, radius, typography family and weight, icon style and weight |
-| `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, font sizes, line heights, icon sizes         |
-| `styles`     | none of its own                      | Composite typography (`text.control.*`, `text.body.md`) and `shadow.raised`  |
+| Collection   | Modes                                | Contents                                                                                      |
+| ------------ | ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `primitives` | one                                  | Raw palette, size scale, font families, font weights                                          |
+| `theme`      | `light`, `dark`                      | Semantic colors, radius, typography family and weight, icon style and weight                  |
+| `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, font sizes, line heights, icon sizes                          |
+| `styles`     | none of its own                      | Composite typography (`text.control.*`, `text.body.md`), `shadow.raised` and `shadow.overlay` |
 
 Rules:
 
@@ -20,6 +20,16 @@ Rules:
 - Semantic color and dimension tokens must alias primitives.
 - Every mode of a collection defines exactly the same tokens. Tests enforce this.
 - Components bind to semantic tokens. Component-level tokens will be added only when a real customization need appears.
+
+Interaction tokens, which Select uses:
+
+| Token                  | Used for                                             |
+| ---------------------- | ---------------------------------------------------- |
+| `color.border.strong`  | The boundary of a control people type or choose into |
+| `color.invalid.border` | The stroke of a control marked invalid               |
+| `color.item.bg-active` | The option the keyboard or pointer is on             |
+| `color.item.indicator` | The mark on a selected option                        |
+| `shadow.overlay`       | A layer above everything, such as a select's list    |
 
 ## CSS variables
 
@@ -52,4 +62,13 @@ A typography token expands to the variables of its fields. A shadow becomes one 
 
 ## Color contrast
 
-Tests check that text on every button variant meets WCAG AA (4.5:1) in both themes.
+Tests check WCAG AA in both themes: 4.5:1 for text on every button variant, on surfaces and on the active option, and 3:1 for what identifies a control or its state, such as a control's boundary, the invalid stroke and the selected indicator.
+
+## System preferences
+
+Platform CSS, not the design, answers the system's preferences, because they exist only on the web:
+
+- **Reduced motion.** Transitions stop under `prefers-reduced-motion: reduce`.
+- **Forced colors.** The browser replaces colors and removes box shadows, which draw strokes, so platform CSS draws them again with system colors: a `ButtonText` border on a select's trigger, a dashed border when it's invalid, `GrayText` when disabled, a `Highlight` outline on the active option and a `Highlight` selected indicator.
+
+Browser tests emulate both and check the computed styles in every engine.

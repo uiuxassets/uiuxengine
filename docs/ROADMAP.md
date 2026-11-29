@@ -34,13 +34,26 @@ Everything an independent developer needs to discover, install, generate, render
 - uiuxengine.com is a static site built from the definitions: guides, a page per component and block, the changelog, licensing, the registry and `llms.txt` ([ADR 0021](adr/0021-site.md)). It is an Engine project itself, and tests check its output and run it in a browser.
 - `pnpm block:check --published <version>` repeats the outside-the-workspace check against npm and uiuxengine.com after a release.
 
+## Milestone 5: interaction foundation (0.3.0, in release prep)
+
+The model for interactive components, proven by Select and Option across React, CSS, Figma, specs and agent discovery, in ADRs [0023](adr/0023-interaction-architecture.md) to [0029](adr/0029-figma-variant-budget.md):
+
+- Component state with controlled, uncontrolled and owner-set values, and events with typed payloads.
+- Keyed collections, with selection, navigation, typeahead and keyboard contracts as pure logic in core, shared with a test-only multi-select listbox.
+- Part semantics and relationships, labelling inside or outside, and forms: submission, reset and required validation.
+- Overlays as intent, delivered by the Popover API and CSS anchor positioning on the web and by absolute layers in Figma.
+- Runtime state held by node identity, and action payloads validated on every dispatch, separately from authorization.
+- A focus ring toggle in Figma that takes Button from 120 variants to 72, with an in-place migration.
+- Browser tests in Chromium, Firefox and WebKit, and a browser support policy: Baseline newly available, with no polyfills.
+
+The Figma self-test and the Button migration passed in Figma on 29 November 2026. Before release: the Firefox run in CI, the VoiceOver and NVDA pass in ADR 0026, and the decision to migrate the published Button set.
+
 ## Next
 
-1. **Interaction SDK and components.** Select, then the components a dense application shell needs. Introduce behavior primitives (focus, keyboard navigation, selection, collections) when a component needs them.
-2. **Agent foundation.** Runtime state and data bindings, catalog discovery from `uiuxicons.json`, protocol adapters (AG-UI, A2UI) where they fit.
-3. **Professional application experiences.** Data grids, trees, virtualized collections, resizable and dockable panels, command palettes, a reference application, and more blocks.
-4. **Engine Pro.** A small number of high-value blocks with Figma counterparts, in the same format with `access: "pro"`, from a separate registry ([COMMERCIAL.md](COMMERCIAL.md)).
-5. **Advanced agentic applications and Engine Cloud**, only when there is demand.
+1. **Shell components.** Menu, Tabs, Combobox, Dialog and Tooltip, on the interaction foundation. A behavior hook becomes public when its second shipped component uses it.
+2. **Agent foundation.** Spec-level state and data bindings on top of [ADR 0028](adr/0028-runtime-state-and-actions.md), then protocol adapters (AG-UI, A2UI) where they fit.
+3. **Professional experiences.** Tree, Data Grid, virtualization, resizable and dockable panels, and a command palette.
+4. **Engine Pro**, a small number of high-value blocks with Figma counterparts in the same format with `access: "pro"`, from a separate registry ([COMMERCIAL.md](COMMERCIAL.md)). Then **Engine Cloud**, only when there is demand.
 
 ## Not now
 

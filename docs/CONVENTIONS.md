@@ -10,16 +10,18 @@
 
 ## Naming
 
-| Thing           | Convention                                    | Example                              |
-| --------------- | --------------------------------------------- | ------------------------------------ |
-| Component id    | `{namespace}.{name}`, `engine` for the Engine | `engine.button`, `acme.data-grid`    |
-| Part id         | kebab-case, stable forever                    | `leading-icon`                       |
-| Token path      | dot-separated, kebab-case segments            | `color.action.primary.bg-hover`      |
-| CSS variable    | `--ue-` plus the token path with dashes       | `--ue-color-action-primary-bg-hover` |
-| CSS class       | `ue-{name}`, or `ue-{namespace}_{name}`       | `ue-button`, `ue-acme_data-grid`     |
-| Data attributes | `data-{prop}`, `data-part`, `data-has-{prop}` | `data-variant="primary"`             |
-| Icon id         | the UI/UX Icons name                          | `chevron-down`                       |
-| Action id       | dot-separated, host-defined                   | `analysis.run`                       |
+| Thing           | Convention                                                    | Example                               |
+| --------------- | ------------------------------------------------------------- | ------------------------------------- |
+| Component id    | `{namespace}.{name}`, `engine` for the Engine                 | `engine.button`, `acme.data-grid`     |
+| Part id         | kebab-case, stable forever                                    | `leading-icon`                        |
+| Token path      | dot-separated, kebab-case segments                            | `color.action.primary.bg-hover`       |
+| CSS variable    | `--ue-` plus the token path with dashes                       | `--ue-color-action-primary-bg-hover`  |
+| CSS class       | `ue-{name}`, or `ue-{namespace}_{name}`                       | `ue-button`, `ue-acme_data-grid`      |
+| Data attributes | `data-{prop}`, `data-{state}`, `data-part`, `data-has-{prop}` | `data-variant="primary"`, `data-open` |
+| Icon id         | the UI/UX Icons name                                          | `chevron-down`                        |
+| Event           | camelCase, what happened                                      | `press`, `valueChange`                |
+| State           | camelCase; its event is `{state}Change`                       | `value`, `open`                       |
+| Action id       | dot-separated, host-defined                                   | `analysis.run`                        |
 
 Part ids, component ids and token paths are identities for Figma sync and agents. Renaming one is a breaking change. A component's full id is its identity everywhere; specs may call an `engine` component by its short name, which is only an alias ([ADR 0015](adr/0015-canonical-identity.md)).
 
@@ -38,12 +40,22 @@ Part ids, component ids and token paths are identities for Figma sync and agents
 5. Write tests for what is specific to the component: contract constraints, keyboard behavior, accessible names. The conformance suites already check every definition and component in every axis combination and state (see [Tests](#tests)).
 6. Check it in the playground, which shows every registered component, then sync it into Figma.
 
+An interactive component also:
+
+- declares what it holds as `state`, with an event for each controllable state, and gives every event a payload. In React a controllable `value` is `value`, `defaultValue` and `onValueChange`, and a change commits only when a controlled host passes it back;
+- gives its items an `item` descriptor, so they are keyed by identity, not position;
+- puts shared behavior in `packages/core/src/behavior/` as pure functions, and its keyboard contract in a table that its test runs row by row. A behavior is shared only when a second consumer uses it, even a test-only one, and React bindings stay internal until a second shipped component does;
+- uses a platform feature only when it's Baseline newly available, with no polyfill or fallback code path ([ADR 0023](adr/0023-interaction-architecture.md));
+- builds no id or selector from a value or key. React generates ids with `useId`.
+
 ## Tests
 
-- Unit tests live next to the code as `*.test.ts`. React tests run in a real browser (Vitest browser mode with Playwright) and include axe-core checks.
+- Unit tests live next to the code as `*.test.ts`. React tests run in real browsers, Chromium, Firefox and WebKit (Vitest browser mode with Playwright), and include axe-core checks. Each engine is its own project, so `pnpm exec vitest run --project "react (webkit)"` runs one. `commands.emulateMedia` sets forced colors and reduced motion in all three.
+- A test skips an engine only for a platform preference, not an Engine defect, with a comment naming the preference: WebKit on macOS moves Tab to buttons only when the system's "Press Tab to highlight each item" is on.
 - Conformance suites run the same checks over every shipped definition and over the test-only definitions in `@uiuxengine/fixtures`:
   - definitions: valid contract and design, plain data, placeholders for every part, tokens that resolve in every mode, deterministic CSS (`packages/components/src/conformance.test.ts`);
   - React: every preview case renders the designed parts, classes and data attributes, gives every part its designed fill or color, and makes parts that fill span their parent, in both themes, with no axe violations or console errors (`packages/react/src/conformance.test.tsx`);
+  - React also checks that a forced state fires no event, opens no popover and moves no focus;
   - Figma planner: one variant per axis combination and state, unique node ids, no variant root that fills, only icons UI/UX Icons publishes in the placed style and weight, nothing to do right after an apply, and for fixtures nothing reported as unsupported (`apps/figma-plugin/src/plan/conformance.test.ts`).
 - The committed files in `generated/` are the golden output. `pnpm generate:check` fails when they are out of date, and review shows exactly what changed, so there are no snapshots of them.
 - Use a fixture, not a shipped component, to test a model capability that no shipped component uses yet.
