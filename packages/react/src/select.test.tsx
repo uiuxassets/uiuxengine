@@ -270,6 +270,11 @@ describe("Select in a form", () => {
       expect(document.activeElement).toBe(screen.getByRole("combobox").element()),
     );
     await expect.element(screen.getByRole("combobox")).toHaveAttribute("aria-required", "true");
+    // A message the browser kept would appear a moment later, over the first option.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await screen.getByRole("combobox").click();
+    await screen.getByRole("option", { name: "Apple" }).click();
+    await expect.element(screen.getByRole("combobox")).toHaveTextContent("Apple");
   });
 
   it("returns to its initial value on reset, and reports the change", async () => {
