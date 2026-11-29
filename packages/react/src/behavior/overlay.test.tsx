@@ -152,6 +152,23 @@ describe("the overlay binding", () => {
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("stays closed when it closes again before the frame after it opened", async () => {
+    const onOpenChange = vi.fn();
+    const { trigger, panel } = await renderDisclosure({ onOpenChange });
+    const closeNextFrame = (event: Event) => {
+      if ((event as ToggleEvent).newState === "open") {
+        requestAnimationFrame(() => panel()?.hidePopover());
+      }
+    };
+    // In capture, the frame is requested before the binding's own.
+    document.addEventListener("toggle", closeNextFrame, { capture: true, once: true });
+    await trigger.click();
+    await vi.waitFor(() => expect(onOpenChange).toHaveBeenLastCalledWith({ open: false }));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(isOpen(panel())).toBe(false);
+    await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("renders a forced preview in place, without a popover", async () => {
     const { panel } = await renderDisclosure({ "data-open": "" });
     const element = panel();

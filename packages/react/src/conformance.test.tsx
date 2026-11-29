@@ -354,7 +354,11 @@ describe.each(entries)("$contract.id in React", (entry) => {
         <IconCatalogProvider
           resolve={(ref) => <svg data-icon={ref.id} viewBox="0 0 16 16" aria-hidden="true" />}
         >
-          <div data-theme={theme} style={{ background: "var(--ue-color-bg-canvas)", padding: 16 }}>
+          {/* The pointer stays where an earlier test file left it, and mustn't hover a case. */}
+          <div
+            data-theme={theme}
+            style={{ background: "var(--ue-color-bg-canvas)", padding: 16, pointerEvents: "none" }}
+          >
             {cases.map((preview, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
               <div key={index} data-case={index} {...container}>

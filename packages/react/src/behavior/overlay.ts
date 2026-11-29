@@ -46,9 +46,11 @@ export function usePopover(options: {
       if (opened === latest.current.open) return;
       latest.current.request(opened);
       cancelAnimationFrame(frame);
+      // A native change since this one has a toggle event of its own, which may not have come yet.
       frame = requestAnimationFrame(() => {
-        if (latest.current.open && !isShown(element)) show(element, trigger.current);
-        else if (!latest.current.open && isShown(element)) element.hidePopover();
+        if (isShown(element) !== opened || latest.current.open === opened) return;
+        if (latest.current.open) show(element, trigger.current);
+        else element.hidePopover();
       });
     };
     element.addEventListener("toggle", onToggle);
