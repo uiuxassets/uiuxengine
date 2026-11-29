@@ -66,7 +66,8 @@ const preventDefault = (event: { preventDefault: () => void }) => event.preventD
 /**
  * Chooses one option from a list in the top layer, below a combobox button (ADR 0026, ADR 0027).
  * Focus stays on the button while the active option moves. A visually hidden input carries the
- * value, so the select takes part in forms, validation and reset like a native one.
+ * value, so the select takes part in forms, validation and reset. A blocked submission focuses the
+ * trigger; the host shows the message.
  */
 export function Select({
   accessibleLabel,
@@ -325,7 +326,9 @@ export function Select({
         required={required}
         disabled={isDisabled}
         onChange={() => {}}
-        onFocus={() => trigger.current?.focus()}
+        // Only a blocked submission focuses the input. Browsers hide their message when it loses
+        // focus, but Firefox listens for that only after focusing it, so focus moves a task later.
+        onFocus={() => setTimeout(() => trigger.current?.focus())}
       />
     </div>
   );

@@ -67,7 +67,7 @@ A Select is named in one of two ways:
 
 A hidden input can't be required and keeps its value on reset, so it's out. A custom element would mean registering a global element from a React package at import time, with no server rendering of its internals. A hidden `<select>` would duplicate every option as a second listbox. A text input does the job with nothing extra.
 
-- **Validation.** On an invalid submit, the browser focuses the first invalid control. The input moves focus to the trigger at once, and the browser's message points at the trigger because the input covers it. The Engine doesn't set `aria-invalid` by itself: the host owns validation display through an `invalid` prop, which maps to `aria-invalid` and a design dimension.
+- **Validation.** On an invalid submit, the browser focuses the first invalid control and scrolls it into view, which is the trigger because the input covers it. The input hands focus to the trigger in the next task, and the browser hides its message as the input loses focus. Firefox attaches its message to the input after focusing it, so a handover at once would leave the message showing until the page unloads, covering the top of the list. The Select doesn't cancel the `invalid` event: the browser would then skip it when choosing what to focus, and the Select would have to take focus itself, also on `checkValidity()`, which focuses nothing. The Engine doesn't set `aria-invalid` by itself: the host owns validation display, the message included, through an `invalid` prop, which maps to `aria-invalid` and a design dimension, and `aria-describedby`.
 - **Reset.** The Select listens for its form's `reset` event and resets its value as [ADR 0024](0024-component-state-and-events.md) defines. The input's own reset is ignored, because its default value isn't the Select's initial value.
 - **Disabled.** `disabled`, or a disabled fieldset, disables the input and the trigger. The trigger is a `<button>`, so a disabled fieldset disables it natively, and neither the value nor the trigger can be reached. The spike confirmed a disabled fieldset leaves the form data empty.
 
@@ -121,7 +121,7 @@ Automated tests check roles, names, relationships that resolve to real ids, axe 
 - Opening announces the list and the active option, with its position in the set.
 - Arrow keys, Home, End and typeahead announce each option they move to, with "selected" on the chosen one and "dimmed" or "unavailable" on a disabled one.
 - Enter and Space announce the new value on the closed trigger, and Escape and Tab close without changing it.
-- Submitting an empty required Select announces the browser's validation message.
+- Submitting an empty required Select moves focus to the trigger, which announces "required", and the host's message when it sets `invalid` and `aria-describedby`.
 
 | Screen reader | Version | Browser | Version | Result  |
 | ------------- | ------- | ------- | ------- | ------- |
@@ -136,13 +136,13 @@ A row is filled in with the versions used and either "Passes" or the defects fou
 - `semantics.parts` is optional, so contracts with one element are unchanged. Validating a design against a contract with semantic parts is new and only applies to such contracts.
 - `ariaAttributes` keeps its signature for the root and gains a function for parts. Button's attributes are unchanged.
 - `renderParts` gains an optional argument for part bindings. An Empty State installed from 0.1.0 or 0.2.0 calls it without one and renders as before.
-- A text input stacked over the trigger is plain HTML with no recent features. Placing the browser's validation message relies on the input's box, which every engine supports.
+- A text input stacked over the trigger is plain HTML with no recent features. Scrolling a blocked submission to the trigger relies on the input's box, which every engine supports.
 - The keyboard contract is new behavior with no earlier version to keep.
 
 ## Consequences
 
 - Accessibility belongs to the contract, so every renderer and design produces the same roles and relationships, and tests can check them from data.
-- A Select works in an ordinary `<form>` with server actions, `FormData`, reset and native validation, with no wrapper.
+- A Select works in an ordinary `<form>` with server actions, `FormData`, reset and native validation, with no wrapper. The browser's message doesn't show for a Select, so a form that relies on it alone needs the host's message for the Select.
 - A spec can't produce an unnamed Select, and a host that forgets a label hears about it in development.
 - Until a Field exists, a visible label is the host's markup, and a spec's Select is named for assistive technology only.
 - Screen reader output isn't confirmed by automated tests. The pass above needs a person with VoiceOver and NVDA before Select is called accessible in a release.

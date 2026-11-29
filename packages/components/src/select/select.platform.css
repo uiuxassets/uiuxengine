@@ -26,7 +26,7 @@
 }
 
 /*
- * The form value. It covers the trigger so the browser's validation message points at it, and
+ * The form value. It covers the trigger so a blocked submission scrolls the trigger into view, and
  * neither people nor assistive technology can reach it.
  */
 .ue-select > input {
