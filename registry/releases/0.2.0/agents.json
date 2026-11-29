@@ -1,0 +1,280 @@
+{
+  "agentIndexVersion": 1,
+  "engineVersion": "0.2.0",
+  "definitions": [
+    {
+      "id": "engine.button",
+      "alias": "button",
+      "name": "button",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "Triggers an action. Renders a native button.",
+      "guidelines": [
+        "Use primary for the single most important action in a view, secondary for other actions, ghost in dense toolbars, danger for destructive actions.",
+        "Labels are short verbs or verb phrases, for example 'Run analysis'.",
+        "Icon-only buttons need an accessibleLabel that says what the button does.",
+        "Use loading while the action runs. The button stays focusable and ignores presses.",
+        "Size is local to the button. Density comes from the surrounding application, never from a prop."
+      ],
+      "className": "ue-button",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.button@0.1.0",
+        "title": "button",
+        "description": "Triggers an action. Renders a native button.",
+        "type": "object",
+        "properties": {
+          "variant": {
+            "description": "Visual emphasis.",
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary"
+          },
+          "size": {
+            "description": "Size within the current density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "accessibleLabel": {
+            "description": "Accessible name when there is no visible label, or to make the visible label more specific.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "loading": {
+            "description": "Shows a spinner and ignores presses.",
+            "type": "boolean",
+            "default": false
+          },
+          "leadingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the label."
+          },
+          "trailingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the label."
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "accessibleLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "leadingIcon"
+                ]
+              },
+              {
+                "required": [
+                  "trailingIcon"
+                ]
+              }
+            ]
+          }
+        ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "example": {
+        "component": "engine.button",
+        "props": {
+          "label": "Button"
+        },
+        "slots": {
+          "leadingIcon": {
+            "type": "icon",
+            "id": "plus"
+          },
+          "trailingIcon": {
+            "type": "icon",
+            "id": "chevron-down"
+          }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.empty-state",
+      "alias": "empty-state",
+      "name": "emptyState",
+      "version": "0.1.0",
+      "source": "registry",
+      "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
+      "guidelines": [
+        "Use it in place of a list, table or result that is empty, not for errors or loading.",
+        "The title says what is missing, for example 'No reports yet'. The description says why, or what to do next.",
+        "Offer at most one action: the one that fills the view, as a primary button.",
+        "Use size sm inside panels, table cells and sidebars, and md for a whole page or view."
+      ],
+      "className": "ue-empty-state",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.empty-state@0.1.0",
+        "title": "emptyState",
+        "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
+        "type": "object",
+        "properties": {
+          "size": {
+            "description": "sm for panels and other small areas, md for a whole view.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md"
+            ],
+            "default": "md"
+          },
+          "title": {
+            "description": "What is missing.",
+            "type": "string",
+            "maxLength": 60
+          },
+          "description": {
+            "description": "Why the view is empty or what to do next. Wraps to the block's width.",
+            "type": "string",
+            "maxLength": 240
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "An icon for what is missing."
+          },
+          "action": {
+            "description": "The action that fills the view.",
+            "type": "object",
+            "properties": {
+              "component": {
+                "enum": [
+                  "engine.button"
+                ]
+              },
+              "props": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "component"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "example": {
+        "component": "engine.empty-state",
+        "props": {
+          "title": "No items yet",
+          "description": "Items you create appear here."
+        },
+        "slots": {
+          "icon": {
+            "type": "icon",
+            "id": "inbox"
+          },
+          "action": {
+            "component": "engine.button",
+            "props": {
+              "variant": "primary",
+              "label": "Create item"
+            }
+          }
+        }
+      },
+      "install": "npx @uiuxengine/cli add empty-state",
+      "access": "free"
+    }
+  ]
+}
