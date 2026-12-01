@@ -42,6 +42,7 @@ export const buttonContract = defineContract({
 - `toJSONSchema` produces a JSON Schema (draft 2020-12) for agents and tools.
 - Icon slots take an `IconRef`: `{ "type": "icon", "id": "play", "style"?: "line", "weight"?: "regular" }`.
 - Content slots take other components: `slot.content({ accepts: ["fixture.list-item"], multiple: true, required: true })`. A single slot takes at most one item and a required slot at least one. In React an item is a React node or data, `{ component, props }`. In a spec it is a nested spec node. See [ADR 0010](adr/0010-composition.md).
+- `specs: false` keeps a component out of specs, as Dialog's contract does. `validateSpec` rejects it, and `inSpecs(contract)` is what `SpecRenderer`, `describeRuntime`, the agent index and the MCP server filter by. Leave it out otherwise ([ADR 0036](adr/0036-spec-eligibility.md)).
 - `semantics.label` names a text prop that becomes `aria-label`, for components such as a listbox that have no visible label.
 - `semantics.states` maps boolean props and state to ARIA states, such as `{ selected: "aria-selected" }`. `validateContract` checks each attribute against the role, and `ariaAttributes(contract, props)` gives renderers the role and the attributes. See [ADR 0011](adr/0011-state-model.md).
 
@@ -79,7 +80,7 @@ export const selectContract = defineContract({
         label: "accessibleLabel",
         controls: "list",
         activeDescendant: "list",
-        states: { open: "aria-expanded", invalid: "aria-invalid" },
+        states: { open: "aria-expanded", invalid: "aria-invalid", required: "aria-required" },
       },
       list: { role: "listbox", label: "accessibleLabel" },
     },
@@ -87,11 +88,14 @@ export const selectContract = defineContract({
 });
 ```
 
-- **State** is what the component holds, separate from props ([ADR 0024](adr/0024-component-state-and-events.md)). A state with an `event` is controllable: in React, `value`, `defaultValue` and `onValueChange`. Passing `value` makes it controlled, and a change is a request that commits only when the host passes the new value back. `null` is the empty value, which is different from not controlled. A state without an event is owner-set: Option's `selected` and `active` are written by its Select, and neither a consumer nor a spec can set them. `InferState` types it and `validateState` checks it.
+- **State** is what the component holds, separate from props ([ADR 0024](adr/0024-component-state-and-events.md)). Its kind is `boolean`, `text` or `list`, whose empty values are `false`, `null` and `[]`. A state with an `event` is controllable: in React, `value`, `defaultValue` and `onValueChange`. Passing `value` makes it controlled, and a change is a request that commits only when the host passes the new value back. A request the host refuses can be made again. `null` is the empty value, which is different from not controlled: `value={null}`, `defaultValue={null}` and a spec's `state: { value: null }` all start empty, and only an absent value falls back to the contract's `initial` ([ADR 0030](adr/0030-runtime-state-lifecycle.md)). A state without an event is owner-set: Option's `selected` and `active` are written by its Select, and neither a consumer nor a spec can set them. `InferState` types it and `validateState` checks it.
 - **Events** carry a payload in the prop vocabulary, and `InferPayload` types the handler. Events have a fixed order: `valueChange` before `openChange` when a choice closes the list.
 - **Items.** An item contract names its key, text and disabled props: Option has `item: { key: "value", text: "label", disabled: "disabled" }`. `createCollection` builds ordered, keyed data from slot items without a DOM, and duplicate keys are an issue. `keyOf("value", "options")` requires a state value to be the key of one of a slot's items. Keys are compared in a `Map`, so `__proto__` is an ordinary key, and no id or selector is built from one ([ADR 0025](adr/0025-collections-and-selection.md)).
-- **Part semantics** give parts their own role, element, label and ARIA states, and relationships to other parts by part id: `controls` becomes `aria-controls` and `activeDescendant` becomes `aria-activedescendant`, both resolved to the ids the renderer generates. `partAriaAttributes` gives renderers a part's attributes ([ADR 0026](adr/0026-semantics-forms-focus-keyboard.md)).
-- **Labelling.** A Select is named by `accessibleLabel`, or by the host's `<label for>` or `aria-labelledby`, and a spec can only use `accessibleLabel`. The list is named from the same source and never by the trigger, which would give it the chosen value as its name. `validateContract` rejects a part labelled by a combobox or listbox part.
+- **Part semantics** give parts their own role, element, label and ARIA states, and relationships to other parts by part id. `controls` becomes `aria-controls`, resolved to the id the renderer generates for that part. `activeDescendant` names the part that holds the collection, and becomes `aria-activedescendant` with the id of that collection's active item, which the renderer gives; it is absent while no item is active. A combobox or button part that controls a `menu`, `listbox`, `tree`, `grid` or `dialog` part also gets `aria-haspopup` with that role. `partAriaAttributes` gives renderers a part's attributes ([ADR 0026](adr/0026-semantics-forms-focus-keyboard.md)).
+- **Semantics on an owned instance.** A part can be an `instance` node, such as Menu's trigger, which is an `engine.button`. Its entry repeats the instance's own role and element, and adds only relationships and states: `trigger: { role: "button", nativeElement: "button", controls: "list", states: { open: "aria-expanded" } }`. Validation rejects an entry that changes the instance's role or element, or that labels it, because the instance names itself ([ADR 0032](adr/0032-menu.md)).
+- **Labelling.** A Select or an Input is named by `accessibleLabel`, by a Field, or by the host's `<label for>` or `aria-labelledby`. A spec names one with `accessibleLabel` or a Field. A Select's list is named from the same source and never by the trigger, which would give it the chosen value as its name. `validateContract` rejects a part labelled by a combobox or listbox part.
+- **Slot semantics.** A component names the element another component is labelled by with `semantics.labelable`: Input's is its `input` part, and Select's is its `trigger`. An owner relates itself to the item of one of its content slots with `semantics.slots`: Field's `control: { labelledBy: "label", describedBy: ["description", "error"], states: { invalid: "aria-invalid" } }`. The slot must take one item, and every contract it accepts must declare `labelable`. `slotAriaAttributes` gives the item's attributes. A label part rendered as `<label>` names a native labelable element with `for`, so a click on it focuses the control; any other label is `aria-labelledby`. A part that isn't shown describes nothing. In a spec, an item an owner labels needs no label prop of its own ([ADR 0033](adr/0033-input-and-field.md)).
+- **Root relations.** A root can be named and described by its own parts: Dialog's `labelledBy: "title", describedBy: ["description"]`. `labelledBy` must be a semantic part, and each `describedBy` part must be in the design. `rootRelationAttributes` gives the root's `aria-labelledby` and `aria-describedby`, and leaves out a part that isn't shown ([ADR 0034](adr/0034-dialog.md)).
 
 ## Identity and definition sets
 
@@ -130,7 +134,7 @@ export const buttonDesign = defineDesign({
 - **Overlays.** A frame's `overlay` states intent: the part it's anchored to, the state that opens it, the side, alignment and offset, whether it matches its anchor's width and which way it flips. It names no platform feature. Select's list is `{ anchor: "trigger", open: "open", side: "block-end", align: "start", offset: 4, matchAnchorWidth: true, flip: "block" }`. An overlay stays mounted while closed, so it keeps its ids and relationships. See [ADR 0027](adr/0027-overlays.md).
 - **Scrolling.** A frame's `scroll: { block: 240 }` gives it a maximum height past which its content scrolls.
 - **Derived text.** A text part can show the text of the selected item instead of a prop: `content: { selectedText: { state: "value", slot: "options", empty: "placeholder" } }` shows the label of the option whose key is the value, or the placeholder prop when there is none.
-- **Composition.** An `instance` node renders another component as an owned part, with literal props or bindings to the parent's props (`{ prop: "actionLabel", placeholder: "Open" }`). A `slot` node renders a content slot's items, with a layout for the items, their sizing (`items`) and sample items for previews and design tools (`placeholder`). A parent sets only the sizing of what it contains. A component can't contain itself, and the manifest lists components after the components they contain.
+- **Composition.** An `instance` node renders another component as an owned part, with literal props, such as Dialog's close button's `leadingIcon: icon("x")`, or bindings to the parent's props (`{ prop: "actionLabel", placeholder: "Open" }`). An instance's icon slot can be bound only to one of the parent's icon slots, as Menu passes its `icon` to its Button's `leadingIcon`. A `slot` node renders a content slot's items, with a layout for the items, their sizing (`items`) and sample items for previews and design tools (`placeholder`). A parent sets only the sizing of what it contains. A component can't contain itself, and the manifest lists components after the components they contain.
 
 ## CSS generation
 
@@ -143,28 +147,48 @@ export const buttonDesign = defineDesign({
 - all rule conditions are wrapped in `:where()`, so every rule has the same specificity and the cascade follows rule order;
 - strokes are emitted as inset box shadows, which matches Figma's inside strokes without changing the layout;
 - part selectors use child combinators from the root (`.ue-card > [data-part="footer"]`), so they stop at a contained component's root or a slot frame. A contained component keeps its own class and CSS, and the parent sets only its sizing;
-- an overlay is the web's: the renderer makes the part a `popover`, which the browser puts in the top layer and dismisses, and the CSS places it with anchor positioning (`position-area`, `anchor-size()` for the width and `position-try-fallbacks` for flipping). The placement is inside `@supports`, so a browser without anchor positioning shows the list centred. A part rendered without `popover`, as a forced preview is, sits in place and shows while the state is on;
+- an overlay is the web's: the renderer makes the part a `popover`, which the browser puts in the top layer and dismisses, and the CSS places it with anchor positioning (`position-area`, `anchor-size()` for the width and `position-try-fallbacks` for flipping). The placement is inside `@supports`, so a browser without anchor positioning shows the list centred. A part rendered without `popover`, as a forced preview is, sits in place below its anchor with the same offset, alignment and minimum width, and shows while the state is on;
 - a scrolling frame gets `max-block-size`, `overflow-y: auto` and `overscroll-behavior: contain`.
 
 `dataAttributes(design, props)` gives renderers the exact attributes the CSS expects, and `isPartVisible(design, part, props)` evaluates visibility, so a renderer never re-implements design logic.
 
 ## Renderers
 
-A renderer maps contract props onto native platform elements, spreads `dataAttributes`, renders the parts that are visible, and resolves icons. `renderParts` renders owned instances and slot items through a `component` callback, with props that core resolves; slot items that are already React nodes render as they are. `useComponent` applies `ariaAttributes`, so the role and ARIA states come from the contract. The React Button uses a native `<button>`, `aria-label` for `accessibleLabel`, `aria-busy` from `semantics.states` and `aria-disabled` while loading (so it stays focusable), and fires `onPress` for the `press` event.
+A renderer maps contract props onto native platform elements, spreads `dataAttributes`, renders the parts that are visible, and resolves icons. `renderParts` renders owned instances and slot items through a `component` callback, with props that core resolves; slot items that are already React nodes render as they are. `useComponent` applies `ariaAttributes`, so the role and ARIA states come from the contract. The React Button uses a native `<button>`, `aria-label` for `accessibleLabel`, `aria-busy` from `semantics.states` and `aria-disabled` while loading (so it stays focusable), and fires `onPress` for the `press` event. `onPress` takes no arguments, because `press` has no payload.
 
-`renderParts` takes optional part bindings, `{ trigger: { element, props } }`, which give a part its element, attributes, handlers and ref. Slot items are keyed by their item key when the item contract has one, and by position otherwise. The React Select binds its trigger to a native `<button>` and its list to a `popover`. Focus stays on the trigger while `aria-activedescendant` moves through the options, so closing restores nothing. A visually hidden input stacked over the trigger carries the value, so a Select submits with its `name`, blocks an empty required submission and moves focus to the trigger, and returns to `defaultValue` on a form reset.
+`renderParts` takes optional part bindings, `{ trigger: { element, props } }`, which give a part its element, attributes, handlers and ref. For an owned instance, the binding's props merge into the instance's props and land on its root element, and `element` doesn't apply. Slot items are keyed by their item key when the item contract has one, and by position otherwise. The React Select binds its trigger to a native `<button>` and its list to a `popover`. Focus stays on the trigger while `aria-activedescendant` moves through the options, so closing restores nothing. A visually hidden input stacked over the trigger carries the value, so a Select submits with its `name`, blocks an empty required submission and moves focus to the trigger, and returns to `defaultValue` on a form reset. What the form gets follows what the trigger shows ([ADR 0030](adr/0030-runtime-state-lifecycle.md)):
+
+| Selection             | Form value         | `required` |
+| --------------------- | ------------------ | ---------- |
+| An enabled option     | The option's value | Satisfied  |
+| A disabled option     | The option's value | Satisfied  |
+| A value no option has | Nothing            | Fails      |
+| None                  | Nothing            | Fails      |
+
+- **Submitting a disabled option.** HTML's `<select>` leaves a disabled selected option out of the form. A Select submits it, because the host set that value.
+- **A value no option has.** It is kept, never rewritten. It is submitted again once an option with that value returns.
+- **A disabled fieldset** disables a Select natively. It then looks disabled, can't open and can't be changed.
+- **Two overlays.** When one overlay closes because another one opened, it reports `openChange` once. It stays closed until the host changes `open` or a person opens it.
+
+The React Menu moves real focus instead ([ADR 0032](adr/0032-menu.md)). Its trigger is a Button with part bindings for the popover, ARIA and keys, and its items are `<button role="menuitem" tabindex="-1">`. Opening focuses an item. Activating one focuses the trigger, emits `itemPress` and then requests `open: false`, so a dialog opened from `itemPress` returns focus to the trigger. Escape focuses the trigger, and an overlay that closes with focus inside it, by light dismissal or because another opened, focuses its trigger too. Menu and MenuItem are in specs: an agent's spec can bind `itemPress` only to an action marked `allowAgent` ([ADR 0031](adr/0031-action-provenance-and-binding.md)).
+
+The React Input renders its `input` part as a native `<input>` ([ADR 0033](adr/0033-input-and-field.md)). Its value is controllable state, and an edit is a request: a host that refuses one keeps showing its own value. While a person composes text with an input method, the Input shows their draft, reports once when the composition ends, and holds a host's write until then. `valueCommit` follows the native `change` event, when a person leaves the field after an edit or presses Enter. A form reset requests the value the Input had when it appeared. Native constraints such as `required` and `type="email"` block a submission, but only the host makes an Input look and announce invalid, with `invalid` or a Field. `className`, `style` and data attributes go on the root, which draws the field, and other attributes on the `<input>`.
+
+The React Field renders its label as a `<label>` and gives its control, an Input or a Select, the id, `aria-describedby` and `aria-invalid` through a context internal to the package. The control's own id and relationships come first. Field is in specs, with a Select as its control; Input isn't until ADR 0031 is implemented, and an agent index example puts a Select where a design's placeholder has an Input.
+
+The React Dialog is a native `<dialog>` that it opens with `showModal()` and closes with `close()`, from its controllable `open` state ([ADR 0034](adr/0034-dialog.md)). The browser makes the page inert, puts the dialog in the top layer, focuses its first focusable element, which is the close button when it's dismissible, and returns focus to the element that opened it. `initialFocus` names another element to focus, because React's `autoFocus` doesn't reach content that mounted while the dialog was closed. When the element that opened it can't take focus back, the Dialog focuses what `returnFocus` gives, or leaves focus on the page with a development warning. Escape and the close button request `open: false`, which a host can refuse; when the browser closes it anyway, or a `<form method="dialog">` submits, it reports `openChange` once and stays closed until the host changes `open`. `dismissible={false}` sets `closedby="none"`, and a backdrop click never closes it. Platform CSS locks the page's scroll while a Dialog is modal. A forced preview, which `previewCases` gives `data-open` because Dialog's design holds `previewState: { open: true }`, renders the dialog shown, in place and not modal. Dialog isn't in specs: a spec can't open one, and one shown from the start would take over the page.
 
 ## Behavior
 
-Behavior is pure logic in core, and React binds it to the DOM ([ADR 0023](adr/0023-interaction-architecture.md), [ADR 0025](adr/0025-collections-and-selection.md)):
+Behavior is pure logic in core, exported from `@uiuxengine/core/behavior`, and React binds it to the DOM ([ADR 0023](adr/0023-interaction-architecture.md), [ADR 0025](adr/0025-collections-and-selection.md)):
 
 - **Collections**: `createCollection` and `itemText`, from slot items and an item descriptor.
 - **Selection**: `selectItem`, `toggleItem` and `clearSelection`, as reducers over keys. When items change, the selection doesn't: a removed key names no item and a disabled item may stay selected.
-- **Navigation**: `moveActive`, `firstEnabled`, `lastEnabled` and `repairActive`, which keeps an active item wherever it moves and, when it's removed or disabled, hands over to the next enabled item after its old position, or else the previous one.
-- **Typeahead**: `typeahead`, with a buffer that resets after `TYPEAHEAD_TIMEOUT`.
-- **Keyboard**: `selectKeyAction` for Select (the select-only combobox) and `listboxKeyAction` for a multi-select listbox. Each maps a key and the current state to what should happen, from a table in [ADR 0026](adr/0026-semantics-forms-focus-keyboard.md). Tab closes a Select without choosing.
+- **Navigation**: `moveActive`, whose `first` and `last` moves give the first and last reachable items, and `repairActive`, which keeps an active item wherever it moves and, when it's removed or disabled, hands over to the next enabled item after its old position, or else the previous one. They take a navigation policy, which defaults to `LISTBOX_NAVIGATION`: disabled items are skipped and moves don't wrap. `MENU_NAVIGATION` keeps disabled items reachable and wraps the next and previous moves. A component passes its policy; the contract and the collection don't hold it ([ADR 0032](adr/0032-menu.md)).
+- **Typeahead**: `typeahead`, with a buffer that resets after `TYPEAHEAD_TIMEOUT`, and the same policy.
+- **Keyboard**: `selectKeyAction` for Select (the select-only combobox), `listboxKeyAction` for a multi-select listbox, and `menuTriggerKeyAction` and `menuKeyAction` for Menu. Each maps a key and the current state to what should happen, from a table in [ADR 0026](adr/0026-semantics-forms-focus-keyboard.md) or [ADR 0032](adr/0032-menu.md). Tab closes a Select without choosing, and closes a Menu while focus moves on.
 
-The React bindings for controllable state, collections, the active descendant and overlays stay internal until a second shipped component uses them. A test-only multi-select listbox, built on the list fixtures, is the second consumer of the shared logic now.
+The React bindings for controllable state, collections, the active descendant, typeahead and overlays are shared by Select and Menu, Input shares controllable state and the disabled fieldset check, and Dialog shares controllable state. They stay internal until an independently distributed component or block needs them, so their shapes can still change. A test-only multi-select listbox, built on the list fixtures, also uses the shared logic.
 
 ## Blocks and ownership
 
@@ -193,8 +217,9 @@ Once installed with `engine add`, the project's copy is the definition: `engine 
 | Selected text                             | TEXT property named after the part, with its placeholder           |
 | Icon slots                                | INSTANCE_SWAP property plus a BOOLEAN visibility property          |
 | Owned parts (`instance` nodes)            | Exposed nested instance of the child's matching variant            |
-| Single content slots                      | INSTANCE_SWAP property, preferring the accepted component sets     |
-| Multiple content slots                    | A frame of sample instances, one per placeholder item              |
+| Content slots                             | SLOT property that allows only the accepted component sets         |
+| A slot's `required` and `multiple`        | The slot's minimum of one item and maximum of one item             |
+| A slot node and its placeholder items     | A SLOT node in each variant, with the items as its default         |
 | Boolean props that show a part            | BOOLEAN property of the same name, with the contract default       |
 | Layout, including min and max sizes       | Auto layout                                                        |
 | A root that fills its container           | Fixed at its max size, or else its min size; instances can fill    |
@@ -212,13 +237,18 @@ What the plugin can't express, such as rules on absent props (icon-only buttons)
 
 The model is the same everywhere. Each projection shows what its platform can:
 
-| Model                         | React                                  | Figma                                                        |
-| ----------------------------- | -------------------------------------- | ------------------------------------------------------------ |
-| Content slot items            | Any accepted content, given at runtime | A fixed sample: the placeholder items                        |
-| Content of a placeholder item | Rendered                               | Not applied; the nested instance shows its own samples       |
-| A prop bound to an owned part | Flows from the parent at runtime       | The placeholder value, edited on the exposed nested instance |
-| `semantics.label`             | `aria-label`                           | Not modeled; listed in the sync report                       |
-| Focus ring offset and radius  | `outline-offset`, following the radius | Numbers resolved at sync: a position can't bind a variable   |
-| Overlay                       | Top layer, placed by the browser       | A layer against its anchor, on its side; it doesn't flip     |
-| Selected text                 | The chosen option's label              | A sample text, edited on the instance                        |
-| Behavior and keyboard         | The contract's tables                  | Not modeled: variants show how each state looks              |
+| Model                                | React                                                               | Figma                                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Content slot items                   | Any accepted content, given at runtime                              | The placeholder items, until a designer adds, removes or reorders items on an instance                   |
+| `accepts`, `required`, a single slot | Enforced in specs; React renders any children                       | Flagged on the slot, not refused                                                                         |
+| Content of a placeholder item        | Rendered                                                            | Not applied; the nested instance shows its own samples                                                   |
+| A prop bound to an owned part        | Flows from the parent at runtime                                    | The placeholder value, edited on the exposed nested instance                                             |
+| `semantics.label`                    | `aria-label`                                                        | Not modeled; listed in the sync report                                                                   |
+| Focus ring offset and radius         | `outline-offset`, following the radius                              | Numbers resolved at sync: a position can't bind a variable                                               |
+| Overlay                              | Top layer, placed by the browser                                    | A layer against its anchor, on its side; it doesn't flip                                                 |
+| Selected text                        | The chosen option's label                                           | A sample text, edited on the instance                                                                    |
+| An input's placeholder               | Native placeholder, in `color.fg.muted`                             | The part's text, in the color of a typed value                                                           |
+| Slot semantics                       | `for`, `aria-describedby`, and the owner's `invalid` on the control | Not modeled: a Field's invalid variant shows its error, and the control's own invalid variant its stroke |
+| Behavior and keyboard                | The contract's tables                                               | Not modeled: variants show how each state looks                                                          |
+| A modal dialog                       | Top layer, centered, over a `color.backdrop` backdrop               | The panel alone: a component can't cover the frame it's placed in                                        |
+| An owned instance's fixed icon       | The icon the parent gives, such as Dialog's `x`                     | The nested instance's own sample icon                                                                    |

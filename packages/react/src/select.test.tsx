@@ -296,6 +296,59 @@ describe("Select in a form", () => {
     expect(new FormData(form).get("fruit")).toBe("apple");
   });
 
+  /** Renders a Select in a disabled fieldset next to a disabled one, for comparison. */
+  async function renderInDisabledFieldset(props: Partial<SelectProps> = {}) {
+    const screen = await render(
+      <form data-theme="light">
+        <fieldset disabled>
+          <Fruit name="fruit" {...props} />
+        </fieldset>
+        <Select accessibleLabel="Reference" disabled>
+          <Option value="apple" label="Apple" />
+        </Select>
+      </form>,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Fruit" }).element() as HTMLElement;
+    const reference = screen.getByRole("combobox", { name: "Reference" }).element() as HTMLElement;
+    return { screen, trigger, reference };
+  }
+
+  it("is natively disabled by a disabled fieldset", async () => {
+    const { trigger } = await renderInDisabledFieldset();
+    expect(trigger.matches(":disabled")).toBe(true);
+  });
+
+  it("looks disabled in a disabled fieldset", async () => {
+    const { trigger, reference } = await renderInDisabledFieldset();
+    expect(getComputedStyle(trigger).backgroundColor).toBe(
+      getComputedStyle(reference).backgroundColor,
+    );
+  });
+
+  it("doesn't open in a disabled fieldset", async () => {
+    const { trigger } = await renderInDisabledFieldset({ defaultOpen: true });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const list = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+    expect(list?.matches(":popover-open")).toBe(false);
+  });
+
+  it("can't be changed by a person in a disabled fieldset", async () => {
+    const onValueChange = vi.fn();
+    await renderInDisabledFieldset({ defaultOpen: true, onValueChange });
+    document.querySelector<HTMLElement>('[role="option"]')?.click();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("can be opened again once its fieldset is enabled", async () => {
+    const { screen, trigger } = await renderInDisabledFieldset();
+    screen.container.querySelector("fieldset")?.removeAttribute("disabled");
+    await vi.waitFor(() => expect(trigger.matches(":disabled")).toBe(false));
+    trigger.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    const list = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+    await vi.waitFor(() => expect(list?.matches(":popover-open")).toBe(true));
+  });
+
   it("is disabled by a disabled fieldset, and then submits nothing", async () => {
     const screen = await render(
       <form>
@@ -311,6 +364,17 @@ describe("Select in a form", () => {
 });
 
 describe("Select as an overlay", () => {
+  it("shows a forced open list in place, 4px below its trigger and as wide as it", async () => {
+    const { element, list } = await renderSelect({ "data-open": "" } as Partial<SelectProps>);
+    const panel = list();
+    expect(panel?.hasAttribute("popover")).toBe(false);
+    const trigger = element.getBoundingClientRect();
+    const box = panel?.getBoundingClientRect();
+    expect(box?.top).toBeCloseTo(trigger.bottom + 4, 0);
+    expect(box?.left).toBeCloseTo(trigger.left, 0);
+    expect(box?.width).toBeCloseTo(trigger.width, 0);
+  });
+
   it("has no axe violations while open, and every relationship names a real element", async () => {
     const { screen, element, isOpen, list } = await renderSelect({ defaultValue: "cherry" });
     element.focus();
@@ -397,6 +461,79 @@ describe("Select as an overlay", () => {
     expect(list.scrollTop).toBeLessThan(list.clientHeight);
   });
 
+  /** Two selects a host holds open. Auto popovers close each other, so both can't be shown. */
+  async function holdTwoOpen() {
+    const onOpenChange = vi.fn();
+    await render(
+      <div data-theme="light">
+        <Select accessibleLabel="First" open onOpenChange={onOpenChange}>
+          <Option value="a" label="A" />
+        </Select>
+        <Select accessibleLabel="Second" open onOpenChange={onOpenChange}>
+          <Option value="b" label="B" />
+        </Select>
+      </div>,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return onOpenChange;
+  }
+
+  it("settles when a host holds two selects open", async () => {
+    const onOpenChange = await holdTwoOpen();
+    const settled = onOpenChange.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(onOpenChange.mock.calls.length).toBe(settled);
+  });
+
+  // ADR 0030: a list another one displaced is closed, and its trigger says so.
+  it("never reports a list expanded that isn't shown", async () => {
+    await holdTwoOpen();
+    const triggers = [...document.querySelectorAll('[role="combobox"]')];
+    expect(
+      triggers.map((trigger) => {
+        const list = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+        return trigger.getAttribute("aria-expanded") === String(list?.matches(":popover-open"));
+      }),
+    ).toEqual([true, true]);
+  });
+
+  it("opens by key when another list displaced it, and displaces that one", async () => {
+    await holdTwoOpen();
+    const triggers = [...document.querySelectorAll<HTMLElement>('[role="combobox"]')];
+    const displaced = triggers.find((trigger) => trigger.getAttribute("aria-expanded") === "false");
+    if (!displaced) throw new Error("Expected a displaced select.");
+    displaced.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await vi.waitFor(() =>
+      expect(triggers.map((trigger) => trigger === displaced)).toEqual(
+        triggers.map((trigger) => trigger.getAttribute("aria-expanded") === "true"),
+      ),
+    );
+    const list = document.getElementById(displaced.getAttribute("aria-controls") ?? "");
+    expect(list?.matches(":popover-open")).toBe(true);
+  });
+
+  /** A select the host keeps open, after a person presses Escape once. */
+  async function refuseOneClose() {
+    const onOpenChange = vi.fn();
+    const { element, isOpen } = await renderSelect({ open: true, onOpenChange });
+    await vi.waitFor(() => expect(isOpen()).toBe(true));
+    element.focus();
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(isOpen()).toBe(true));
+    return onOpenChange;
+  }
+
+  it("reports a close request the host then refuses", async () => {
+    expect((await refuseOneClose()).mock.calls).toEqual([[{ open: false }]]);
+  });
+
+  it("reports the next close request after the host refused one", async () => {
+    const onOpenChange = await refuseOneClose();
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange.mock.calls).toEqual([[{ open: false }], [{ open: false }]]);
+  });
+
   it("leaves nothing open when it's removed while open", async () => {
     const { screen, isOpen } = await renderSelect({ defaultOpen: true });
     await vi.waitFor(() => expect(isOpen()).toBe(true));
@@ -426,6 +563,57 @@ describe("Select values", () => {
     expect(new FormData(form).get("fruit")).toBe("");
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  const withoutCherry = fruit.filter((option) => option.value !== "cherry");
+
+  /**
+   * A required Select whose value is "cherry", controlled or not, rendered with and then without
+   * the Cherry option.
+   */
+  async function removeCherry(mode: "controlled" | "uncontrolled") {
+    const onValueChange = vi.fn();
+    const value = mode === "controlled" ? { value: "cherry" } : { defaultValue: "cherry" };
+    const view = (options: typeof fruit) => (
+      <form>
+        <Select
+          accessibleLabel="Fruit"
+          placeholder="Choose a fruit"
+          name="fruit"
+          required
+          onValueChange={onValueChange}
+          {...value}
+        >
+          {options.map((option) => (
+            <Option key={option.value} {...option} />
+          ))}
+        </Select>
+      </form>
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const screen = await render(view(fruit));
+    await screen.rerender(view(withoutCherry));
+    const form = screen.container.querySelector("form") as HTMLFormElement;
+    const trigger = screen.getByRole("combobox");
+    return { screen, form, trigger, onValueChange, restore: () => screen.rerender(view(fruit)) };
+  }
+
+  for (const mode of ["controlled", "uncontrolled"] as const) {
+    // Invariant (ADR 0025): a change to the items never rewrites the value.
+    it(`keeps an ${mode} value whose option goes, and shows it again when the option returns`, async () => {
+      const { trigger, onValueChange, restore } = await removeCherry(mode);
+      await expect.element(trigger).toHaveTextContent("Choose a fruit");
+      await restore();
+      await expect.element(trigger).toHaveTextContent("Cherry");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    // ADR 0030: what the trigger shows and what the form submits agree.
+    it(`submits nothing and fails required for an ${mode} value that names no option`, async () => {
+      const { form } = await removeCherry(mode);
+      expect(new FormData(form).get("fruit")).toBe("");
+      expect(form.checkValidity()).toBe(false);
+    });
+  }
 
   it("keeps hostile values as data, and never builds ids from them", async () => {
     const hostile = ["__proto__", "constructor", '" onmouseover="alert(1)', "a b#c>d"];

@@ -4,6 +4,8 @@
 
 Accepted, with [ADR 0023](0023-interaction-architecture.md). The spec renderer holds state by node identity, and every dispatch is validated against its action's payload schema.
 
+- **Amended by [ADR 0030](0030-runtime-state-lifecycle.md)**, on the state lifecycle, action outcomes and the payload fit, and by [ADR 0031](0031-action-provenance-and-binding.md), on who may bind an action: an agent's spec binds only `allowAgent` actions.
+
 ## Context
 
 The spec runtime renders a validated spec and turns events into actions. It was built for Buttons: events carry nothing, so `SpecRenderer` dispatches with no payload, and an action's `payload` is `unknown`, so whatever an agent sends reaches the handler unchecked. Spec nodes have no identity and the runtime holds no state, so replacing a spec, which is how an agent updates an interface, would reset every Select in it. `maxNodes` (100) counts every option, so one Select with a long list uses up the budget. The agent index and `describeRuntime` list event names only, so an agent can't tell what an event says or what an action expects.
@@ -51,7 +53,7 @@ createActionRegistry({
 - An action without a `payload` takes none.
 - **In a spec**, binding an event to an action requires the event's payload to fit the action's: every field the action requires is in the event's payload with the same kind. A binding to an action without a payload is allowed and dispatches nothing extra, as Button's `press` does. The runtime sends an action only the event's fields that the action declares. `validateSpec` reports a binding that doesn't fit at the binding's path, and `SpecRegistry` gains `actionPayload` to look up an action's payload.
 - **At dispatch**, every payload is validated against the action's schema, whatever its source: a person's interaction through a spec, an agent or the host's own code. A payload that doesn't fit returns `{ ok: false, code: "invalid_payload", issues }` and the handler doesn't run. Unknown fields are rejected, so an agent can't smuggle data through.
-- **Authorization** is checked before the payload, and returns `not_allowed` as today. An agent that isn't allowed learns nothing about the schema. A valid payload from an agent that isn't allowed is still refused.
+- **Authorization** is checked before the payload, and returns `not_allowed` as today. A refused dispatch tells an agent that isn't allowed nothing about the schema, though `describeRuntime` lists every action's schema; [ADR 0031](0031-action-provenance-and-binding.md) proposes listing only what an agent may use. A valid payload from an agent that isn't allowed is still refused.
 - The handler receives the validated payload, typed from the schema.
 
 ### Size limits

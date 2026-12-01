@@ -1,7 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type AgentDefinition, addCommand, fileHash, type RegistryIndex } from "@uiuxengine/cli";
-import { type Issue, type JsonSchema, resolveComponentId, validateSpec } from "@uiuxengine/core";
+import {
+  type Issue,
+  type JsonSchema,
+  type PayloadDef,
+  resolveComponentId,
+  type SpecAction,
+  specRegistry,
+  validateSpec,
+} from "@uiuxengine/core";
 import catalog from "@uiuxicons/core/uiuxicons.json" with { type: "json" };
 import type { ProjectState } from "./project.ts";
 
@@ -76,6 +84,53 @@ function valueAt(value: unknown, path: string): unknown {
     );
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** The payload fields a binding's fit reads, checked, so a malformed one is reported, not run. */
+function payloadArg(value: unknown, at: string): PayloadDef {
+  if (!isRecord(value)) throw new Error(`${at} must be an object of payload fields.`);
+  for (const [name, field] of Object.entries(value)) {
+    const valid =
+      isRecord(field) &&
+      typeof field.kind === "string" &&
+      ["required", "nullable"].every(
+        (key) => field[key] === undefined || typeof field[key] === "boolean",
+      ) &&
+      (field.kind !== "enum" ||
+        (Array.isArray(field.values) && field.values.every((v) => typeof v === "string")));
+    if (!valid) {
+      throw new Error(
+        `${at}.${name} must be a field in the prop vocabulary, such as { "kind": "text", "nullable": true }.`,
+      );
+    }
+  }
+  return value as PayloadDef;
+}
+
+/** The actions a host registers, by name, from `validate_spec`'s `actions`. */
+function actionsArg(value: unknown): Record<string, SpecAction> {
+  if (value === undefined) return {};
+  if (!Array.isArray(value)) throw new Error("actions must be an array.");
+  const actions: Record<string, SpecAction> = {};
+  value.forEach((entry, index) => {
+    if (!isRecord(entry) || typeof entry.name !== "string" || entry.name === "") {
+      throw new Error(`actions.${index} must be an object with a name.`);
+    }
+    if (entry.allowAgent !== undefined && typeof entry.allowAgent !== "boolean") {
+      throw new Error(`actions.${index}.allowAgent must be a boolean.`);
+    }
+    actions[entry.name] = {
+      allowAgent: entry.allowAgent === true,
+      ...(entry.payload !== undefined
+        ? { payload: payloadArg(entry.payload, `actions.${index}.payload`) }
+        : {}),
+    };
+  });
+  return actions;
+}
+
 function registryStatus(state: ProjectState) {
   return {
     ...(state.registry ? { registry: state.registry.location } : {}),
@@ -88,7 +143,7 @@ export const tools: readonly Tool[] = [
     name: "list_definitions",
     title: "List definitions",
     description:
-      "Lists every component and block definition: the ones the project has installed, which specs and code may use, and the ones only available in its registry.",
+      "Lists the component and block definitions for specs: the ones the project has installed, which specs may use, and the ones only its registry has, which the project has to add first. Components whose contracts keep them out of specs, such as Dialog, aren't listed.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     run: (state) => {
       const installed = new Set(state.installed.definitions.map(({ id }) => id));
@@ -218,7 +273,7 @@ export const tools: readonly Tool[] = [
     name: "validate_spec",
     title: "Validate a spec",
     description:
-      "Validates a declarative spec against the project's installed definitions and the UI/UX Icons catalog, and returns the normalized component ids or the issues.",
+      "Validates a declarative spec against the project's installed definitions, the UI/UX Icons catalog and the actions the host registers, and returns the normalized component ids or the issues. It is advisory: the host's SpecRenderer validates again with its own actions and author.",
     inputSchema: {
       type: "object",
       properties: {
@@ -228,22 +283,52 @@ export const tools: readonly Tool[] = [
         },
         actions: {
           type: "array",
-          items: { type: "string" },
-          description: "Action names the host registers. Without it, any action name is accepted.",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string", description: "The action's name, such as analysis.run." },
+              allowAgent: {
+                type: "boolean",
+                description: "Whether an agent may cause it. Defaults to false.",
+              },
+              payload: {
+                type: "object",
+                description:
+                  'What it takes, in the prop vocabulary: { "value": { "kind": "text", "nullable": true } }. Absent when it takes none.',
+              },
+            },
+            required: ["name"],
+            additionalProperties: false,
+          },
+          description:
+            "The actions the host registers. An event may bind only these; without it, no binding is valid.",
+        },
+        author: {
+          type: "string",
+          enum: ["agent", "host"],
+          description:
+            "Who writes the spec, as the host will render it. An agent's spec may bind only allowAgent actions. Defaults to agent.",
         },
       },
       required: ["spec"],
       additionalProperties: false,
     },
     run: (state, args) => {
-      const actions = Array.isArray(args.actions) ? new Set(args.actions.map(String)) : undefined;
+      const { author } = args;
+      if (author !== undefined && author !== "agent" && author !== "host") {
+        throw new Error('author must be "agent" or "host".');
+      }
       const { style, weight } = state.manifest.icons.defaults;
-      const result = validateSpec(args.spec, {
-        components: state.manifest.components.map(({ contract }) => contract),
-        hasIcon: (id) => icons.get(id)?.has(`${style}-${weight}`) ?? false,
-        hasAction: (name) => actions?.has(name) ?? true,
-        records: state.manifest.records,
-      });
+      const result = validateSpec(
+        args.spec,
+        specRegistry({
+          components: state.manifest.components.map(({ contract }) => contract),
+          icons: (id) => icons.get(id)?.has(`${style}-${weight}`) ?? false,
+          actions: actionsArg(args.actions),
+          ...(author ? { author } : {}),
+          records: state.manifest.records,
+        }),
+      );
       if (result.ok) {
         return { ok: true, components: result.value.map(({ component }) => component) };
       }

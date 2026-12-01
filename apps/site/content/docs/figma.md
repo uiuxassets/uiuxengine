@@ -7,8 +7,8 @@ The UI/UX Engine Figma plugin syncs your project into a Figma file: tokens becom
 ## What a sync does
 
 - **Variables.** Token collections become variable collections with modes, semantic tokens alias primitives, and each variable has the `var(--ue-…)` code syntax.
-- **Components.** Variants and sizes become variant properties, and so does each state, such as pointer, disabled, loading and a select's open list. Focus is a `focus` boolean property that shows the focus ring, which keeps sets small. Text props become text properties, icon slots become instance-swap properties, and layouts become auto layout bound to variables. A select's list is a layer against its trigger, shown in the open variants.
-- **Migrations.** When the Engine changes how a set is built, as 0.3.0 did by making focus a property, the next sync changes the set in place and the preview lists what it will do first. Instances in the file move to the matching variant. Publish your library again afterwards, so other files pick up the change.
+- **Components.** Variants and sizes become variant properties, and so does each state, such as pointer, disabled, loading and a select's open list. Focus is a `focus` boolean property that shows the focus ring, which keeps sets small. Text props become text properties, icon slots become instance-swap properties, and layouts become auto layout bound to variables. Content slots, such as a select's options or a dialog's actions, become Figma slots: on a placed instance you can add, remove and reorder items, and Figma flags a component the slot doesn't accept. A select's list is a layer against its trigger, shown in the open variants.
+- **Changes to how sets are built.** When the Engine changes a set's shape, the preview lists the variants it adds and the ones no longer in the manifest, which stay until you choose to remove them. A file synced by 0.2.0 needs one sync with a 0.3.0 plugin first. When a property changes type, as the Empty State's `action` did from an instance swap to a slot in 0.4.0, the sync stops on that set: delete it in Figma and sync again, and instances of it lose their link. Publish your library again afterwards, so other files pick up the change.
 - **Your project, not only the Engine.** The blocks you installed, as you edited them, and your own definitions sync too.
 - **Updates in place.** Every variable and node remembers its Engine id, so a sync updates what exists instead of recreating it. Instances placed in your files stay linked and keep their overrides, and renaming things in Figma is safe.
 - **Edits are reported.** If someone changed a generated node in Figma since the last sync, the preview lists the change, and it's kept unless you choose to overwrite it.
@@ -50,7 +50,7 @@ This serves your project to the plugin on `localhost` and prints an address. Pas
 
 Icon slots become instances of the UI/UX Icons Figma library, which needs each icon's library key. Without keys, the plugin builds the icons it needs as local components from the published SVGs, places them in an "Engine fallback icons" frame and lists them in the sync report.
 
-If you use the UI/UX Icons library in Figma, you can capture its keys once: run `npx @uiuxengine/cli figma --serve --icon-keys icon-keys.json`, open the library file, run the plugin there and choose **Capture icon keys from this file**. Pass the same `--icon-keys` file to later syncs. Keep it out of version control.
+If you use the UI/UX Icons library in Figma, you can capture its keys once: run `npx @uiuxengine/cli figma --serve --icon-keys icon-keys.json`, open the library file, run the plugin there and choose **Capture icon keys from this file**. Pass the same `--icon-keys` file to later syncs. It must be inside the project; keep it out of version control.
 
 ## What doesn't sync
 

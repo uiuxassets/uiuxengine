@@ -1,0 +1,15 @@
+/*
+ * Browser-only menu behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in menu.design.ts. The trigger is a Button and styles itself.
+ */
+
+.ue-menu {
+  position: relative;
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .ue-menu > [data-part="list"] {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,11 +1,11 @@
+import type { ComponentContract, ContentItem, Issue } from "@uiuxengine/core";
 import {
   type Collection,
-  type ComponentContract,
-  type ContentItem,
   createCollection,
-  type Issue,
+  LISTBOX_NAVIGATION,
+  type NavigationPolicy,
   repairActive,
-} from "@uiuxengine/core";
+} from "@uiuxengine/core/behavior";
 import { Children, isValidElement, type ReactNode, useMemo, useRef, useState } from "react";
 
 /** The element types a collection accepts as items, with their contracts. */
@@ -59,10 +59,11 @@ export function useItems(children: ReactNode, types: ItemTypes): ReadItems {
 
 /**
  * The active key of a collection, kept on the same item when the collection changes and handed
- * over when it is removed or disabled (ADR 0025).
+ * over when it is removed, or disabled where the policy skips disabled items (ADR 0025).
  */
 export function useActiveKey(
   collection: Collection,
+  policy: NavigationPolicy = LISTBOX_NAVIGATION,
 ): [active: string | null, setActive: (key: string | null) => void] {
   const [state, setState] = useState<{ active: string | null; collection: Collection }>({
     active: null,
@@ -70,7 +71,7 @@ export function useActiveKey(
   });
   let { active } = state;
   if (state.collection !== collection) {
-    active = repairActive(collection, state.active, state.collection);
+    active = repairActive(collection, state.active, state.collection, policy);
     setState({ active, collection });
   }
   const current = useRef(collection);

@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "site:build": "pnpm --filter @uiuxengine/site site:build",
     "site:preview": "pnpm --filter @uiuxengine/site site:build --preview",
+    "site:serve": "pnpm --filter @uiuxengine/site serve",
     "site:live-check": "pnpm --filter @uiuxengine/site live-check",
     "figma:dev": "pnpm --filter @uiuxengine/figma-plugin dev",
     "figma:build": "pnpm --filter @uiuxengine/figma-plugin build",

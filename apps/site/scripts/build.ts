@@ -194,6 +194,12 @@ export async function buildSite(options: {
   )) as typeof import("../src/render.tsx");
 
   const pages = renderSite(data, assets);
+  const invalid = pages.filter((page) => page.html.includes('class="issues"'));
+  if (invalid.length > 0) {
+    throw new Error(
+      `A page's example spec doesn't validate, so it shows its issues instead: ${invalid.map((page) => page.path).join(", ")}.`,
+    );
+  }
   for (const page of pages) {
     const file = join(dist, fileOf(page.path));
     mkdirSync(dirname(file), { recursive: true });

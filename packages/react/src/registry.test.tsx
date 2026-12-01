@@ -1,6 +1,6 @@
-import { buttonContract, components } from "@uiuxengine/components";
+import { buttonContract, components, dialogContract } from "@uiuxengine/components";
 import { describe, expect, it } from "vitest";
-import { defineReactComponent, eventProp, reactComponents } from "./registry.ts";
+import { componentsById, defineReactComponent, eventProp, reactComponents } from "./registry.ts";
 import { specComponents } from "./runtime/index.ts";
 
 describe("React registry", () => {
@@ -12,8 +12,23 @@ describe("React registry", () => {
     }
   });
 
-  it("is what the spec runtime renders and describes", () => {
-    expect(specComponents).toEqual(reactComponents.map((entry) => entry.contract));
+  it("is what the spec runtime renders, and specs use all but Dialog", () => {
+    expect([...componentsById().values()]).toEqual(reactComponents);
+    expect(specComponents.map((contract) => contract.id)).toEqual([
+      "engine.button",
+      "engine.input",
+      "engine.menu-item",
+      "engine.menu",
+      "engine.option",
+      "engine.select",
+      "engine.field",
+    ]);
+  });
+
+  it("refuses a host component with an Engine component's id", () => {
+    expect(() => componentsById([{ contract: dialogContract, component: () => null }])).toThrow(
+      "engine.dialog is registered twice.",
+    );
   });
 
   it("maps contract events to handler props", () => {

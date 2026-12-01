@@ -22,7 +22,7 @@ describe("manifest", () => {
   it("lists icon defaults and the icons designs reference", () => {
     expect(manifest.icons).toEqual({
       defaults: { style: "line", weight: "regular" },
-      referenced: ["chevron-down", "plus", "spinner"],
+      referenced: ["chevron-down", "envelope", "plus", "spinner"],
     });
   });
 
@@ -30,8 +30,13 @@ describe("manifest", () => {
     const merged = buildManifest({ sets: [fixtureSet] });
     expect(merged.components.map(({ id, namespace }) => `${namespace} ${id}`)).toEqual([
       "engine engine.button",
+      "engine engine.input",
+      "engine engine.menu-item",
+      "engine engine.menu",
       "engine engine.option",
       "engine engine.select",
+      "engine engine.field",
+      "engine engine.dialog",
       "fixture fixture.badge",
       "fixture fixture.list-item",
       "fixture fixture.list",

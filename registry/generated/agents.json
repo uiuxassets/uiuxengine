@@ -167,6 +167,493 @@
       "install": "npm install @uiuxengine/react"
     },
     {
+      "id": "engine.input",
+      "alias": "input",
+      "name": "input",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A single line of text that a person types. Takes part in forms like a native input.",
+      "guidelines": [
+        "Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.",
+        "The placeholder is an example of what to type, not a label, and it disappears as a person types.",
+        "Act on valueCommit, when a person leaves the field or presses Enter, rather than on every keystroke.",
+        "Set invalid while the host shows a validation message for it. The input doesn't set it by itself."
+      ],
+      "className": "ue-input",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.input@0.1.0",
+        "title": "input",
+        "description": "A single line of text that a person types. Takes part in forms like a native input.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "What kind of text it takes. The browser checks email and url values.",
+            "type": "string",
+            "enum": [
+              "text",
+              "email",
+              "url",
+              "tel"
+            ],
+            "default": "text"
+          },
+          "accessibleLabel": {
+            "description": "Accessible name, when no field or label element names the input.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "placeholder": {
+            "description": "An example of what to type.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "autocomplete": {
+            "description": "What the browser may fill in, such as 'email' or 'off'.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted empty.",
+            "type": "boolean",
+            "default": false
+          },
+          "minLength": {
+            "description": "The fewest characters a person may submit.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxLength": {
+            "description": "The most characters a person can type.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "readOnly": {
+            "description": "Shows the value and submits it, but a person can't change it.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the value as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
+          },
+          "leadingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Shown before the text."
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "valueChange",
+          "description": "A person edited the text, once per edit and once for a whole composition, or a form reset the input.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "valueCommit",
+          "description": "A person left the field after an edit, or pressed Enter.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "The text.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "engine.input",
+        "props": {
+          "placeholder": "Placeholder",
+          "accessibleLabel": "Input"
+        },
+        "slots": {
+          "leadingIcon": {
+            "type": "icon",
+            "id": "envelope"
+          }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.menu-item",
+      "alias": "menu-item",
+      "name": "menuItem",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "One command in a menu.",
+      "guidelines": [
+        "Use only inside a menu.",
+        "Labels are short verbs or verb phrases, for example 'Duplicate'. End with an ellipsis when the command asks for more before it runs, for example 'Rename…'.",
+        "Values are unique within a menu and stay the same when labels change; the menu reports the value of the item that was pressed.",
+        "Disable an item that can't run now rather than removing it. It stays focusable, so people still find it and hear that it's unavailable."
+      ],
+      "className": "ue-menu-item",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.menu-item@0.1.0",
+        "title": "menuItem",
+        "description": "One command in a menu.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the item. The menu's itemPress reports it.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "disabled": {
+            "description": "Shown and focusable, but pressing it does nothing.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "engine.menu-item",
+        "props": {
+          "label": "Menu item",
+          "value": "value"
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.menu",
+      "alias": "menu",
+      "name": "menu",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
+      "guidelines": [
+        "Use for commands, for example 'Duplicate' or 'Archive'. Links that navigate, such as site navigation, belong in a navigation list, not a menu.",
+        "The trigger's label names the group of commands, for example 'Actions'. An icon-only trigger needs an accessibleLabel.",
+        "Keep menus short and flat. Put the commands people use most first.",
+        "A command that needs confirmation or more input opens a dialog from itemPress. The menu has closed and focus is on its trigger by then."
+      ],
+      "className": "ue-menu",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.menu@0.1.0",
+        "title": "menu",
+        "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
+        "type": "object",
+        "properties": {
+          "variant": {
+            "description": "The trigger's visual emphasis.",
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary"
+          },
+          "size": {
+            "description": "The trigger's size within the current density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "label": {
+            "description": "The trigger's visible text.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "accessibleLabel": {
+            "description": "The trigger's accessible name when it has no visible label.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "disabled": {
+            "description": "Prevents opening the menu.",
+            "type": "boolean",
+            "default": false
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the trigger's label."
+          },
+          "items": {
+            "description": "The commands, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.menu-item"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "accessibleLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "icon"
+                ]
+              }
+            ]
+          }
+        ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "itemPress",
+          "description": "A person or an authorized agent pressed an enabled item. The menu then asks to close.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "openChange",
+          "description": "The menu was opened or closed.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "open"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "description": "Whether the menu is shown.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "engine.menu",
+        "props": {
+          "label": "Actions"
+        },
+        "slots": {
+          "items": [
+            {
+              "component": "engine.menu-item",
+              "props": {
+                "value": "duplicate",
+                "label": "Duplicate"
+              }
+            },
+            {
+              "component": "engine.menu-item",
+              "props": {
+                "value": "rename",
+                "label": "Rename…"
+              }
+            },
+            {
+              "component": "engine.menu-item",
+              "props": {
+                "value": "archive",
+                "label": "Archive"
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
       "id": "engine.option",
       "alias": "option",
       "name": "option",
@@ -250,12 +737,12 @@
       "id": "engine.select",
       "alias": "select",
       "name": "select",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "source": "npm",
       "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
       "guidelines": [
         "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
-        "Name every select: with accessibleLabel, or with a label element that points at its id. A spec can only use accessibleLabel.",
+        "Name every select: put it in a field, or use accessibleLabel or a label element that points at its id. In a spec, a field or accessibleLabel names it.",
         "The placeholder says what to choose, for example 'Choose a region'. It isn't a label.",
         "Set invalid while the host shows a validation message for it. The select doesn't set it by itself.",
         "Keep options short. Long lists scroll; a select is not a search field."
@@ -263,7 +750,7 @@
       "className": "ue-select",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.select@0.3.0",
+        "$id": "urn:uiuxengine:component:engine.select@0.4.0",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
@@ -438,6 +925,119 @@
               }
             }
           ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.field",
+      "alias": "field",
+      "name": "field",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
+      "guidelines": [
+        "Use a field for every input or select that has a visible label.",
+        "Keep the label short. Put instructions and formats in the description.",
+        "Set invalid and error together while the host shows why the value is wrong. Say how to fix it."
+      ],
+      "className": "ue-field",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.field@0.1.0",
+        "title": "field",
+        "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "Names the control.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "description": "Help shown under the control.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "error": {
+            "description": "Why the value is wrong, shown while invalid.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "invalid": {
+            "description": "Marks the control as invalid and shows the error.",
+            "type": "boolean",
+            "default": false
+          },
+          "control": {
+            "description": "The control the field names.",
+            "type": "object",
+            "properties": {
+              "component": {
+                "enum": [
+                  "engine.input",
+                  "engine.select"
+                ]
+              },
+              "props": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "component"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "label",
+          "control"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "engine.field",
+        "props": {
+          "label": "Label",
+          "description": "Description",
+          "error": "Error message"
+        },
+        "slots": {
+          "control": {
+            "component": "engine.input",
+            "props": {
+              "placeholder": "Placeholder"
+            }
+          }
         }
       },
       "install": "npm install @uiuxengine/react"

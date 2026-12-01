@@ -22,11 +22,11 @@ The same information as JSON, with each definition's JSON Schema, is in [`/r/age
 
 | Tool                  | What it returns                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------- |
-| `list_definitions`    | The project's components and blocks, and the registry's other blocks                  |
+| `list_definitions`    | The components and blocks specs can use, the project's and the registry's other ones  |
 | `get_definition`      | One definition: guidelines, the JSON Schema of its props, an example spec, its class  |
 | `list_registry_items` | The registry's blocks, which ones the project has and whether a newer one exists      |
 | `get_registry_item`   | One block: the files it copies, the packages they import, the Engine versions it fits |
-| `validate_spec`       | Whether a spec is valid for the project, with each issue and where it is              |
+| `validate_spec`       | Whether a spec is valid for the project and the actions you name, with each issue     |
 
 The server only reads. It never writes a file or installs anything: to add a block, the agent runs the CLI command the server returns, which you can review like any other command.
 
@@ -82,8 +82,8 @@ const components = [defineReactComponent({ contract: emptyStateContract, compone
 const actions = createActionRegistry({
   "reports.create": {
     description: "Creates a report.",
-    allowAgent: false,
-    handler: ({ source }) => createReport(source),
+    allowAgent: true,
+    handler: ({ source, author }) => createReport({ source, author }),
   },
 });
 
@@ -98,6 +98,8 @@ export function AgentView({ spec }: { spec: unknown }) {
 
 - **Nothing partial.** A spec with any issue renders nothing, or the `fallback` you pass, which receives the issues.
 - **Actions are yours.** A press in a spec dispatches a named action, never code. A person's press reaches the handler; an agent can dispatch an action itself only if it's marked `allowAgent`.
+- **An agent's spec binds only what an agent may cause.** `SpecRenderer` treats a spec as written by an agent unless you pass `author="host"`. An agent's spec can bind only actions marked `allowAgent`, because the agent chose the label and placement a person presses, and any other action is reported as unknown. The handler gets `author` as well as `source`, so it can ask a person to confirm a press on an interface an agent wrote. Pass `author="host"` only for specs your own code wrote.
+- **Outcomes reach you.** `onActionOutcome` is called when each dispatch settles, with the action, the event, the node and the result. Without it, a failed dispatch is logged in development.
 - **Icons are approved.** A spec can only use icons in the nearest `IconCatalogProvider`.
 
 ## State and payloads
@@ -138,6 +140,6 @@ const actions = createActionRegistry({
 - **Payloads are checked.** Every dispatch is validated against the action's `payload`, from a person, an agent or your own code, and an action without one takes no payload. Validation spots a binding whose event doesn't carry what the action needs before anything renders.
 - **Authorization comes first.** An agent that isn't allowed to dispatch an action is refused, however valid its payload.
 
-`describeRuntime` from `@uiuxengine/react/runtime` returns all of it as JSON: your components with their events, payloads and the state a spec may set, your actions with their payloads, your icons, and a JSON Schema for a whole spec restricted to them, ready to put in an agent's prompt or tool definition.
+`describeRuntime` from `@uiuxengine/react/runtime` returns all of it as JSON: your components with their events, payloads and the state a spec may set, the actions the spec's author may bind with their payloads (pass `author: "host"` to list them all), your icons, and a JSON Schema for a whole spec restricted to them, ready to put in an agent's prompt or tool definition.
 
 Edit the spec on the [Empty State](/blocks/empty-state/) page to see validation at work.

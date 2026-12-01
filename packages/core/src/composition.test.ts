@@ -9,11 +9,19 @@ import {
   type DesignNode,
   defineContract,
   defineDesign,
+  event,
   instanceProps,
+  type JsonSchema,
+  partAriaAttributes,
   previewCases,
   prop,
   type SpecRegistry,
   slot,
+  slotAriaAttributes,
+  specRegistry,
+  state,
+  toSpecSchema,
+  validateContract,
   validateDesign,
   validateProps,
   validateSpec,
@@ -151,6 +159,111 @@ describe("owned instances", () => {
     ).toHaveLength(1);
   });
 
+  it("bind an icon slot only to the owner's icon slot", () => {
+    const iconButton = defineContract({
+      id: "test.icon-button",
+      name: "icon-button",
+      version: "1.0.0",
+      props: { label: prop.text({ required: true }) },
+      slots: { leadingIcon: slot.icon() },
+      semantics: { role: "button", nativeElement: "button" },
+    });
+    const lookup = new Map([...contracts, [iconButton.id, iconButton]]);
+    const check = (bound: string) =>
+      validateDesign(
+        frame("test.card", [
+          items,
+          {
+            id: "action",
+            kind: "instance",
+            component: "test.icon-button",
+            props: { label: "Open", leadingIcon: { prop: bound } },
+          },
+        ]),
+        card,
+        { component: (id) => lookup.get(id) },
+      ).map(({ message }) => message);
+    expect(check("icon")).toEqual([]);
+    expect(check("title")).toEqual([
+      'The instance binds icon slot "leadingIcon" to "title", not an icon slot.',
+    ]);
+    const node = {
+      id: "action",
+      kind: "instance",
+      component: "test.icon-button",
+      props: { label: "Open", leadingIcon: { prop: "icon" } },
+    } as const;
+    expect(instanceProps(node, { icon: "plus" })).toEqual({ label: "Open", leadingIcon: "plus" });
+  });
+
+  it("keep their own role and name when their owner adds semantics", () => {
+    const opener = (trigger: { role: string; nativeElement?: string; label?: string }) =>
+      defineContract({
+        id: "test.opener",
+        name: "opener",
+        version: "1.0.0",
+        props: { label: prop.text({ required: true }) },
+        state: { open: state.boolean({ event: "openChange" }) },
+        events: { openChange: event({ payload: { open: prop.boolean() } }) },
+        semantics: {
+          role: "generic",
+          parts: {
+            trigger: { controls: "list", states: { open: "aria-expanded" }, ...trigger },
+            list: { role: "menu", label: "label" },
+          },
+        },
+      });
+    const design = (contract: ComponentContract) =>
+      validateDesign(
+        defineDesign({
+          component: "test.opener",
+          axes: [],
+          states: {},
+          root: {
+            id: "root",
+            kind: "frame",
+            layout: { direction: "vertical" },
+            style: {},
+            children: [
+              {
+                id: "trigger",
+                kind: "instance",
+                component: "test.button",
+                props: { label: { prop: "label" } },
+              },
+              {
+                id: "list",
+                kind: "frame",
+                layout: { direction: "vertical" },
+                style: {},
+                children: [],
+              },
+            ],
+          },
+          rules: [],
+        }),
+        contract,
+        { component: (id) => contracts.get(id) },
+      ).map(({ path, message }) => `${path}: ${message}`);
+    const owned = opener({ role: "button", nativeElement: "button" });
+    expect(validateContract(owned)).toEqual([]);
+    expect(design(owned)).toEqual([]);
+    expect(
+      partAriaAttributes(owned, "trigger", {
+        props: { label: "Actions" },
+        state: { open: false },
+        id: (part) => `p-${part}`,
+      }),
+    ).toEqual({ "aria-expanded": "false", "aria-controls": "p-list", "aria-haspopup": "menu" });
+    expect(design(opener({ role: "menuitem", nativeElement: "button", label: "label" }))).toEqual([
+      'semantics.parts.trigger: "trigger" is a button, so its role is "button" on a <button>.',
+      'semantics.parts.trigger: "trigger" is a button, which names itself.',
+    ]);
+    expect(design(opener({ role: "button" }))).toEqual([
+      'semantics.parts.trigger: "trigger" is a button, so its role is "button" on a <button>.',
+    ]);
+  });
+
   it("report unknown components and a component that contains itself", () => {
     expect(
       messages([
@@ -159,6 +272,149 @@ describe("owned instances", () => {
         { id: "y", kind: "instance", component: "test.card", props: {} },
       ]),
     ).toMatchSnapshot();
+  });
+});
+
+describe("slot items an owner labels", () => {
+  const textbox = (labelable?: string) =>
+    defineContract({
+      id: "test.textbox",
+      name: "textbox",
+      version: "1.0.0",
+      props: { accessibleLabel: prop.text() },
+      semantics: {
+        role: "generic",
+        parts: { input: { role: "textbox", nativeElement: "input", label: "accessibleLabel" } },
+        ...(labelable === undefined ? {} : { labelable }),
+      },
+    });
+  const field = (semantics: Record<string, unknown> = {}, multiple = false) =>
+    defineContract({
+      id: "test.field",
+      name: "field",
+      version: "1.0.0",
+      props: { label: prop.text({ required: true }), invalid: prop.boolean() },
+      slots: { control: slot.content({ accepts: ["test.textbox"], required: true, multiple }) },
+      semantics: {
+        role: "generic",
+        parts: { label: { role: "generic", nativeElement: "label" } },
+        slots: {
+          control: {
+            labelledBy: "label",
+            describedBy: ["help", "error"],
+            states: { invalid: "aria-invalid" },
+            ...semantics,
+          },
+        },
+      },
+    });
+  const fieldDesign = (children: string[]) =>
+    defineDesign({
+      component: "test.field",
+      axes: [],
+      states: {},
+      root: {
+        id: "root",
+        kind: "frame",
+        layout: { direction: "vertical" },
+        style: { foreground: { token: "color.fg.default" } },
+        children: [
+          ...children.map((id) => ({
+            id,
+            kind: "text" as const,
+            content: { prop: "label" },
+            placeholder: id,
+            style: {},
+          })),
+          {
+            id: "control",
+            kind: "slot",
+            source: { slot: "control" },
+            layout: { direction: "vertical" },
+          },
+        ],
+      },
+      rules: [],
+    });
+  const check = (contract: ComponentContract, item: ComponentContract, children: string[]) =>
+    validateDesign(fieldDesign(children), contract, {
+      component: (id) => (id === item.id ? item : undefined),
+    }).map(({ path, message }) => `${path}: ${message}`);
+
+  it("relate the owner's parts to the slot's item", () => {
+    expect(validateContract(field())).toEqual([]);
+    expect(validateContract(textbox("input"))).toEqual([]);
+    expect(check(field(), textbox("input"), ["label", "help", "error"])).toEqual([]);
+  });
+
+  it("are allowed only on a slot of one item whose components say what a label names", () => {
+    expect(
+      validateContract(field({ states: { label: "aria-invalid" } }, true)).map(
+        ({ path, message }) => `${path}: ${message}`,
+      ),
+    ).toEqual([
+      'semantics.slots.control: "control" must be a content slot that takes one item.',
+      'semantics.slots.control.states.label: "label" must be a boolean prop.',
+    ]);
+    expect(validateContract(textbox("nope")).map(({ message }) => message)).toEqual([
+      '"nope" must be a semantic part or "root".',
+    ]);
+    expect(check(field(), textbox(), ["label"])).toEqual([
+      'semantics.slots.control: "help" isn\'t a part.',
+      'semantics.slots.control: "error" isn\'t a part.',
+      'semantics.slots.control: "control" takes test.textbox, which declares no labelable element.',
+    ]);
+  });
+
+  it("are named by a native label, described by what's shown and marked by the owner", () => {
+    const context = (props: Record<string, unknown>, shown: string[]) => ({
+      props,
+      id: (part: string) => `f-${part}`,
+      shown: (part: string) => shown.includes(part),
+    });
+    expect(
+      slotAriaAttributes(field(), "control", textbox("input"), context({}, ["label"])),
+    ).toEqual({ item: {}, labelFor: true });
+    expect(
+      slotAriaAttributes(
+        field(),
+        "control",
+        textbox("input"),
+        context({ invalid: true }, ["label", "help", "error"]),
+      ),
+    ).toEqual({
+      item: { "aria-describedby": "f-help f-error", "aria-invalid": "true" },
+      labelFor: true,
+    });
+    expect(
+      slotAriaAttributes(field(), "control", textbox("root"), context({}, ["label", "help"])),
+    ).toEqual({
+      item: { "aria-labelledby": "f-label", "aria-describedby": "f-help" },
+      labelFor: false,
+    });
+  });
+
+  it("don't need their own label in a spec", () => {
+    const registry = specRegistry({
+      components: [field(), textbox("input")],
+      icons: () => true,
+      actions: {},
+    });
+    const control = { component: "test.textbox" };
+    expect(
+      validateSpec(
+        { component: "test.field", props: { label: "Email" }, slots: { control } },
+        registry,
+      ).ok,
+    ).toBe(true);
+    expect(validateSpec(control, registry).issues.map(({ message }) => message)).toEqual([
+      'Required in a spec: a spec can\'t point at a label, so "accessibleLabel" names the component.',
+    ]);
+    const schema = toSpecSchema({ components: registry.components });
+    const fieldSchema = (schema.$defs as { node: { oneOf: JsonSchema[] } }).node.oneOf[0];
+    const item = (fieldSchema as { properties: { slots: { properties: { control: JsonSchema } } } })
+      .properties.slots.properties.control as { oneOf: { properties: { props: JsonSchema } }[] };
+    expect(item.oneOf[0]?.properties.props).not.toHaveProperty("required");
   });
 });
 
@@ -275,11 +531,11 @@ describe("manifests with composition", () => {
 });
 
 describe("specs with content", () => {
-  const registry: SpecRegistry = {
+  const registry = specRegistry({
     components: [button, item, card, box],
-    hasIcon: () => true,
-    hasAction: () => false,
-  };
+    icons: () => true,
+    actions: {},
+  });
   const codes = (input: unknown, limits: Partial<SpecRegistry> = {}) =>
     validateSpec(input, { ...registry, ...limits }).issues.map(
       ({ code, path, message }) => `${code} ${path}: ${message}`,

@@ -1,47 +1,17 @@
 export {
-  ARIA_STATES,
   ariaAttributes,
-  ariaStateProblem,
   type PartAriaContext,
   partAriaAttributes,
+  type RelationContext,
+  rootRelationAttributes,
+  type SlotAria,
+  type SlotAriaContext,
+  slotAriaAttributes,
 } from "./aria.ts";
-export {
-  type Collection,
-  type CollectionItem,
-  createCollection,
-  emptyCollection,
-  isEnabled,
-  itemText,
-} from "./behavior/collection.ts";
-export {
-  type KeyInput,
-  type ListboxKeyAction,
-  listboxKeyAction,
-  printableCharacter,
-  type SelectKeyAction,
-  selectKeyAction,
-} from "./behavior/keyboard.ts";
-export {
-  firstEnabled,
-  lastEnabled,
-  type Move,
-  moveActive,
-  PAGE_SIZE,
-  repairActive,
-} from "./behavior/navigation.ts";
-export { clearSelection, selectItem, toggleItem } from "./behavior/selection.ts";
-export {
-  emptyTypeahead,
-  isTyping,
-  TYPEAHEAD_TIMEOUT,
-  type TypeaheadState,
-  typeahead,
-} from "./behavior/typeahead.ts";
 export {
   dependencies,
   instanceProps,
   isContentItem,
-  orderByDependency,
   slotItems,
 } from "./composition.ts";
 export {
@@ -77,6 +47,7 @@ export {
   requireOneOf,
   type Semantics,
   type SlotDef,
+  type SlotSemantics,
   type StateDef,
   slot,
   state,
@@ -92,7 +63,6 @@ export {
   defineDesign,
   type FrameNode,
   type FrameStyle,
-  findNode,
   type IconNode,
   type IconStyle,
   type InstanceNode,
@@ -130,7 +100,6 @@ export {
   isNodeVisible,
   isPartVisible,
   kebab,
-  presenceProps,
   type ResolvedFrame,
   type ResolvedIcon,
   type ResolvedInstance,
@@ -138,7 +107,6 @@ export {
   type ResolvedSlot,
   type ResolvedText,
   resolveDesign,
-  ruleMatches,
   textContentProp,
 } from "./design-resolve.ts";
 export { collectTokenRefs, type ValidateDesignOptions, validateDesign } from "./design-validate.ts";
@@ -148,7 +116,6 @@ export {
   type IconRef,
   icon,
   iconRefProblem,
-  isIconRef,
   type ResolvedIconRef,
   resolveIconRef,
 } from "./icon.ts";
@@ -161,10 +128,8 @@ export {
   type IdentityKind,
   type IdentityRecord,
   identityEntries,
-  identityIssues,
   partKey,
   propKey,
-  resolveRename,
   valueKey,
 } from "./identity.ts";
 export {
@@ -172,18 +137,14 @@ export {
   componentAlias,
   componentClass,
   ENGINE_NAMESPACE,
-  NAMESPACE_PATTERN,
   namespaceOf,
   resolveComponentId,
 } from "./ids.ts";
 export type { Issue, IssueCode, Result } from "./issues.ts";
 export {
-  iconRefSchema,
   type JsonSchema,
   payloadSchema,
-  propSchema,
   stateSchema,
-  stateValueSchema,
   toJSONSchema,
 } from "./json-schema.ts";
 export {
@@ -200,30 +161,27 @@ export {
   mergeDefinitionSets,
 } from "./manifest.ts";
 export {
+  inSpecs,
   SPEC_VERSION,
+  type SpecAction,
+  type SpecAuthor,
   type SpecNode,
   type SpecRegistry,
+  type SpecRegistryOptions,
   type SpecSchemaOptions,
+  specRegistry,
   toSpecSchema,
   type ValidatedSpecNode,
   validateSpec,
 } from "./spec.ts";
 export {
   dimensionValues,
-  effectiveStates,
-  forcedStateAttributes,
-  restValue,
-  stateAttributes,
   stateCombinations,
-  stateLabel,
-  suppressorsOf,
 } from "./states.ts";
 export {
   applyDefaults,
-  emptyStateValue,
   initialStateValue,
   isPresent,
-  payloadFitProblem,
   stateValueProblem,
   type ValidateOptions,
   validateContract,

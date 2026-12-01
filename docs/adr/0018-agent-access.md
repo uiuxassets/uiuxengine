@@ -19,12 +19,13 @@ Hand-written agent docs drift from both. An agent that confuses a block the regi
 
 | Tool                  | Returns                                                                                        |
 | --------------------- | ---------------------------------------------------------------------------------------------- |
-| `list_definitions`    | Every definition, `installed` or `available` (only in the registry)                            |
+| `list_definitions`    | Every definition specs can use, `installed` or `available` (only in the registry)              |
 | `get_definition`      | One definition by id or alias, with its schema and example, and files edited since install     |
 | `list_registry_items` | The registry's items, with the installed version and whether a newer revision exists           |
 | `get_registry_item`   | One item's files, targets, packages, Engine range, icons, license and access                   |
 | `validate_spec`       | The normalized ids of a valid spec, or its issues, with how to install a missing registry item |
 
+- **Amended for 0.4.0.** `list_definitions` leaves out components whose contracts keep them out of specs ([ADR 0036](0036-spec-eligibility.md)), and `validate_spec` takes the host's actions as objects with `allowAgent` and a payload, and an `author` ([ADR 0031](0031-action-provenance-and-binding.md)).
 - **Installed and available stay separate.** `validate_spec` validates against installed definitions only. A spec naming a block the project hasn't added fails, with the `engine add` command as a hint. No tool installs, generates or writes; the commands they return are for the agent's own shell, where the user sees and approves them.
 - **The MCP SDK is the one new dependency.** `@modelcontextprotocol/sdk` (1.32) implements the protocol, its transports and its schema checks, which are not worth owning. The server uses its low-level `Server` with JSON Schema inputs, the same JSON Schema the contracts already produce, so tools don't need a schema library of their own ([ADR 0003](0003-own-contract-vocabulary.md)). Only `@uiuxengine/mcp` depends on it.
 

@@ -4,7 +4,7 @@ The interface engine for humans and machines.
 
 UI/UX Engine is an open-source, framework-independent interface SDK for professional, information-dense applications. Each component is described once, as serializable data, and that description drives every representation: React components for developers, native Figma components for designers, and validated declarative specs for agents.
 
-> **Status: early preview, version 0.3.0.** The architecture is proven with three components, Button, Select and Option, and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
+> **Status: early preview, version 0.3.0.** The architecture is proven with the components listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#component-lists-implemented) and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
 
 To use the Engine in a project, start with the [docs](https://uiuxengine.com/docs/).
 
@@ -56,7 +56,10 @@ pnpm dev            # playground at http://localhost:5173
 pnpm test           # unit, browser and site tests
 pnpm generate       # regenerate CSS, DTCG tokens, the manifest and the registry from the definitions
 pnpm site:preview   # build uiuxengine.com into apps/site/dist from the current definitions
+pnpm site:serve     # serve apps/site/dist at http://localhost:4173; run site:preview again and refresh
 ```
+
+Open the site through `site:serve`, not from the files: its links are relative folder links, which a browser only resolves to pages over HTTP.
 
 To sync the Engine or a project into Figma, see [apps/figma-plugin/README.md](apps/figma-plugin/README.md). To install a block in a project, see [Distribution](docs/DISTRIBUTION.md). To make a release, see [Releasing](docs/RELEASING.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useId, useRef } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useId, useRef } from "react";
 
 /** What an owner gives the item with a key: its owner-set state, element id and handlers. */
 export interface ItemBinding {
@@ -29,17 +29,20 @@ export function useItemBinding(key: string): ItemBinding | undefined {
 
 /**
  * Element ids for items, generated per key and kept while the owner is mounted. An id is never
- * derived from a key, so any string is a safe key.
+ * derived from a key, so any string is a safe key. The function is stable.
  */
 export function useItemIds(): (key: string) => string {
   const base = useId();
   const ids = useRef(new Map<string, string>());
-  return (key) => {
-    let id = ids.current.get(key);
-    if (id === undefined) {
-      id = `${base}item-${ids.current.size}`;
-      ids.current.set(key, id);
-    }
-    return id;
-  };
+  return useCallback(
+    (key: string) => {
+      let id = ids.current.get(key);
+      if (id === undefined) {
+        id = `${base}item-${ids.current.size}`;
+        ids.current.set(key, id);
+      }
+      return id;
+    },
+    [base],
+  );
 }

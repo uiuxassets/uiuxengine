@@ -32,7 +32,9 @@ const ui = {
   remove: element<HTMLInputElement>("remove"),
   apply: element<HTMLButtonElement>("apply"),
   applyNote: element<HTMLSpanElement>("apply-note"),
-  unsupported: element<HTMLUListElement>("unsupported"),
+  warningsSection: element<HTMLDivElement>("warnings-section"),
+  warnings: element<HTMLUListElement>("warnings"),
+  limitations: element<HTMLUListElement>("limitations"),
   capture: element<HTMLButtonElement>("capture"),
   captureResult: element<HTMLDivElement>("capture-result"),
   selfTest: element<HTMLButtonElement>("self-test"),
@@ -93,10 +95,8 @@ function render(next: Preview) {
   const changes = [...next.changes].sort((a, b) =>
     a.status === b.status ? 0 : a.status === "conflict" ? -1 : b.status === "conflict" ? 1 : 0,
   );
-  ui.changesSection.hidden =
-    changes.length === 0 && next.summary.obsolete.length === 0 && next.migration.length === 0;
+  ui.changesSection.hidden = changes.length === 0 && next.summary.obsolete.length === 0;
   ui.changes.replaceChildren(
-    ...next.migration.map((text) => item(`migrate: ${text}`, "conflict")),
     ...changes
       .slice(0, MAX_LISTED)
       .map((change) =>
@@ -123,7 +123,9 @@ function render(next: Preview) {
       : next.missingIconKeys.length > 0
         ? `${next.missingIconKeys.length} icons have no library key and will use SVG fallbacks.`
         : "";
-  ui.unsupported.replaceChildren(...next.unsupported.map((text) => item(text)));
+  ui.warningsSection.hidden = next.warnings.length === 0;
+  ui.warnings.replaceChildren(...next.warnings.map((text) => item(text, "conflict")));
+  ui.limitations.replaceChildren(...next.limitations.map((text) => item(text)));
 }
 
 async function check(file?: ImportedFile) {
@@ -216,7 +218,6 @@ ui.selfTest.addEventListener("click", async () => {
   try {
     const fixtures = (await fetchJson("fixtures.manifest.json")) as {
       revisions: unknown[];
-      legacy: unknown;
       scratchCollections: string[];
       engineSets: string[];
       block: string;

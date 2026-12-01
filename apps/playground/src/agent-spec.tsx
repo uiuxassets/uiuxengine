@@ -1,6 +1,12 @@
-import { type Issue, prop } from "@uiuxengine/core";
+import { type Issue, prop, specRegistry, validateSpec } from "@uiuxengine/core";
 import { Button } from "@uiuxengine/react";
-import { createActionRegistry, describeRuntime, SpecRenderer } from "@uiuxengine/react/runtime";
+import {
+  type ActionRegistry,
+  createActionRegistry,
+  describeRuntime,
+  SpecRenderer,
+  specComponents,
+} from "@uiuxengine/react/runtime";
 import { useMemo, useState } from "react";
 
 const initialSpec = [
@@ -30,21 +36,28 @@ const initialSpec = [
     slots: { leadingIcon: { type: "icon", id: "filter" } },
     events: { press: { action: "results.filter" } },
   },
-  {
-    component: "button",
-    props: { variant: "danger", label: "Delete dataset" },
-    events: { press: { action: "dataset.delete" } },
-  },
 ];
 
 const approvedIcons = ["check", "chevron-down", "filter", "gear", "play", "plus", "search", "x"];
+const hasIcon = (id: string) => approvedIcons.includes(id);
 
-function parse(text: string): { spec: unknown; error?: string } {
+/** The spec, if it parses and validates as `SpecRenderer` would validate it, or its issues. */
+function check(text: string, actions: ActionRegistry): { spec: unknown } | { issues: Issue[] } {
+  let spec: unknown;
   try {
-    return { spec: JSON.parse(text) };
+    spec = JSON.parse(text);
   } catch (error) {
-    return { spec: undefined, error: (error as Error).message };
+    return { issues: [{ code: "invalid_type", path: "", message: (error as Error).message }] };
   }
+  const result = validateSpec(
+    spec,
+    specRegistry({
+      components: specComponents,
+      icons: hasIcon,
+      actions: (name) => actions.get(name),
+    }),
+  );
+  return result.ok ? { spec } : { issues: result.issues };
 }
 
 export function AgentSpecPanel() {
@@ -55,10 +68,10 @@ export function AgentSpecPanel() {
   const actions = useMemo(() => {
     const record =
       (name: string) =>
-      ({ source, payload }: { source: string; payload: unknown }) =>
+      ({ source, author, payload }: { source: string; author?: string; payload: unknown }) =>
         setLog((entries) =>
           [
-            `${source} ran ${name}${payload === undefined ? "" : ` with ${JSON.stringify(payload)}`}`,
+            `${source}${author ? ` in an ${author}'s spec` : ""} ran ${name}${payload === undefined ? "" : ` with ${JSON.stringify(payload)}`}`,
             ...entries,
           ].slice(0, 6),
         );
@@ -83,7 +96,11 @@ export function AgentSpecPanel() {
     });
   }, []);
 
-  const parsed = useMemo(() => parse(text), [text]);
+  // A workbench policy, not SpecRenderer's: while the text is invalid, the last valid spec stays
+  // rendered, so the person's choice survives every keystroke in between.
+  const checked = useMemo(() => check(text, actions), [text, actions]);
+  const [accepted, setAccepted] = useState<unknown>(() => ("spec" in checked ? checked.spec : []));
+  if ("spec" in checked && checked.spec !== accepted) setAccepted(checked.spec);
   const description = useMemo(() => describeRuntime({ actions, icons: approvedIcons }), [actions]);
 
   const dispatchAsAgent = async (name: string, payload?: unknown) => {
@@ -99,9 +116,11 @@ export function AgentSpecPanel() {
       <h2>Agent spec</h2>
       <p className="muted">
         Edit the spec. It renders only if it validates against the approved components, icons and
-        actions. The runtime holds the Select's value, so editing the spec keeps the person's choice
-        unless the spec changes it. Agents may dispatch analysis.run and report.setPeriod, whose
-        payload is checked, but not dataset.delete.
+        actions. While it doesn't, the last valid spec stays rendered and the issues show beside it;
+        SpecRenderer itself would render nothing. The runtime holds the Select's value, so editing
+        the spec keeps the person's choice unless the spec changes it. Agents may dispatch
+        analysis.run and report.setPeriod, whose payload is checked, but not dataset.delete, and
+        their spec can't bind it either.
       </p>
       <div className="spec">
         <textarea
@@ -111,16 +130,19 @@ export function AgentSpecPanel() {
           onChange={(event) => setText(event.target.value)}
         />
         <div className="spec-output">
-          <div className="row" aria-live="polite">
-            {parsed.error === undefined ? (
-              <SpecRenderer
-                spec={parsed.spec}
-                actions={actions}
-                fallback={(issues) => <IssueList issues={issues} />}
-              />
-            ) : (
-              <IssueList issues={[{ code: "invalid_type", path: "", message: parsed.error }]} />
-            )}
+          <div className="row">
+            <SpecRenderer
+              spec={accepted}
+              actions={actions}
+              hasIcon={hasIcon}
+              onActionOutcome={({ action, result }) => {
+                if (!result.ok) write(`${action} failed: ${result.message}`);
+              }}
+              fallback={(issues) => <IssueList issues={issues} />}
+            />
+          </div>
+          <div aria-live="polite">
+            {"issues" in checked && <IssueList issues={checked.issues} />}
           </div>
           <div className="row">
             <Button

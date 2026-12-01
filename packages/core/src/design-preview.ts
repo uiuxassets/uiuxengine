@@ -7,6 +7,7 @@ import {
   walkDesign,
 } from "./design.ts";
 import { textContentProp } from "./design-resolve.ts";
+import { kebab } from "./kebab.ts";
 import { forcedStateAttributes, stateCombinations, stateLabel } from "./states.ts";
 
 /** One cell of a component's preview matrix: a combination of axis values in one state. */
@@ -25,7 +26,7 @@ export interface PreviewCase {
    * its own name.
    */
   props: Record<string, unknown>;
-  /** Attributes that force pointer, focus and state dimensions. */
+  /** Attributes that force pointer, focus and state dimensions, and the design's `previewState`. */
   forced: Record<string, string>;
 }
 
@@ -108,6 +109,9 @@ export function previewCases(contract: ComponentContract, design: DesignDefiniti
     return [axis, def?.kind === "enum" ? def.values : []];
   });
   const states = stateCases(design);
+  const shown = Object.fromEntries(
+    Object.keys(design.previewState ?? {}).map((state) => [`data-${kebab(state)}`, ""]),
+  );
   const cases: PreviewCase[] = [];
   for (const axisValues of combinations(axes)) {
     for (const { state, states: values, props, forced } of states) {
@@ -116,7 +120,7 @@ export function previewCases(contract: ComponentContract, design: DesignDefiniti
         state,
         states: values,
         props: { ...content, ...axisValues, ...props },
-        forced,
+        forced: { ...shown, ...forced },
       });
     }
   }

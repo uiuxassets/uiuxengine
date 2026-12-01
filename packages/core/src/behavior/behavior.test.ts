@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defineContract, prop } from "../contract.ts";
 import { type Collection, createCollection, isEnabled, itemText } from "./collection.ts";
-import { moveActive, repairActive } from "./navigation.ts";
+import { MENU_NAVIGATION, moveActive, repairActive } from "./navigation.ts";
 import { clearSelection, selectItem, toggleItem } from "./selection.ts";
 import { emptyTypeahead, isTyping, typeahead } from "./typeahead.ts";
 
@@ -125,6 +125,26 @@ describe("navigation", () => {
     expect(moveActive(none, null, "next")).toBeNull();
     expect(moveActive(none, null, "first")).toBeNull();
   });
+
+  it("reaches disabled items and wraps under the menu policy", () => {
+    const menu = MENU_NAVIGATION;
+    expect(moveActive(fruit, "apricot", "next", menu)).toBe("banana");
+    expect(moveActive(fruit, "cherry", "next", menu)).toBe("apple");
+    expect(moveActive(fruit, "apple", "previous", menu)).toBe("cherry");
+    expect(moveActive(fruit, null, "next", menu)).toBe("apple");
+    expect(moveActive(fruit, null, "previous", menu)).toBe("cherry");
+    const ends = collectionOf(["a", "A", true], ["b", "B"], ["c", "C", true]);
+    expect(moveActive(ends, null, "first", menu)).toBe("a");
+    expect(moveActive(ends, null, "last", menu)).toBe("c");
+    expect(moveActive(ends, "c", "pageNext", menu)).toBe("c");
+  });
+
+  it("wraps a skipping policy past disabled ends, and stays when it's the only item", () => {
+    const ends = collectionOf(["a", "A", true], ["b", "B"], ["c", "C", true]);
+    const wrap = { disabled: "skip", wrap: true } as const;
+    expect(moveActive(ends, "b", "next", wrap)).toBe("b");
+    expect(moveActive(fruit, "cherry", "next", wrap)).toBe("apple");
+  });
 });
 
 describe("the active item when the collection changes", () => {
@@ -151,6 +171,13 @@ describe("the active item when the collection changes", () => {
     expect(repairActive(disabled, "b", before)).toBe("c");
     const last = collectionOf(["a", "A"], ["b", "B"], ["c", "C"], ["d", "D", true]);
     expect(repairActive(last, "d", before)).toBe("c");
+  });
+
+  it("stays on a disabled item, and hands over to one, under the menu policy", () => {
+    const disabled = collectionOf(["a", "A"], ["b", "B", true], ["c", "C"], ["d", "D"]);
+    expect(repairActive(disabled, "b", before, MENU_NAVIGATION)).toBe("b");
+    const removed = collectionOf(["a", "A"], ["c", "C", true], ["d", "D"]);
+    expect(repairActive(removed, "b", before, MENU_NAVIGATION)).toBe("c");
   });
 });
 
@@ -187,6 +214,10 @@ describe("typeahead", () => {
     expect(ap.match).toBe("apple");
     const apr = typeahead(fruit, ap.match, ap.state, "r", 1200);
     expect(apr.match).toBe("apricot");
+  });
+
+  it("matches disabled items under the menu policy", () => {
+    expect(typeahead(fruit, null, emptyTypeahead, "b", 1000, MENU_NAVIGATION).match).toBe("banana");
   });
 
   it("cycles through the items a repeated character starts", () => {

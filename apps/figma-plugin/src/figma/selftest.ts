@@ -6,8 +6,6 @@ import {
   flattenNodes,
   type IconKeyMap,
   iconVariantId,
-  migrateSnapshot,
-  planMigration,
   propertyKey,
   type SyncPlan,
   summarize,
@@ -16,9 +14,14 @@ import {
 } from "../plan/index.ts";
 import { applySync, loadInstanceFonts, removeObjects } from "./apply.ts";
 import { createIconIdentifier, prepareIcons } from "./icons.ts";
-import { finishMigration, runMigration } from "./migrate.ts";
-import { type Handles, NAMESPACE, overlayBox, propertyBaseName, readDocument } from "./read.ts";
-
+import {
+  type Handles,
+  NAMESPACE,
+  overlayBox,
+  propertyBaseName,
+  readDocument,
+  referencesOf,
+} from "./read.ts";
 export interface SelfTestStep {
   name: string;
   ok: boolean;
@@ -84,15 +87,6 @@ function textPropertyOf(instance: InstanceNode): string | undefined {
   return Object.keys(instance.componentProperties).find(
     (name) => instance.componentProperties[name]?.type === "TEXT",
   );
-}
-
-/** Plugin API members whose names mention slots, as a probe for native slot support. */
-function slotApi(): string[] {
-  const names = new Set<string>();
-  for (let target: object | null = figma; target; target = Object.getPrototypeOf(target)) {
-    for (const name of Object.getOwnPropertyNames(target)) if (/slot/i.test(name)) names.add(name);
-  }
-  return [...names].sort();
 }
 
 function overlaps(a: SceneNode, b: SceneNode): boolean {
@@ -187,8 +181,7 @@ function engineIds(plan: SyncPlan): Set<string> {
 
 /**
  * Syncs fixture revisions onto a scratch page and checks the guarantees the sync makes against the
- * real Figma API: a set synced with focus as a variant migrates in place, creation reads back as
- * applied, rings and overlays are placed, updates keep nodes and instance overrides,
+ * real Figma API: creation reads back as applied, rings and overlays are placed, updates keep nodes and instance overrides,
  * manual edits are kept as conflicts until overwritten, removal is opt-in, added variants get
  * their own place, renames edit objects in place, and overrides on nested instances survive
  * updates to the parent and the child. The revisions include a block, the Empty State under a
@@ -199,7 +192,6 @@ function engineIds(plan: SyncPlan): Set<string> {
  */
 export async function runSelfTest(
   revisions: readonly SyncPlan[],
-  legacy: SyncPlan,
   scratchCollections: readonly string[],
   engineSets: readonly string[],
   block: string,
@@ -249,6 +241,25 @@ export async function runSelfTest(
     componentSets: full.componentSets.filter((set) => engineSets.includes(set.id)),
   };
   const engineChanges = pending(diffSync(engine, start.snapshot));
+  for (const change of engineChanges) {
+    if (change.status !== "conflict") continue;
+    const observed =
+      change.kind === "componentSet"
+        ? start.snapshot.componentSets[change.id]
+        : change.kind === "node"
+          ? start.snapshot.nodes[change.id]
+          : undefined;
+    const pick = (state: unknown) =>
+      Object.fromEntries(
+        change.fields.map((field) => [
+          field,
+          (state as Record<string, unknown> | undefined)?.[field],
+        ]),
+      );
+    console.log(
+      `Engine conflict ${change.label}\napplied ${JSON.stringify(pick(observed?.applied))}\nactual  ${JSON.stringify(pick(observed?.actual))}`,
+    );
+  }
   precondition(
     "Engine variables, styles and components are in sync, so the self-test writes none",
     engineChanges.length === 0,
@@ -292,21 +303,13 @@ export async function runSelfTest(
       options: { overwriteConflicts: boolean; removeObsolete?: boolean },
     ) => {
       const before = await read();
-      const { handles } = before;
-      const migration = planMigration(
-        target,
-        Object.keys(before.snapshot.nodes).filter((id) => isFixture(id)),
-      );
-      const snapshot = migrateSnapshot(before.snapshot, migration);
+      const { handles, snapshot } = before;
       const changes = diffSync(target, snapshot);
-      const migrated = await runMigration(migration, handles);
       const result = await applySync(target, changes, handles, {
         overwriteConflicts: options.overwriteConflicts,
         icons: icons.components,
         page,
-        relayout: new Set(Object.values(migration.replaced).map((replaced) => replaced.set)),
       });
-      const migrationErrors = [...migrated.errors, ...finishMigration(migrated, handles)];
       const obsolete = summarize(changes, snapshot).obsolete.filter(isFixture);
       const removal = options.removeObsolete
         ? removeObjects(obsolete, handles)
@@ -315,8 +318,6 @@ export async function runSelfTest(
       const afterChanges = diffSync(target, after.snapshot);
       return {
         changes,
-        migration,
-        migrationErrors,
         result,
         obsolete,
         removal,
@@ -331,60 +332,8 @@ export async function runSelfTest(
         .map(([id, node]) => `${id}=${node.id}`)
         .sort();
 
-    // Create, as an earlier plugin did, then migrate focus variants to the ring toggle
-    const legacyFixtures = fixturesOf(legacy);
-    const old = await sync(legacyFixtures, { overwriteConflicts: false });
-    step(
-      "Creates the fixtures as an earlier plugin did, with focus as a variant property",
-      old.result.errors.length === 0 && old.unverified.length === 0,
-      describe(old.unverified, old.result.errors),
-    );
-    const toggled = plan.componentSets.find(
-      (set) =>
-        set.toggles?.length &&
-        legacyFixtures.componentSets.some((before) => before.id === set.id && !before.toggles),
-    );
-    const toggle = toggled?.toggles?.[0];
-    const focusedVariant = legacyFixtures.componentSets
-      .find((set) => set.id === toggled?.id)
-      ?.variants.find((variant) => toggle && variant.values[toggle] === "true");
-    const focusedMain = focusedVariant && old.after.handles.nodes.get(focusedVariant.root.id);
-    if (!toggled || !toggle || !focusedVariant || focusedMain?.type !== "COMPONENT") {
-      throw new Error("No fixture changes focus from a variant property to a toggle.");
-    }
-    const legacyInstance = focusedMain.createInstance();
-    page.appendChild(legacyInstance);
-    legacyInstance.y = -1200;
-    const legacyIds = new Map([...old.after.handles.nodes].map(([id, node]) => [id, node.id]));
-
     // Create
     const created = await sync(plan, { overwriteConflicts: false });
-    const { renamed: migratedIds, replaced } = created.migration;
-    const target = replaced[focusedVariant.root.id]?.variant;
-    const migratedMain = await legacyInstance.getMainComponentAsync();
-    const focusProperty = Object.entries(legacyInstance.componentProperties).find(
-      ([name, property]) => property.type === "BOOLEAN" && propertyBaseName(name) === toggle,
-    );
-    const migratedSet = created.after.handles.componentSets.get(toggled.id);
-    const moved = Object.entries(migratedIds).filter(
-      ([from, to]) => created.after.handles.nodes.get(to)?.id !== legacyIds.get(from),
-    );
-    legacyInstance.remove();
-    step(
-      `Migrates "${toggle}" to a property: unfocused layers keep their nodes, and an instance of a focused variant moves to its unfocused variant with "${toggle}" on`,
-      created.migrationErrors.length === 0 &&
-        Object.keys(migratedIds).length > 0 &&
-        moved.length === 0 &&
-        target !== undefined &&
-        migratedMain?.id === created.after.handles.nodes.get(target)?.id &&
-        focusProperty?.[1].value === true &&
-        migratedSet?.componentPropertyDefinitions[toggle] === undefined,
-      [
-        ...created.migrationErrors,
-        `renamed: ${Object.keys(migratedIds).length}, moved to new nodes: ${moved.length}, replaced: ${Object.keys(replaced).length}`,
-        `instance of ${migratedMain?.name ?? "nothing"}, ${toggle}: ${String(focusProperty?.[1].value)}`,
-      ].join("\n"),
-    );
     step(
       "Creates the fixture components and reads them back as applied",
       created.result.errors.length === 0 && created.unverified.length === 0,
@@ -749,27 +698,66 @@ export async function runSelfTest(
     );
 
     // Composition
-    const instanceParts = plan.componentSets
+    const planNodes = plan.componentSets
       .flatMap((set) => set.variants)
-      .flatMap((variant) => flattenNodes(variant.root))
-      .filter((node) => node.props.kind === "instance");
+      .flatMap((variant) => flattenNodes(variant.root));
+    const slotItemIds = new Set(
+      planNodes
+        .filter((node) => node.props.kind === "frame" && node.props.slot)
+        .flatMap((node) => node.children.map((child) => child.id)),
+    );
+    const instanceParts = planNodes.filter(
+      (node) => node.props.kind === "instance" && !slotItemIds.has(node.id),
+    );
     const unexposed = instanceParts.filter((node) => {
       const figmaNode = styled.nodes.get(node.id);
       return figmaNode?.type !== "INSTANCE" || !figmaNode.isExposedInstance;
     });
     step(
-      `${instanceParts.length} owned parts and slot items are exposed instances of their child's variant`,
+      `${instanceParts.length} owned parts are exposed instances of their child's variant`,
       instanceParts.length > 0 && unexposed.length === 0,
       `Not exposed instances: ${unexposed.map((node) => node.id).join(", ")}`,
     );
-    const slots = slotApi();
+    const slotItems = [...slotItemIds].map((id) => styled.nodes.get(id));
     step(
-      `Recorded: plugin API members that mention slots: ${slots.length > 0 ? slots.join(", ") : "none"}`,
-      true,
+      `${slotItems.length} slot items are instances without property references`,
+      slotItems.length > 0 &&
+        slotItems.every(
+          (node) => node?.type === "INSTANCE" && Object.keys(referencesOf(node)).length === 0,
+        ),
     );
 
-    /** Places an instance of a set's first variant and overrides the text of a nested instance. */
-    const placeNested = async (setId: string, part: string) => {
+    // Slots
+    const slotFrames = plan.componentSets
+      .flatMap((set) => set.variants)
+      .flatMap((variant) => flattenNodes(variant.root))
+      .filter((node) => node.props.kind === "frame" && node.props.slot !== undefined);
+    const unslotted = slotFrames.filter((node) => {
+      const figmaNode = styled.nodes.get(node.id);
+      return figmaNode?.type !== "SLOT" || !referencesOf(figmaNode).slotContentId;
+    });
+    step(
+      `${slotFrames.length} slots are SLOT nodes of their set's SLOT property`,
+      slotFrames.length > 0 && unslotted.length === 0,
+      `Not slots: ${unslotted.map((node) => node.id).join(", ")}`,
+    );
+    const slotProperties = plan.componentSets.flatMap((set) =>
+      set.properties.flatMap((property) => (property.type === "SLOT" ? [{ set, property }] : [])),
+    );
+    const unread = slotProperties.filter(({ set, property }) => {
+      const actual = created.after.snapshot.componentSets[set.id]?.actual.properties.find(
+        (candidate) =>
+          candidate.type === "SLOT" && propertyKey(candidate) === propertyKey(property),
+      );
+      return stableStringify(actual) !== stableStringify(property);
+    });
+    step(
+      `${slotProperties.length} SLOT properties read back with their limits and accepted components`,
+      slotProperties.length > 0 && unread.length === 0,
+      unread.map(({ set, property }) => `${set.name} ${property.name}`).join(", "),
+    );
+    /** An instance of a set's first variant, placed below everything else on the page. */
+    const placeFirst = (setId: string) => {
       const variant = plan.componentSets.find((set) => set.id === setId)?.variants[0];
       const component = variant && created.after.handles.nodes.get(variant.root.id);
       if (component?.type !== "COMPONENT") throw new Error(`${setId} has no variant.`);
@@ -777,6 +765,38 @@ export async function runSelfTest(
       page.appendChild(placed);
       placed.x = -2000;
       placed.y = page.children.reduce((y, child) => Math.max(y, child.y + child.height), 0) + 80;
+      return { placed, main: component };
+    };
+    const slotOf = (instance: InstanceNode, name: string) => {
+      const found = instance.findOne((node) => node.type === "SLOT" && node.name === name);
+      if (found?.type !== "SLOT") throw new Error(`${instance.name} shows no slot "${name}".`);
+      return found;
+    };
+    const placedList = placeFirst("fixture.list");
+    const placedCard = placeFirst("fixture.card");
+    const placedItem = placeFirst("fixture.list-item");
+    const engineButton = start.handles.componentSets.get("engine.button")?.defaultVariant;
+    if (!engineButton) throw new Error("The Engine Button isn't synced.");
+    const itemsSlot = slotOf(placedList.placed, "items");
+    itemsSlot.appendChild(placedItem.main.createInstance());
+    const withItem = [...itemsSlot.limitViolations];
+    itemsSlot.appendChild(engineButton.createInstance());
+    const withButton = [...itemsSlot.limitViolations];
+    const contentSlot = slotOf(placedCard.placed, "content");
+    contentSlot.appendChild(placedList.main.createInstance());
+    const withSecondList = [...contentSlot.limitViolations];
+    step(
+      "A placed List takes another item and flags a Button, which it doesn't accept, and a placed Card flags a second list",
+      withItem.length === 0 &&
+        withButton.includes("HAS_NON_PREFERRED") &&
+        withSecondList.includes("ABOVE_MAX"),
+      `list after an item: ${withItem.join() || "none"}, after a Button: ${withButton.join() || "none"}, card: ${withSecondList.join() || "none"}`,
+    );
+    for (const { placed } of [placedList, placedCard, placedItem]) placed.remove();
+
+    /** Places an instance of a set's first variant and overrides the text of a nested instance. */
+    const placeNested = async (setId: string, part: string) => {
+      const { placed } = placeFirst(setId);
       const nested = nestedInstance(placed, part);
       const property = nested && textPropertyOf(nested);
       if (!nested || !property) throw new Error(`${setId} shows no "${part}" with text.`);
@@ -787,7 +807,7 @@ export async function runSelfTest(
     const nestedPlacements = [
       await placeNested("fixture.card", "action"),
       await placeNested("fixture.list", "items-1"),
-      await placeNested(block, "action"),
+      await placeNested(block, "action-1"),
     ];
     const placedBlock = nestedPlacements[2]?.placed;
     const blockMain = await placedBlock?.getMainComponentAsync();
@@ -973,9 +993,10 @@ export async function runSelfTest(
         `list item padding: ${nestedItem?.boundVariables?.paddingTop?.id ?? "unbound"}, expected ${listPadding}`,
       ].join("\n"),
     );
-    const blockTitle = second.componentSets
+    const titlePlan = second.componentSets
       .find((set) => set.id === block)
-      ?.properties.find((property) => property.name === "title")?.default;
+      ?.properties.find((property) => property.name === "title");
+    const blockTitle = titlePlan?.type === "TEXT" ? titlePlan.default : undefined;
     const textGap = renamed.after.handles.variables.get("control.gap.md")?.id;
     const blockText = placedBlock.findOne((node) => node.type === "FRAME" && node.name === "text");
     const mainTitle = blockMain.findOne((node) => node.type === "TEXT" && node.name === "title");
@@ -1004,7 +1025,7 @@ export async function runSelfTest(
         `unbound text colors: ${unboundTexts.join(", ") || "none"}`,
       ].join("\n"),
     );
-    const blockButton = nestedInstance(placedBlock, "action");
+    const blockButton = nestedInstance(placedBlock, "action-1");
     const focus =
       blockButton &&
       Object.keys(blockButton.componentProperties).find(

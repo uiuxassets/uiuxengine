@@ -8,6 +8,7 @@ import { iconDefaults } from "@uiuxengine/tokens";
 import type { IconVariant, IconWeight } from "@uiuxicons/react";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
 import { IconSpinner } from "@uiuxicons/react/icons/spinner";
+import { IconX } from "@uiuxicons/react/icons/x";
 import {
   type ComponentType,
   createContext,
@@ -46,6 +47,7 @@ interface IconCatalog {
 const builtInIcons: Record<string, IconComponent> = {
   "chevron-down": IconChevronDown,
   spinner: IconSpinner,
+  x: IconX,
 };
 
 const IconCatalogContext = createContext<IconCatalog>({

@@ -64,6 +64,10 @@
       "border": {
         "$type": "color",
         "$value": "{palette.red.400}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{palette.red.400}"
       }
     },
     "shadow": {
@@ -75,6 +79,10 @@
         "$type": "color",
         "$value": "{palette.black.60}"
       }
+    },
+    "backdrop": {
+      "$type": "color",
+      "$value": "{palette.black.60}"
     },
     "action": {
       "primary": {

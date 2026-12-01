@@ -138,11 +138,15 @@ function packageOf(specifier: string): string | undefined {
   return specifier.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
 }
 
+/**
+ * The packages a block's files import: `from "…"` in imports and re-exports, side-effect imports
+ * and `import("…")`, with either quote. Specifiers in comments count too.
+ */
 function importedPackages(files: Readonly<Record<string, string>>): string[] {
   const packages = new Set<string>();
   for (const content of Object.values(files)) {
-    for (const match of content.matchAll(/\b(?:from|import)\s+"([^"]+)"/g)) {
-      const name = packageOf(match[1] ?? "");
+    for (const match of content.matchAll(/\b(?:from|import)\s*(?:\(\s*)?(["'])([^"'\n]+)\1/g)) {
+      const name = packageOf(match[2] ?? "");
       if (name) packages.add(name);
     }
   }

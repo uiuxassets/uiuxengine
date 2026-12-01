@@ -2,7 +2,7 @@ import { createCollection } from "./behavior/collection.ts";
 import type { ComponentContract, ContentSlotDef, KeyOfConstraint, PayloadDef } from "./contract.ts";
 import type { IconRef } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
-import { resolveComponentId } from "./ids.ts";
+import { componentAlias, resolveComponentId } from "./ids.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
 import {
   iconRefSchema,
@@ -13,7 +13,7 @@ import {
 } from "./json-schema.ts";
 import { initialStateValue, payloadFitProblem, validateProps, validateState } from "./validate.ts";
 
-export const SPEC_VERSION = 2;
+export const SPEC_VERSION = 3;
 
 /** The longest key a spec node may have. */
 const MAX_KEY_LENGTH = 200;
@@ -49,22 +49,80 @@ export interface ValidatedSpecNode {
   events: Record<string, { action: string }>;
 }
 
-/** What a spec may use. Anything else is rejected. */
+/**
+ * Who wrote a spec, as the host that renders it says. A spec can't state its own author, and one
+ * an agent contributed to is the agent's (ADR 0031).
+ */
+export type SpecAuthor = "agent" | "host";
+
+/** A registered action, as specs see it. */
+export interface SpecAction {
+  /** What it takes, in the prop vocabulary. Absent when it takes no payload. */
+  payload?: PayloadDef;
+  /** Whether an agent may cause it, by dispatching it or by binding it in a spec it wrote. */
+  allowAgent?: boolean;
+}
+
+/** What a spec may use, and who wrote it. Anything else is rejected. Built by `specRegistry`. */
 export interface SpecRegistry {
+  /** Components with `specs: false` are rejected even when they are here. */
   components: readonly ComponentContract[];
   hasIcon: (id: string) => boolean;
-  hasAction: (name: string) => boolean;
-  /**
-   * The payload an action takes, so an event is only bound to an action its payload fits. Without
-   * it, bindings are checked by name only.
-   */
-  actionPayload?: (name: string) => PayloadDef | undefined;
+  /** A registered action, or undefined. */
+  action: (name: string) => SpecAction | undefined;
+  /** Who wrote the spec. An agent's spec may bind only `allowAgent` actions. */
+  author: SpecAuthor;
   /** Rejects specs with more nodes than this, counting nested ones. Defaults to 500. */
   maxNodes?: number;
   /** Rejects specs that nest deeper than this. Top-level nodes are at depth 1. Defaults to 8. */
   maxDepth?: number;
   /** Rename records, so that former names are reported as renamed rather than unknown. */
   records?: readonly IdentityRecord[];
+}
+
+export interface SpecRegistryOptions {
+  /** The contracts of the components the host renders. */
+  components: readonly ComponentContract[];
+  /** Approved icon ids, or a check. */
+  icons: readonly string[] | ((id: string) => boolean);
+  /** The registered actions by name, or a lookup. Any other action is unknown. */
+  actions: Readonly<Record<string, SpecAction>> | ((name: string) => SpecAction | undefined);
+  /** Who wrote the specs this registry checks. Defaults to `"agent"`, so a spec is untrusted. */
+  author?: SpecAuthor;
+  maxNodes?: number;
+  maxDepth?: number;
+  records?: readonly IdentityRecord[];
+}
+
+/**
+ * The registry every spec validator shares: the renderer, the MCP server and the agent index.
+ * Throws when two components have the same id.
+ */
+export function specRegistry(options: SpecRegistryOptions): SpecRegistry {
+  const ids = new Set<string>();
+  for (const { id } of options.components) {
+    if (ids.has(id)) throw new Error(`${id} is registered twice.`);
+    ids.add(id);
+  }
+  const { icons, actions } = options;
+  const approved = typeof icons === "function" ? undefined : new Set(icons);
+  return {
+    components: options.components,
+    hasIcon: typeof icons === "function" ? icons : (id) => approved?.has(id) ?? false,
+    action:
+      typeof actions === "function"
+        ? actions
+        : (name) => (Object.hasOwn(actions, name) ? actions[name] : undefined),
+    author: options.author ?? "agent",
+    ...(options.maxNodes !== undefined ? { maxNodes: options.maxNodes } : {}),
+    ...(options.maxDepth !== undefined ? { maxDepth: options.maxDepth } : {}),
+    ...(options.records ? { records: options.records } : {}),
+  };
+}
+
+/** Whether specs may use a component (ADR 0036). */
+export function inSpecs(contract: ComponentContract): boolean {
+  return contract.specs !== false;
 }
 
 const NODE_KEYS = new Set(["component", "key", "props", "state", "slots", "events"]);
@@ -137,7 +195,8 @@ function checkKeyOf(
 
 /**
  * Props that name a semantic part, such as a Select's `accessibleLabel`. A spec has no ids, so it
- * can't point at a label outside the component, and these props are the only way to name a part.
+ * can't point at a label outside the component, and these props are the only way to name a part,
+ * unless the node is the item of a slot its owner labels, such as a Field's control.
  */
 function partLabelProps(contract: ComponentContract): string[] {
   const labels = Object.values(contract.semantics.parts ?? {}).map((part) => part.label);
@@ -175,7 +234,9 @@ function validateEvents(
       issues.push({ code: "invalid_type", path: at, message: 'Expected { "action": string }.' });
       continue;
     }
-    if (!registry.hasAction(binding.action)) {
+    const action = registry.action(binding.action);
+    // An action an agent may not cause looks unregistered, so a spec can't probe for names.
+    if (!action || (registry.author !== "host" && action.allowAgent !== true)) {
       issues.push({
         code: "unknown_action",
         path: joinPath(at, "action"),
@@ -183,8 +244,8 @@ function validateEvents(
       });
       continue;
     }
-    const takes = registry.actionPayload?.(binding.action);
-    const problem = takes && payloadFitProblem(contract.events?.[name]?.payload, takes);
+    const problem =
+      action.payload && payloadFitProblem(contract.events?.[name]?.payload, action.payload);
     if (problem) {
       issues.push({
         code: "invalid_payload",
@@ -213,6 +274,7 @@ function validateNode(
   walk: Walk,
   depth: number,
   accepts?: readonly string[],
+  labelled = false,
 ): ValidatedSpecNode | undefined {
   const { registry, issues } = walk;
   if (depth > walk.maxDepth) {
@@ -262,14 +324,17 @@ function validateNode(
 
   const id = typeof input.component === "string" ? resolveComponentId(input.component) : undefined;
   const contract = registry.components.find((candidate) => candidate.id === id);
-  if (!contract) {
+  if (!contract || !inSpecs(contract)) {
     const current = id ? resolveRename(registry.records ?? [], "component", id) : undefined;
+    const available = registry.components.filter(inSpecs).map((c) => `"${c.id}"`);
     issues.push({
       code: "unknown_component",
       path: joinPath(path, "component"),
-      message: current
-        ? `"${input.component}" was renamed to "${current}".`
-        : `Unknown component. Available: ${registry.components.map((c) => `"${c.id}"`).join(", ")}.`,
+      message: contract
+        ? `"${contract.id}" can't be used in specs.`
+        : current
+          ? `"${input.component}" was renamed to "${current}".`
+          : `Unknown component. Available: ${available.join(", ")}.`,
     });
     return undefined;
   }
@@ -334,7 +399,7 @@ function validateNode(
     const group = Object.hasOwn(declaredSlots, key) ? "slots" : "props";
     issues.push({ ...issue, path: issue.path ? joinPath(path, `${group}.${issue.path}`) : path });
   }
-  for (const label of partLabelProps(contract)) {
+  for (const label of labelled ? [] : partLabelProps(contract)) {
     if (merged[label] !== undefined || contract.props[label]?.required) continue;
     issues.push({
       code: "missing_required",
@@ -360,7 +425,9 @@ function validateNode(
         continue;
       }
       if (def.kind === "content") {
-        const content = validateContent(value, def, joinPath(path, `slots.${key}`), walk, depth);
+        const labelled = contract.semantics.slots?.[key]?.labelledBy !== undefined;
+        const at = joinPath(path, `slots.${key}`);
+        const content = validateContent(value, def, at, walk, depth, labelled);
         if (content) slots[key] = content;
         continue;
       }
@@ -401,6 +468,7 @@ function validateContent(
   path: string,
   walk: Walk,
   depth: number,
+  labelled: boolean,
 ): ValidatedSpecNode | ValidatedSpecNode[] | undefined {
   if (Array.isArray(value) && !def.multiple) {
     walk.issues.push({ code: "invalid_type", path, message: "Expected one node, not a list." });
@@ -415,6 +483,7 @@ function validateContent(
       walk,
       depth + 1,
       def.accepts,
+      labelled,
     ),
   );
   if (validated.some((node) => node === undefined)) return undefined;
@@ -450,19 +519,32 @@ export function validateSpec(input: unknown, registry: SpecRegistry): Result<Val
 }
 
 export interface SpecSchemaOptions {
+  /** Components with `specs: false` are left out. */
   components: readonly ComponentContract[];
   /** Approved icon ids. Restricts icon references to these ids. */
   icons?: readonly string[];
-  /** Registered action names. Restricts event bindings to these actions. */
+  /** The action names the spec's author may bind. Restricts event bindings to these actions. */
   actions?: readonly string[];
 }
 
-function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): JsonSchema {
+/** What a spec's `component` may say for these components: their ids, and Engine aliases. */
+function componentNames(contracts: readonly ComponentContract[]): string[] {
+  return contracts.flatMap(({ id }) => {
+    const alias = componentAlias(id);
+    return alias ? [id, alias] : [id];
+  });
+}
+
+function nodeSchema(
+  contract: ComponentContract,
+  options: SpecSchemaOptions,
+  labelled = false,
+): JsonSchema {
   const props: Record<string, JsonSchema> = {};
   const slots: Record<string, JsonSchema> = {};
   const requiredProps: string[] = [];
   const requiredSlots: string[] = [];
-  const labels = partLabelProps(contract);
+  const labels = labelled ? [] : partLabelProps(contract);
   for (const [name, def] of Object.entries(contract.props)) {
     props[name] = propSchema(def);
     if (def.required || labels.includes(name)) requiredProps.push(name);
@@ -470,12 +552,17 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
   for (const [name, def] of Object.entries(contract.slots ?? {})) {
     const description = def.description ? { description: def.description } : {};
     if (def.kind === "content") {
-      const names = options.components
-        .filter((candidate) => def.accepts.includes(candidate.id))
-        .map((candidate) => candidate.id);
-      const item = {
-        allOf: [{ $ref: "#/$defs/node" }, { properties: { component: { enum: names } } }],
-      };
+      const accepted = options.components.filter((candidate) => def.accepts.includes(candidate.id));
+      const labelled = contract.semantics.slots?.[name]?.labelledBy !== undefined;
+      const item =
+        labelled && accepted.length > 0
+          ? { oneOf: accepted.map((candidate) => nodeSchema(candidate, options, true)) }
+          : {
+              allOf: [
+                { $ref: "#/$defs/node" },
+                { properties: { component: { enum: componentNames(accepted) } } },
+              ],
+            };
       slots[name] = def.multiple
         ? { ...description, type: "array", items: item, ...(def.required ? { minItems: 1 } : {}) }
         : { ...description, ...item };
@@ -514,7 +601,7 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
     ...(contract.description ? { description: contract.description } : {}),
     type: "object",
     properties: {
-      component: { const: contract.id },
+      component: { enum: componentNames([contract]) },
       key: {
         description: "The node's identity among its siblings. Defaults to its position.",
         type: "string",
@@ -544,7 +631,8 @@ function nodeSchema(contract: ComponentContract, options: SpecSchemaOptions): Js
  * `maxDepth` and `maxNodes`.
  */
 export function toSpecSchema(options: SpecSchemaOptions): JsonSchema {
-  const node: JsonSchema = { oneOf: options.components.map((c) => nodeSchema(c, options)) };
+  const usable = { ...options, components: options.components.filter(inSpecs) };
+  const node: JsonSchema = { oneOf: usable.components.map((c) => nodeSchema(c, usable)) };
   const iconRef = options.icons
     ? {
         ...iconRefSchema,

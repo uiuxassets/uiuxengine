@@ -41,7 +41,7 @@ describe("the self-test's block", () => {
       `${SELF_TEST_BLOCK}/size=sm/text/title`,
     ]);
     const title = blockOf(second).properties.find(({ name }) => name === "title");
-    expect(title?.default).toBe(BLOCK_TITLE);
+    expect(title).toMatchObject({ type: "TEXT", default: BLOCK_TITLE });
   });
 
   it("keeps every node id across revisions, and the third revision changes nothing", () => {
@@ -55,11 +55,17 @@ describe("the self-test's block", () => {
     ).toEqual([]);
   });
 
-  it("holds its action as a Button instance", () => {
+  it("holds its action in a slot, with a Button instance as its default content", () => {
     const action = flattenNodes(
       blockOf(first).variants[0]?.root ?? { id: "", props: {} as never, children: [] },
     ).find(({ id }) => id.endsWith("/action"));
-    expect(action?.props.kind).toBe("instance");
+    expect(action?.props).toMatchObject({ kind: "frame", slot: "action" });
+    expect(action?.children.map(({ props }) => [props.kind, props.name])).toEqual([
+      ["instance", "action-1"],
+    ]);
+    expect(blockOf(first).properties).toContainEqual(
+      expect.objectContaining({ name: "action", type: "SLOT", preferred: ["engine.button"] }),
+    );
   });
 });
 

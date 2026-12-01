@@ -67,7 +67,9 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
           ],
           "properties": {
             "component": {
-              "const": "test.chip",
+              "enum": [
+                "test.chip",
+              ],
             },
             "events": {
               "additionalProperties": false,
@@ -135,7 +137,7 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
       ],
     },
   },
-  "$id": "urn:uiuxengine:spec@2",
+  "$id": "urn:uiuxengine:spec@3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One component instance or an array of them.",
   "oneOf": [

@@ -1,0 +1,61 @@
+/*
+ * Browser-only input behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in input.design.ts.
+ */
+
+.ue-input {
+  cursor: text;
+  transition: box-shadow var(--ue-duration-fast) ease-out;
+}
+
+/* The native input fills the box the design draws and draws nothing itself. */
+.ue-input > [data-part="input"] {
+  appearance: none;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  outline: none;
+}
+
+.ue-input > [data-part="input"]::placeholder {
+  color: var(--ue-color-fg-muted);
+  opacity: 1;
+}
+
+.ue-input:where([data-disabled]) {
+  cursor: not-allowed;
+}
+
+.ue-input:where([data-disabled]) > [data-part="input"] {
+  cursor: not-allowed;
+}
+
+.ue-input:where([data-disabled]) > [data-part="input"]::placeholder {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-input {
+    transition: none;
+  }
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .ue-input {
+    border: 1px solid FieldText;
+  }
+
+  .ue-input:where([data-invalid]) {
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  .ue-input:where([data-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

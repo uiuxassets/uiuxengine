@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedConfig } from "./config.ts";
 import { add, upgrade } from "./install.ts";
 import { readLockfile } from "./lockfile.ts";
-import { buildRegistryItem, fileHash } from "./registry-item.ts";
+import { buildRegistryItem, fileHash, itemHash, type RegistryItem } from "./registry-item.ts";
 
 const config: ResolvedConfig = {
   blocks: "src/blocks",
@@ -39,6 +39,15 @@ function publish(files: Record<string, string>, engine = "^0.1.0", version = "0.
   );
   mkdirSync(join(root, "registry"), { recursive: true });
   writeFileSync(join(root, "registry/button.json"), JSON.stringify(item));
+}
+
+/** Makes the published item require other items. */
+function requireItems(...names: string[]): void {
+  const path = join(root, "registry/button.json");
+  const item = JSON.parse(readFileSync(path, "utf8")) as RegistryItem;
+  item.requires = names;
+  item.hash = itemHash(item);
+  writeFileSync(path, JSON.stringify(item));
 }
 
 const file = (name: string) => join(root, "src/blocks/button", name);
@@ -89,6 +98,14 @@ describe("add", () => {
     publish(v1, "^0.2.0");
     await expect(add(root, config, "button")).rejects.toThrow(
       "engine.button 0.1.0 needs Engine ^0.2.0; this project has 0.1.2.",
+    );
+    expect(readLockfile(root).items).toEqual({});
+  });
+
+  it("refuses an item that requires an item the project hasn't installed", async () => {
+    requireItems("card");
+    await expect(add(root, config, "button")).rejects.toThrow(
+      "engine.button needs card. Add them first.",
     );
     expect(readLockfile(root).items).toEqual({});
   });
@@ -274,5 +291,16 @@ describe("upgrade", () => {
 
   it("refuses an item that isn't installed", async () => {
     await expect(upgrade(root, config, "card")).rejects.toThrow('"card" isn\'t installed');
+  });
+
+  it("refuses a new version that requires an item the project hasn't installed", async () => {
+    publish({ ...v1, "button.tsx": "export const view = 2;\n" }, "^0.1.0", "0.2.0");
+    requireItems("card");
+    const before = readFileSync(join(root, "engine.lock.json"), "utf8");
+    await expect(upgrade(root, config, "button")).rejects.toThrow(
+      "engine.button needs card. Add them first.",
+    );
+    expect(read("button.tsx")).toBe(v1["button.tsx"]);
+    expect(readFileSync(join(root, "engine.lock.json"), "utf8")).toBe(before);
   });
 });

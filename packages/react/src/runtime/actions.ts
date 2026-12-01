@@ -4,14 +4,21 @@ import {
   type JsonSchema,
   type PayloadDef,
   payloadSchema,
+  type SpecAction,
+  type SpecAuthor,
   validatePayload,
 } from "@uiuxengine/core";
 
 export type ActionSource = "human" | "agent";
 
-/** What a handler receives: who dispatched, and the payload, already checked against the schema. */
+/** What a handler receives: who acted, who wrote the spec, and the checked payload. */
 export interface ActionContext<P extends PayloadDef | undefined = PayloadDef | undefined> {
   source: ActionSource;
+  /**
+   * Who wrote the spec the dispatch came from, as its host declared. Absent when an agent or the
+   * host's code dispatches directly (ADR 0031).
+   */
+  author?: SpecAuthor;
   payload: P extends PayloadDef ? InferPayload<P> : undefined;
 }
 
@@ -22,7 +29,10 @@ export interface ActionDefinition<P extends PayloadDef | undefined = PayloadDef 
    * Every dispatch is checked against it. An action without one takes no payload.
    */
   payload?: P;
-  /** Whether agents may dispatch the action directly. Humans always can. Defaults to false. */
+  /**
+   * Whether an agent may cause the action: dispatch it directly, or bind it in a spec an agent
+   * wrote. Humans always can. Defaults to false.
+   */
   allowAgent?: boolean;
   handler: (context: ActionContext<P>) => void | Promise<void>;
 }
@@ -42,18 +52,18 @@ export type DispatchResult =
   | { ok: false; code: "failed"; message: string; error: unknown };
 
 export interface ActionRegistry {
-  has(name: string): boolean;
-  /** The payload an action takes, or undefined when it takes none or isn't registered. */
-  payload(name: string): PayloadDef | undefined;
+  /** A registered action, as specs see it, or undefined. */
+  get(name: string): SpecAction | undefined;
   describe(): ActionDescription[];
   /**
    * Runs an action. Authorization is checked first, then the payload, so an agent that may not
-   * dispatch an action learns nothing about what it takes. Never throws: failures are returned
-   * as results.
+   * cause an action learns nothing about what it takes. An agent may cause only `allowAgent`
+   * actions, by dispatching or through a spec it wrote. Never throws: failures are returned as
+   * results.
    */
   dispatch(
     name: string,
-    options: { source: ActionSource; payload?: unknown },
+    options: { source: ActionSource; author?: SpecAuthor; payload?: unknown },
   ): Promise<DispatchResult>;
 }
 
@@ -84,8 +94,14 @@ export function createActionRegistry<P extends Record<string, unknown>>(
   }
 
   return {
-    has: (name) => registered.has(name),
-    payload: (name) => registered.get(name)?.payload,
+    get: (name) => {
+      const definition = registered.get(name);
+      if (!definition) return undefined;
+      return {
+        allowAgent: definition.allowAgent === true,
+        ...(definition.payload ? { payload: definition.payload } : {}),
+      };
+    },
     describe: () =>
       [...registered].map(([name, definition]) => ({
         name,
@@ -93,7 +109,7 @@ export function createActionRegistry<P extends Record<string, unknown>>(
         allowAgent: definition.allowAgent === true,
         ...(definition.payload ? { payload: payloadSchema(definition.payload) } : {}),
       })),
-    async dispatch(name, { source, payload }) {
+    async dispatch(name, { source, author, payload }) {
       const definition = registered.get(name);
       if (!definition) {
         return {
@@ -102,8 +118,8 @@ export function createActionRegistry<P extends Record<string, unknown>>(
           message: `"${name}" is not a registered action.`,
         };
       }
-      if (source === "agent" && definition.allowAgent !== true) {
-        return { ok: false, code: "not_allowed", message: `Agents may not dispatch "${name}".` };
+      if ((source === "agent" || author === "agent") && definition.allowAgent !== true) {
+        return { ok: false, code: "not_allowed", message: `Agents may not cause "${name}".` };
       }
       const checked = validatePayload(definition.payload, payload);
       if (!checked.ok) {
@@ -117,6 +133,7 @@ export function createActionRegistry<P extends Record<string, unknown>>(
       try {
         await definition.handler({
           source,
+          ...(author ? { author } : {}),
           payload: checked.value as ActionContext["payload"],
         });
         return { ok: true };

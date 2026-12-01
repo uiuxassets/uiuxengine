@@ -196,6 +196,8 @@ describe("contrast", () => {
     ["color.fg.default", "color.bg.surface"],
     ["color.fg.muted", "color.bg.surface"],
     ["color.fg.default", "color.item.bg-active"],
+    ["color.invalid.fg", "color.bg.canvas"],
+    ["color.invalid.fg", "color.bg.surface"],
   ];
   for (const variant of ["primary", "secondary", "ghost", "danger"]) {
     for (const state of ["bg", "bg-hover", "bg-pressed"]) {

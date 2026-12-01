@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadConfig, type ResolvedConfig } from "./config.ts";
 import { generate, projectArtifacts } from "./generate.ts";
 import { add } from "./install.ts";
+import { projectPath } from "./paths.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const registry = join(here, "../../../registry/generated");
@@ -72,8 +73,13 @@ describe("generate", () => {
     const { manifest } = await projectArtifacts(root, config);
     expect(manifest.components.map(({ id }) => id)).toEqual([
       "engine.button",
+      "engine.input",
+      "engine.menu-item",
+      "engine.menu",
       "engine.option",
       "engine.select",
+      "engine.field",
+      "engine.dialog",
       "engine.empty-state",
       "acme.notice",
     ]);
@@ -144,5 +150,30 @@ describe("loadConfig", () => {
     } finally {
       rmSync(project, { recursive: true, force: true });
     }
+  });
+
+  it.each([
+    ["blocks", '"../shared"', 'blocks "../shared" is outside the project.'],
+    ["output", '"/tmp/engine"', 'output "/tmp/engine" is outside the project.'],
+    ["output", '"."', 'output "." is outside the project.'],
+  ])("refuses a %s folder of %s", async (key, value, message) => {
+    const project = mkdtempSync(join(here, "../node_modules/.cache/config-"));
+    try {
+      writeFileSync(join(project, "engine.config.ts"), `export default { ${key}: ${value} };\n`);
+      await expect(loadConfig(project)).rejects.toThrow(message);
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("projectPath", () => {
+  it("resolves a path inside the project, and refuses one that leaves it", () => {
+    expect(projectPath("/work/app", "keys/icons.json", "--icon-keys")).toBe(
+      "/work/app/keys/icons.json",
+    );
+    expect(() => projectPath("/work/app", "../icons.json", "--icon-keys")).toThrow(
+      '--icon-keys "../icons.json" is outside the project.',
+    );
   });
 });

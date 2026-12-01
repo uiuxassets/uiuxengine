@@ -1,5 +1,6 @@
 import { alias, collections, px, withKey } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
+import { identityIssues, resolveRename } from "./identity.ts";
 import {
   checkIdentity,
   createManifest,
@@ -7,10 +8,9 @@ import {
   defineDesign,
   type IdentityRecord,
   identityEntries,
-  identityIssues,
   prop,
-  resolveRename,
   slot,
+  specRegistry,
   validateProps,
   validateSpec,
 } from "./index.ts";
@@ -86,7 +86,7 @@ describe("rename records", () => {
   it("explain a renamed component in a spec", () => {
     const result = validateSpec(
       { component: "test.chip" },
-      { components: [contract], hasIcon: () => true, hasAction: () => true, records },
+      specRegistry({ components: [contract], icons: () => true, actions: {}, records }),
     );
     expect(result.issues[0]?.message).toBe('"test.chip" was renamed to "test.tag".');
   });

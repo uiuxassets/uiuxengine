@@ -145,7 +145,8 @@ interface Context {
    * without focus, which stays visible.
    */
   ring: { property: string; always: ReadonlySet<string> } | undefined;
-  unsupported: Set<string>;
+  limitations: Set<string>;
+  warnings: Set<string>;
 }
 
 function value(dimension: Dimension | undefined, fallback: number, context: Context): Value {
@@ -178,7 +179,7 @@ function rootSizing(
   if (input !== "fill") return sizing(input, context);
   const size = limits.max ?? limits.min;
   if (size !== undefined) return { fixed: value(size, 0, context) };
-  context.unsupported.add(
+  context.warnings.add(
     `The root fills its container's ${axis}. A Figma component can't, so it hugs its content; set a min or max ${axis} to give it a size.`,
   );
   return "hug";
@@ -246,7 +247,6 @@ function instance(
   visible: Visibility,
   item: ContentItem,
   size: { [K in keyof ChildSizing]?: ChildSizing[K] | undefined },
-  swap: string | null,
   context: Context,
 ): InstanceProps {
   const props = item.props ?? {};
@@ -259,7 +259,7 @@ function instance(
     overrides: childOverrides(contract, set, props),
     width: sizing(size.width, context),
     height: sizing(size.height, context),
-    swap,
+    swap: null,
   };
 }
 
@@ -284,7 +284,7 @@ function visibility(
           : undefined;
     if (name) {
       if (property) {
-        context.unsupported.add(
+        context.limitations.add(
           `A part depends on more than one optional prop; Figma shows it with "${property}" only.`,
         );
         continue;
@@ -292,7 +292,7 @@ function visibility(
       property = name;
       continue;
     }
-    context.unsupported.add(
+    context.limitations.add(
       `A visibility condition on "${condition.prop}" can't be expressed with Figma properties.`,
     );
   }
@@ -348,27 +348,13 @@ function node(
     const item = { component: resolved.component, props };
     return {
       id,
-      props: instance(resolved.id, visible, item, resolved.layout ?? {}, null, context),
+      props: instance(resolved.id, visible, item, resolved.layout ?? {}, context),
       children: [],
     };
   }
   if (resolved.kind === "slot") {
     const slot = resolved.source.slot;
     const items = resolved.placeholder ?? [];
-    const def = contract.slots?.[slot];
-    if (def?.kind === "content" && !def.multiple) {
-      const [item] = items;
-      if (!item) throw new Error(`Slot part "${resolved.id}" needs a placeholder for Figma.`);
-      const size = resolved.items ?? {
-        width: resolved.layout.width,
-        height: resolved.layout.height,
-      };
-      return {
-        id,
-        props: instance(resolved.id, visible, item, size, propKey(contract, slot), context),
-        children: [],
-      };
-    }
     const frame = {
       kind: "frame",
       id: resolved.id,
@@ -376,19 +362,14 @@ function node(
       style: {},
       children: [],
     };
+    // A slot and its property have one name in Figma: renaming either renames the other.
+    const props = frameProps(frame as unknown as ResolvedFrame, slot, visible, false, context);
     return {
       id,
-      props: frameProps(frame as unknown as ResolvedFrame, resolved.id, visible, false, context),
+      props: { ...props, slot: propKey(contract, slot) },
       children: items.map((item, index) => ({
         id: `${id}/${index}`,
-        props: instance(
-          `${resolved.id}-${index + 1}`,
-          true,
-          item,
-          resolved.items ?? {},
-          null,
-          context,
-        ),
+        props: instance(`${resolved.id}-${index + 1}`, true, item, resolved.items ?? {}, context),
         children: [],
       })),
     };
@@ -530,8 +511,13 @@ function frameProps(
         matchWidth: matchAnchorWidth === true,
       };
       if (matchAnchorWidth) props.width = "hug";
+      if (frame.overlay.flip) {
+        context.limitations.add(
+          `Overlay "${name}" flips to the other side when there's no room in a browser. Figma shows it on one side.`,
+        );
+      }
     } else {
-      context.unsupported.add(
+      context.warnings.add(
         `Overlay "${name}" is placed against "${anchor}", which isn't beside it, so Figma keeps it in the flow.`,
       );
     }
@@ -571,7 +557,7 @@ function ringNode(frame: ResolvedFrame, frameId: string, context: Context): Node
  * The focus dimension a BOOLEAN property can toggle: one whose rules set only rings (ADR 0029). A
  * focus dimension that changes anything else stays a variant property, and so does a second one.
  */
-function focusToggle(design: DesignDefinition, unsupported: Set<string>): string | undefined {
+function focusToggle(design: DesignDefinition, warnings: Set<string>): string | undefined {
   let toggle: string | undefined;
   for (const [name, dimension] of stateDimensions(design)) {
     if (dimension.kind !== "focus") continue;
@@ -585,11 +571,11 @@ function focusToggle(design: DesignDefinition, unsupported: Set<string>): string
         ),
     );
     if (other) {
-      unsupported.add(
+      warnings.add(
         `Rule "${other.id}" changes more than focus rings, so "${name}" is a variant property rather than a toggle.`,
       );
     } else if (toggle) {
-      unsupported.add(
+      warnings.add(
         `Only one focus dimension can toggle rings, so "${name}" is a variant property.`,
       );
     } else {
@@ -627,7 +613,8 @@ export function planComponentSet(
     sets,
   };
   const resolver = createManifestResolver(manifest);
-  const unsupported = new Set<string>();
+  const limitations = new Set<string>();
+  const warnings = new Set<string>();
 
   const axes: [string, readonly string[]][] = design.axes.map((axis) => {
     const def = contract.props[axis];
@@ -639,7 +626,7 @@ export function planComponentSet(
     dimension.kind === "prop" ? [dimension.prop] : [],
   );
   const staticProps = new Set([...design.axes, ...stateProps]);
-  const ringToggle = focusToggle(design, unsupported);
+  const ringToggle = focusToggle(design, warnings);
   const variantDimensions = dimensions.filter(([name]) => name !== ringToggle);
 
   const properties: ComponentPropertyPlan[] = axes.map(([name, values]) => {
@@ -687,16 +674,19 @@ export function planComponentSet(
       const slot = part.source.slot;
       const def = contract.slots?.[slot];
       represented.add(slot);
-      const [item] = part.placeholder ?? [];
-      if (def?.kind === "content" && !def.multiple && item) {
-        const { variant } = childVariant(item.component, item.props ?? {}, children);
+      if (def?.kind === "content") {
         properties.push(
           keyed(
             {
               name: slot,
-              type: "INSTANCE_SWAP",
-              default: { component: variant.root.id },
+              type: "SLOT",
+              description: def.description ?? "",
               preferred: def.accepts.map((id) => childSet(id, children)[1].id),
+              min: def.required ? 1 : null,
+              max: def.multiple ? null : 1,
+              stretch: part.items?.width === "fill",
+              onlyPreferred: true,
+              emptyByDefault: false,
             },
             propKey(contract, slot),
           ),
@@ -736,18 +726,18 @@ export function planComponentSet(
 
   for (const name of Object.keys(contract.props)) {
     if (name === contract.semantics.label && !represented.has(name)) {
-      unsupported.add(
+      limitations.add(
         `"${name}" names the component for assistive technology, which Figma doesn't model.`,
       );
     } else if (name === contract.item?.key && !represented.has(name)) {
-      unsupported.add(`"${name}" is the item's key in code, which Figma doesn't model.`);
+      limitations.add(`"${name}" is the item's key in code, which Figma doesn't model.`);
     } else if (!represented.has(name)) {
-      unsupported.add(`"${name}" has no visual part, so it isn't a Figma property.`);
+      limitations.add(`"${name}" has no visual part, so it isn't a Figma property.`);
     }
   }
   for (const rule of design.rules) {
     if (rule.when.absent?.length) {
-      unsupported.add(
+      limitations.add(
         `Rule "${rule.id}" applies when ${rule.when.absent.map((p) => `"${p}"`).join(", ")} is absent. Figma can't change layout from a boolean property, so it isn't applied.`,
       );
     }
@@ -800,7 +790,8 @@ export function planComponentSet(
               always: ringParts(resolveDesign(design, { ...designContext, states: rest })),
             }
           : undefined,
-        unsupported,
+        limitations,
+        warnings,
       };
       const resolved = resolveDesign(design, designContext);
       const rootId = `${componentKey(contract)}/${variantKey(contract, values, stateKeys)}`;
@@ -817,7 +808,7 @@ export function planComponentSet(
     }
   }
   if (variants.length > VARIANT_WARNING) {
-    unsupported.add(
+    warnings.add(
       `${variants.length} variants, more than the ${VARIANT_WARNING} a component set stays quick with in Figma.`,
     );
   }
@@ -831,7 +822,8 @@ export function planComponentSet(
     columns: [...stateKeys],
     ...(ringToggle ? { toggles: [ringToggle] } : {}),
     variants,
-    unsupported: [...unsupported],
+    limitations: [...limitations],
+    warnings: [...warnings],
   };
   return { ...plan, hash: contentHash(stableStringify(plan)) };
 }

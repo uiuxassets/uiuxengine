@@ -1,8 +1,10 @@
 import {
   componentAlias,
+  inSpecs,
   type JsonSchema,
   payloadSchema,
   SPEC_VERSION,
+  type SpecAuthor,
   stateSchema,
   toJSONSchema,
   toSpecSchema,
@@ -36,22 +38,33 @@ export interface RuntimeDescription {
     state: JsonSchema;
     schema: JsonSchema;
   }[];
+  /** The actions the author may bind: for an agent, only those marked `allowAgent`. */
   actions: ActionDescription[];
   icons: { defaults: { style: string; weight: string }; available: string[] };
   /** JSON Schema for a whole spec, restricted to these components, icons and actions. */
   specSchema: JsonSchema;
 }
 
-/** Everything an agent needs to write a valid spec for this host, as JSON. */
+/**
+ * Everything an author needs to write a valid spec for this host, as JSON. An agent is told only
+ * what its specs may use.
+ */
 export function describeRuntime(options: {
   actions: ActionRegistry;
   icons: readonly string[];
   /** The host's own components, as passed to `SpecRenderer`. */
   components?: readonly RegisteredComponent[];
+  /** Who will write specs, as `SpecRenderer` is told. Defaults to `"agent"` (ADR 0031). */
+  author?: SpecAuthor;
 }): RuntimeDescription {
-  const actions = options.actions.describe();
+  const author = options.author ?? "agent";
+  const actions = options.actions
+    .describe()
+    .filter((action) => author === "host" || action.allowAgent);
   const icons = [...options.icons].sort();
-  const contracts = [...componentsById(options.components).values()].map((entry) => entry.contract);
+  const contracts = [...componentsById(options.components).values()]
+    .map((entry) => entry.contract)
+    .filter(inSpecs);
   return {
     specVersion: SPEC_VERSION,
     components: contracts.map((contract) => {

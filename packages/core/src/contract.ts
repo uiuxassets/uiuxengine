@@ -178,19 +178,41 @@ interface ElementSemantics {
    * semantic part, or `root`.
    */
   activeDescendant?: string;
+  /** Another semantic part whose text names this element (`aria-labelledby`). */
+  labelledBy?: string;
+  /** Design parts whose text describes this element (`aria-describedby`), while they're shown. */
+  describedBy?: readonly string[];
 }
 
 /** An element inside the component, by the name of its design part (ADR 0026). */
 export interface PartSemantics extends ElementSemantics {
-  /** A design part whose text names this one (`aria-labelledby`). */
-  labelledBy?: string;
   /** A semantic part this one opens or controls (`aria-controls`). */
   controls?: string;
+}
+
+/**
+ * What an owner tells assistive technology about the item of one of its content slots, on the
+ * item's labelable element (ADR 0033).
+ */
+export interface SlotSemantics {
+  /** A design part whose text names the item: `for` on a native label, else `aria-labelledby`. */
+  labelledBy?: string;
+  /** Design parts whose text describes the item (`aria-describedby`), while they're shown. */
+  describedBy?: readonly string[];
+  /** ARIA states the owner's boolean props set on the item: `{ invalid: "aria-invalid" }`. */
+  states?: Readonly<Record<string, AriaState>>;
 }
 
 export interface Semantics extends ElementSemantics {
   /** Elements other than the root, by design part. Designs must have each of them. */
   parts?: Readonly<Record<string, PartSemantics>>;
+  /**
+   * The element an owner's label names and its descriptions describe: a semantic part, or `root`.
+   * Only components that declare one can be the item of a slot with semantics.
+   */
+  labelable?: string;
+  /** What the component tells assistive technology about its slots' items, by slot. */
+  slots?: Readonly<Record<string, SlotSemantics>>;
 }
 
 export interface ComponentContract {
@@ -215,6 +237,11 @@ export interface ComponentContract {
   item?: ItemDescriptor;
   semantics: Semantics;
   constraints?: readonly Constraint[];
+  /**
+   * `false` keeps the component out of specs: `validateSpec` rejects it whatever registry a host
+   * passes, and spec schemas, `describeRuntime` and the agent index leave it out (ADR 0036).
+   */
+  specs?: false;
 }
 
 type NoOptions = Record<never, never>;

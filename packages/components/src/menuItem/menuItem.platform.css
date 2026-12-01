@@ -1,0 +1,41 @@
+/*
+ * Browser-only menu item behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in menuItem.design.ts.
+ */
+
+/* Without specificity, so the design's active fill wins over the reset. */
+:where(.ue-menu-item) {
+  background: none;
+}
+
+.ue-menu-item {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ue-menu-item:where([data-disabled]) {
+  cursor: not-allowed;
+}
+
+/* The active fill shows focus, so the browser's outline would be a second indicator. */
+.ue-menu-item:focus {
+  outline: none;
+}
+
+/* Forced colors replace backgrounds, which draw the active item. */
+@media (forced-colors: active) {
+  .ue-menu-item:where([data-active]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ue-menu-item:where([data-disabled]) {
+    color: GrayText;
+  }
+}

@@ -16,6 +16,9 @@ import {
   validateDesign,
 } from "./index.ts";
 
+/** The lookup for designs that contain no other component. */
+const standalone = { component: () => undefined };
+
 const t = (path: string) => ({ token: path });
 
 const contract = defineContract({
@@ -97,7 +100,7 @@ const design = defineDesign({
 
 describe("validateDesign", () => {
   it("accepts a design that matches its contract", () => {
-    expect(validateDesign(design, contract)).toEqual([]);
+    expect(validateDesign(design, contract, standalone)).toEqual([]);
   });
 
   it("reports mismatches with the contract and unknown tokens", () => {
@@ -109,7 +112,10 @@ describe("validateDesign", () => {
         { id: "x", when: {}, set: { label: { style: { fill: t("bg") } } } },
       ],
     };
-    const issues = validateDesign(broken, contract, { hasToken: (path) => path !== "accent" });
+    const issues = validateDesign(broken, contract, {
+      ...standalone,
+      hasToken: (path) => path !== "accent",
+    });
     expect(issues.map((issue) => issue.message)).toEqual([
       '"label" must be an enum prop.',
       '"tone" is not a variant axis.',
@@ -118,9 +124,9 @@ describe("validateDesign", () => {
       'Duplicate rule id "x".',
       '"fill" doesn\'t apply to text nodes.',
     ]);
-    expect(validateDesign(design, contract, { hasToken: (path) => path !== "accent" })).toEqual([
-      expect.objectContaining({ message: 'Unknown token "accent".' }),
-    ]);
+    expect(
+      validateDesign(design, contract, { ...standalone, hasToken: (path) => path !== "accent" }),
+    ).toEqual([expect.objectContaining({ message: 'Unknown token "accent".' })]);
   });
 });
 
@@ -265,8 +271,10 @@ describe("composite tokens", () => {
         { id: "swapped", when: {}, set: { label: { style: { typography: t("shadow.raised") } } } },
       ],
     } as DesignDefinition;
-    expect(validateDesign(styled, contract, { tokenType })).toEqual([]);
-    expect(validateDesign(mixed, contract, { tokenType }).map((issue) => issue.message)).toEqual([
+    expect(validateDesign(styled, contract, { ...standalone, tokenType })).toEqual([]);
+    expect(
+      validateDesign(mixed, contract, { ...standalone, tokenType }).map((issue) => issue.message),
+    ).toEqual([
       "Uses a typography token and sets fontSize. Use one or the other.",
       'fill can\'t use the typography token "text.body.md".',
       'typography must be a typography token; "shadow.raised" is shadow.',

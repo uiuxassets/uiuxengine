@@ -314,9 +314,12 @@ describe("composite tokens in React", () => {
 describe.each(entries)("$contract.id in React", (entry) => {
   const { contract, design, component: Component, fixed } = entry;
   const cases = previewCases(contract, design);
-  // Options only make sense inside a listbox.
-  const container =
-    contract.semantics.role === "option" ? { role: "listbox", "aria-label": "Options" } : {};
+  // Options and menu items only make sense inside a listbox or a menu.
+  const owners: Record<string, Record<string, string>> = {
+    option: { role: "listbox", "aria-label": "Options" },
+    menuitem: { role: "menu", "aria-label": "Commands" },
+  };
+  const container = owners[contract.semantics.role] ?? {};
 
   it("shows forced states without firing events, opening a popover or moving focus", async () => {
     const handlers = Object.fromEntries(
@@ -402,7 +405,9 @@ describe.each(entries)("$contract.id in React", (entry) => {
           const part = rendered[position];
           if (node.kind === "text") {
             const shown = textContentProp(node);
-            expect(part?.textContent, `${name} ${node.id}`).toBe(
+            // A text part on a native input shows its text as the placeholder.
+            const text = part instanceof HTMLInputElement ? part.placeholder : part?.textContent;
+            expect(text, `${name} ${node.id}`).toBe(
               shown === undefined ? "" : String(props[shown]),
             );
           }
@@ -510,7 +515,9 @@ describe.each(entries)("$contract.id in React", (entry) => {
               const wraps = layout.wrap === "words";
               expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
               if (layout.truncate === "end") {
-                expect(style.overflow, `${label} truncate`).toBe("hidden");
+                // Chromium clips an input's overflow with an important rule of its own.
+                const clips = element instanceof HTMLInputElement ? ["hidden", "clip"] : ["hidden"];
+                expect(clips, `${label} truncate`).toContain(style.overflow);
                 expect(style.textOverflow, `${label} truncate`).toBe("ellipsis");
               }
               if (wraps && layout.maxLines !== undefined) {

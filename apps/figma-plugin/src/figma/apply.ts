@@ -1,5 +1,7 @@
+import { stableStringify } from "@uiuxengine/core";
 import {
   type Change,
+  type ComponentPropertyPlan,
   type ComponentSetPlan,
   collectionState,
   componentSetState,
@@ -32,15 +34,31 @@ import {
   overlayBox,
   propertyBaseName,
   propertyKeyOf,
+  type References,
+  referencesOf,
+  slotFields,
+  slotSettingsOf,
   writePropertyKeys,
 } from "./read.ts";
+
+const PROPERTY_TYPES: Record<ComponentPropertyType, string> = {
+  BOOLEAN: "a boolean",
+  TEXT: "a text",
+  INSTANCE_SWAP: "an instance swap",
+  VARIANT: "a variant",
+  SLOT: "a slot",
+};
+
+/** Figma refuses any write of references to a layer inside a slot, even one that changes nothing. */
+function setReferences(node: SceneNode, references: References): void {
+  if (stableStringify(references) === stableStringify(referencesOf(node))) return;
+  node.componentPropertyReferences = references;
+}
 
 export interface ApplyOptions {
   overwriteConflicts: boolean;
   /** Icon components by `id/style/weight`, imported from the library or created from SVG. */
   icons: Map<string, ComponentNode>;
-  /** Component sets whose variants a migration removed, so the grid is laid out again. */
-  relayout?: ReadonlySet<string>;
   /** Where new component sets go. Defaults to the "Components" page, or the current page. */
   page?: PageNode;
 }
@@ -278,20 +296,20 @@ class Applier {
   }
 
   private visibility(node: SceneNode, visible: Visibility): void {
-    const references = { ...(node.componentPropertyReferences ?? {}) };
+    const references = referencesOf(node);
     if (typeof visible === "boolean") {
       delete references.visible;
-      node.componentPropertyReferences = references;
+      setReferences(node, references);
       node.visible = visible;
       return;
     }
     const name = this.propertyNames.get(visible.property);
     if (!name) throw new Error(`Component property "${visible.property}" doesn't exist.`);
-    node.componentPropertyReferences = { ...references, visible: name };
+    setReferences(node, { ...references, visible: name });
   }
 
   private sizing(
-    node: FrameNode | ComponentNode,
+    node: FrameNode | ComponentNode | SlotNode,
     axis: "horizontal" | "vertical",
     sizing: Sizing,
   ): void {
@@ -306,7 +324,10 @@ class Applier {
     }
   }
 
-  private async writeFrame(node: FrameNode | ComponentNode, props: FrameProps): Promise<void> {
+  private async writeFrame(
+    node: FrameNode | ComponentNode | SlotNode,
+    props: FrameProps,
+  ): Promise<void> {
     node.name = props.name;
     node.layoutMode = props.direction;
     node.primaryAxisAlignItems = props.primaryAlign;
@@ -365,7 +386,7 @@ class Applier {
     } else if (node.overflowDirection !== "NONE") {
       node.overflowDirection = "NONE";
     }
-    if (node.type === "FRAME") {
+    if (node.type === "FRAME" || node.type === "SLOT") {
       if (props.overlay) {
         const parent = node.parent;
         if (parent && "clipsContent" in parent) parent.clipsContent = false;
@@ -374,7 +395,22 @@ class Applier {
         node.layoutPositioning = "AUTO";
       }
       this.visibility(node, props.visible);
+      this.slotContent(node, props.slot);
     }
+  }
+
+  /** Points a slot node at its SLOT property, which the slots of every variant share. */
+  private slotContent(node: FrameNode | SlotNode, slot: string | undefined): void {
+    const references = referencesOf(node);
+    if (!slot) {
+      if (references.slotContentId === undefined) return;
+      delete references.slotContentId;
+    } else {
+      const name = this.propertyNames.get(slot);
+      if (!name) throw new Error(`Component property "${slot}" doesn't exist.`);
+      references.slotContentId = name;
+    }
+    setReferences(node, references);
   }
 
   /** Places an overlay against its anchor, once both are laid out. */
@@ -443,10 +479,7 @@ class Applier {
     this.paint(node, "fills", props.fill);
     const name = this.propertyNames.get(props.characters.property);
     if (!name) throw new Error(`Component property "${props.characters.property}" doesn't exist.`);
-    node.componentPropertyReferences = {
-      ...(node.componentPropertyReferences ?? {}),
-      characters: name,
-    };
+    setReferences(node, { ...referencesOf(node), characters: name });
     this.visibility(node, props.visible);
   }
 
@@ -503,16 +536,20 @@ class Applier {
         if (Array.isArray(fills) && fills.length > 0) this.paint(child, "fills", props.color);
       }
     }
-    const references = { ...(node.componentPropertyReferences ?? {}) };
-    if (props.swap) {
-      const name = this.propertyNames.get(props.swap);
-      if (!name) throw new Error(`Component property "${props.swap}" doesn't exist.`);
+    this.swap(node, props.swap);
+    this.visibility(node, props.visible);
+  }
+
+  private swap(node: InstanceNode, swap: string | null): void {
+    const references = referencesOf(node);
+    if (swap) {
+      const name = this.propertyNames.get(swap);
+      if (!name) throw new Error(`Component property "${swap}" doesn't exist.`);
       references.mainComponent = name;
     } else {
       delete references.mainComponent;
     }
-    node.componentPropertyReferences = references;
-    this.visibility(node, props.visible);
+    setReferences(node, references);
   }
 
   /** The variant root of another Engine component, which the plan applies first. */
@@ -522,7 +559,12 @@ class Applier {
     return component;
   }
 
-  private async writeInstance(node: InstanceNode, props: InstanceProps): Promise<void> {
+  /** A slot's items are layers of the placed instance, edited there, so they aren't exposed. */
+  private async writeInstance(
+    node: InstanceNode,
+    props: InstanceProps,
+    inSlot: boolean,
+  ): Promise<void> {
     node.name = props.name;
     const component = this.engineComponent(props.component);
     const main = await node.getMainComponentAsync();
@@ -544,17 +586,9 @@ class Applier {
     }
     this.instanceSizing(node, component, "horizontal", props.width);
     this.instanceSizing(node, component, "vertical", props.height);
-    const references = { ...(node.componentPropertyReferences ?? {}) };
-    if (props.swap) {
-      const name = this.propertyNames.get(props.swap);
-      if (!name) throw new Error(`Component property "${props.swap}" doesn't exist.`);
-      references.mainComponent = name;
-    } else {
-      delete references.mainComponent;
-    }
-    node.componentPropertyReferences = references;
+    this.swap(node, props.swap);
     this.visibility(node, props.visible);
-    node.isExposedInstance = true;
+    if (!inSlot && !node.isExposedInstance) node.isExposedInstance = true;
   }
 
   /** `hug` keeps the child's own size: its sizing if it hugs, else its fixed size. */
@@ -585,10 +619,12 @@ class Applier {
     }
   }
 
-  private create(plan: NodePlan): SceneNode {
+  private create(plan: NodePlan, owner: ComponentNode): SceneNode {
     switch (plan.props.kind) {
       case "frame": {
-        const frame = figma.createFrame();
+        const frame = plan.props.slot
+          ? this.createSlot(owner, plan.props.slot)
+          : figma.createFrame();
         frame.fills = [];
         return frame;
       }
@@ -603,40 +639,84 @@ class Applier {
     }
   }
 
-  private async writeNode(node: SceneNode, plan: NodePlan): Promise<void> {
-    if (plan.props.kind === "frame" && (node.type === "FRAME" || node.type === "COMPONENT")) {
+  /**
+   * A frame that a SLOT property merely references turns, later and on its own, into a slot with a
+   * property of its own. A slot made by `createSlot` and pointed at the set's property stays one,
+   * once the property `createSlot` adds is gone.
+   */
+  private createSlot(owner: ComponentNode, slot: string): SlotNode {
+    const name = this.propertyNames.get(slot);
+    if (!name) throw new Error(`Component property "${slot}" doesn't exist.`);
+    const node = owner.createSlot();
+    const added = referencesOf(node).slotContentId;
+    setReferences(node, { slotContentId: name });
+    const set = owner.parent;
+    if (added && added !== name && set?.type === "COMPONENT_SET")
+      set.deleteComponentProperty(added);
+    return node;
+  }
+
+  /** A node that can't become what the plan needs, such as a frame that must be a slot. */
+  private replaceable(node: SceneNode, plan: NodePlan): boolean {
+    return plan.props.kind === "frame" && node.type !== "COMPONENT"
+      ? (node.type === "SLOT") !== Boolean(plan.props.slot)
+      : false;
+  }
+
+  private async writeNode(node: SceneNode, plan: NodePlan, inSlot: boolean): Promise<void> {
+    if (
+      plan.props.kind === "frame" &&
+      (node.type === "FRAME" || node.type === "COMPONENT" || node.type === "SLOT")
+    ) {
       await this.writeFrame(node, plan.props);
     } else if (plan.props.kind === "text" && node.type === "TEXT") {
       await this.writeText(node, plan.props);
     } else if (plan.props.kind === "icon" && node.type === "INSTANCE") {
       await this.writeIcon(node, plan.props);
     } else if (plan.props.kind === "instance" && node.type === "INSTANCE") {
-      await this.writeInstance(node, plan.props);
+      await this.writeInstance(node, plan.props, inSlot);
     } else if (plan.props.kind === "ring" && node.type === "FRAME") {
       this.writeRing(node, plan.props);
     } else {
       throw new Error(
-        `${plan.id} is a ${node.type} in Figma but the plan expects a ${plan.props.kind}.`,
+        `${plan.id} is a ${node.type} in Figma but the plan expects a ${plan.props.kind}. Delete its component set in Figma and sync again.`,
       );
     }
     markApplied(node, plan.id, plan.props);
   }
 
   /** Creates missing nodes, writes changed ones and keeps children in plan order. */
-  private async syncTree(node: SceneNode, plan: NodePlan): Promise<void> {
-    if (this.shouldWrite(plan.id)) await this.writeNode(node, plan);
+  private async syncTree(
+    node: SceneNode,
+    plan: NodePlan,
+    owner: ComponentNode,
+    inSlot = false,
+  ): Promise<void> {
+    if (this.shouldWrite(plan.id)) await this.writeNode(node, plan, inSlot);
     // An instance's layers belong to its main component.
     if (node.type === "INSTANCE" || !("children" in node)) return;
-    const parent = node as FrameNode | ComponentNode;
+    const parent = node as FrameNode | ComponentNode | SlotNode;
     for (const [index, childPlan] of plan.children.entries()) {
       let child = this.handles.nodes.get(childPlan.id);
+      if (child && this.replaceable(child, childPlan)) {
+        child.remove();
+        for (const { id } of flattenNodes(childPlan)) {
+          if (this.handles.nodes.get(id)?.removed) this.handles.nodes.delete(id);
+        }
+        child = undefined;
+      }
       if (!child) {
-        child = this.create(childPlan);
+        child = this.create(childPlan, owner);
         this.handles.nodes.set(childPlan.id, child);
         this.status.set(childPlan.id, "create");
       }
       if (parent.children[index] !== child) parent.insertChild(index, child);
-      await this.syncTree(child, childPlan);
+      await this.syncTree(
+        child,
+        childPlan,
+        owner,
+        plan.props.kind === "frame" && !!plan.props.slot,
+      );
     }
     for (const childPlan of plan.children) {
       const child = this.handles.nodes.get(childPlan.id);
@@ -662,6 +742,16 @@ class Applier {
       if (definition.type !== "VARIANT" && !byKey.has(key)) byKey.set(key, name);
     }
     const planned = plan.properties.filter((property) => property.type !== "VARIANT");
+    // Figma can't change a property's type, and its layers would need replacing. No migration.
+    for (const property of planned) {
+      const current = byKey.get(propertyKey(property));
+      const type = current && set.componentPropertyDefinitions[current]?.type;
+      if (type && type !== property.type) {
+        throw new Error(
+          `"${property.name}" is ${PROPERTY_TYPES[type]} property in Figma and is now ${PROPERTY_TYPES[property.type]}. Delete the "${set.name}" component set in Figma and sync again.`,
+        );
+      }
+    }
     if (write) {
       const keys = new Set(planned.map(propertyKey));
       for (const [key, name] of byKey) {
@@ -680,6 +770,10 @@ class Applier {
     this.propertyNames.clear();
     for (const property of planned) {
       const key = propertyKey(property);
+      if (property.type === "SLOT") {
+        this.propertyNames.set(key, this.ensureSlotProperty(set, property, byKey.get(key)));
+        continue;
+      }
       const defaultValue =
         property.type !== "INSTANCE_SWAP"
           ? property.default
@@ -688,11 +782,7 @@ class Applier {
             : this.engineComponent(property.default.component).id;
       const preferredValues =
         property.type === "INSTANCE_SWAP" && property.preferred
-          ? property.preferred.map((id): InstanceSwapPreferredValue => {
-              const preferred = this.handles.componentSets.get(id);
-              if (!preferred) throw new Error(`Component set "${id}" doesn't exist.`);
-              return { type: "COMPONENT_SET", key: preferred.key };
-            })
+          ? this.preferredSets(property.preferred)
           : undefined;
       const current = byKey.get(key);
       if (!current) {
@@ -729,6 +819,53 @@ class Applier {
       );
     }
     writePropertyKeys(set, this.propertyNames);
+  }
+
+  private preferredSets(ids: readonly string[]): InstanceSwapPreferredValue[] {
+    return ids.map((id) => {
+      const preferred = this.handles.componentSets.get(id);
+      if (!preferred) throw new Error(`Component set "${id}" doesn't exist.`);
+      return { type: "COMPONENT_SET", key: preferred.key };
+    });
+  }
+
+  /** Creates or edits a SLOT property, which has no default: Figma refuses to edit one. */
+  private ensureSlotProperty(
+    set: ComponentSetNode,
+    property: Extract<ComponentPropertyPlan, { type: "SLOT" }>,
+    current: string | undefined,
+  ): string {
+    const preferredValues = this.preferredSets(property.preferred);
+    const slotSettings = slotSettingsOf(property);
+    if (!current) {
+      return set.addComponentProperty(property.name, "SLOT", "", {
+        preferredValues,
+        description: property.description,
+        slotSettings,
+      });
+    }
+    const definition = set.componentPropertyDefinitions[current];
+    const edits: {
+      name?: string;
+      description?: string;
+      preferredValues?: InstanceSwapPreferredValue[];
+      slotSettings?: SlotSettings;
+    } = {};
+    if (propertyBaseName(current) !== property.name) edits.name = property.name;
+    // A property created without a description reads back with `null`.
+    if ((definition?.description ?? "") !== property.description) {
+      edits.description = property.description;
+    }
+    if (stableStringify(definition?.preferredValues ?? []) !== stableStringify(preferredValues)) {
+      edits.preferredValues = preferredValues;
+    }
+    if (
+      stableStringify(slotSettingsOf(slotFields(definition?.slotSettings))) !==
+      stableStringify(slotSettings)
+    ) {
+      edits.slotSettings = slotSettings;
+    }
+    return Object.keys(edits).length > 0 ? set.editComponentProperty(current, edits) : current;
   }
 
   private defaultIconStyle(): { style: string; weight: string } {
@@ -781,9 +918,9 @@ class Applier {
     this.ensureProperties(set, plan, write);
     for (const [index, variant] of plan.variants.entries()) {
       const component = components[index];
-      if (component) await this.syncTree(component, variant.root);
+      if (component) await this.syncTree(component, variant.root, component);
     }
-    if (created || addedVariants || this.options.relayout?.has(plan.id)) {
+    if (created || addedVariants) {
       layoutVariants(set, plan, components);
     }
     markApplied(set, plan.id, componentSetState(plan));
@@ -943,9 +1080,21 @@ export async function applySync(
       }
     }
   }
-  for (const font of fonts.values()) await figma.loadFontAsync(font);
+  const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
+  for (const font of fonts.values()) {
+    await figma.loadFontAsync(font).catch((error: unknown) => {
+      applier.errors.push(`Couldn't load ${font.family} ${font.style}: ${reason(error)}`);
+    });
+  }
   applier.applyStyles();
-  for (const set of plan.componentSets) await applier.applyComponentSet(set);
+  // One set that fails doesn't stop the others. Verification reports what it left undone.
+  for (const set of plan.componentSets) {
+    try {
+      await applier.applyComponentSet(set);
+    } catch (error) {
+      applier.errors.push(`${set.name}: ${reason(error)}`);
+    }
+  }
   return {
     applied: applier.applied,
     skippedConflicts: applier.skippedConflicts,

@@ -1,12 +1,16 @@
 import {
   type Issue,
   initialStateValue,
+  inSpecs,
+  type SpecAuthor,
   type StateDef,
+  specRegistry,
   stateValueProblem,
   type ValidatedSpecNode,
   validateSpec,
 } from "@uiuxengine/core";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isDev } from "../dev.ts";
 import { useCatalogHasIcon } from "../icons.tsx";
 import {
   componentsById,
@@ -14,10 +18,21 @@ import {
   type RegisteredComponent,
   reactComponents,
 } from "../registry.ts";
-import type { ActionRegistry } from "./actions.ts";
+import type { ActionRegistry, DispatchResult } from "./actions.ts";
 
-/** Contracts of the Engine components the spec renderer renders without host components. */
-export const specComponents = reactComponents.map((entry) => entry.contract);
+/** Contracts of the Engine components a spec can use without host components. */
+export const specComponents = reactComponents.map((entry) => entry.contract).filter(inSpecs);
+
+/** How a dispatch the renderer made settled (ADR 0030). It carries no payload values. */
+export interface ActionOutcome {
+  /** Increases with each dispatch this renderer makes, so outcomes that settle out of order can be ordered. */
+  dispatch: number;
+  action: string;
+  event: string;
+  /** `id` is the node's identity, an opaque string that stays equal while the identity holds. */
+  node: { id: string; component: string; key?: string };
+  result: DispatchResult;
+}
 
 type ComponentsById = ReadonlyMap<string, RegisteredComponent>;
 
@@ -30,6 +45,17 @@ export interface SpecRendererProps {
    * project's components. Pass a stable array; a new one validates the spec again.
    */
   components?: readonly RegisteredComponent[];
+  /**
+   * Who wrote the spec. An agent's spec may bind only actions marked `allowAgent`, and its
+   * dispatches tell handlers so. Pass `"host"` only for specs the host's own code or developers
+   * wrote. Defaults to `"agent"` (ADR 0031).
+   */
+  author?: SpecAuthor;
+  /**
+   * Called once for each dispatch the renderer makes, when it settles, even after the node or the
+   * renderer is gone. Without it, a failure is a development error.
+   */
+  onActionOutcome?: (outcome: ActionOutcome) => void;
   /** Approved icon ids. Defaults to the ids in the nearest `IconCatalogProvider`. */
   hasIcon?: (id: string) => boolean;
   /** Rendered instead of the spec when it is invalid. Defaults to nothing. */
@@ -75,9 +101,10 @@ function controllableState(node: ValidatedSpecNode) {
 }
 
 /**
- * The state to hold for a new spec (ADR 0028). A node keeps what it holds while its identity and
- * component stay the same, unless the new spec gives a state a different value than the previous
- * one did. New nodes start from their spec or the contract, and nodes that left are dropped.
+ * The state to hold for a new accepted spec (ADR 0028, ADR 0030). A node keeps what it holds while
+ * its identity and component stay the same, unless the new spec gives a state a different value
+ * than the previous one did. New nodes start from their spec, `null` included, or else the
+ * contract, and nodes that left are dropped.
  */
 function reconcile(previous: HeldState, nodes: readonly ValidatedSpecNode[]): HeldState {
   const next = new Map<string, Held>();
@@ -88,11 +115,11 @@ function reconcile(previous: HeldState, nodes: readonly ValidatedSpecNode[]): He
     const kept = before?.component === node.component ? before : undefined;
     const values: Record<string, unknown> = {};
     for (const [name, def] of states) {
+      const supplied = Object.hasOwn(node.state, name);
       const given = node.state[name];
-      const changed =
-        given !== undefined && JSON.stringify(given) !== JSON.stringify(kept?.given[name]);
+      const changed = supplied && JSON.stringify(given) !== JSON.stringify(kept?.given[name]);
       if (kept && !changed && Object.hasOwn(kept.values, name)) values[name] = kept.values[name];
-      else values[name] = given ?? initialStateValue(def);
+      else values[name] = supplied ? given : initialStateValue(def);
     }
     next.set(id, { component: node.component, given: node.state, values });
   }
@@ -103,8 +130,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Dispatches a bound action for a person's interaction with a node. */
+type Dispatch = (
+  action: string,
+  event: string,
+  node: { id: string; spec: ValidatedSpecNode },
+  payload: Record<string, unknown> | undefined,
+) => void;
+
 interface RenderContext {
   actions: ActionRegistry;
+  dispatch: Dispatch;
   byId: ComponentsById;
   held: HeldState;
   commit: (id: string, name: string, value: unknown) => void;
@@ -112,14 +148,16 @@ interface RenderContext {
 
 /**
  * Renders a spec with the production components after validating it. An invalid spec renders
- * nothing (or the fallback): no part of it is rendered. Controllable state, such as a Select's
- * value, is held by the runtime per node and survives a new spec while the node keeps its
- * identity.
+ * nothing (or the fallback): no part of it is rendered, and the state held for the last valid
+ * spec is kept. Controllable state, such as a Select's value, is held by the runtime per node and
+ * survives a new spec while the node keeps its identity.
  */
 export function SpecRenderer({
   spec,
   actions,
   components,
+  author = "agent",
+  onActionOutcome,
   hasIcon,
   fallback,
   onIssues,
@@ -129,20 +167,54 @@ export function SpecRenderer({
   const byId = useMemo(() => componentsById(components), [components]);
   const result = useMemo(
     () =>
-      validateSpec(spec, {
-        components: [...byId.values()].map((entry) => entry.contract),
-        hasIcon: isApprovedIcon,
-        hasAction: (name) => actions.has(name),
-        actionPayload: (name) => actions.payload(name),
-      }),
-    [spec, actions, isApprovedIcon, byId],
+      validateSpec(
+        spec,
+        specRegistry({
+          components: [...byId.values()].map((entry) => entry.contract),
+          icons: isApprovedIcon,
+          actions: (name) => actions.get(name),
+          author,
+        }),
+      ),
+    [spec, actions, isApprovedIcon, byId, author],
+  );
+
+  const observer = useRef(onActionOutcome);
+  useEffect(() => {
+    observer.current = onActionOutcome;
+  });
+  const dispatches = useRef(0);
+  const dispatch = useCallback<Dispatch>(
+    (action, event, node, payload) => {
+      dispatches.current += 1;
+      const number = dispatches.current;
+      void actions
+        .dispatch(action, { source: "human", author, ...(payload ? { payload } : {}) })
+        .then((result) => {
+          const { component, key } = node.spec;
+          const outcome: ActionOutcome = {
+            dispatch: number,
+            action,
+            event,
+            node: { id: node.id, component, ...(key !== undefined ? { key } : {}) },
+            result,
+          };
+          if (observer.current) observer.current(outcome);
+          else if (isDev && !result.ok) {
+            console.error(
+              `[uiuxengine] "${action}", bound to ${component}'s ${event}, failed: ${result.message} Pass onActionOutcome to SpecRenderer to handle it.`,
+            );
+          }
+        });
+    },
+    [actions, author],
   );
   const nodes = result.ok ? result.value : undefined;
 
   const [store, setStore] = useState(() => ({ nodes, held: reconcile(new Map(), nodes ?? []) }));
   let held = store.held;
-  if (store.nodes !== nodes) {
-    held = reconcile(store.held, nodes ?? []);
+  if (nodes && store.nodes !== nodes) {
+    held = reconcile(store.held, nodes);
     setStore({ nodes, held });
   }
   const commit = useCallback((id: string, name: string, value: unknown) => {
@@ -161,7 +233,7 @@ export function SpecRenderer({
   }, [issues, onIssues]);
 
   if (!nodes) return fallback ? fallback(result.issues) : null;
-  const context: RenderContext = { actions, byId, held, commit };
+  const context: RenderContext = { actions, dispatch, byId, held, commit };
   return nodes.map((node, index) => renderNode(node, identity("", "", node, index), context));
 }
 
@@ -170,7 +242,7 @@ export function SpecRenderer({
  * identity is its React key, so a keyed node keeps its component instance when it moves.
  */
 function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext): ReactNode {
-  const { actions, byId, held, commit } = context;
+  const { actions, dispatch, byId, held, commit } = context;
   const Component = byId.get(node.component)?.component;
   if (!Component) return null;
 
@@ -180,12 +252,17 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
     statesByEvent.set(event, [...(statesByEvent.get(event) ?? []), [name, def]]);
   }
   const handlers: Record<string, (payload?: unknown) => void> = {};
-  for (const event of Object.keys(node.contract.events ?? {})) {
+  for (const [event, def] of Object.entries(node.contract.events ?? {})) {
     const binding = node.events[event];
     const states = statesByEvent.get(event) ?? [];
     if (!binding && states.length === 0) continue;
+    const declared = Object.keys(def.payload ?? {});
     handlers[eventProp(event)] = (payload?: unknown) => {
-      const reported = isRecord(payload) ? payload : {};
+      // Only the fields the event declares, never a DOM or React event's own.
+      const given = isRecord(payload) ? payload : {};
+      const reported = Object.fromEntries(
+        declared.flatMap((field) => (Object.hasOwn(given, field) ? [[field, given[field]]] : [])),
+      );
       for (const [name, def] of states) {
         const value = reported[name];
         if (value !== undefined && stateValueProblem(def, value) === undefined) {
@@ -193,7 +270,7 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
         }
       }
       if (!binding) return;
-      const takes = actions.payload(binding.action);
+      const takes = actions.get(binding.action)?.payload;
       const sent = takes
         ? Object.fromEntries(
             Object.keys(takes).flatMap((field) =>
@@ -201,10 +278,7 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
             ),
           )
         : undefined;
-      void actions.dispatch(binding.action, {
-        source: "human",
-        ...(sent ? { payload: sent } : {}),
-      });
+      dispatch(binding.action, event, { id, spec: node }, sent);
     };
   }
 

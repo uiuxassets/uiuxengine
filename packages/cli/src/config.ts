@@ -2,12 +2,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { DefinitionSet } from "@uiuxengine/core";
+import { projectPath } from "./paths.ts";
 
 /** A project's `engine.config.ts`. Every field is optional. */
 export interface EngineConfig {
-  /** Where `add` puts blocks, relative to the project. Defaults to `src/blocks`. */
+  /** Where `add` puts blocks, inside the project. Defaults to `src/blocks`. */
   blocks?: string;
-  /** Where `generate` writes the CSS and the manifest. Defaults to `src/engine`. */
+  /** Where `generate` writes the CSS and the manifest, inside the project. Defaults to `src/engine`. */
   output?: string;
   /** The registry `add` and `upgrade` read by default: a folder or an HTTP URL. */
   registry?: string;
@@ -29,7 +30,10 @@ export function defineConfig(config: EngineConfig): EngineConfig {
   return config;
 }
 
-/** Reads `engine.config.ts` from the project root, or the defaults when there is none. */
+/**
+ * Reads `engine.config.ts` from the project root, or the defaults when there is none. Throws when
+ * `blocks` or `output` leaves the project.
+ */
 export async function loadConfig(root: string): Promise<ResolvedConfig> {
   const file = join(root, CONFIG_FILE);
   let config: EngineConfig = {};
@@ -38,9 +42,13 @@ export async function loadConfig(root: string): Promise<ResolvedConfig> {
     if (!module.default) throw new Error(`${CONFIG_FILE} has no default export.`);
     config = module.default;
   }
+  const blocks = config.blocks ?? "src/blocks";
+  const output = config.output ?? "src/engine";
+  projectPath(root, blocks, "blocks");
+  projectPath(root, output, "output");
   return {
-    blocks: config.blocks ?? "src/blocks",
-    output: config.output ?? "src/engine",
+    blocks,
+    output,
     registry: config.registry,
     sets: config.sets ?? [],
   };

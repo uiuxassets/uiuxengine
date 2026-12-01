@@ -51,7 +51,22 @@ Private, not published:
 
 ## Component lists (Implemented)
 
-`components` in `@uiuxengine/components` is the one list of definitions: Button, Select and Option. The manifest, `components.css` (generated CSS plus platform CSS for every component) and the Figma sync are built from it. `reactComponents` in `@uiuxengine/react` pairs each contract with its React component; the spec renderer and `describeRuntime` read it, and a test fails when the two lists differ. `previewCases` (core) expands a definition into every axis combination and state, which the playground, the conformance suites and design tools share.
+`components` in `@uiuxengine/components` is the one list of definitions, and this table is the one inventory of it that other docs point to:
+
+| Component | Id                 | In specs                                                                        |
+| --------- | ------------------ | ------------------------------------------------------------------------------- |
+| Button    | `engine.button`    | Yes                                                                             |
+| Input     | `engine.input`     | Yes                                                                             |
+| MenuItem  | `engine.menu-item` | Yes                                                                             |
+| Menu      | `engine.menu`      | Yes                                                                             |
+| Option    | `engine.option`    | Yes                                                                             |
+| Select    | `engine.select`    | Yes                                                                             |
+| Field     | `engine.field`     | Yes                                                                             |
+| Dialog    | `engine.dialog`    | No: its contract sets `specs: false` ([ADR 0036](adr/0036-spec-eligibility.md)) |
+
+The registry's one block, the Empty State (`engine.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
+
+A contract with `specs: false` is kept out of specs, and `inSpecs(contract)` in core is the one check every spec consumer uses. The manifest, `components.css` (generated CSS plus platform CSS for every component) and the Figma sync are built from it. `reactComponents` in `@uiuxengine/react` pairs each contract with its React component; the spec renderer and `describeRuntime` read it, and a test fails when the two lists differ. `previewCases` (core) expands a definition into every axis combination and state, which the playground, the conformance suites and design tools share.
 
 ### Boundary rules
 
@@ -65,7 +80,7 @@ Private, not published:
 
 State has three owners ([ADR 0023](adr/0023-interaction-architecture.md)). Application state, such as a Select's value, belongs to the host, which passes it as props and hears about changes through events. Behavioral state, such as whether the list is open and which option is active, belongs to the component, and `open` is controllable. Visual state, the design's `states`, follows the other two, and forcing it in a preview changes looks only.
 
-The work is split in three layers. Pure behavior logic in core (collections, selection, navigation, typeahead and the keyboard contracts) runs without a DOM. React bindings in `@uiuxengine/react` connect it to elements and stay internal until a second shipped component uses them. The browser does the rest: the top layer, light dismissal, Escape and placement through the Popover API and CSS anchor positioning, `:focus-visible`, and button activation. A definition never names a platform feature; each projection chooses how to deliver its intent.
+The work is split in three layers. Pure behavior logic in core (collections, selection, navigation, typeahead and the keyboard contracts) runs without a DOM. React bindings in `@uiuxengine/react` connect it to elements and stay internal until an independently distributed component or block needs them ([ADR 0032](adr/0032-menu.md)). The browser does the rest: the top layer, light dismissal, Escape and placement through the Popover API and CSS anchor positioning, `:focus-visible`, and button activation. A definition never names a platform feature; each projection chooses how to deliver its intent.
 
 ### Browser support
 
@@ -90,15 +105,17 @@ The Figma plugin, the spec runtime and agents read this file. It contains no exe
 
 ## Figma sync (Implemented)
 
-One-way sync from the manifest to a Figma file, triggered explicitly in a plugin. Every generated variable and node stores its Engine id and the state last applied to it. Sync compares three states: the manifest, the last applied state and what is in the file now. It updates nodes in place, preserves instances and overrides, and reports manual edits as conflicts instead of overwriting them. When a projection decision changes a set's shape, as the focus ring toggle did in 0.3.0 ([ADR 0029](adr/0029-figma-variant-budget.md)), the plugin migrates the set in place and lists the migration in the preview before applying it. The planner is pure and unit-tested; only a thin layer touches the Figma API. See [COMPONENT-MODEL.md](COMPONENT-MODEL.md#figma-mapping) and [apps/figma-plugin/README.md](../apps/figma-plugin/README.md).
+One-way sync from the manifest to a Figma file, triggered explicitly in a plugin. Every generated variable and node stores its Engine id and the state last applied to it. Sync compares three states: the manifest, the last applied state and what is in the file now. It updates nodes in place, preserves instances and overrides, and reports manual edits as conflicts instead of overwriting them. The plugin has no migrations: a change to how sets are built shows as updates, additions and obsolete objects in the preview, as the focus ring toggle would now ([ADR 0029](adr/0029-figma-variant-budget.md)). The planner is pure and unit-tested; only a thin layer touches the Figma API. See [COMPONENT-MODEL.md](COMPONENT-MODEL.md#figma-mapping) and [apps/figma-plugin/README.md](../apps/figma-plugin/README.md).
 
 ## Runtime (Implemented)
 
 - `validateSpec` (core) checks a declarative spec against an approved registry of components, icons and actions, and fails closed. `toSpecSchema` exports the same rules as JSON Schema. A spec counts every node toward `maxNodes`, 500 by default, options included.
 - `SpecRenderer` (`@uiuxengine/react/runtime`) renders only validated specs, with the same production components.
-- A spec node has an identity: its parent's, its slot, and its `key` or else its position. The runtime holds each node's controllable state, such as a Select's value, from the node's `state`. Held state survives spec replacement while the identity and the component stay the same, is replaced only when a new spec gives a different value, and is disposed when the node goes ([ADR 0028](adr/0028-runtime-state-and-actions.md)).
-- `createActionRegistry` holds the host's actions, each with an optional payload schema. Human interactions and agent dispatches reach the same handler. Authorization is checked first: agents can call only actions marked `allowAgent`, and a valid payload grants nothing. Every payload is then validated against the action's schema, whatever its source, and an action without a schema takes none. `validateSpec` checks that an event's payload fits the action it's bound to.
-- `describeRuntime` tells an agent what it may use: components with their schemas, events with their payloads and controllable state, actions with their payloads, icons and the spec schema.
+- A spec node has an identity: its parent's, its slot, and its `key` or else its position. The runtime holds each node's controllable state, such as a Select's value, from the node's `state`. Held state survives spec replacement while the identity and the component stay the same, is replaced only when a new spec gives a different value, and is disposed when the node goes ([ADR 0028](adr/0028-runtime-state-and-actions.md)). A spec that fails validation changes no held state. Held state lives as long as the mounted renderer, so a host that changes user or workspace remounts it with a new `key` ([ADR 0030](adr/0030-runtime-state-lifecycle.md)).
+- `createActionRegistry` holds the host's actions, each with an optional payload schema. Human interactions and agent dispatches reach the same handler. Authorization is checked first: agents can call only actions marked `allowAgent`, and a valid payload grants nothing. Every payload is then validated against the action's schema, whatever its source, and an action without a schema takes none. `validateSpec` checks that an event's payload fits the action it's bound to. Value bounds, such as a number's `min` and `max` or a text's `maxLength`, are checked only at dispatch. An action receives only the fields its event declares, never fields of a DOM or React event.
+- A spec has an author, `"agent"` unless the host passes `author="host"` to `SpecRenderer` ([ADR 0031](adr/0031-action-provenance-and-binding.md)). An agent's spec can bind only `allowAgent` actions, and a forbidden action is reported as unknown, the same as a missing one. `specRegistry` (core) builds the registry `validateSpec` reads from components, icons, actions and the author, the same way for the renderer, the MCP server and tests.
+- `onActionOutcome` on `SpecRenderer` hears how every dispatch it makes settles, numbered in dispatch order and with the node that caused it. Without it, a failed dispatch is logged in development ([ADR 0030](adr/0030-runtime-state-lifecycle.md)).
+- `describeRuntime` tells an agent what it may use: components with their schemas, events with their payloads and controllable state, the actions its author may bind with their payloads, icons and the spec schema.
 
 ## Blocks and the CLI (Implemented)
 

@@ -23,19 +23,19 @@ list: {
     open: "open",
     side: "block-end",
     align: "start",
-    offset: "select.list.offset",
+    offset: 4,
     matchAnchorWidth: true,
     flip: "block",
   },
-  scroll: { block: "select.list.maxBlockSize" },
+  scroll: { block: 240 },
 },
 ```
 
 - `anchor` names the part it is placed against. `open` names the boolean state that shows it ([ADR 0024](0024-component-state-and-events.md)).
 - `side` and `align` are logical: `block-end` is below in horizontal writing modes. `flip: "block"` lets it move to the opposite side when there isn't room.
-- `offset` is a size token for the gap between the anchor and the overlay.
+- `offset` is the gap between the anchor and the overlay: a size token or a number of pixels, like any length in a design.
 - `matchAnchorWidth` makes it at least as wide as the anchor.
-- `scroll` lets a part scroll on one axis up to a size token, so a long list scrolls inside the overlay instead of growing past the viewport.
+- `scroll` lets a part scroll on one axis up to a length, so a long list scrolls inside the overlay instead of growing past the viewport.
 - The model says nothing about the top layer, popovers, portals or z-index. Each projection chooses how to deliver the intent.
 
 ### The web projection uses the platform
@@ -47,11 +47,11 @@ list: {
 
 ```css
 @supports (position-area: block-end) {
-  .ue-select-list {
+  .ue-select > [data-part="list"][popover] {
     margin: 0;
     inset: auto;
-    margin-block-start: var(--ue-select-list-offset);
     position-area: block-end span-inline-end;
+    margin-block-start: 4px;
     min-inline-size: anchor-size(inline);
     position-try-fallbacks: flip-block;
   }
@@ -66,7 +66,7 @@ No anchor name is needed: the popover's invoker is its implicit anchor. Both eng
 
 - Escape and a click outside are the browser's light dismissal. Choosing an option and Tab close the list from the component ([ADR 0026](0026-semantics-forms-focus-keyboard.md)).
 - The component listens to `toggle`. A native close or open is a request: it emits `openChange`, and an uncontrolled component commits it.
-- Light dismissal can't be vetoed: the spike shows its `beforetoggle` close isn't cancelable in either engine. A controlled component whose host keeps `open` true shows the list again with `showPopover` after the native close. The spike confirmed this works in both engines. The list closes for one frame, which is the honest result of a host refusing a close the person asked for.
+- Light dismissal can't be vetoed: the spike shows its `beforetoggle` close isn't cancelable in either engine. A controlled component whose host keeps `open` true shows the list again with `showPopover` after the native close. The spike confirmed this works in both engines. The list closes for one frame, which is the honest result of a host refusing a close the person asked for. An overlay the platform closed to show another one is different: it is displaced, and isn't shown again until the host changes `open` or a person opens it ([ADR 0030](0030-runtime-state-lifecycle.md)).
 - When the host changes `open`, the component calls `showPopover` or `hidePopover` to match, and emits nothing.
 - Scrolling and resizing don't close the list: anchor positioning keeps it attached.
 - An overlay isn't modal. It doesn't trap focus, lock scrolling or make the page inert. Dialog will decide those for itself.
@@ -96,7 +96,7 @@ No anchor name is needed: the popover's invoker is its implicit anchor. Both eng
 | `position-area`, `anchor-size()`       | Placement and width           | Chromium 159 and WebKit 27.2 pass |
 | `position-try-fallbacks: flip-block`   | Flipping                      | Chromium 159 and WebKit 27.2 pass |
 
-- The Popover API has been Baseline since 2024 and anchor positioning since January 2026. `showPopover({ source })` is newer, and its Firefox support is part of what the Firefox run must confirm. Firefox isn't verified by the spike, because Playwright's Firefox build wouldn't start in its environment; the browser test suite runs in Firefox in CI before release ([ADR 0023](0023-interaction-architecture.md)). In a browser without anchor positioning, the list opens centred.
+- The Popover API has been Baseline since 2024 and anchor positioning since January 2026. `showPopover({ source })` is newer. The spike couldn't verify Firefox, because Playwright's Firefox build wouldn't start in its environment. The browser test suite has since run in Firefox in CI, including the overlay tests, and passed before 0.3.0 was released ([ADR 0023](0023-interaction-architecture.md)). In a browser without anchor positioning, the list opens centred.
 - The overlay model is new and only Select uses it. Designs without `overlay` or `scroll` are unchanged, and both shapes are covered by the manifest version change in ADR 0024.
 
 ## Consequences

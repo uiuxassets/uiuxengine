@@ -4,6 +4,8 @@
 
 Accepted, with [ADR 0023](0023-interaction-architecture.md). Button's set has 72 variants with a focus toggle, and the migration and the self-test passed in Figma.
 
+- **Amended for 0.4.0: the migration is removed.** It ran once, on the only file that held a 0.2.0 Button set, and nothing published depends on it. Keeping it meant a second sync path, a legacy fixture and a self-test scenario for a state no file is in. A file still synced by 0.2.0 is synced once with a 0.3.0 plugin first, or rebuilt from the manifest. [The audit before 0.4.0](../reviews/pre-0.4.0.md) records the decision.
+
 ## Context
 
 The Figma planner makes every axis and state dimension a VARIANT property and plans a variant for every combination that suppression allows ([ADR 0011](0011-state-model.md)). Each boolean dimension doubles a set. Button has 120 variants, 48 of them focused, against the planner's warning at 64. Select adds `open` from its state and `invalid` from a prop, and Option adds `active` and `selected`, so the same rule would make every new interactive component slow to work with in Figma.
@@ -61,8 +63,8 @@ Button's Figma set exists in files people use, and its variant ids change when `
 
 - **Manifest.** Unchanged by this ADR: the planner reads the same design data. The manifest version change in ADR 0024 covers the new dimension kind and overlays.
 - **Figma files.** Button's set changes shape: 48 variants are removed and a `focus` BOOLEAN property is added. Variant ids change as described above, through an in-place migration.
-- **Plugin.** A 0.2.0 plugin can't read a version 2 manifest and says so. A 0.3.0 plugin migrates sets made by 0.2.0.
-- **Self-test.** Its expected counts for the card and list fixtures change. It checks the ring toggle and overlay placement, and migrates a Card synced the way a 0.2.0 plugin did.
+- **Plugin.** A 0.2.0 plugin can't read a version 2 manifest and says so. A 0.3.0 plugin migrates sets made by 0.2.0. A 0.4.0 plugin doesn't: it treats a 0.2.0 set's focused variants as obsolete and plans its unfocused ones again.
+- **Self-test.** Its expected counts for the card and list fixtures change. It checks the ring toggle and overlay placement. Until 0.4.0, it also migrated a Card synced the way a 0.2.0 plugin did.
 
 ## Consequences
 

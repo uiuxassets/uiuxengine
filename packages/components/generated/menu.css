@@ -1,0 +1,70 @@
+/* Generated from the engine.menu design definition. Do not edit. */
+
+.ue-menu {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ue-menu > [data-part="list"] {
+  display: flex;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: 4px;
+  padding-block: 4px;
+  min-width: 160px;
+  max-width: 320px;
+  background-color: var(--ue-color-bg-surface);
+  --_ue-shadow: var(--ue-size-0) var(--ue-size-2) var(--ue-size-4) var(--ue-size-0) var(--ue-color-shadow-ambient), var(--ue-size-0) var(--ue-size-8) var(--ue-size-24) var(--ue-size-0) var(--ue-color-shadow-key);
+  --_ue-stroke: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-default);
+  box-shadow: var(--_ue-shadow), var(--_ue-stroke);
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-menu > [data-part="list"][popover]:not(:popover-open) {
+  display: none;
+}
+
+.ue-menu:where(:not([data-open])) > [data-part="list"]:not([popover]) {
+  display: none;
+}
+
+.ue-menu > [data-part="list"]:not([popover]) {
+  align-self: flex-start;
+  margin-block-start: 4px;
+}
+
+@supports (position-area: block-end) {
+  .ue-menu > [data-part="list"][popover] {
+    margin: 0;
+    inset: auto;
+    position-area: block-end span-inline-end;
+    margin-block-start: 4px;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.ue-menu > [data-part="list"] {
+  max-block-size: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ue-menu > [data-part="list"] > [data-part="items"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.ue-menu > [data-part="list"] > [data-part="items"] > * {
+  align-self: stretch;
+}

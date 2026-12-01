@@ -1,6 +1,7 @@
 import type { AgentDefinition, RegistryItem } from "@uiuxengine/cli";
 import type { ComponentContract, PropDef, SlotDef } from "@uiuxengine/core";
 import { reactComponents } from "@uiuxengine/react";
+import { Fragment } from "react";
 import { siteComponents } from "../definitions.ts";
 import { Island } from "../island.tsx";
 import { CodeBlock, Section } from "../parts.tsx";
@@ -175,6 +176,29 @@ function Reference({ contract }: { contract: ComponentContract }) {
               <code>{prop}</code> is announced as <code>{attribute}</code>.
             </li>
           ))}
+          {Object.entries(contract.semantics.slots ?? {}).flatMap(([slot, related]) => [
+            related.labelledBy ? (
+              <li key={`${slot}-label`}>
+                Its <code>{related.labelledBy}</code> part names the control in <code>{slot}</code>.
+              </li>
+            ) : null,
+            related.describedBy?.length ? (
+              <li key={`${slot}-description`}>
+                {related.describedBy.map((part, index) => (
+                  <Fragment key={part}>
+                    {index > 0 ? " and " : "Its "}
+                    <code>{part}</code>
+                  </Fragment>
+                ))}
+                , when shown, {related.describedBy.length > 1 ? "describe" : "describes"} it.
+              </li>
+            ) : null,
+            ...Object.entries(related.states ?? {}).map(([prop, attribute]) => (
+              <li key={`${slot}-${prop}`}>
+                <code>{prop}</code> is announced on it as <code>{attribute}</code>.
+              </li>
+            )),
+          ])}
           {(contract.constraints ?? []).map((constraint, index) =>
             constraint.message ? (
               // biome-ignore lint/suspicious/noArrayIndexKey: constraints are a fixed list
@@ -188,8 +212,8 @@ function Reference({ contract }: { contract: ComponentContract }) {
 }
 
 /**
- * The definition a component's items render in, such as the Select an Option belongs to, when the
- * item's role needs that container around it.
+ * The definition a collection item renders in, such as the Select an Option belongs to, because
+ * the item's role needs that container around it.
  */
 function containerOf(
   definition: AgentDefinition,
@@ -197,7 +221,7 @@ function containerOf(
 ): { example: unknown; title: string } | undefined {
   const contractOf = (id: string) =>
     siteComponents.find((entry) => entry.contract.id === id)?.contract;
-  if (contractOf(definition.id)?.semantics.role !== "option") return undefined;
+  if (contractOf(definition.id)?.item === undefined) return undefined;
   for (const candidate of definitions) {
     const contract = contractOf(candidate.id);
     const accepts = Object.values(contract?.slots ?? {}).some(

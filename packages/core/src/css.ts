@@ -382,14 +382,49 @@ const POSITION_AREA_ALIGN = {
   end: " span-inline-start",
 } as const;
 
+const FLEX_ALIGN = { start: "flex-start", center: "center", end: "flex-end" } as const;
+
+/**
+ * Where a part rendered without `popover`, as a forced preview is, sits in the flow: right after
+ * its anchor in a vertical frame, with the popover's offset, alignment and minimum width. The frame
+ * already puts its gap between them, so the margin is the offset less the frame's base gap; a rule
+ * that changes the gap isn't followed. Any other placement keeps the part where the flow puts it.
+ */
+function inPlaceDeclarations(
+  overlay: Overlay,
+  id: string,
+  parent: FrameNode | undefined,
+): Declarations | undefined {
+  if (overlay.side !== "block-end" || parent?.layout.direction !== "vertical") return undefined;
+  const index = parent.children.findIndex((child) => child.id === id);
+  if (parent.children[index - 1]?.id !== overlay.anchor) return undefined;
+  const declarations: Declarations = [["align-self", FLEX_ALIGN[overlay.align]]];
+  const offset = overlay.offset ?? 0;
+  const gap = parent.layout.gap ?? 0;
+  if (gap !== 0) {
+    const from = offset === 0 ? "0px" : length(offset);
+    declarations.push(["margin-block-start", `calc(${from} - ${length(gap)})`]);
+  } else if (offset !== 0) {
+    declarations.push(["margin-block-start", length(offset)]);
+  }
+  if (overlay.matchAnchorWidth) declarations.push(["min-inline-size", "100%"]);
+  return declarations;
+}
+
 /**
  * The web projection of an overlay (ADR 0027). Renderers give the part `popover`, and the browser
  * puts it in the top layer and dismisses it. Anchor positioning places it next to its anchor, which
  * the popover's invoker is implicitly. Without anchor positioning it stays where the user agent
  * puts a popover, centred, which is why the reset is inside `@supports`. A part rendered without
- * `popover`, as a forced preview does, sits in place and shows while the open state is on.
+ * `popover`, as a forced preview does, sits in place below its anchor and shows while the open
+ * state is on.
  */
-function overlayBlocks(overlay: Overlay, selector: string, closedSelector: string): string[] {
+function overlayBlocks(
+  overlay: Overlay,
+  selector: string,
+  closedSelector: string,
+  inPlace: Declarations | undefined,
+): string[] {
   const placement: Declarations = [
     ["margin", "0"],
     ["inset", "auto"],
@@ -408,6 +443,7 @@ function overlayBlocks(overlay: Overlay, selector: string, closedSelector: strin
   return [
     block(`${selector}[popover]:not(:popover-open)`, [["display", "none"]]),
     block(`${closedSelector}:not([popover])`, [["display", "none"]]),
+    ...(inPlace ? [block(`${selector}:not([popover])`, inPlace)] : []),
     `@supports (position-area: block-end) {\n${supported}\n}`,
   ];
 }
@@ -498,7 +534,8 @@ export function emitCSS(
       )?.[0];
       if (!open) throw new Error(`No state dimension follows "${node.overlay.open}".`);
       const closed = partSelector(`${root}:where(:not([data-${kebab(open)}]))`, node.id);
-      blocks.push(...overlayBlocks(node.overlay, selector, closed));
+      const inPlace = inPlaceDeclarations(node.overlay, node.id, parent);
+      blocks.push(...overlayBlocks(node.overlay, selector, closed, inPlace));
     }
     if (node.kind === "frame" && node.scroll) {
       blocks.push(

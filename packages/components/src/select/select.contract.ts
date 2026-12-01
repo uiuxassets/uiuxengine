@@ -3,12 +3,12 @@ import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/cor
 export const selectContract = defineContract({
   id: "engine.select",
   name: "select",
-  version: "0.3.0",
+  version: "0.4.0",
   description:
     "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
   guidelines: [
     "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
-    "Name every select: with accessibleLabel, or with a label element that points at its id. A spec can only use accessibleLabel.",
+    "Name every select: put it in a field, or use accessibleLabel or a label element that points at its id. In a spec, a field or accessibleLabel names it.",
     "The placeholder says what to choose, for example 'Choose a region'. It isn't a label.",
     "Set invalid while the host shows a validation message for it. The select doesn't set it by itself.",
     "Keep options short. Long lists scroll; a select is not a search field.",
@@ -65,5 +65,6 @@ export const selectContract = defineContract({
       },
       list: { role: "listbox", label: "accessibleLabel" },
     },
+    labelable: "trigger",
   },
 });

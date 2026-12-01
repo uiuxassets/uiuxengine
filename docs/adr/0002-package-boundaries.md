@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The four packages here are still the definition layer and its first renderer. Later ADRs added `@uiuxengine/cli`, `@uiuxengine/mcp`, `@uiuxengine/fixtures` and the registry; [ARCHITECTURE.md](../ARCHITECTURE.md) lists the current packages and what each may depend on.
 
 ## Context
 

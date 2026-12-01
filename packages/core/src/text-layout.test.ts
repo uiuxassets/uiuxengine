@@ -10,6 +10,9 @@ import {
   validateDesign,
 } from "./index.ts";
 
+/** The lookup for designs that contain no other component. */
+const standalone = { component: () => undefined };
+
 const contract = defineContract({
   id: "test.note",
   name: "note",
@@ -59,7 +62,9 @@ function design(body: TextLayout, rule?: TextLayout) {
 const css = (body: TextLayout, rule?: TextLayout) =>
   emitCSS(contract, design(body, rule), collections);
 const messages = (body: TextLayout, rule?: TextLayout) =>
-  validateDesign(design(body, rule), contract).map((issue) => `${issue.path}: ${issue.message}`);
+  validateDesign(design(body, rule), contract, standalone).map(
+    (issue) => `${issue.path}: ${issue.message}`,
+  );
 
 describe("text layout", () => {
   it("keeps text on one line that hugs its content by default", () => {

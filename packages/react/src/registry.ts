@@ -1,4 +1,13 @@
-import { buttonContract, optionContract, selectContract } from "@uiuxengine/components";
+import {
+  buttonContract,
+  dialogContract,
+  fieldContract,
+  inputContract,
+  menuContract,
+  menuItemContract,
+  optionContract,
+  selectContract,
+} from "@uiuxengine/components";
 import type {
   ComponentContract,
   ControllableStateName,
@@ -9,6 +18,11 @@ import type {
 } from "@uiuxengine/core";
 import type { ComponentType, ReactNode } from "react";
 import { Button } from "./button.tsx";
+import { Dialog } from "./dialog.tsx";
+import { Field } from "./field.tsx";
+import { Input } from "./input.tsx";
+import { Menu } from "./menu.tsx";
+import { MenuItem } from "./menu-item.tsx";
 import { Option } from "./option.tsx";
 import { Select } from "./select.tsx";
 
@@ -61,13 +75,19 @@ export function defineReactComponent<C extends ComponentContract>(entry: {
 /** Every React component, one per Engine definition. */
 export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: buttonContract, component: Button }),
+  defineReactComponent({ contract: inputContract, component: Input }),
+  defineReactComponent({ contract: menuItemContract, component: MenuItem }),
+  defineReactComponent({ contract: menuContract, component: Menu }),
   defineReactComponent({ contract: optionContract, component: Option }),
   defineReactComponent({ contract: selectContract, component: Select }),
+  defineReactComponent({ contract: fieldContract, component: Field }),
+  defineReactComponent({ contract: dialogContract, component: Dialog }),
 ];
 
 /**
  * The Engine's components and a host's own, by id. Host components are blocks, other packages and
- * the project's components. Throws when two have the same id.
+ * the project's components. Throws when two have the same id. Specs can't use the ones whose
+ * contract says `specs: false`, which `validateSpec` rejects.
  */
 export function componentsById(
   host: readonly RegisteredComponent[] = [],

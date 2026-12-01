@@ -1,6 +1,6 @@
 @uiuxengine/cli exports: .
 @uiuxengine/components exports: . ./*.platform.css ./*.css ./engine.manifest.json
-@uiuxengine/core exports: . ./css
+@uiuxengine/core exports: . ./behavior ./css
 @uiuxengine/mcp exports: .
 @uiuxengine/react exports: . ./runtime ./styles.css
 @uiuxengine/tokens exports: . ./tokens.css ./dtcg/*
@@ -84,8 +84,18 @@
   componentArtifacts
   componentRecords
   components
+  dialogContract
+  dialogDesign
   ENGINE_VERSION
   engineSet
+  fieldContract
+  fieldDesign
+  inputContract
+  inputDesign
+  menuContract
+  menuDesign
+  menuItemContract
+  menuItemDesign
   optionContract
   optionDesign
   records
@@ -94,17 +104,12 @@
 
 @uiuxengine/core
   applyDefaults
-  ARIA_STATES
   ariaAttributes
   type AriaState
-  ariaStateProblem
   type BooleanPropDef
   type BooleanStateDef
   checkIdentity
   type ChildSizing
-  clearSelection
-  type Collection
-  type CollectionItem
   collectTokenRefs
   COMPONENT_ID_PATTERN
   componentAlias
@@ -118,7 +123,6 @@
   type ContentItem
   type ContentSlotDef
   type ControllableStateName
-  createCollection
   createManifest
   dataAttributes
   defineContract
@@ -130,10 +134,6 @@
   type DesignNode
   type Dimension
   dimensionValues
-  effectiveStates
-  emptyCollection
-  emptyStateValue
-  emptyTypeahead
   ENGINE_NAMESPACE
   type EngineManifest
   type EnumPropDef
@@ -141,9 +141,6 @@
   type EventDef
   type EventName
   type EventPayload
-  findNode
-  firstEnabled
-  forcedStateAttributes
   type FrameNode
   type FrameStyle
   icon
@@ -151,24 +148,21 @@
   type IconNode
   type IconRef
   iconRefProblem
-  iconRefSchema
   type IconSlotDef
   type IconStyle
   identityEntries
   type IdentityEntry
   type IdentityInput
-  identityIssues
   type IdentityKind
   type IdentityRecord
   type InferPayload
   type InferProps
   type InferState
   initialStateValue
+  inSpecs
   type InstanceNode
   instanceProps
   isContentItem
-  isEnabled
-  isIconRef
   isNodeVisible
   isPartVisible
   isPresent
@@ -176,18 +170,12 @@
   type Issue
   type IssueCode
   isTokenRef
-  isTyping
   type ItemDescriptor
-  itemText
   type JsonSchema
   kebab
-  type KeyInput
   keyOf
   type KeyOfConstraint
-  lastEnabled
   type Layout
-  listboxKeyAction
-  type ListboxKeyAction
   type ListFieldDef
   type ListStateDef
   MANIFEST_VERSION
@@ -198,15 +186,10 @@
   type ManifestToken
   type ManifestTokenValue
   mergeDefinitionSets
-  type Move
-  moveActive
-  NAMESPACE_PATTERN
   namespaceOf
   type NumberPropDef
-  orderByDependency
   type Overlay
   type Padding
-  PAGE_SIZE
   partAriaAttributes
   type PartAriaContext
   partKey
@@ -214,19 +197,15 @@
   type PartSemantics
   type PayloadDef
   type PayloadFieldDef
-  payloadFitProblem
   payloadSchema
   type PointerState
-  presenceProps
   type PreviewCase
   previewCases
-  printableCharacter
   prop
   type PropBinding
   type PropDef
   propKey
-  propSchema
-  repairActive
+  type RelationContext
   requireOneOf
   type RequireOneOfConstraint
   resolveComponentId
@@ -239,41 +218,40 @@
   type ResolvedSlot
   type ResolvedText
   resolveIconRef
-  resolveRename
-  restValue
   type Result
   type Ring
+  rootRelationAttributes
   type Rule
   type RuleCondition
-  ruleMatches
   type Scroll
-  selectItem
-  selectKeyAction
-  type SelectKeyAction
   type Semantics
   type Sizing
   slot
+  type SlotAria
+  slotAriaAttributes
+  type SlotAriaContext
   type SlotDef
   slotItems
   type SlotNode
+  type SlotSemantics
   SPEC_VERSION
+  type SpecAction
+  type SpecAuthor
   type SpecNode
+  specRegistry
   type SpecRegistry
+  type SpecRegistryOptions
   type SpecSchemaOptions
   stableStringify
   state
-  stateAttributes
   stateCombinations
   type StateDef
   type StateDimension
   stateDimensions
-  stateLabel
   stateSchema
   stateValueProblem
   type StateValues
-  stateValueSchema
   type Stroke
-  suppressorsOf
   type TextContent
   textContentProp
   type TextLayout
@@ -281,13 +259,9 @@
   type TextPropDef
   type TextStateDef
   type TextStyle
-  toggleItem
   toJSONSchema
   type TokenRef
   toSpecSchema
-  typeahead
-  TYPEAHEAD_TIMEOUT
-  type TypeaheadState
   validateContract
   validateDesign
   type ValidateDesignOptions
@@ -300,6 +274,39 @@
   valueKey
   type VisibilityCondition
   walkDesign
+
+@uiuxengine/core/behavior
+  clearSelection
+  type Collection
+  type CollectionItem
+  createCollection
+  emptyCollection
+  emptyTypeahead
+  isEnabled
+  isReachable
+  isTyping
+  itemText
+  type KeyInput
+  LISTBOX_NAVIGATION
+  listboxKeyAction
+  type ListboxKeyAction
+  MENU_NAVIGATION
+  menuKeyAction
+  type MenuKeyAction
+  menuTriggerKeyAction
+  type MenuTriggerKeyAction
+  type Move
+  moveActive
+  type NavigationPolicy
+  PAGE_SIZE
+  repairActive
+  selectItem
+  selectKeyAction
+  type SelectKeyAction
+  toggleItem
+  typeahead
+  TYPEAHEAD_TIMEOUT
+  type TypeaheadState
 
 @uiuxengine/core/css
   emitCSS
@@ -321,12 +328,22 @@
   type ComponentRoot
   componentsById
   defineReactComponent
+  Dialog
+  type DialogProps
   type EngineIconProps
+  Field
+  type FieldProps
   IconCatalogProvider
   type IconCatalogProviderProps
   type IconComponent
   type IconResolver
   type IconSource
+  Input
+  type InputProps
+  Menu
+  MenuItem
+  type MenuItemProps
+  type MenuProps
   Option
   type OptionProps
   type PartBinding
@@ -346,6 +363,7 @@
   type ActionContext
   type ActionDefinition
   type ActionDescription
+  type ActionOutcome
   type ActionRegistry
   type ActionSource
   createActionRegistry

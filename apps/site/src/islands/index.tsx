@@ -1,5 +1,6 @@
 import { IconCatalogProvider } from "@uiuxengine/react";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
+import { IconEnvelope } from "@uiuxicons/react/icons/envelope";
 import { IconFilter } from "@uiuxicons/react/icons/filter";
 import { IconInbox } from "@uiuxicons/react/icons/inbox";
 import { IconPlay } from "@uiuxicons/react/icons/play";
@@ -15,6 +16,7 @@ import { SpecDemo } from "./spec.tsx";
 /** The icons specs and previews on the site may use: the host's approved catalog. */
 const icons = {
   "chevron-down": IconChevronDown,
+  envelope: IconEnvelope,
   filter: IconFilter,
   inbox: IconInbox,
   play: IconPlay,

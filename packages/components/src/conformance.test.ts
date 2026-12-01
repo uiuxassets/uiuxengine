@@ -3,6 +3,7 @@ import {
   type ComponentContract,
   collectTokenRefs,
   type DesignDefinition,
+  isPropBinding,
   isTokenRef,
   previewCases,
   resolveDesign,
@@ -30,6 +31,7 @@ const definitions: { contract: ComponentContract; design: DesignDefinition; ship
   ...fixtures.map((definition) => ({ ...definition, shipped: false })),
   ...blocks.map(({ contract, design }) => ({ contract, design, shipped: false })),
 ];
+const contracts = new Map(definitions.map(({ contract }) => [contract.id, contract]));
 
 function tokenPaths(value: unknown, paths = new Set<string>()): Set<string> {
   if (isTokenRef(value)) paths.add(value.token);
@@ -44,6 +46,7 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
     expect(validateContract(contract)).toEqual([]);
     expect(
       validateDesign(design, contract, {
+        component: (id) => contracts.get(id),
         hasToken: (path) => {
           const collection = resolver.collectionOf(path);
           return collection !== undefined && collection.id !== "primitives";
@@ -67,6 +70,12 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
         rendered.set(node.source.slot, node.placeholder !== undefined);
       }
       if (node.kind === "slot") rendered.set(node.source.slot, (node.placeholder?.length ?? 0) > 0);
+      // An owned instance draws an icon slot bound to it, with its own placeholder.
+      if (node.kind === "instance") {
+        for (const bound of Object.values(node.props)) {
+          if (isPropBinding(bound) && contract.slots?.[bound.prop]) rendered.set(bound.prop, true);
+        }
+      }
     });
     for (const slot of Object.keys(contract.slots ?? {})) {
       expect(rendered.get(slot), `slot "${slot}"`).toBe(true);

@@ -2,14 +2,25 @@ import { buildManifest, components } from "@uiuxengine/components";
 import {
   type ComponentContract,
   type DesignDefinition,
+  type Dimension,
+  type ResolvedNode,
+  resolveDesign,
+  stableStringify,
   stateCombinations,
+  stateDimensions,
   walkDesign,
 } from "@uiuxengine/core";
 import { fixtureSet, fixtures } from "@uiuxengine/fixtures";
 import { blockSets, blocks } from "@uiuxengine/registry";
 import catalog from "@uiuxicons/core/uiuxicons.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
-import { diffSync, flattenNodes, planSync } from "./index.ts";
+import {
+  createManifestResolver,
+  diffSync,
+  flattenNodes,
+  type NodePlan,
+  planSync,
+} from "./index.ts";
 import { appliedSnapshot } from "./testing.ts";
 
 const definitions: { contract: ComponentContract; design: DesignDefinition; shipped: boolean }[] = [
@@ -19,6 +30,52 @@ const definitions: { contract: ComponentContract; design: DesignDefinition; ship
 ];
 const manifest = buildManifest({ sets: [fixtureSet, ...blockSets] });
 const plan = planSync(manifest);
+const resolver = createManifestResolver(manifest);
+
+const bound = (ref: { token: string } | undefined) => (ref ? resolver.id(ref.token) : null);
+const asValue = (dimension: Dimension) =>
+  typeof dimension === "number" ? { value: dimension } : { variable: resolver.id(dimension.token) };
+
+/** What core resolves for a variant against what the planner made of it, part by part. */
+function parity(resolved: ResolvedNode, planned: NodePlan | undefined, path: string): string[] {
+  const props = planned?.props;
+  if (!props) return [`${path}: not planned`];
+  const problems: string[] = [];
+  const same = (field: string, actual: unknown, expected: unknown) => {
+    if (stableStringify(actual) !== stableStringify(expected)) {
+      problems.push(
+        `${path}.${field}: ${stableStringify(actual)}, core has ${stableStringify(expected)}`,
+      );
+    }
+  };
+  if (resolved.kind === "frame") {
+    if (props.kind !== "frame") return [`${path}: planned as ${props.kind}`];
+    const { layout, style } = resolved;
+    same("fill", props.fill, bound(style.fill));
+    if (layout.gap !== undefined) same("gap", props.gap, asValue(layout.gap));
+    if (layout.padding?.x !== undefined)
+      same("paddingX", props.paddingX, asValue(layout.padding.x));
+    if (layout.padding?.y !== undefined)
+      same("paddingY", props.paddingY, asValue(layout.padding.y));
+    if (style.radius !== undefined) same("radius", props.radius, asValue(style.radius));
+    const stroke = style.stroke && style.stroke !== "none" ? style.stroke : undefined;
+    same("stroke", props.stroke?.color ?? null, bound(stroke?.color));
+    resolved.children.forEach((child, index) => {
+      problems.push(...parity(child, planned.children[index], `${path}/${child.id}`));
+    });
+  } else if (resolved.kind === "text") {
+    if (props.kind !== "text") return [`${path}: planned as ${props.kind}`];
+    same("fill", props.fill, bound(resolved.style.color));
+    if (resolved.style.typography) {
+      same("textStyle", props.textStyle, bound(resolved.style.typography));
+    }
+  } else if (resolved.kind === "icon") {
+    if (props.kind !== "icon") return [`${path}: planned as ${props.kind}`];
+    same("color", props.color, bound(resolved.style.color));
+    if (resolved.style.size !== undefined) same("size", props.size, asValue(resolved.style.size));
+  }
+  return problems;
+}
 
 describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped }) => {
   const set = plan.componentSets.find((candidate) => candidate.id === contract.id);
@@ -52,12 +109,18 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
 
   it("exposes the content of every text and slot part as a component property", () => {
     const expected: string[] = [];
+    const contentSlots: string[] = [];
     walkDesign(design.root, (node) => {
       if (node.kind === "text") expected.push("prop" in node.content ? node.content.prop : node.id);
       if (node.kind === "icon" && "slot" in node.source) expected.push(node.source.slot);
+      if (node.kind === "slot") contentSlots.push(node.source.slot);
     });
     const names = new Set(set?.properties.map((property) => property.name));
     expect(expected.filter((name) => !names.has(name))).toEqual([]);
+    const slots = new Set(
+      set?.properties.flatMap((property) => (property.type === "SLOT" ? [property.name] : [])),
+    );
+    expect(contentSlots.filter((name) => !slots.has(name))).toEqual([]);
   });
 
   it("gives every node an id under the component set", () => {
@@ -76,12 +139,50 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
     }
   });
 
-  // Figma has no accessible names or item keys, so props for those are known differences.
-  it.runIf(!shipped)("maps to Figma with nothing unsupported, only known differences", () => {
-    const known = ["assistive technology", "item's key"];
+  it("plans every variant with the colors, spacing and styles core resolves for it", () => {
+    const dimensions = stateDimensions(design);
+    const shown = new Set(stateCombinations(design).map((states) => stableStringify(states)));
+    const presence = new Set<string>();
+    walkDesign(design.root, (part) => {
+      for (const condition of part.visibleWhen ?? []) {
+        if ("present" in condition) presence.add(condition.prop);
+      }
+    });
+    const problems = (set?.variants ?? []).flatMap((variant) => {
+      const parse = (value: string) =>
+        value === "true" ? true : value === "false" ? false : value;
+      const states = Object.fromEntries(
+        dimensions.flatMap(([name]) => {
+          const value = variant.values[name];
+          return value === undefined ? [] : [[name, parse(value)]];
+        }),
+      );
+      for (const name of set?.toggles ?? []) {
+        states[name] = shown.has(stableStringify({ ...states, [name]: true }));
+      }
+      const props: Record<string, unknown> = Object.fromEntries(
+        design.axes.map((axis) => [axis, variant.values[axis]]),
+      );
+      for (const [name, dimension] of dimensions) {
+        if (dimension.kind === "prop") props[dimension.prop] = states[name] === true;
+      }
+      const resolved = resolveDesign(design, {
+        props,
+        states,
+        present: (name) => presence.has(name),
+      });
+      return parity(resolved, variant.root, variant.name);
+    });
+    expect(problems).toEqual([]);
+  });
+
+  // Figma has no accessible names, item keys or overlays that flip, so those are known differences.
+  it.runIf(!shipped)("maps to Figma with no warnings, and only known limitations", () => {
+    const known = ["assistive technology", "item's key", "flips to the other side"];
     expect(
-      set?.unsupported.filter((message) => !known.some((part) => message.includes(part))),
+      set?.limitations.filter((message) => !known.some((part) => message.includes(part))),
     ).toEqual([]);
+    expect(set?.warnings).toEqual([]);
   });
 });
 

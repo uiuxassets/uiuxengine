@@ -1,5 +1,5 @@
 import { buildManifest } from "@uiuxengine/components";
-import { fixtureRevisions } from "@uiuxengine/fixtures";
+import { type FixtureRevision, fixtureRevisions } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
 import { type Change, diffSync, flattenNodes, planSync, type SyncPlan } from "./index.ts";
 import { appliedSnapshot } from "./testing.ts";
@@ -35,6 +35,49 @@ const badge = (plan: SyncPlan) => {
   if (!set) throw new Error("No Badge set.");
   return set;
 };
+
+interface EditableNode {
+  kind: string;
+  source?: object;
+  children?: EditableNode[];
+  placeholder?: unknown;
+}
+
+interface EditableDefinition {
+  contract: { id: string; slots: Record<string, object>; constraints: object[] };
+  design: { root: EditableNode };
+}
+
+function visit(node: EditableNode, change: (node: EditableNode) => void): void {
+  change(node);
+  for (const child of node.children ?? []) visit(child, change);
+}
+
+/** The revision with the List's `items` slot renamed to `entries`, keeping `items` as its key. */
+function renameListSlot(revision: FixtureRevision): FixtureRevision {
+  const copy = JSON.parse(JSON.stringify(revision)) as FixtureRevision;
+  const definitions = copy.components as unknown as EditableDefinition[];
+  const list = definitions.find(({ contract }) => contract.id === "fixture.list");
+  const card = definitions.find(({ contract }) => contract.id === "fixture.card");
+  if (!list || !card) throw new Error("No List or Card.");
+  list.contract.slots = { entries: { ...list.contract.slots.items, key: "items" } };
+  list.contract.constraints = [{ kind: "keyOf", state: "value", slot: "entries" }];
+  visit(list.design.root, (node) => {
+    if (node.kind === "slot") node.source = { slot: "entries" };
+  });
+  visit(card.design.root, (node) => {
+    if (node.kind !== "slot" || !Array.isArray(node.placeholder)) return;
+    for (const item of node.placeholder as {
+      component: string;
+      props: Record<string, unknown>;
+    }[]) {
+      if (item.component !== "fixture.list") continue;
+      const { items, ...props } = item.props;
+      item.props = { ...props, entries: items };
+    }
+  });
+  return copy;
+}
 
 const variable = (plan: SyncPlan, id: string) =>
   plan.collections.flatMap((collection) => collection.variables).find((v) => v.path === id);
@@ -118,6 +161,26 @@ describe("identity across renames", () => {
     expect(properties).toContainEqual(
       expect.objectContaining({ name: "showIcon", key: "showTrailing" }),
     );
+  });
+
+  it("edits a renamed slot's property in place, and its frames follow by key", () => {
+    const [revision] = fixtureRevisions;
+    if (!revision) throw new Error("No fixture revision.");
+    const renamed = renameListSlot(revision);
+    const plan = planSync(buildManifest({ sets: [renamed] }));
+    const list = plan.componentSets.find((set) => set.id === "fixture.list");
+    expect(list?.properties).toContainEqual(
+      expect.objectContaining({ name: "entries", key: "items", type: "SLOT" }),
+    );
+    const changes = pending(diffSync(plan, appliedSnapshot(first)));
+    expect(byStatus(changes, "create")).toEqual([]);
+    const slotFrames = changes.filter((change) => change.id.endsWith("/items"));
+    expect(slotFrames.length).toBeGreaterThan(0);
+    expect(slotFrames.every((change) => change.fields.join() === "name")).toBe(true);
+    for (const variant of list?.variants ?? []) {
+      const frame = flattenNodes(variant.root).find((node) => node.id.endsWith("/items"));
+      expect(frame?.props).toMatchObject({ kind: "frame", name: "entries", slot: "items" });
+    }
   });
 
   it("finds nothing to do on a second sync", () => {

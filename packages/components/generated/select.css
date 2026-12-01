@@ -79,6 +79,12 @@
   display: none;
 }
 
+.ue-select > [data-part="list"]:not([popover]) {
+  align-self: flex-start;
+  margin-block-start: 4px;
+  min-inline-size: 100%;
+}
+
 @supports (position-area: block-end) {
   .ue-select > [data-part="list"][popover] {
     margin: 0;

@@ -66,7 +66,7 @@ A text node may take its content from a derived source instead of a prop: `conte
 - Contracts gain an optional `item` descriptor, and constraints gain `keyOf`. Existing contracts are unchanged.
 - `renderParts` keys slot items by their key when the item contract has a descriptor, and by position otherwise, so the Empty State renders as before.
 - A text node with `content: { selectedText }` is a new shape that a 0.2.0 reader would misread. It is covered by the manifest version change in ADR 0024.
-- Core adds `createCollection`, the selection, navigation and typeahead functions, the keyboard contracts and `keyOf`. The React hooks that bind them stay internal until a second shipped component uses them.
+- Core adds `createCollection`, the selection, navigation and typeahead functions, the keyboard contracts and `keyOf`. The React hooks that bind them stay internal until an independently distributed component or block needs them ([ADR 0032](0032-menu.md)).
 
 ## Consequences
 

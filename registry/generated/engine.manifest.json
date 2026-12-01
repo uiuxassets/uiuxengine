@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "engineVersion": "0.3.0",
   "tokens": {
-    "hash": "09b77e243231e6",
+    "hash": "0575475980a8bb",
     "collections": [
       {
         "id": "primitives",
@@ -984,6 +984,19 @@
             }
           },
           {
+            "path": "color.invalid.fg",
+            "type": "color",
+            "cssVar": "--ue-color-invalid-fg",
+            "values": {
+              "light": {
+                "alias": "palette.red.600"
+              },
+              "dark": {
+                "alias": "palette.red.400"
+              }
+            }
+          },
+          {
             "path": "color.shadow.ambient",
             "type": "color",
             "cssVar": "--ue-color-shadow-ambient",
@@ -1003,6 +1016,19 @@
             "values": {
               "light": {
                 "alias": "palette.black.12"
+              },
+              "dark": {
+                "alias": "palette.black.60"
+              }
+            }
+          },
+          {
+            "path": "color.backdrop",
+            "type": "color",
+            "cssVar": "--ue-color-backdrop",
+            "values": {
+              "light": {
+                "alias": "palette.black.40"
               },
               "dark": {
                 "alias": "palette.black.60"
@@ -1875,6 +1901,7 @@
     },
     "referenced": [
       "chevron-down",
+      "envelope",
       "inbox",
       "plus",
       "spinner"
@@ -2790,6 +2817,1075 @@
       }
     },
     {
+      "id": "engine.input",
+      "namespace": "engine",
+      "name": "input",
+      "version": "0.1.0",
+      "hash": "126c18d61818ec",
+      "className": "ue-input",
+      "contract": {
+        "id": "engine.input",
+        "name": "input",
+        "version": "0.1.0",
+        "description": "A single line of text that a person types. Takes part in forms like a native input.",
+        "guidelines": [
+          "Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.",
+          "The placeholder is an example of what to type, not a label, and it disappears as a person types.",
+          "Act on valueCommit, when a person leaves the field or presses Enter, rather than on every keystroke.",
+          "Set invalid while the host shows a validation message for it. The input doesn't set it by itself."
+        ],
+        "props": {
+          "type": {
+            "kind": "enum",
+            "values": [
+              "text",
+              "email",
+              "url",
+              "tel"
+            ],
+            "default": "text",
+            "description": "What kind of text it takes. The browser checks email and url values."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no field or label element names the input."
+          },
+          "placeholder": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "An example of what to type."
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "The field name the value is submitted as."
+          },
+          "autocomplete": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "What the browser may fill in, such as 'email' or 'off'."
+          },
+          "required": {
+            "kind": "boolean",
+            "default": false,
+            "description": "A form can't be submitted empty."
+          },
+          "minLength": {
+            "kind": "number",
+            "min": 0,
+            "integer": true,
+            "description": "The fewest characters a person may submit."
+          },
+          "maxLength": {
+            "kind": "number",
+            "min": 0,
+            "integer": true,
+            "description": "The most characters a person can type."
+          },
+          "readOnly": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Shows the value and submits it, but a person can't change it."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Prevents interaction."
+          },
+          "invalid": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Marks the value as invalid, while the host shows why."
+          }
+        },
+        "slots": {
+          "leadingIcon": {
+            "kind": "icon",
+            "description": "Shown before the text."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "text",
+            "event": "valueChange",
+            "initial": "",
+            "description": "The text."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person edited the text, once per edit and once for a whole composition, or a form reset the input.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "nullable": true
+              }
+            }
+          },
+          "valueCommit": {
+            "description": "A person left the field after an edit, or pressed Enter.",
+            "payload": {
+              "value": {
+                "kind": "text"
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div",
+          "parts": {
+            "input": {
+              "role": "textbox",
+              "nativeElement": "input",
+              "label": "accessibleLabel",
+              "states": {
+                "invalid": "aria-invalid"
+              }
+            }
+          },
+          "labelable": "input"
+        }
+      },
+      "design": {
+        "component": "engine.input",
+        "axes": [],
+        "states": {
+          "focus": {
+            "kind": "focus",
+            "part": "input"
+          },
+          "invalid": {
+            "kind": "prop",
+            "prop": "invalid"
+          },
+          "readOnly": {
+            "kind": "prop",
+            "prop": "readOnly"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "focus"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.md"
+            },
+            "padding": {
+              "x": {
+                "token": "control.padding-x.md"
+              }
+            },
+            "width": "fill",
+            "minWidth": 160,
+            "maxWidth": 320,
+            "height": {
+              "fixed": {
+                "token": "control.height.md"
+              }
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.strong"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            }
+          },
+          "children": [
+            {
+              "id": "leading-icon",
+              "kind": "icon",
+              "source": {
+                "slot": "leadingIcon"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "envelope"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "leadingIcon",
+                  "present": true
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.md"
+                },
+                "color": {
+                  "token": "color.fg.muted"
+                }
+              }
+            },
+            {
+              "id": "input",
+              "kind": "text",
+              "content": {
+                "prop": "placeholder"
+              },
+              "placeholder": "Placeholder",
+              "layout": {
+                "truncate": "end",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "read-only",
+            "when": {
+              "states": {
+                "readOnly": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.bg.canvas"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.border.default"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "invalid",
+            "when": {
+              "states": {
+                "invalid": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "stroke": {
+                    "color": {
+                      "token": "color.invalid.border"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.disabled.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.disabled.fg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.disabled.border"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              },
+              "leading-icon": {
+                "style": {
+                  "color": {
+                    "token": "color.action.disabled.fg"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.input@0.1.0",
+        "title": "input",
+        "description": "A single line of text that a person types. Takes part in forms like a native input.",
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "What kind of text it takes. The browser checks email and url values.",
+            "type": "string",
+            "enum": [
+              "text",
+              "email",
+              "url",
+              "tel"
+            ],
+            "default": "text"
+          },
+          "accessibleLabel": {
+            "description": "Accessible name, when no field or label element names the input.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "placeholder": {
+            "description": "An example of what to type.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "autocomplete": {
+            "description": "What the browser may fill in, such as 'email' or 'off'.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted empty.",
+            "type": "boolean",
+            "default": false
+          },
+          "minLength": {
+            "description": "The fewest characters a person may submit.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxLength": {
+            "description": "The most characters a person can type.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "readOnly": {
+            "description": "Shows the value and submits it, but a person can't change it.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the value as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
+          },
+          "leadingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Shown before the text."
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.menu-item",
+      "namespace": "engine",
+      "name": "menuItem",
+      "version": "0.1.0",
+      "hash": "14b8622af817ed",
+      "className": "ue-menu-item",
+      "contract": {
+        "id": "engine.menu-item",
+        "name": "menuItem",
+        "version": "0.1.0",
+        "description": "One command in a menu.",
+        "guidelines": [
+          "Use only inside a menu.",
+          "Labels are short verbs or verb phrases, for example 'Duplicate'. End with an ellipsis when the command asks for more before it runs, for example 'Rename…'.",
+          "Values are unique within a menu and stay the same when labels change; the menu reports the value of the item that was pressed.",
+          "Disable an item that can't run now rather than removing it. It stays focusable, so people still find it and hear that it's unavailable."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "Identifies the item. The menu's itemPress reports it."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "The text people read."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Shown and focusable, but pressing it does nothing."
+          }
+        },
+        "item": {
+          "key": "value",
+          "text": "label",
+          "disabled": "disabled"
+        },
+        "state": {
+          "active": {
+            "kind": "boolean",
+            "description": "The item that has focus or the pointer."
+          }
+        },
+        "semantics": {
+          "role": "menuitem",
+          "nativeElement": "button",
+          "states": {
+            "disabled": "aria-disabled"
+          }
+        }
+      },
+      "design": {
+        "component": "engine.menu-item",
+        "axes": [],
+        "states": {
+          "active": {
+            "kind": "state",
+            "state": "active"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.md"
+            },
+            "padding": {
+              "x": {
+                "token": "control.padding-x.sm"
+              }
+            },
+            "width": "fill",
+            "minHeight": {
+              "token": "control.height.md"
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Menu item",
+              "layout": {
+                "truncate": "end",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.control.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "active",
+            "when": {
+              "states": {
+                "active": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.bg-active"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.disabled"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.menu-item@0.1.0",
+        "title": "menuItem",
+        "description": "One command in a menu.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the item. The menu's itemPress reports it.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "disabled": {
+            "description": "Shown and focusable, but pressing it does nothing.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.menu",
+      "namespace": "engine",
+      "name": "menu",
+      "version": "0.1.0",
+      "hash": "16075c52d1f412",
+      "className": "ue-menu",
+      "contract": {
+        "id": "engine.menu",
+        "name": "menu",
+        "version": "0.1.0",
+        "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
+        "guidelines": [
+          "Use for commands, for example 'Duplicate' or 'Archive'. Links that navigate, such as site navigation, belong in a navigation list, not a menu.",
+          "The trigger's label names the group of commands, for example 'Actions'. An icon-only trigger needs an accessibleLabel.",
+          "Keep menus short and flat. Put the commands people use most first.",
+          "A command that needs confirmation or more input opens a dialog from itemPress. The menu has closed and focus is on its trigger by then."
+        ],
+        "props": {
+          "variant": {
+            "kind": "enum",
+            "values": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary",
+            "description": "The trigger's visual emphasis."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "The trigger's size within the current density."
+          },
+          "label": {
+            "kind": "text",
+            "maxLength": 80,
+            "description": "The trigger's visible text."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "The trigger's accessible name when it has no visible label."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Prevents opening the menu."
+          }
+        },
+        "slots": {
+          "icon": {
+            "kind": "icon",
+            "description": "Icon before the trigger's label."
+          },
+          "items": {
+            "kind": "content",
+            "accepts": [
+              "engine.menu-item"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The commands, in order."
+          }
+        },
+        "state": {
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "description": "Whether the menu is shown."
+          }
+        },
+        "events": {
+          "itemPress": {
+            "description": "A person or an authorized agent pressed an enabled item. The menu then asks to close.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "required": true
+              }
+            }
+          },
+          "openChange": {
+            "description": "The menu was opened or closed.",
+            "payload": {
+              "open": {
+                "kind": "boolean"
+              }
+            }
+          }
+        },
+        "constraints": [
+          {
+            "kind": "requireOneOf",
+            "props": [
+              "label",
+              "accessibleLabel"
+            ],
+            "message": "A menu needs a label or an accessibleLabel."
+          },
+          {
+            "kind": "requireOneOf",
+            "props": [
+              "label",
+              "icon"
+            ],
+            "message": "A menu's trigger needs a label or an icon."
+          }
+        ],
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div",
+          "parts": {
+            "trigger": {
+              "role": "button",
+              "nativeElement": "button",
+              "controls": "list",
+              "states": {
+                "open": "aria-expanded"
+              }
+            },
+            "list": {
+              "role": "menu",
+              "labelledBy": "trigger"
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "engine.menu",
+        "axes": [],
+        "states": {
+          "open": {
+            "kind": "state",
+            "state": "open"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "align": "start"
+          },
+          "children": [
+            {
+              "id": "trigger",
+              "kind": "instance",
+              "component": "engine.button",
+              "props": {
+                "variant": {
+                  "prop": "variant"
+                },
+                "size": {
+                  "prop": "size"
+                },
+                "label": {
+                  "prop": "label",
+                  "placeholder": "Actions"
+                },
+                "accessibleLabel": {
+                  "prop": "accessibleLabel"
+                },
+                "disabled": {
+                  "prop": "disabled"
+                },
+                "leadingIcon": {
+                  "prop": "icon"
+                }
+              }
+            },
+            {
+              "id": "list",
+              "kind": "frame",
+              "overlay": {
+                "anchor": "trigger",
+                "open": "open",
+                "side": "block-end",
+                "align": "start",
+                "offset": 4,
+                "matchAnchorWidth": false,
+                "flip": "block"
+              },
+              "scroll": {
+                "block": 320
+              },
+              "layout": {
+                "direction": "vertical",
+                "minWidth": 160,
+                "maxWidth": 320,
+                "padding": {
+                  "x": 4,
+                  "y": 4
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                },
+                "fill": {
+                  "token": "color.bg.surface"
+                },
+                "foreground": {
+                  "token": "color.fg.default"
+                },
+                "stroke": {
+                  "color": {
+                    "token": "color.border.default"
+                  },
+                  "width": {
+                    "token": "stroke.control"
+                  }
+                },
+                "shadow": {
+                  "token": "shadow.overlay"
+                }
+              },
+              "children": [
+                {
+                  "id": "items",
+                  "kind": "slot",
+                  "source": {
+                    "slot": "items"
+                  },
+                  "layout": {
+                    "direction": "vertical",
+                    "width": "fill"
+                  },
+                  "items": {
+                    "width": "fill"
+                  },
+                  "placeholder": [
+                    {
+                      "component": "engine.menu-item",
+                      "props": {
+                        "value": "duplicate",
+                        "label": "Duplicate"
+                      }
+                    },
+                    {
+                      "component": "engine.menu-item",
+                      "props": {
+                        "value": "rename",
+                        "label": "Rename…"
+                      }
+                    },
+                    {
+                      "component": "engine.menu-item",
+                      "props": {
+                        "value": "archive",
+                        "label": "Archive"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.menu@0.1.0",
+        "title": "menu",
+        "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
+        "type": "object",
+        "properties": {
+          "variant": {
+            "description": "The trigger's visual emphasis.",
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary"
+          },
+          "size": {
+            "description": "The trigger's size within the current density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "label": {
+            "description": "The trigger's visible text.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "accessibleLabel": {
+            "description": "The trigger's accessible name when it has no visible label.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "disabled": {
+            "description": "Prevents opening the menu.",
+            "type": "boolean",
+            "default": false
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the trigger's label."
+          },
+          "items": {
+            "description": "The commands, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.menu-item"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "accessibleLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "icon"
+                ]
+              }
+            ]
+          }
+        ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
       "id": "engine.option",
       "namespace": "engine",
       "name": "option",
@@ -3067,17 +4163,17 @@
       "id": "engine.select",
       "namespace": "engine",
       "name": "select",
-      "version": "0.3.0",
-      "hash": "1b0ba50e9515c1",
+      "version": "0.4.0",
+      "hash": "07184643933c35",
       "className": "ue-select",
       "contract": {
         "id": "engine.select",
         "name": "select",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "guidelines": [
           "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
-          "Name every select: with accessibleLabel, or with a label element that points at its id. A spec can only use accessibleLabel.",
+          "Name every select: put it in a field, or use accessibleLabel or a label element that points at its id. In a spec, a field or accessibleLabel names it.",
           "The placeholder says what to choose, for example 'Choose a region'. It isn't a label.",
           "Set invalid while the host shows a validation message for it. The select doesn't set it by itself.",
           "Keep options short. Long lists scroll; a select is not a search field."
@@ -3184,7 +4280,8 @@
               "role": "listbox",
               "label": "accessibleLabel"
             }
-          }
+          },
+          "labelable": "trigger"
         }
       },
       "design": {
@@ -3504,7 +4601,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.select@0.3.0",
+        "$id": "urn:uiuxengine:component:engine.select@0.4.0",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
@@ -3564,6 +4661,746 @@
         },
         "required": [
           "options"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.field",
+      "namespace": "engine",
+      "name": "field",
+      "version": "0.1.0",
+      "hash": "1afa88a0ccd5e0",
+      "className": "ue-field",
+      "contract": {
+        "id": "engine.field",
+        "name": "field",
+        "version": "0.1.0",
+        "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
+        "guidelines": [
+          "Use a field for every input or select that has a visible label.",
+          "Keep the label short. Put instructions and formats in the description.",
+          "Set invalid and error together while the host shows why the value is wrong. Say how to fix it."
+        ],
+        "props": {
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "Names the control."
+          },
+          "description": {
+            "kind": "text",
+            "maxLength": 300,
+            "description": "Help shown under the control."
+          },
+          "error": {
+            "kind": "text",
+            "maxLength": 300,
+            "description": "Why the value is wrong, shown while invalid."
+          },
+          "invalid": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Marks the control as invalid and shows the error."
+          }
+        },
+        "slots": {
+          "control": {
+            "kind": "content",
+            "accepts": [
+              "engine.input",
+              "engine.select"
+            ],
+            "required": true,
+            "description": "The control the field names."
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div",
+          "parts": {
+            "label": {
+              "role": "generic",
+              "nativeElement": "label"
+            }
+          },
+          "slots": {
+            "control": {
+              "labelledBy": "label",
+              "describedBy": [
+                "description",
+                "error"
+              ],
+              "states": {
+                "invalid": "aria-invalid"
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "engine.field",
+        "axes": [],
+        "states": {
+          "invalid": {
+            "kind": "prop",
+            "prop": "invalid"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "gap": {
+              "token": "control.gap.sm"
+            },
+            "width": "fill",
+            "maxWidth": 320
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Label",
+              "layout": {
+                "wrap": "words",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.control.md"
+                }
+              }
+            },
+            {
+              "id": "control",
+              "kind": "slot",
+              "source": {
+                "slot": "control"
+              },
+              "layout": {
+                "direction": "vertical",
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "engine.input",
+                  "props": {
+                    "placeholder": "Placeholder"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "description",
+              "kind": "text",
+              "content": {
+                "prop": "description"
+              },
+              "placeholder": "Description",
+              "visibleWhen": [
+                {
+                  "prop": "description",
+                  "present": true
+                }
+              ],
+              "layout": {
+                "wrap": "words",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                },
+                "color": {
+                  "token": "color.fg.muted"
+                }
+              }
+            },
+            {
+              "id": "error",
+              "kind": "text",
+              "content": {
+                "prop": "error"
+              },
+              "placeholder": "Error message",
+              "visibleWhen": [
+                {
+                  "prop": "error",
+                  "present": true
+                },
+                {
+                  "prop": "invalid",
+                  "equals": true
+                }
+              ],
+              "layout": {
+                "wrap": "words",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                },
+                "color": {
+                  "token": "color.invalid.fg"
+                }
+              }
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.field@0.1.0",
+        "title": "field",
+        "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "Names the control.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "description": "Help shown under the control.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "error": {
+            "description": "Why the value is wrong, shown while invalid.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "invalid": {
+            "description": "Marks the control as invalid and shows the error.",
+            "type": "boolean",
+            "default": false
+          },
+          "control": {
+            "description": "The control the field names.",
+            "type": "object",
+            "properties": {
+              "component": {
+                "enum": [
+                  "engine.input",
+                  "engine.select"
+                ]
+              },
+              "props": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "component"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "label",
+          "control"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.dialog",
+      "namespace": "engine",
+      "name": "dialog",
+      "version": "0.1.0",
+      "hash": "09c30d2a662ea2",
+      "className": "ue-dialog",
+      "contract": {
+        "id": "engine.dialog",
+        "name": "dialog",
+        "version": "0.1.0",
+        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
+        "guidelines": [
+          "Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.",
+          "The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.",
+          "Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.",
+          "Set dismissible to false only for a decision a person must make. One of the actions must then close it."
+        ],
+        "props": {
+          "title": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "Says what the dialog is for, and names it."
+          },
+          "description": {
+            "kind": "text",
+            "maxLength": 300,
+            "description": "More about the decision or task, which describes the dialog."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "The dialog's width."
+          },
+          "dismissible": {
+            "kind": "boolean",
+            "default": true,
+            "description": "Escape and a close button ask to close the dialog."
+          },
+          "closeLabel": {
+            "kind": "text",
+            "default": "Close",
+            "maxLength": 80,
+            "description": "The close button's accessible name."
+          }
+        },
+        "slots": {
+          "content": {
+            "kind": "content",
+            "accepts": [
+              "engine.field",
+              "engine.input",
+              "engine.select",
+              "engine.menu",
+              "engine.button"
+            ],
+            "multiple": true,
+            "description": "What the dialog holds."
+          },
+          "actions": {
+            "kind": "content",
+            "accepts": [
+              "engine.button"
+            ],
+            "multiple": true,
+            "description": "The actions, in reading order."
+          }
+        },
+        "state": {
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "description": "Whether the dialog is shown."
+          }
+        },
+        "events": {
+          "openChange": {
+            "description": "A person asked to close the dialog with Escape or its close button, or the browser closed it.",
+            "payload": {
+              "open": {
+                "kind": "boolean"
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "dialog",
+          "nativeElement": "dialog",
+          "labelledBy": "title",
+          "describedBy": [
+            "description"
+          ],
+          "parts": {
+            "title": {
+              "role": "heading",
+              "nativeElement": "h2"
+            },
+            "close": {
+              "role": "button",
+              "nativeElement": "button"
+            }
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "engine.dialog",
+        "axes": [
+          "size"
+        ],
+        "states": {},
+        "previewState": {
+          "open": true
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "gap": 16,
+            "padding": {
+              "x": 24,
+              "y": 24
+            },
+            "width": {
+              "fixed": 560
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.default"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            },
+            "shadow": {
+              "token": "shadow.overlay"
+            }
+          },
+          "children": [
+            {
+              "id": "header",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "start",
+                "gap": 16,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "id": "title",
+                  "kind": "text",
+                  "content": {
+                    "prop": "title"
+                  },
+                  "placeholder": "Title",
+                  "layout": {
+                    "wrap": "words",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.control.lg"
+                    }
+                  }
+                },
+                {
+                  "id": "close",
+                  "kind": "instance",
+                  "component": "engine.button",
+                  "visibleWhen": [
+                    {
+                      "prop": "dismissible",
+                      "equals": true
+                    }
+                  ],
+                  "props": {
+                    "variant": "ghost",
+                    "size": "sm",
+                    "leadingIcon": {
+                      "type": "icon",
+                      "id": "x"
+                    },
+                    "accessibleLabel": {
+                      "prop": "closeLabel"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "body",
+              "kind": "frame",
+              "layout": {
+                "direction": "vertical",
+                "gap": 16,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "id": "description",
+                  "kind": "text",
+                  "content": {
+                    "prop": "description"
+                  },
+                  "placeholder": "Description",
+                  "visibleWhen": [
+                    {
+                      "prop": "description",
+                      "present": true
+                    }
+                  ],
+                  "layout": {
+                    "wrap": "words",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.body.md"
+                    },
+                    "color": {
+                      "token": "color.fg.muted"
+                    }
+                  }
+                },
+                {
+                  "id": "content",
+                  "kind": "slot",
+                  "source": {
+                    "slot": "content"
+                  },
+                  "layout": {
+                    "direction": "vertical",
+                    "gap": 16,
+                    "width": "fill"
+                  },
+                  "placeholder": [
+                    {
+                      "component": "engine.input",
+                      "props": {
+                        "accessibleLabel": "Name",
+                        "placeholder": "Placeholder"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "actions",
+              "kind": "slot",
+              "source": {
+                "slot": "actions"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "actions",
+                  "present": true
+                }
+              ],
+              "layout": {
+                "direction": "horizontal",
+                "justify": "end",
+                "gap": 8,
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "engine.button",
+                  "props": {
+                    "variant": "secondary",
+                    "label": "Cancel"
+                  }
+                },
+                {
+                  "component": "engine.button",
+                  "props": {
+                    "variant": "primary",
+                    "label": "Confirm"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": 400
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": 720
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.dialog@0.1.0",
+        "title": "dialog",
+        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Says what the dialog is for, and names it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "description": "More about the decision or task, which describes the dialog.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "size": {
+            "description": "The dialog's width.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "dismissible": {
+            "description": "Escape and a close button ask to close the dialog.",
+            "type": "boolean",
+            "default": true
+          },
+          "closeLabel": {
+            "description": "The close button's accessible name.",
+            "type": "string",
+            "maxLength": 80,
+            "default": "Close"
+          },
+          "content": {
+            "description": "What the dialog holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.field",
+                    "engine.input",
+                    "engine.select",
+                    "engine.menu",
+                    "engine.button"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "description": "The actions, in reading order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.button"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title"
         ],
         "additionalProperties": false,
         "$defs": {

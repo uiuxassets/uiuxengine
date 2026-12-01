@@ -17,7 +17,8 @@ export interface Controllable<T extends Value> {
   initial: T;
   /**
    * Requests a change from a person, an agent or a reset. Commits it when uncontrolled, then
-   * reports it. Returns whether the value changes; an unchanged value reports nothing.
+   * reports it. Returns whether it differs from the current value; an unchanged value reports
+   * nothing.
    */
   request: (next: T) => boolean;
 }
@@ -36,7 +37,14 @@ export function useControllableState<T extends Value>(options: {
 }): Controllable<T> {
   const { controlled, onChange } = options;
   const isControlled = useRef(controlled !== undefined).current;
-  const initial = useRef(controlled ?? options.defaultValue ?? options.fallback).current;
+  // `null` is a value, so only `undefined` falls through to the next source (ADR 0030).
+  const initial = useRef(
+    controlled !== undefined
+      ? controlled
+      : options.defaultValue !== undefined
+        ? options.defaultValue
+        : options.fallback,
+  ).current;
   const [own, setOwn] = useState<T>(initial);
   const value = isControlled && controlled !== undefined ? controlled : own;
 
@@ -54,8 +62,12 @@ export function useControllableState<T extends Value>(options: {
   const request = useCallback(
     (next: T) => {
       if (sameValue(latest.current.value, next)) return false;
-      latest.current.value = next;
-      if (!isControlled) setOwn(next);
+      // A controlled value is the host's until it passes a new one, so a refused request is
+      // compared with the host's value and can be made again.
+      if (!isControlled) {
+        latest.current.value = next;
+        setOwn(next);
+      }
       latest.current.onChange?.(next);
       return true;
     },

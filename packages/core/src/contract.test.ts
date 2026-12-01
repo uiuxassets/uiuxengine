@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
+import { isIconRef } from "./icon.ts";
 import {
   applyDefaults,
   defineContract,
@@ -6,7 +7,6 @@ import {
   type IconRef,
   type InferProps,
   icon,
-  isIconRef,
   prop,
   requireOneOf,
   resolveIconRef,

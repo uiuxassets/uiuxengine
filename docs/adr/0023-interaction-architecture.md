@@ -40,7 +40,7 @@ The logic takes data and returns data. It has no DOM, timers or framework, so it
 
 ### No new packages, internal hooks
 
-Logic is exported from core where specs, Figma or agents need it. The React bindings stay internal to `@uiuxengine/react` until a second shipped component uses them, so their API can change with what Menu or Combobox teaches. Separate `runtime`, `figma` and `agent` packages stay Planned ([ARCHITECTURE.md](../ARCHITECTURE.md)).
+Logic is exported from core where specs, Figma or agents need it. The React bindings stay internal to `@uiuxengine/react` until an independently distributed component or block needs them, so their API can change with what Menu or Combobox teaches. [ADR 0032](0032-menu.md) changed this from "until a second shipped component uses them", because Select and Menu now share them. Separate `runtime`, `figma` and `agent` packages stay Planned ([ARCHITECTURE.md](../ARCHITECTURE.md)).
 
 ### The second consumer rule, where behavior is shared
 
@@ -60,7 +60,7 @@ Select is a `<button>` trigger and a listbox in the top layer, with the Engine's
 - **No polyfills or fallback code paths** for browsers outside the policy. They degrade through CSS only: a declaration a browser doesn't understand is ignored, and the CSS is arranged so that what remains is usable. A gap in a supported browser is fixed as a defect, not with a fallback.
 - Browser tests run in Chromium, Firefox and WebKit.
 
-The cross-browser spike for this milestone checked Chromium 159 and WebKit 27.2 with Playwright 1.65. Its results are in ADRs [0026](0026-semantics-forms-focus-keyboard.md) and [0027](0027-overlays.md). Firefox 159 is installed but could not start in the environment the spike ran in, so its results are still owed before these ADRs are accepted.
+The cross-browser spike for this milestone checked Chromium 159 and WebKit 27.2 with Playwright 1.65. Its results are in ADRs [0026](0026-semantics-forms-focus-keyboard.md) and [0027](0027-overlays.md). Firefox 159 could not start in the environment the spike ran in. The browser test suite has since run in Firefox in CI and passed before 0.3.0 was released, which is what these ADRs were accepted on.
 
 ## Compatibility
 

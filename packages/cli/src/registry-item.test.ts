@@ -52,6 +52,28 @@ describe("buildRegistryItem", () => {
     expect(build().dependencies).toEqual(["@uiuxengine/core", "@uiuxengine/react", "react"]);
   });
 
+  it("sees single quotes, side-effect imports, re-exports and dynamic imports", () => {
+    const content = {
+      ...files,
+      "button.tsx": [
+        "import { clsx } from 'clsx';",
+        "import 'reset-css';",
+        'import"@acme/polyfill";',
+        'export { format } from "date-fns/format";',
+        "const chart = await import( 'chart.js/auto' );",
+        'const local = import("./local.ts");',
+      ].join("\n"),
+    };
+    expect(build({}, content).dependencies).toEqual([
+      "@acme/polyfill",
+      "@uiuxengine/core",
+      "chart.js",
+      "clsx",
+      "date-fns",
+      "reset-css",
+    ]);
+  });
+
   it("takes identity and version from the contract, and icons from the design", () => {
     const item = build();
     expect(item).toMatchObject({

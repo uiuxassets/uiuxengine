@@ -40,11 +40,13 @@ export const lightTheme = {
     },
     invalid: {
       border: c("palette.red.600"),
+      fg: c("palette.red.600"),
     },
     shadow: {
       ambient: c("palette.black.8"),
       key: c("palette.black.12"),
     },
+    backdrop: c("palette.black.40"),
     action: {
       primary: {
         bg: c("palette.blue.600"),
@@ -129,11 +131,13 @@ export const darkTheme = {
     },
     invalid: {
       border: c("palette.red.400"),
+      fg: c("palette.red.400"),
     },
     shadow: {
       ambient: c("palette.black.40"),
       key: c("palette.black.60"),
     },
+    backdrop: c("palette.black.60"),
     action: {
       primary: {
         bg: c("palette.blue.600"),

@@ -70,17 +70,17 @@ export interface ValidateDesignOptions {
   /** Reports bindings to tokens of the wrong type: composites only where a composite goes. */
   tokenType?: (path: string) => TokenType | undefined;
   /**
-   * The contracts of other components, by id. With it, owned instances and slot placeholders are
-   * checked against their components.
+   * The contracts of other components, by id. Owned instances, slot placeholders and the items a
+   * slot labels are checked against them, and a component it doesn't know is reported.
    */
-  component?: (id: string) => ComponentContract | undefined;
+  component: (id: string) => ComponentContract | undefined;
 }
 
 /** Checks a design definition against its contract. A build-time check for authors. */
 export function validateDesign(
   design: DesignDefinition,
   contract: ComponentContract,
-  options: ValidateDesignOptions = {},
+  options: ValidateDesignOptions,
 ): Issue[] {
   const issues: Issue[] = [];
   const problem = (path: string, message: string) =>
@@ -135,6 +135,15 @@ export function validateDesign(
           problem(path, `Can't suppress "${target}". Props can't be suppressed.`);
         }
       }
+    }
+  }
+  for (const [state, value] of Object.entries(design.previewState ?? {})) {
+    if (contract.state?.[state]?.kind !== "boolean" || value !== true) {
+      problem(`previewState.${state}`, `"${state}" must be a boolean state, held on.`);
+    } else if (
+      states.some(([, dimension]) => dimension.kind === "state" && dimension.state === state)
+    ) {
+      problem(`previewState.${state}`, `"${state}" is a state dimension, which previews vary.`);
     }
   }
 
@@ -268,12 +277,48 @@ export function validateDesign(
       problem(`nodes.${node.id}`, `The overlay and "${anchor}" can't be or contain each other.`);
     }
   });
+  for (const part of contract.semantics.describedBy ?? []) {
+    if (!nodes.has(part)) problem("semantics", `describedBy names "${part}", which isn't a part.`);
+  }
   for (const [part, semantics] of Object.entries(contract.semantics.parts ?? {})) {
     const path = `semantics.parts.${part}`;
     if (!nodes.has(part))
       problem(path, `The contract's semantic part "${part}" has no design part.`);
     if (semantics.labelledBy !== undefined && !nodes.has(semantics.labelledBy)) {
       problem(path, `labelledBy names "${semantics.labelledBy}", which isn't a part.`);
+    }
+    for (const described of semantics.describedBy ?? []) {
+      if (!nodes.has(described)) {
+        problem(path, `describedBy names "${described}", which isn't a part.`);
+      }
+    }
+    // An owned instance keeps its own role and name; its owner adds relationships and states.
+    const node = nodes.get(part);
+    const own = node?.kind === "instance" ? options.component(node.component) : undefined;
+    if (own) {
+      const element = own.semantics.nativeElement ?? "div";
+      if (semantics.role !== own.semantics.role || (semantics.nativeElement ?? "div") !== element) {
+        problem(
+          path,
+          `"${part}" is a ${own.name}, so its role is "${own.semantics.role}" on a <${element}>.`,
+        );
+      }
+      if (semantics.label !== undefined || semantics.labelledBy !== undefined) {
+        problem(path, `"${part}" is a ${own.name}, which names itself.`);
+      }
+    }
+  }
+  for (const [slot, semantics] of Object.entries(contract.semantics.slots ?? {})) {
+    const path = `semantics.slots.${slot}`;
+    for (const part of [semantics.labelledBy ?? [], semantics.describedBy ?? []].flat()) {
+      if (!nodes.has(part)) problem(path, `"${part}" isn't a part.`);
+    }
+    const def = contract.slots?.[slot];
+    for (const id of def?.kind === "content" ? def.accepts : []) {
+      const item = options.component(id);
+      if (item && item.semantics.labelable === undefined) {
+        problem(path, `"${slot}" takes ${id}, which declares no labelable element.`);
+      }
     }
   }
 
@@ -438,8 +483,7 @@ function checkInstance(
   for (const key of Object.keys(node.layout ?? {})) {
     if (key !== "width" && key !== "height") problem(path, `"${key}" isn't sizing.`);
   }
-  const child = lookup?.(node.component);
-  if (!lookup) return;
+  const child = lookup(node.component);
   if (!child) {
     problem(path, `Unknown component "${node.component}".`);
     return;
@@ -453,6 +497,15 @@ function checkInstance(
     }
     bound.add(name);
     const def = child.props[name];
+    if (!def && child.slots?.[name]?.kind === "icon") {
+      if (contract.slots?.[value.prop]?.kind !== "icon") {
+        problem(
+          path,
+          `The instance binds icon slot "${name}" to "${value.prop}", not an icon slot.`,
+        );
+      }
+      continue;
+    }
     if (!def) {
       problem(path, `"${child.name}" has no prop "${name}".`);
       continue;
@@ -495,8 +548,7 @@ function checkContent(
     problem(path, `The slot doesn't accept "${item.component}".`);
     return;
   }
-  const child = lookup?.(item.component);
-  if (!lookup) return;
+  const child = lookup(item.component);
   if (!child) {
     problem(path, `Unknown component "${item.component}".`);
     return;

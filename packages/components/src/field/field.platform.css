@@ -1,0 +1,8 @@
+/*
+ * Browser-only field behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in field.design.ts.
+ */
+
+.ue-field > [data-part="label"] {
+  cursor: default;
+}

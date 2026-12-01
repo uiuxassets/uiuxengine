@@ -8,4 +8,9 @@ export {
   type DispatchResult,
 } from "./actions.ts";
 export { describeRuntime, type EventDescription, type RuntimeDescription } from "./describe.ts";
-export { SpecRenderer, type SpecRendererProps, specComponents } from "./spec-renderer.tsx";
+export {
+  type ActionOutcome,
+  SpecRenderer,
+  type SpecRendererProps,
+  specComponents,
+} from "./spec-renderer.tsx";

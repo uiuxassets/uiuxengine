@@ -120,6 +120,11 @@ export interface FrameProps {
   overlay?: OverlayPlacement;
   /** Clips its content and scrolls vertically, up to `maxHeight`. */
   scroll?: true;
+  /**
+   * The key of the SLOT property this frame is a slot of: a SLOT node in each variant, whose
+   * children are the slot's default content.
+   */
+  slot?: string;
 }
 
 /**
@@ -188,8 +193,8 @@ export interface IconProps {
 }
 
 /**
- * An instance of another Engine component: an owned part, a single slot's content or a sample item
- * of a multiple slot. Nested instances are exposed, so designers edit their properties in place.
+ * An instance of another Engine component: an owned part, or a default item of a slot. Nested
+ * instances are exposed, so designers edit their properties in place.
  */
 export interface InstanceProps {
   kind: "instance";
@@ -202,7 +207,7 @@ export interface InstanceProps {
   /** `hug` keeps the child's own size. */
   width: Sizing;
   height: Sizing;
-  /** The parent's INSTANCE_SWAP property that swaps this instance, for a single slot. */
+  /** The parent's INSTANCE_SWAP property that swaps this instance. Slots are SLOT properties. */
   swap: string | null;
 }
 
@@ -234,6 +239,27 @@ export type ComponentPropertyPlan =
       default: { icon: string } | { component: string };
       /** The Engine ids of the component sets offered for the swap. */
       preferred?: string[];
+    }
+  | {
+      name: string;
+      key?: string;
+      /**
+       * A content slot. Its default content is the slot's children in each variant, so the
+       * property has no default. Figma flags content outside the limits and the preferred sets on
+       * the slot, and doesn't refuse it.
+       */
+      type: "SLOT";
+      description: string;
+      /** The Engine ids of the component sets the slot accepts. */
+      preferred: string[];
+      min: number | null;
+      max: number | null;
+      /** Whether an item added in Figma stretches across the slot. */
+      stretch: boolean;
+      /** Whether Figma flags content that isn't one of `preferred`. */
+      onlyPreferred: boolean;
+      /** Whether a new instance shows the slot empty instead of its default content. */
+      emptyByDefault: boolean;
     };
 
 export interface VariantPlan {
@@ -262,7 +288,10 @@ export interface ComponentSetPlan {
    */
   toggles?: string[];
   variants: VariantPlan[];
-  unsupported: string[];
+  /** What Figma can't express, so the set differs from code. */
+  limitations: string[];
+  /** What the definition could do differently to sync better. */
+  warnings: string[];
 }
 
 export interface SyncPlan {
@@ -272,5 +301,8 @@ export interface SyncPlan {
   componentSets: ComponentSetPlan[];
   /** Every icon the plan places, as `id` with style and weight. */
   icons: { id: string; style: string; weight: string }[];
-  unsupported: string[];
+  /** Each set's limitations, by set name, and what no set syncs. */
+  limitations: string[];
+  /** Each set's warnings, by set name. */
+  warnings: string[];
 }

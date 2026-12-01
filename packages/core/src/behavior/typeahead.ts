@@ -1,4 +1,5 @@
-import { type Collection, isEnabled } from "./collection.ts";
+import type { Collection } from "./collection.ts";
+import { isReachable, LISTBOX_NAVIGATION, type NavigationPolicy } from "./navigation.ts";
 
 /** How long typed characters are kept, in milliseconds. */
 export const TYPEAHEAD_TIMEOUT = 500;
@@ -17,11 +18,12 @@ export function isTyping(state: TypeaheadState, now: number): boolean {
 }
 
 /**
- * Adds a typed character and finds the enabled item whose text starts with the buffer, ignoring
- * case. A first character, or the same character typed again, searches from the item after the
- * active one, so repeating a character cycles through the items it starts. A longer buffer
- * searches from the active item itself, so it stays while it still matches. `match` is null when
- * nothing matches. Time is an argument, so there are no timers.
+ * Adds a typed character and finds the item whose text starts with the buffer, ignoring case:
+ * an enabled one, or any one when the policy reaches disabled items. A first character, or the
+ * same character typed again, searches from the item after the active one, so repeating a
+ * character cycles through the items it starts. A longer buffer searches from the active item
+ * itself, so it stays while it still matches. `match` is null when nothing matches. Time is an
+ * argument, so there are no timers.
  */
 export function typeahead(
   collection: Collection,
@@ -29,6 +31,7 @@ export function typeahead(
   state: TypeaheadState,
   character: string,
   now: number,
+  policy: NavigationPolicy = LISTBOX_NAVIGATION,
 ): { state: TypeaheadState; match: string | null } {
   const buffer = (isTyping(state, now) ? state.buffer : "") + character.toLowerCase();
   const next = { buffer, at: now };
@@ -39,7 +42,7 @@ export function typeahead(
   const start = repeated || index === -1 ? index + 1 : index;
   for (let offset = 0; offset < keys.length; offset++) {
     const key = keys[(start + offset) % keys.length] ?? null;
-    if (!isEnabled(collection, key)) continue;
+    if (!isReachable(collection, key, policy)) continue;
     const text = collection.items.get(key)?.text.trimStart().toLowerCase() ?? "";
     if (text.startsWith(search)) return { state: next, match: key };
   }

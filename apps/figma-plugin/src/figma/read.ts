@@ -73,6 +73,42 @@ export function writePropertyKeys(set: ComponentSetNode, names: ReadonlyMap<stri
   set.setSharedPluginData(NAMESPACE, "properties", JSON.stringify(Object.fromEntries(names)));
 }
 
+type SlotPropertyPlan = Extract<ComponentPropertyPlan, { type: "SLOT" }>;
+type SlotFields = Pick<
+  SlotPropertyPlan,
+  "min" | "max" | "stretch" | "onlyPreferred" | "emptyByDefault"
+>;
+
+/** A SLOT property's settings in the plan's terms. Figma leaves out what was never set. */
+export function slotFields(settings: SlotSettings | undefined): SlotFields {
+  return {
+    min: settings?.minChildren ?? null,
+    max: settings?.maxChildren ?? null,
+    stretch: settings?.stretchChildOnInsert ?? false,
+    onlyPreferred: settings?.allowPreferredValuesOnly ?? false,
+    emptyByDefault: settings?.displayEmptyByDefault ?? false,
+  };
+}
+
+export function slotSettingsOf(fields: SlotFields): SlotSettings {
+  return {
+    minChildren: fields.min,
+    maxChildren: fields.max,
+    stretchChildOnInsert: fields.stretch,
+    allowPreferredValuesOnly: fields.onlyPreferred,
+    displayEmptyByDefault: fields.emptyByDefault,
+  };
+}
+
+/** Node references, with the one the typings don't declare yet. */
+export type References = NonNullable<SceneNode["componentPropertyReferences"]> & {
+  slotContentId?: string;
+};
+
+export function referencesOf(node: SceneNode): References {
+  return { ...(node.componentPropertyReferences ?? {}) };
+}
+
 /** The key of a Figma property name, as nodes refer to it. */
 export type PropertyKeyOf = (name: string) => string;
 
@@ -235,7 +271,7 @@ function readVisible(node: SceneNode, keyOf: PropertyKeyOf): Visibility {
  * `layoutAlign` across it.
  */
 function fillsParent(
-  node: FrameNode | ComponentNode | InstanceNode | TextNode,
+  node: FrameNode | ComponentNode | SlotNode | InstanceNode | TextNode,
   axis: "horizontal" | "vertical",
 ): boolean {
   const parent = node.parent;
@@ -245,7 +281,7 @@ function fillsParent(
 }
 
 function readSizing(
-  node: FrameNode | ComponentNode,
+  node: FrameNode | ComponentNode | SlotNode,
   axis: "horizontal" | "vertical",
   handles: Handles,
 ): Sizing {
@@ -257,7 +293,7 @@ function readSizing(
 }
 
 function readFrame(
-  node: FrameNode | ComponentNode,
+  node: FrameNode | ComponentNode | SlotNode,
   handles: Handles,
   keyOf: PropertyKeyOf,
 ): FrameProps {
@@ -272,6 +308,9 @@ function readFrame(
   const shadow = styleOf(node.effectStyleId, handles);
   const overlay = node.type === "FRAME" ? readOverlay(node) : undefined;
   const scroll = node.clipsContent && node.overflowDirection === "VERTICAL";
+  // A frame that references a SLOT property isn't a slot yet: Figma later gives it a property of
+  // its own.
+  const slot = node.type === "SLOT" ? referencesOf(node).slotContentId : undefined;
   return {
     kind: "frame",
     name: node.name,
@@ -303,6 +342,7 @@ function readFrame(
     ...(shadow ? { shadow } : {}),
     ...(overlay ? { overlay } : {}),
     ...(scroll ? { scroll } : {}),
+    ...(slot ? { slot: keyOf(slot) } : {}),
   };
 }
 
@@ -346,7 +386,7 @@ export function overlayBox(
 }
 
 /** Figma keeps a bound stroke weight on each side's weight rather than on `strokeWeight`. */
-function readStrokeWeight(node: FrameNode | ComponentNode, handles: Handles): Value {
+function readStrokeWeight(node: FrameNode | ComponentNode | SlotNode, handles: Handles): Value {
   return resolveValue(
     readValue(
       node,
@@ -518,7 +558,9 @@ export async function readNode(
   if (node.type === "FRAME" && engineId(node).endsWith("/:ring")) {
     return readRing(node, handles, keyOf);
   }
-  if (node.type === "COMPONENT" || node.type === "FRAME") return readFrame(node, handles, keyOf);
+  if (node.type === "COMPONENT" || node.type === "FRAME" || node.type === "SLOT") {
+    return readFrame(node, handles, keyOf);
+  }
   if (node.type === "TEXT") return readText(node, handles, keyOf);
   if (node.type === "INSTANCE") {
     const main = await node.getMainComponentAsync();
@@ -604,6 +646,18 @@ async function readProperties(
         });
         break;
       }
+      case "SLOT":
+        properties.push({
+          name,
+          ...withKey,
+          type: "SLOT",
+          description: definition.description ?? "",
+          preferred: (definition.preferredValues ?? []).map(
+            (value) => setIdByKey.get(value.key) ?? `unknown:${value.key}`,
+          ),
+          ...slotFields(definition.slotSettings),
+        });
+        break;
     }
   }
   return properties;

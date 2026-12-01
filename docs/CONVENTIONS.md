@@ -44,7 +44,7 @@ An interactive component also:
 
 - declares what it holds as `state`, with an event for each controllable state, and gives every event a payload. In React a controllable `value` is `value`, `defaultValue` and `onValueChange`, and a change commits only when a controlled host passes it back;
 - gives its items an `item` descriptor, so they are keyed by identity, not position;
-- puts shared behavior in `packages/core/src/behavior/` as pure functions, and its keyboard contract in a table that its test runs row by row. A behavior is shared only when a second consumer uses it, even a test-only one, and React bindings stay internal until a second shipped component does;
+- puts shared behavior in `packages/core/src/behavior/` as pure functions, and its keyboard contract in a table that its test runs row by row. A behavior is shared only when a second consumer uses it, even a test-only one, and React bindings stay internal until an independently distributed component or block needs them;
 - uses a platform feature only when it's Baseline newly available, with no polyfill or fallback code path ([ADR 0023](adr/0023-interaction-architecture.md));
 - builds no id or selector from a value or key. React generates ids with `useId`.
 

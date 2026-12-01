@@ -3,6 +3,7 @@ import {
   icon,
   previewCases,
   resolveDesign,
+  specRegistry,
   validateProps,
   validateSpec,
 } from "@uiuxengine/core";
@@ -80,11 +81,14 @@ describe("agent spec", () => {
       slots: { leadingIcon: { type: "icon", id: "play" } },
       events: { press: { action: "analysis.run" } },
     };
-    const result = validateSpec(spec, {
-      components: [buttonContract],
-      hasIcon: (id) => id === "play",
-      hasAction: (name) => name === "analysis.run",
-    });
+    const result = validateSpec(
+      spec,
+      specRegistry({
+        components: [buttonContract],
+        icons: ["play"],
+        actions: { "analysis.run": { allowAgent: true } },
+      }),
+    );
     expect(result.issues).toEqual([]);
   });
 });

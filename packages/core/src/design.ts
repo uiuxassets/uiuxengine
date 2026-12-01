@@ -178,7 +178,10 @@ export interface ContentItem {
   props?: Readonly<Record<string, unknown>>;
 }
 
-/** A parent prop that an owned instance's prop follows. */
+/**
+ * A parent prop that an owned instance's prop follows, or a parent icon slot that one of the
+ * instance's icon slots follows.
+ */
 export interface PropBinding {
   prop: string;
   /** Shown in design tools and previews when the parent prop has no value. */
@@ -196,8 +199,11 @@ export interface InstanceNode extends NodeBase {
   kind: "instance";
   /** The contract id. */
   component: string;
-  /** The child's props: literal values, or bindings to the parent's props. */
-  props: Readonly<Record<string, string | number | boolean | PropBinding>>;
+  /**
+   * The child's props and icon slots: literal values, such as a fixed icon, or bindings to the
+   * parent's props and icon slots.
+   */
+  props: Readonly<Record<string, string | number | boolean | IconRef | PropBinding>>;
   layout?: ChildSizing;
 }
 
@@ -269,6 +275,11 @@ export interface DesignDefinition {
   root: FrameNode;
   /** Ordered overrides. Later rules win. */
   rules: readonly Rule[];
+  /**
+   * Boolean contract states that previews hold on, for a component that shows nothing without
+   * them, such as a dialog's `{ open: true }`. Previews set `data-<state>`.
+   */
+  previewState?: Readonly<Record<string, true>>;
 }
 
 /** Declares a design definition. The definition is plain data and is returned unchanged. */

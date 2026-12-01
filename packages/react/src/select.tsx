@@ -1,15 +1,12 @@
 import { optionContract, selectContract, selectDesign } from "@uiuxengine/components";
+import { type InferProps, partAriaAttributes } from "@uiuxengine/core";
 import {
-  firstEnabled,
-  type InferProps,
   isEnabled,
   itemText,
-  lastEnabled,
   moveActive,
-  partAriaAttributes,
   selectItem,
   selectKeyAction,
-} from "@uiuxengine/core";
+} from "@uiuxengine/core/behavior";
 import {
   type ComponentPropsWithRef,
   type KeyboardEvent,
@@ -21,6 +18,8 @@ import {
 } from "react";
 import { type ItemTypes, useActiveKey, useItems } from "./behavior/collection.ts";
 import { useControllableState } from "./behavior/controllable.ts";
+import { useFieldControl, withField } from "./behavior/field.ts";
+import { useInDisabledFieldset } from "./behavior/fieldset.ts";
 import { ItemOwnerProvider, useItemIds } from "./behavior/items.tsx";
 import { usePopover } from "./behavior/overlay.ts";
 import { useTypeahead } from "./behavior/typeahead.ts";
@@ -75,21 +74,27 @@ export function Select({
   name,
   required,
   disabled,
-  invalid,
+  invalid: ownInvalid,
   value: controlledValue,
   defaultValue,
   onValueChange,
   open: controlledOpen,
   defaultOpen,
   onOpenChange,
-  id,
-  "aria-labelledby": labelledBy,
-  "aria-describedby": describedBy,
+  id: ownId,
+  "aria-labelledby": ownLabelledBy,
+  "aria-describedby": ownDescribedBy,
   children,
   options,
   className,
   ...rest
 }: SelectProps) {
+  const { id, labelledBy, describedBy, invalid } = withField(useFieldControl(), {
+    id: ownId,
+    labelledBy: ownLabelledBy,
+    describedBy: ownDescribedBy,
+    invalid: ownInvalid,
+  });
   const renderIcon = useIconRenderer();
   const items = useItems(children ?? options, itemTypes);
   const { collection } = items;
@@ -107,8 +112,10 @@ export function Select({
     fallback: false,
     onChange: (next) => onOpenChange?.({ open: next }),
   });
-  const isDisabled = disabled === true;
-  const open = openState.value && !isDisabled;
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const input = useRef<HTMLInputElement | null>(null);
+  const inDisabledFieldset = useInDisabledFieldset(trigger, disabled === true);
+  const isDisabled = disabled === true || inDisabledFieldset;
   const forced = (rest as Record<string, unknown>)["data-open"] !== undefined;
 
   const [active, setActive] = useActiveKey(collection);
@@ -117,11 +124,9 @@ export function Select({
   const baseId = useId();
   const triggerId = id ?? `${baseId}trigger`;
   const listId = `${baseId}list`;
-  const trigger = useRef<HTMLButtonElement | null>(null);
-  const input = useRef<HTMLInputElement | null>(null);
 
   const initialActive = () =>
-    isEnabled(collection, value.value) ? value.value : firstEnabled(collection);
+    isEnabled(collection, value.value) ? value.value : moveActive(collection, null, "first");
   const requestOpen = (next: boolean) => {
     if (next && isDisabled) return;
     if (next) setActive(initialActive());
@@ -129,13 +134,20 @@ export function Select({
     openState.request(next);
   };
   const choose = (key: string) => {
-    if (!isEnabled(collection, key)) return;
+    if (isDisabled || !isEnabled(collection, key)) return;
     value.request(selectItem(collection, value.value, key));
     requestOpen(false);
   };
-  const popover = usePopover({ id: listId, open, forced, request: requestOpen, trigger });
+  const popover = usePopover({
+    id: listId,
+    open: openState.value && !isDisabled,
+    forced,
+    request: requestOpen,
+    trigger,
+  });
+  const { open } = popover;
 
-  // Disabled rules out open: a select disabled while open asks to close.
+  // Disabled, by the prop or a fieldset, rules out open: a select disabled while open asks to close.
   const { value: wantsOpen, request: requestOpenState } = openState;
   useEffect(() => {
     if (isDisabled && wantsOpen) requestOpenState(false);
@@ -162,7 +174,9 @@ export function Select({
     return () => form.removeEventListener("reset", onReset);
   }, [requestValue, initialValue]);
 
-  const stale = value.value !== null && !collection.items.has(value.value) ? value.value : null;
+  // An unresolved value is kept, but submits nothing and fails `required`, as it looks (ADR 0030).
+  const resolved = value.value !== null && collection.items.has(value.value) ? value.value : null;
+  const stale = value.value !== null && resolved === null ? value.value : null;
   const problems = [
     ...items.issues.map((issue) => `options ${issue.path}: ${issue.message}`),
     ...(items.unread > 0 ? [`${items.unread} children aren't <Option> elements.`] : []),
@@ -187,7 +201,7 @@ export function Select({
   useEffect(() => {
     if (!isDev || !unnamed || (trigger.current?.labels?.length ?? 0) > 0) return;
     console.error(
-      "[uiuxengine] <Select> has no accessible name. Set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the select's id.",
+      "[uiuxengine] <Select> has no accessible name. Put it in a <Field>, or set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the select's id.",
     );
   }, [unnamed]);
   let listName: Record<string, string> = {};
@@ -202,11 +216,12 @@ export function Select({
     switch (action.type) {
       case "open": {
         let key = initialActive();
-        if (action.active === "first") key = firstEnabled(collection);
-        else if (action.active === "last") key = lastEnabled(collection);
+        if (action.active === "first") key = moveActive(collection, null, "first");
+        else if (action.active === "last") key = moveActive(collection, null, "last");
         else if (action.active === "match") {
           key = typeahead.type(collection, value.value, action.character, event.timeStamp) ?? key;
         }
+        popover.reopen();
         openState.request(true);
         setActive(key);
         break;
@@ -242,7 +257,7 @@ export function Select({
       placeholder,
       name,
       required,
-      disabled,
+      disabled: isDisabled,
       invalid,
       options: items.children.map(({ node }) => node),
     },
@@ -297,7 +312,7 @@ export function Select({
                 ref: trigger,
                 id: triggerId,
                 type: "button",
-                disabled: isDisabled,
+                disabled: disabled === true,
                 "aria-labelledby": labelledBy,
                 "aria-describedby": describedBy,
                 onKeyDown,
@@ -322,9 +337,9 @@ export function Select({
         tabIndex={-1}
         autoComplete="off"
         name={name}
-        value={value.value ?? ""}
+        value={resolved ?? ""}
         required={required}
-        disabled={isDisabled}
+        disabled={disabled === true}
         onChange={() => {}}
         // Only a blocked submission focuses the input. Browsers hide their message when it loses
         // focus, but Firefox listens for that only after focusing it, so focus moves a task later.

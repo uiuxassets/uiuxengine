@@ -1,5 +1,5 @@
 import { buildManifest } from "@uiuxengine/components";
-import { validateSpec } from "@uiuxengine/core";
+import { specRegistry, validateSpec } from "@uiuxengine/core";
 import { describe, expect, it } from "vitest";
 import { agentIndex, type IndexedItem, llmsTxt } from "./agents.ts";
 
@@ -9,14 +9,49 @@ const item: IndexedItem = { name: "button", id: "engine.button", access: "pro" }
 describe("agentIndex", () => {
   it("gives every definition an example spec that validates", () => {
     const index = agentIndex(manifest);
-    const registry = {
+    const registry = specRegistry({
       components: manifest.components.map(({ contract }) => contract),
-      hasIcon: () => true,
-      hasAction: () => true,
-    };
+      icons: () => true,
+      actions: {},
+    });
     for (const definition of index.definitions) {
       expect(validateSpec(definition.example, registry)).toMatchObject({ ok: true });
     }
+  });
+
+  it("has Menu, MenuItem and Input, and leaves out the components their contracts keep out of specs", () => {
+    const ids = agentIndex(manifest).definitions.map((definition) => definition.id);
+    expect(ids).toEqual(
+      expect.arrayContaining(["engine.menu", "engine.menu-item", "engine.input"]),
+    );
+    expect(manifest.components.map(({ id }) => id)).toContain("engine.dialog");
+    expect(ids).not.toContain("engine.dialog");
+    expect(llmsTxt(agentIndex(manifest))).not.toContain("engine.dialog");
+  });
+
+  it("gives Menu and Field examples that use the components they contain", () => {
+    const examples = new Map(agentIndex(manifest).definitions.map((d) => [d.id, d.example]));
+    const menu = examples.get("engine.menu")?.slots as { items: { component: string }[] };
+    expect(menu.items.map(({ component }) => component)).toContain("engine.menu-item");
+    const field = examples.get("engine.field")?.slots as { control: { component: string } };
+    expect(field.control.component).toBe("engine.input");
+  });
+
+  // ADR 0033: the design previews a field with an input. Here, its contract keeps Input out.
+  it("gives an example a control specs can use in place of one they can't, named by its owner", () => {
+    const withoutInput = {
+      ...manifest,
+      components: manifest.components.map((component) =>
+        component.id === "engine.input"
+          ? { ...component, contract: { ...component.contract, specs: false as const } }
+          : component,
+      ),
+    };
+    const field = agentIndex(withoutInput).definitions.find(({ id }) => id === "engine.field");
+    if (!field) throw new Error("No field in the index");
+    const { control } = field.example.slots as { control: { component: string; props?: object } };
+    expect(control.component).toBe("engine.select");
+    expect(control.props).not.toHaveProperty("accessibleLabel");
   });
 
   it("takes everything from the manifest", () => {

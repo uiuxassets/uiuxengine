@@ -1,6 +1,6 @@
 import "../../styles.css";
 import { buttonContract } from "@uiuxengine/components";
-import { defineContract, type Issue, prop } from "@uiuxengine/core";
+import { defineContract, event, type Issue, prop, slot, state } from "@uiuxengine/core";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -55,6 +55,18 @@ describe("createActionRegistry", () => {
       ok: false,
       code: "unknown_action",
     });
+  });
+
+  it("refuses a dispatch from an agent's spec of an action agents may not cause", async () => {
+    const { actions, remove } = setup();
+    expect(
+      await actions.dispatch("account.delete", { source: "human", author: "agent" }),
+    ).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(remove).not.toHaveBeenCalled();
+    expect(await actions.dispatch("account.delete", { source: "human", author: "host" })).toEqual({
+      ok: true,
+    });
+    expect(remove).toHaveBeenCalledWith({ source: "human", author: "host", payload: undefined });
   });
 
   it("returns handler failures instead of throwing", async () => {
@@ -118,7 +130,7 @@ describe("createActionRegistry", () => {
       expect(await actions.dispatch("account.delete", { source: "agent", payload })).toEqual({
         ok: false,
         code: "not_allowed",
-        message: 'Agents may not dispatch "account.delete".',
+        message: 'Agents may not cause "account.delete".',
       });
     }
     expect(remove).not.toHaveBeenCalled();
@@ -159,8 +171,12 @@ describe("spec state", () => {
   function setupSizes() {
     const setSize = vi.fn();
     const actions = createActionRegistry({
-      "order.setSize": { payload: { value: prop.text({ nullable: true }) }, handler: setSize },
-      "order.count": { payload: { count: prop.number() }, handler: () => {} },
+      "order.setSize": {
+        payload: { value: prop.text({ nullable: true }) },
+        allowAgent: true,
+        handler: setSize,
+      },
+      "order.count": { payload: { count: prop.number() }, allowAgent: true, handler: () => {} },
     });
     return { actions, setSize };
   }
@@ -180,7 +196,11 @@ describe("spec state", () => {
     await choose(screen, "Size", "L");
     await expect.element(trigger).toHaveTextContent("L");
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(setSize).toHaveBeenCalledExactlyOnceWith({ source: "human", payload: { value: "l" } });
+    expect(setSize).toHaveBeenCalledExactlyOnceWith({
+      source: "human",
+      author: "agent",
+      payload: { value: "l" },
+    });
   });
 
   it("keeps held state across a new spec, and replaces it only when the spec changes the value", async () => {
@@ -250,6 +270,403 @@ describe("spec state", () => {
   });
 });
 
+describe("spec state lifecycle", () => {
+  const sizes = ["s", "m", "l"].map((value) => ({
+    component: "option",
+    props: { value, label: value.toUpperCase() },
+  }));
+  const select = (extra: Record<string, unknown> = {}) => ({
+    component: "select",
+    props: { accessibleLabel: "Size" },
+    slots: { options: sizes },
+    events: { valueChange: { action: "order.setSize" } },
+    ...extra,
+  });
+
+  function sizeActions(handler: (payload: unknown) => void = () => {}) {
+    return createActionRegistry({
+      "order.setSize": {
+        payload: { value: prop.text({ nullable: true }) },
+        allowAgent: true,
+        handler: ({ payload }) => handler(payload),
+      },
+    });
+  }
+
+  /** Renders a Select from a spec that gives "m", and has a person choose "L". */
+  async function chooseLarge(actions = sizeActions()) {
+    const spec = select({ state: { value: "m" } });
+    const screen = await render(<SpecRenderer spec={spec} actions={actions} />);
+    const trigger = screen.getByRole("combobox", { name: "Size" });
+    await trigger.click();
+    await screen.getByRole("option", { name: "L" }).click();
+    await expect.element(trigger).toHaveTextContent("L");
+    return { screen, trigger, spec, actions };
+  }
+
+  it("keeps a person's choice through a valid replacement", async () => {
+    const { screen, trigger, spec, actions } = await chooseLarge();
+    await screen.rerender(<SpecRenderer spec={{ ...spec }} actions={actions} />);
+    await expect.element(trigger).toHaveTextContent("L");
+  });
+
+  /** Replaces the spec with one that doesn't validate, then with the first spec again. */
+  async function rejectThenRestore() {
+    const { screen, spec, actions } = await chooseLarge();
+    await screen.rerender(<SpecRenderer spec={select({ props: {} })} actions={actions} />);
+    expect(screen.container.querySelector('[role="combobox"]')).toBeNull();
+    await screen.rerender(<SpecRenderer spec={{ ...spec }} actions={actions} />);
+    const trigger = screen.getByRole("combobox", { name: "Size" });
+    await expect.element(trigger).toBeVisible();
+    return trigger.element().textContent?.trim();
+  }
+
+  it("renders nothing for a rejected replacement, and the spec again after it", async () => {
+    expect(await rejectThenRestore()).toMatch(/^[SML]$/);
+  });
+
+  // ADR 0030: a rejected spec changes no held state.
+  it("keeps a person's choice through a rejected replacement", async () => {
+    expect(await rejectThenRestore()).toBe("L");
+  });
+
+  const filterContract = defineContract({
+    id: "acme.filter",
+    name: "filter",
+    version: "1.0.0",
+    props: {},
+    state: { query: state.text({ event: "queryChange", initial: "all" }) },
+    events: { queryChange: event({ payload: { query: prop.text({ nullable: true }) } }) },
+    semantics: { role: "status" },
+  });
+  const filter = defineReactComponent({
+    contract: filterContract,
+    component: ({ query }) => <output>{query === null ? "(empty)" : query}</output>,
+  });
+
+  async function renderFilter(spec: Record<string, unknown>) {
+    const screen = await render(
+      <SpecRenderer
+        spec={{ component: "acme.filter", ...spec }}
+        actions={sizeActions()}
+        components={[filter]}
+      />,
+    );
+    return screen.container.querySelector("output");
+  }
+
+  it("starts a state the spec doesn't give at the contract's initial value", async () => {
+    expect((await renderFilter({}))?.textContent).toBe("all");
+  });
+
+  it("starts a state the spec gives as null at null", async () => {
+    expect((await renderFilter({ state: { query: null } }))?.textContent).toBe("(empty)");
+  });
+
+  const container = (id: string) =>
+    defineReactComponent({
+      contract: defineContract({
+        id,
+        name: id.split(".")[1] ?? id,
+        version: "1.0.0",
+        props: {},
+        slots: { body: slot.content({ accepts: ["engine.select"] }) },
+        semantics: { role: "group" },
+      }),
+      component: ({ body }) => <section>{body}</section>,
+    });
+  const containers = [container("acme.panel"), container("acme.drawer")];
+
+  // Invariant (ADR 0028): identity is the parent's identity, the slot and the key or position.
+  it("keeps a descendant's state when its ancestor becomes another component", async () => {
+    const actions = sizeActions();
+    const within = (component: string) => ({ component, slots: { body: select() } });
+    const screen = await render(
+      <SpecRenderer spec={within("acme.panel")} actions={actions} components={containers} />,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Size" });
+    await trigger.click();
+    await screen.getByRole("option", { name: "L" }).click();
+    await screen.rerender(
+      <SpecRenderer spec={within("acme.drawer")} actions={actions} components={containers} />,
+    );
+    await expect.element(screen.getByRole("combobox", { name: "Size" })).toHaveTextContent("L");
+  });
+
+  // ADR 0030: a reset requests the value the node was rendered with when it appeared.
+  it("resets in a form to the value the spec gave when the node appeared", async () => {
+    const setSize = vi.fn();
+    const actions = sizeActions(setSize);
+    const inForm = (value: string) => (
+      <form>
+        <SpecRenderer spec={select({ state: { value } })} actions={actions} />
+        <button type="reset">Reset</button>
+      </form>
+    );
+    const screen = await render(inForm("m"));
+    await screen.rerender(inForm("s"));
+    const trigger = screen.getByRole("combobox", { name: "Size" });
+    await expect.element(trigger).toHaveTextContent("S");
+    await screen.getByRole("button", { name: "Reset" }).click();
+    await expect.element(trigger).toHaveTextContent("M");
+    expect(setSize).toHaveBeenCalledExactlyOnceWith({ value: "m" });
+  });
+
+  // ADR 0030: a new registry isn't a new session. A host remounts the renderer for that.
+  it("keeps held state when the host passes a new action registry", async () => {
+    const { screen, spec } = await chooseLarge();
+    await screen.rerender(<SpecRenderer spec={spec} actions={sizeActions()} />);
+    await expect.element(screen.getByRole("combobox", { name: "Size" })).toHaveTextContent("L");
+  });
+
+  // ADR 0030: runtime state is local, so a failed action doesn't undo the choice.
+  it("commits a person's choice locally even when its action fails", async () => {
+    const failing = vi.fn(() => {
+      throw new Error("offline");
+    });
+    const { trigger } = await chooseLarge(sizeActions(failing));
+    expect(failing).toHaveBeenCalledOnce();
+    await expect.element(trigger).toHaveTextContent("L");
+  });
+});
+
+describe("what a spec's events send", () => {
+  /** A Button bound to an action that takes only optional fields named like DOM event fields. */
+  async function pressWithOptionalFields() {
+    const handler = vi.fn();
+    const actions = createActionRegistry({
+      "report.open": {
+        payload: { type: prop.text({ required: false }), detail: prop.number({ required: false }) },
+        allowAgent: true,
+        handler,
+      },
+    });
+    const screen = await render(
+      <SpecRenderer
+        spec={{
+          component: "button",
+          props: { label: "Open" },
+          events: { press: { action: "report.open" } },
+        }}
+        actions={actions}
+      />,
+    );
+    await screen.getByRole("button", { name: "Open" }).click();
+    await vi.waitFor(() => expect(handler).toHaveBeenCalledOnce());
+    return handler;
+  }
+
+  it("dispatches a press to an action whose fields are all optional", async () => {
+    const handler = await pressWithOptionalFields();
+    expect(handler.mock.calls[0]?.[0]).toMatchObject({ source: "human" });
+  });
+
+  it("sends only the fields the event declares, never the platform event's", async () => {
+    const handler = await pressWithOptionalFields();
+    expect(handler).toHaveBeenCalledWith({ source: "human", author: "agent", payload: {} });
+  });
+});
+
+describe("who wrote a spec (ADR 0031)", () => {
+  const deleteButton = (action = "account.delete") => ({
+    component: "button",
+    props: { label: "Delete" },
+    events: { press: { action } },
+  });
+
+  it("lets an agent's spec bind only actions agents may cause, as if the others didn't exist", async () => {
+    const { actions } = setup();
+    const onIssues = vi.fn();
+    await render(
+      <SpecRenderer
+        spec={[deleteButton(), deleteButton("account.export")]}
+        actions={actions}
+        onIssues={onIssues}
+      />,
+    );
+    const [forbidden, missing] = onIssues.mock.calls[0]?.[0] ?? [];
+    expect(forbidden).toMatchObject({ code: "unknown_action", path: "0.events.press.action" });
+    expect(missing).toMatchObject({ code: "unknown_action", path: "1.events.press.action" });
+    expect(forbidden.message).toBe('"account.delete" is not a registered action.');
+  });
+
+  it("lets a host's spec bind any action, and tells the handler who wrote it", async () => {
+    const { actions, remove } = setup();
+    const screen = await render(
+      <SpecRenderer spec={deleteButton()} actions={actions} author="host" />,
+    );
+    await screen.getByRole("button", { name: "Delete" }).click();
+    await vi.waitFor(() =>
+      expect(remove).toHaveBeenCalledWith({ source: "human", author: "host", payload: undefined }),
+    );
+  });
+
+  it("checks the author again at dispatch, when the registry changed after validation", async () => {
+    const remove = vi.fn();
+    const outcomes = vi.fn();
+    const changing = createActionRegistry({
+      "account.delete": { allowAgent: true, handler: remove },
+    });
+    const strict = createActionRegistry({ "account.delete": { handler: remove } });
+    const actions = {
+      ...changing,
+      dispatch: (name: string, options: Parameters<typeof strict.dispatch>[1]) =>
+        strict.dispatch(name, options),
+    };
+    const screen = await render(
+      <SpecRenderer spec={deleteButton()} actions={actions} onActionOutcome={outcomes} />,
+    );
+    await screen.getByRole("button", { name: "Delete" }).click();
+    await vi.waitFor(() => expect(outcomes).toHaveBeenCalledOnce());
+    expect(outcomes.mock.calls[0]?.[0].result).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(remove).not.toHaveBeenCalled();
+  });
+});
+
+describe("Menu and Input in specs", () => {
+  it("runs the action a menu's itemPress is bound to with the pressed item's value", async () => {
+    const run = vi.fn();
+    const actions = createActionRegistry({
+      "file.run": { payload: { value: prop.text() }, allowAgent: true, handler: run },
+    });
+    const items = ["duplicate", "archive"].map((value) => ({
+      component: "menu-item",
+      props: { value, label: value.charAt(0).toUpperCase() + value.slice(1) },
+    }));
+    const screen = await render(
+      <SpecRenderer
+        spec={{
+          component: "menu",
+          props: { label: "Actions" },
+          slots: { items },
+          events: { itemPress: { action: "file.run" } },
+        }}
+        actions={actions}
+      />,
+    );
+    await screen.getByRole("button", { name: "Actions" }).click();
+    await screen.getByRole("menuitem", { name: "Archive" }).click();
+    await vi.waitFor(() =>
+      expect(run).toHaveBeenCalledExactlyOnceWith({
+        source: "human",
+        author: "agent",
+        payload: { value: "archive" },
+      }),
+    );
+    await expect.element(screen.getByRole("button", { name: "Actions" })).toHaveFocus();
+  });
+
+  it("holds an input's text, and sends it when a person commits it", async () => {
+    const rename = vi.fn();
+    const actions = createActionRegistry({
+      "profile.rename": { payload: { value: prop.text() }, allowAgent: true, handler: rename },
+    });
+    const spec = {
+      component: "input",
+      props: { accessibleLabel: "Name" },
+      state: { value: "Ada" },
+      events: { valueCommit: { action: "profile.rename" } },
+    };
+    const screen = await render(<SpecRenderer spec={spec} actions={actions} />);
+    const textbox = screen.getByRole("textbox", { name: "Name" });
+    await expect.element(textbox).toHaveValue("Ada");
+    await userEvent.type(textbox, " L{Enter}");
+    await vi.waitFor(() =>
+      expect(rename).toHaveBeenCalledExactlyOnceWith({
+        source: "human",
+        author: "agent",
+        payload: { value: "Ada L" },
+      }),
+    );
+    await screen.rerender(<SpecRenderer spec={{ ...spec }} actions={actions} />);
+    await expect.element(textbox).toHaveValue("Ada L");
+  });
+});
+
+describe("action outcomes (ADR 0030)", () => {
+  function setupOutcomes() {
+    let release = () => {};
+    const actions = createActionRegistry({
+      "order.setSize": {
+        payload: { value: prop.text({ nullable: true }) },
+        allowAgent: true,
+        handler: ({ payload }) => {
+          if (payload.value === "s") return new Promise<void>((resolve) => (release = resolve));
+          if (payload.value === "l") throw new Error("offline");
+        },
+      },
+    });
+    const spec = {
+      component: "select",
+      key: "size",
+      props: { accessibleLabel: "Size" },
+      slots: {
+        options: ["s", "m", "l"].map((value) => ({
+          component: "option",
+          props: { value, label: value.toUpperCase() },
+        })),
+      },
+      events: { valueChange: { action: "order.setSize" } },
+    };
+    return { actions, spec, release: () => release() };
+  }
+
+  async function choose(screen: Awaited<ReturnType<typeof render>>, option: string) {
+    await screen.getByRole("combobox", { name: "Size" }).click();
+    await screen.getByRole("option", { name: option }).click();
+  }
+
+  it("reports each dispatch once when it settles, numbered in dispatch order and without payload values", async () => {
+    const { actions, spec, release } = setupOutcomes();
+    const outcomes = vi.fn();
+    const screen = await render(
+      <SpecRenderer spec={spec} actions={actions} onActionOutcome={outcomes} />,
+    );
+    await choose(screen, "S");
+    await choose(screen, "M");
+    await vi.waitFor(() => expect(outcomes).toHaveBeenCalledOnce());
+    release();
+    await vi.waitFor(() => expect(outcomes).toHaveBeenCalledTimes(2));
+    const [first, second] = outcomes.mock.calls.map(([outcome]) => outcome);
+    expect(first).toEqual({
+      dispatch: 2,
+      action: "order.setSize",
+      event: "valueChange",
+      node: { id: expect.any(String), component: "engine.select", key: "size" },
+      result: { ok: true },
+    });
+    expect(second).toMatchObject({ dispatch: 1, node: first.node, result: { ok: true } });
+    expect(JSON.stringify([first, second])).not.toMatch(/"[sm]"/);
+  });
+
+  it("reports to the observer current when the dispatch settles, even after the renderer unmounts", async () => {
+    const { actions, spec, release } = setupOutcomes();
+    const before = vi.fn();
+    const after = vi.fn();
+    const screen = await render(
+      <SpecRenderer spec={spec} actions={actions} onActionOutcome={before} />,
+    );
+    await choose(screen, "S");
+    await screen.rerender(<SpecRenderer spec={spec} actions={actions} onActionOutcome={after} />);
+    screen.unmount();
+    release();
+    await vi.waitFor(() => expect(after).toHaveBeenCalledOnce());
+    expect(before).not.toHaveBeenCalled();
+  });
+
+  it("makes a failure nobody observes a development error", async () => {
+    const { actions, spec } = setupOutcomes();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const screen = await render(<SpecRenderer spec={spec} actions={actions} />);
+    await choose(screen, "L");
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('"order.setSize"')),
+    );
+    expect(error.mock.calls.at(-1)?.[0]).toContain("offline");
+    error.mockRestore();
+  });
+});
+
 describe("SpecRenderer", () => {
   it("renders the brief's spec with the production Button and dispatches presses as human", async () => {
     const { actions, run } = setup();
@@ -263,7 +680,7 @@ describe("SpecRenderer", () => {
     await expect.element(button).toHaveAttribute("data-variant", "primary");
     expect(button.element().querySelector('[data-part="leading-icon"] svg')).not.toBeNull();
     await userEvent.click(button);
-    expect(run).toHaveBeenCalledWith({ source: "human", payload: undefined });
+    expect(run).toHaveBeenCalledWith({ source: "human", author: "agent", payload: undefined });
   });
 
   it("renders nothing for an invalid spec and reports why", async () => {
@@ -338,8 +755,12 @@ describe("host components", () => {
     const description = describeRuntime({ actions, icons: [], components: hosted });
     expect(description.components.map(({ id, alias }) => [id, alias])).toEqual([
       ["engine.button", "button"],
+      ["engine.input", "input"],
+      ["engine.menu-item", "menu-item"],
+      ["engine.menu", "menu"],
       ["engine.option", "option"],
       ["engine.select", "select"],
+      ["engine.field", "field"],
       ["acme.notice", undefined],
     ]);
   });
@@ -350,7 +771,15 @@ describe("describeRuntime", () => {
     const { actions } = setup();
     const description = describeRuntime({ actions, icons: ["play", "check"] });
     expect(JSON.parse(JSON.stringify(description))).toEqual(description);
-    expect(description.components.map((c) => c.name)).toEqual(["button", "option", "select"]);
+    expect(description.components.map((c) => c.name)).toEqual([
+      "button",
+      "input",
+      "menuItem",
+      "menu",
+      "option",
+      "select",
+      "field",
+    ]);
     const select = description.components.find((c) => c.name === "select");
     expect(select?.events.map((e) => e.name)).toEqual(["valueChange", "openChange"]);
     expect(select?.events[0]?.payload).toEqual({
@@ -367,12 +796,18 @@ describe("describeRuntime", () => {
     ]);
     expect(description.actions).toEqual([
       { name: "analysis.run", description: "Runs the analysis.", allowAgent: true },
-      { name: "account.delete", description: "Deletes the account.", allowAgent: false },
     ]);
     expect(description.icons).toEqual({
       defaults: { style: "line", weight: "regular" },
       available: ["check", "play"],
     });
+    expect(JSON.stringify(description.specSchema)).toContain('"enum":["analysis.run"]');
+  });
+
+  it("lists every action for a host's own tooling", () => {
+    const { actions } = setup();
+    const description = describeRuntime({ actions, icons: [], author: "host" });
+    expect(description.actions.map(({ name }) => name)).toEqual(["analysis.run", "account.delete"]);
     expect(JSON.stringify(description.specSchema)).toContain(
       '"enum":["analysis.run","account.delete"]',
     );

@@ -69,8 +69,12 @@ describe("list_definitions", () => {
     const before = (await run(fresh, "list_definitions")).definitions;
     expect(before).toEqual([
       expect.objectContaining({ id: "engine.button", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.input", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.menu-item", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.menu", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "engine.option", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "engine.select", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.field", source: "npm", status: "installed" }),
       expect.objectContaining({
         id: "engine.empty-state",
         source: "registry",
@@ -82,8 +86,12 @@ describe("list_definitions", () => {
     const after = (await run(installed, "list_definitions")).definitions;
     expect(after).toEqual([
       expect.objectContaining({ id: "engine.button", status: "installed" }),
+      expect.objectContaining({ id: "engine.input", status: "installed" }),
+      expect.objectContaining({ id: "engine.menu-item", status: "installed" }),
+      expect.objectContaining({ id: "engine.menu", status: "installed" }),
       expect.objectContaining({ id: "engine.option", status: "installed" }),
       expect.objectContaining({ id: "engine.select", status: "installed" }),
+      expect.objectContaining({ id: "engine.field", status: "installed" }),
       expect.objectContaining({
         id: "engine.empty-state",
         source: "registry",
@@ -206,19 +214,74 @@ describe("validate_spec", () => {
     ).toEqual({ ok: true, components: ["engine.button"] });
   });
 
-  it("rejects unknown icons and unregistered actions", async () => {
+  it("accepts a menu and an input, and rejects a dialog, which its contract keeps out of specs", async () => {
+    for (const id of ["menu", "input"]) {
+      const definition = await run(installed, "get_definition", { id });
+      expect(await run(installed, "validate_spec", { spec: definition.example })).toMatchObject({
+        ok: true,
+      });
+    }
+    const result = await run(installed, "validate_spec", {
+      spec: { component: "dialog", props: { title: "Hi" } },
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [{ code: "unknown_component", message: '"engine.dialog" can\'t be used in specs.' }],
+    });
+  });
+
+  it("rejects unknown icons, and actions the host doesn't register", async () => {
     const spec = {
       component: "engine.button",
       props: { label: "Go" },
       slots: { leadingIcon: { type: "icon", id: "not-an-icon" } },
       events: { press: { action: "analysis.run" } },
     };
-    const result = await run(installed, "validate_spec", { spec, actions: ["other"] });
-    expect(result.ok).toBe(false);
-    expect(result.issues).toEqual([
-      expect.objectContaining({ code: "unknown_icon" }),
-      expect.objectContaining({ code: "unknown_action" }),
-    ]);
+    for (const actions of [undefined, [{ name: "other", allowAgent: true }]]) {
+      const result = await run(installed, "validate_spec", { spec, actions });
+      expect(result.ok).toBe(false);
+      expect(result.issues).toEqual([
+        expect.objectContaining({ code: "unknown_icon" }),
+        expect.objectContaining({ code: "unknown_action" }),
+      ]);
+    }
+  });
+
+  it("lets an agent's spec bind only actions agents may cause, and a host's any", async () => {
+    const spec = {
+      component: "button",
+      props: { label: "Delete" },
+      events: { press: { action: "account.delete" } },
+    };
+    const actions = [{ name: "account.delete" }];
+    expect(await run(installed, "validate_spec", { spec, actions })).toMatchObject({
+      ok: false,
+      issues: [{ code: "unknown_action", message: '"account.delete" is not a registered action.' }],
+    });
+    expect(await run(installed, "validate_spec", { spec, actions, author: "host" })).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("checks that an event's payload fits the action it's bound to", async () => {
+    const spec = {
+      component: "input",
+      props: { accessibleLabel: "Name" },
+      events: { valueCommit: { action: "profile.rename" } },
+    };
+    const action = (payload: unknown) => [{ name: "profile.rename", allowAgent: true, payload }];
+    expect(
+      await run(installed, "validate_spec", { spec, actions: action({ value: { kind: "text" } }) }),
+    ).toMatchObject({ ok: true });
+    expect(
+      await run(installed, "validate_spec", {
+        spec,
+        actions: action({ value: { kind: "number" } }),
+      }),
+    ).toMatchObject({ ok: false, issues: [{ code: "invalid_payload" }] });
+    await expect(
+      run(installed, "validate_spec", { spec, actions: action({ value: { kind: "enum" } }) }),
+    ).rejects.toThrow("actions.0.payload.value must be a field in the prop vocabulary");
   });
 
   it("rejects a definition the project hasn't installed, and says how to get it", async () => {

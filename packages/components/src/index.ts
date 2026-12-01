@@ -10,7 +10,17 @@ import { emitCSS } from "@uiuxengine/core/css";
 import { collections, iconDefaults, tokenRecords } from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
+import { dialogContract } from "./dialog/dialog.contract.ts";
+import { dialogDesign } from "./dialog/dialog.design.ts";
+import { fieldContract } from "./field/field.contract.ts";
+import { fieldDesign } from "./field/field.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
+import { inputContract } from "./input/input.contract.ts";
+import { inputDesign } from "./input/input.design.ts";
+import { menuContract } from "./menu/menu.contract.ts";
+import { menuDesign } from "./menu/menu.design.ts";
+import { menuItemContract } from "./menuItem/menuItem.contract.ts";
+import { menuItemDesign } from "./menuItem/menuItem.design.ts";
 import { optionContract } from "./option/option.contract.ts";
 import { optionDesign } from "./option/option.design.ts";
 import { selectContract } from "./select/select.contract.ts";
@@ -18,7 +28,17 @@ import { selectDesign } from "./select/select.design.ts";
 
 export { buttonContract } from "./button/button.contract.ts";
 export { buttonDesign } from "./button/button.design.ts";
+export { dialogContract } from "./dialog/dialog.contract.ts";
+export { dialogDesign } from "./dialog/dialog.design.ts";
+export { fieldContract } from "./field/field.contract.ts";
+export { fieldDesign } from "./field/field.design.ts";
 export { ENGINE_VERSION } from "./generated/version.ts";
+export { inputContract } from "./input/input.contract.ts";
+export { inputDesign } from "./input/input.design.ts";
+export { menuContract } from "./menu/menu.contract.ts";
+export { menuDesign } from "./menu/menu.design.ts";
+export { menuItemContract } from "./menuItem/menuItem.contract.ts";
+export { menuItemDesign } from "./menuItem/menuItem.design.ts";
 export { optionContract } from "./option/option.contract.ts";
 export { optionDesign } from "./option/option.design.ts";
 export { selectContract } from "./select/select.contract.ts";
@@ -27,8 +47,13 @@ export { selectDesign } from "./select/select.design.ts";
 /** Every Engine component, as contract and design pairs. */
 export const components = [
   { contract: buttonContract, design: buttonDesign },
+  { contract: inputContract, design: inputDesign },
+  { contract: menuItemContract, design: menuItemDesign },
+  { contract: menuContract, design: menuDesign },
   { contract: optionContract, design: optionDesign },
   { contract: selectContract, design: selectDesign },
+  { contract: fieldContract, design: fieldDesign },
+  { contract: dialogContract, design: dialogDesign },
 ] as const;
 
 /**

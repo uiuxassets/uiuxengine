@@ -1,4 +1,4 @@
-import { ariaStateProblem, multiselectableProblem } from "./aria.ts";
+import { ARIA_STATES, ariaStateProblem, multiselectableProblem } from "./aria.ts";
 import type {
   ComponentContract,
   InferProps,
@@ -37,6 +37,9 @@ export function validateContract(contract: ComponentContract): Issue[] {
   if (!ID.test(contract.id)) problem("id", `"${contract.id}" must look like "engine.button".`);
   if (!NAME.test(contract.name)) problem("name", `"${contract.name}" must be camelCase.`);
   if (!VERSION.test(contract.version)) problem("version", `"${contract.version}" must be semver.`);
+  if (contract.specs !== undefined && contract.specs !== false) {
+    problem("specs", "Only false, which keeps the component out of specs. Leave it out otherwise.");
+  }
 
   const names = new Set<string>();
   for (const [group, defs] of [
@@ -128,8 +131,32 @@ export function validateContract(contract: ComponentContract): Issue[] {
       if (!names.has(name)) problem(path, `"${name}" is not a prop or slot.`);
     }
   }
-  const { parts = {}, ...root } = contract.semantics;
+  const { parts = {}, labelable, slots: slotSemantics = {}, ...root } = contract.semantics;
   checkSemantics(contract, root, "semantics", problem);
+  if (labelable !== undefined && labelable !== "root" && !Object.hasOwn(parts, labelable)) {
+    problem("semantics.labelable", `"${labelable}" must be a semantic part or "root".`);
+  }
+  for (const [name, semantics] of Object.entries(slotSemantics)) {
+    const path = `semantics.slots.${name}`;
+    const def = contract.slots?.[name];
+    if (def?.kind !== "content" || def.multiple) {
+      problem(path, `"${name}" must be a content slot that takes one item.`);
+    }
+    for (const [source, attribute] of Object.entries(semantics.states ?? {})) {
+      if (contract.props[source]?.kind !== "boolean") {
+        problem(`${path}.states.${source}`, `"${source}" must be a boolean prop.`);
+      }
+      if (!ARIA_STATES.includes(attribute)) {
+        problem(
+          `${path}.states.${source}`,
+          `"${attribute}" isn't one of ${ARIA_STATES.join(", ")}.`,
+        );
+      }
+    }
+  }
+  if (root.labelledBy !== undefined && !Object.hasOwn(parts, root.labelledBy)) {
+    problem("semantics.labelledBy", `"${root.labelledBy}" must be a semantic part.`);
+  }
   if (root.activeDescendant !== undefined && root.activeDescendant !== "root") {
     if (!Object.hasOwn(parts, root.activeDescendant)) {
       problem(
@@ -163,7 +190,7 @@ export function validateContract(contract: ComponentContract): Issue[] {
 /** Checks the role, states and label of the root or of a part. */
 function checkSemantics(
   contract: ComponentContract,
-  semantics: Omit<Semantics, "parts">,
+  semantics: Omit<Semantics, "parts" | "labelable" | "slots">,
   path: string,
   problem: (path: string, message: string) => void,
 ) {
@@ -318,7 +345,8 @@ export function validatePayload(
 
 /**
  * Why a payload can't be passed where another is expected, or undefined if it can: every field the
- * target requires is in the source, with the same kind and no values the target lacks.
+ * target requires is one the source always has, with the same kind and no values the target lacks.
+ * Value bounds are left to `validatePayload` (ADR 0030).
  */
 export function payloadFitProblem(
   source: PayloadDef | undefined,
@@ -329,6 +357,9 @@ export function payloadFitProblem(
     if (!given) {
       if (field.required === false) continue;
       return `"${name}" is required but not provided.`;
+    }
+    if (given.required === false && field.required !== false) {
+      return `"${name}" is required but not always provided.`;
     }
     if (given.kind !== field.kind) return `"${name}" is ${given.kind}, not ${field.kind}.`;
     if (given.kind === "text" && given.nullable && !(field.kind === "text" && field.nullable)) {

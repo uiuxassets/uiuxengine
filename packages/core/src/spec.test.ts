@@ -6,6 +6,7 @@ import {
   requireOneOf,
   type SpecRegistry,
   slot,
+  specRegistry,
   toSpecSchema,
   validateSpec,
 } from "./index.ts";
@@ -25,11 +26,11 @@ const chip = defineContract({
   constraints: [requireOneOf(["label", "icon"])],
 });
 
-const registry: SpecRegistry = {
+const registry = specRegistry({
   components: [chip],
-  hasIcon: (id) => ["play", "check"].includes(id),
-  hasAction: (name) => name === "filter.apply",
-};
+  icons: ["play", "check"],
+  actions: { "filter.apply": { allowAgent: true } },
+});
 
 const validNode = {
   component: "test.chip",
@@ -129,10 +130,91 @@ describe("validateSpec", () => {
   });
 });
 
+describe("spec eligibility (ADR 0036)", () => {
+  const closed = { ...chip, id: "test.closed", specs: false as const };
+  const withClosed = specRegistry({
+    components: [chip, closed],
+    icons: [],
+    actions: { "filter.apply": { allowAgent: true } },
+  });
+
+  it("rejects a component whose contract keeps it out of specs, whatever the registry", () => {
+    const result = validateSpec({ ...validNode, slots: {}, component: "test.closed" }, withClosed);
+    expect(result.issues).toEqual([
+      {
+        code: "unknown_component",
+        path: "component",
+        message: '"test.closed" can\'t be used in specs.',
+      },
+    ]);
+    expect(validateSpec({ component: "test.other" }, withClosed).issues[0]?.message).toBe(
+      'Unknown component. Available: "test.chip".',
+    );
+  });
+
+  it("leaves it out of the spec schema", () => {
+    const schema = JSON.stringify(toSpecSchema({ components: [chip, closed] }));
+    expect(schema).toContain('"test.chip"');
+    expect(schema).not.toContain("test.closed");
+  });
+});
+
+describe("who wrote a spec (ADR 0031)", () => {
+  const actions = { "filter.apply": { allowAgent: true }, "account.delete": {} };
+  const bound = (action: string) => ({ ...validNode, events: { press: { action } } });
+  const check = (action: string, author?: "agent" | "host") =>
+    validateSpec(
+      bound(action),
+      specRegistry({
+        components: [chip],
+        icons: ["check"],
+        actions,
+        ...(author ? { author } : {}),
+      }),
+    ).issues;
+
+  it("lets an agent's spec, the default, bind only actions agents may cause", () => {
+    expect(check("filter.apply")).toEqual([]);
+    const shape = (issues: { code: string; path: string }[]) =>
+      issues.map(({ code, path }) => `${code} ${path}`);
+    expect(shape(check("account.delete"))).toEqual(shape(check("account.export")));
+    expect(check("account.delete")).toEqual([
+      {
+        code: "unknown_action",
+        path: "events.press.action",
+        message: '"account.delete" is not a registered action.',
+      },
+    ]);
+  });
+
+  it("lets a host's spec bind any registered action", () => {
+    expect(check("account.delete", "host")).toEqual([]);
+    expect(check("account.export", "host")).toMatchObject([{ code: "unknown_action" }]);
+  });
+});
+
+describe("specRegistry", () => {
+  it("defaults to an agent author, knows only the actions it's given, and refuses duplicate ids", () => {
+    const built = specRegistry({ components: [chip], icons: ["play"], actions: {} });
+    expect(built.author).toBe("agent");
+    expect(built.action("toString")).toBeUndefined();
+    expect(built.hasIcon("play") && !built.hasIcon("check")).toBe(true);
+    expect(() => specRegistry({ components: [chip, { ...chip }], icons: [], actions: {} })).toThrow(
+      "test.chip is registered twice.",
+    );
+  });
+});
+
 describe("toSpecSchema", () => {
   it("restricts components, icons and actions to the registry", () => {
     expect(
       toSpecSchema({ components: [chip], icons: ["check", "play"], actions: ["filter.apply"] }),
     ).toMatchSnapshot();
+  });
+
+  it("accepts an Engine component's alias wherever it accepts the id", () => {
+    const engineChip = { ...chip, id: "engine.chip" };
+    const schema = JSON.stringify(toSpecSchema({ components: [engineChip] }));
+    expect(schema).toContain('"component":{"enum":["engine.chip","chip"]}');
   });
 });

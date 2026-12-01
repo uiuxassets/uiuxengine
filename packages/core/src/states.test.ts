@@ -5,16 +5,17 @@ import {
   ariaAttributes,
   defineContract,
   defineDesign,
-  effectiveStates,
-  forcedStateAttributes,
   previewCases,
   prop,
   resolveDesign,
   stateCombinations,
-  stateLabel,
   validateContract,
   validateDesign,
 } from "./index.ts";
+import { effectiveStates, forcedStateAttributes, stateLabel } from "./states.ts";
+
+/** The lookup for designs that contain no other component. */
+const standalone = { component: () => undefined };
 
 const t = (path: string) => ({ token: path });
 
@@ -179,7 +180,7 @@ describe("state dimensions", () => {
         { id: "c", when: { state: "hover" }, set: {} },
       ],
     } as never;
-    expect(validateDesign(broken, contract).map((issue) => issue.message)).toEqual([
+    expect(validateDesign(broken, contract, standalone).map((issue) => issue.message)).toEqual([
       'A pointer dimension starts with "rest".',
       "Pointer values repeat.",
       '"dragged" isn\'t a pointer state.',

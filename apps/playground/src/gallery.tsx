@@ -47,7 +47,7 @@ function withElements(
 /**
  * Every registered component in every axis combination and state, from the same matrix the
  * conformance tests and the Figma sync use. Pointer and focus states are forced with attributes.
- * An option is shown inside the listbox its role needs.
+ * An option or a menu item is shown inside the listbox or menu its role needs.
  */
 export function ComponentGallery() {
   return reactComponents.map(({ contract, component: Component }) => {
@@ -55,7 +55,7 @@ export function ComponentGallery() {
     if (!design) return null;
     const matrix = rows(previewCases(contract, design));
     const states = matrix[0]?.map((preview) => preview.state) ?? [];
-    const isItem = contract.semantics.role === "option";
+    const { role } = contract.semantics;
     return (
       <Section
         key={contract.id}
@@ -87,8 +87,12 @@ export function ComponentGallery() {
                     );
                     return (
                       <td key={preview.state}>
-                        {isItem ? (
+                        {role === "option" ? (
                           <div role="listbox" aria-label={`${axes}, ${preview.state}`}>
+                            {rendered}
+                          </div>
+                        ) : role === "menuitem" ? (
+                          <div role="menu" aria-label={`${axes}, ${preview.state}`}>
                             {rendered}
                           </div>
                         ) : (

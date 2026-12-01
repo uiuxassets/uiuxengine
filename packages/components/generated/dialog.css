@@ -1,0 +1,87 @@
+/* Generated from the engine.dialog design definition. Do not edit. */
+
+.ue-dialog {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-inline: 24px;
+  padding-block: 24px;
+  width: 560px;
+  background-color: var(--ue-color-bg-surface);
+  --_ue-shadow: var(--ue-size-0) var(--ue-size-2) var(--ue-size-4) var(--ue-size-0) var(--ue-color-shadow-ambient), var(--ue-size-0) var(--ue-size-8) var(--ue-size-24) var(--ue-size-0) var(--ue-color-shadow-key);
+  --_ue-stroke: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-default);
+  box-shadow: var(--_ue-shadow), var(--_ue-stroke);
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-dialog > [data-part="header"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+}
+
+.ue-dialog > [data-part="header"] > [data-part="title"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-control-font-size-lg);
+  line-height: var(--ue-control-line-height-lg);
+  font-weight: var(--ue-font-weight-control);
+}
+
+.ue-dialog > [data-part="body"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+}
+
+.ue-dialog > [data-part="body"] > [data-part="description"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  align-self: stretch;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-control-font-size-md);
+  line-height: var(--ue-control-line-height-md);
+  font-weight: var(--ue-font-weight-body);
+  color: var(--ue-color-fg-muted);
+}
+
+.ue-dialog > [data-part="body"] > [data-part="content"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+}
+
+.ue-dialog > [data-part="actions"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: stretch;
+}
+
+/* size-sm */
+.ue-dialog:where([data-size="sm"]) {
+  width: 400px;
+}
+
+/* size-lg */
+.ue-dialog:where([data-size="lg"]) {
+  width: 720px;
+}

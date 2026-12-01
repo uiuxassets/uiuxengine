@@ -74,8 +74,10 @@
   --ue-color-item-bg-active: var(--ue-palette-neutral-100);
   --ue-color-item-indicator: var(--ue-palette-blue-600);
   --ue-color-invalid-border: var(--ue-palette-red-600);
+  --ue-color-invalid-fg: var(--ue-palette-red-600);
   --ue-color-shadow-ambient: var(--ue-palette-black-8);
   --ue-color-shadow-key: var(--ue-palette-black-12);
+  --ue-color-backdrop: var(--ue-palette-black-40);
   --ue-color-action-primary-bg: var(--ue-palette-blue-600);
   --ue-color-action-primary-bg-hover: var(--ue-palette-blue-700);
   --ue-color-action-primary-bg-pressed: var(--ue-palette-blue-800);
@@ -122,8 +124,10 @@
   --ue-color-item-bg-active: var(--ue-palette-neutral-800);
   --ue-color-item-indicator: var(--ue-palette-blue-400);
   --ue-color-invalid-border: var(--ue-palette-red-400);
+  --ue-color-invalid-fg: var(--ue-palette-red-400);
   --ue-color-shadow-ambient: var(--ue-palette-black-40);
   --ue-color-shadow-key: var(--ue-palette-black-60);
+  --ue-color-backdrop: var(--ue-palette-black-60);
   --ue-color-action-primary-bg: var(--ue-palette-blue-600);
   --ue-color-action-primary-bg-hover: var(--ue-palette-blue-700);
   --ue-color-action-primary-bg-pressed: var(--ue-palette-blue-800);
@@ -171,8 +175,10 @@
     --ue-color-item-bg-active: var(--ue-palette-neutral-800);
     --ue-color-item-indicator: var(--ue-palette-blue-400);
     --ue-color-invalid-border: var(--ue-palette-red-400);
+    --ue-color-invalid-fg: var(--ue-palette-red-400);
     --ue-color-shadow-ambient: var(--ue-palette-black-40);
     --ue-color-shadow-key: var(--ue-palette-black-60);
+    --ue-color-backdrop: var(--ue-palette-black-60);
     --ue-color-action-primary-bg: var(--ue-palette-blue-600);
     --ue-color-action-primary-bg-hover: var(--ue-palette-blue-700);
     --ue-color-action-primary-bg-pressed: var(--ue-palette-blue-800);

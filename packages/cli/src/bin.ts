@@ -6,6 +6,7 @@ import { loadConfig } from "./config.ts";
 import { figmaBundle, type IconKeys, serveFigma, serverSecret } from "./figma.ts";
 import { generate, projectArtifacts } from "./generate.ts";
 import { add, type InstallReport, upgrade } from "./install.ts";
+import { projectPath } from "./paths.ts";
 
 const usage = `Usage: engine <command> [options]
 
@@ -23,7 +24,8 @@ Options:
   --out <file>           With figma: where to write the bundle (default: engine.figma.json)
   --serve                With figma: serve the plugin on localhost instead of writing a file
   --port <number>        With figma --serve: the port (default: 5174, the plugin's default)
-  --icon-keys <file>     With figma: UI/UX Icons library keys to include, or to save captures to
+  --icon-keys <file>     With figma: UI/UX Icons library keys to include, or to save captures to,
+                         inside the project
   --cwd <dir>            Project root (default: the current directory)`;
 
 function print(report: InstallReport, verb: string): void {
@@ -97,7 +99,7 @@ async function main(): Promise<number> {
       return 0;
     }
     case "figma": {
-      const iconKeys = values["icon-keys"] && resolve(root, values["icon-keys"]);
+      const iconKeys = values["icon-keys"] && projectPath(root, values["icon-keys"], "--icon-keys");
       if (values.serve) {
         const port = Number(values.port ?? 5174);
         const secret = serverSecret(root);

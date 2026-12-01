@@ -31,7 +31,7 @@ semantics: {
 },
 ```
 
-- A design must have a part of each name. It chooses layout and tokens for them, but not roles or relationships, so a design change can't break what assistive technology is told. `validateComposition` reports a missing part.
+- A design must have a part of each name. It chooses layout and tokens for them, but not roles or relationships, so a design change can't break what assistive technology is told. `validateDesign` reports a missing part.
 - Relationships are by part name. Renderers generate the ids (`useId` in React) and write `aria-labelledby`, `aria-controls` and `aria-activedescendant`. An id never appears in a definition or a spec.
 - `activeDescendant: "list"` means the active item of the collection the list part holds ([ADR 0025](0025-collections-and-selection.md)). The attribute is absent while the list is closed or no item is active.
 - `aria-haspopup="listbox"` is implied by role `combobox` with `controls` naming a part of role `listbox`, so it isn't declared twice.
@@ -128,6 +128,8 @@ Automated tests check roles, names, relationships that resolve to real ids, axe 
 | VoiceOver     | macOS 27.0.1 | Safari  | 27.0.1  | Passes     |
 | NVDA          |              | Firefox |         | Not tested |
 | NVDA          |              | Chrome  |         | Not tested |
+
+Mobile screen readers, VoiceOver on iOS and TalkBack on Android, aren't tested either, and get rows when they are.
 
 A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Select is called accessible in a release. The VoiceOver pass was run on 29 November 2026 with the playground's required Select. On the same day it was decided that 0.3.0 ships without the NVDA rows, because no Windows machine was available. The release notes say Select hasn't been tested with NVDA, and a later release fills in the rows.
 

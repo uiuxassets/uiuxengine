@@ -48,6 +48,8 @@ A content slot takes a `SpecNode` or a list of them. Validation recurses, checks
 
 ### Figma
 
+Superseded in part by [ADR 0037](0037-native-figma-slots.md): single and multiple content slots are native Figma slots. Owned parts are as below.
+
 - **Owned parts** are an `INSTANCE` of the child's variant that matches the instance's props: its axis values and prop states, with the pointer at rest and no focus. The instance sets every TEXT and BOOLEAN property of the child, so it reads back the same as it was written. Nested instances are exposed (`isExposedInstance`), so designers edit them in place.
 - **A single slot** is an instance with an `INSTANCE_SWAP` property whose default is the placeholder's variant and whose preferred values are the accepted component sets.
 - **A multiple slot** is a frame laid out like the slot, holding one sample instance per placeholder item. The self-test records which plugin API members mention slots. Until Figma's native slots prove usable from the plugin API, the frame stays.

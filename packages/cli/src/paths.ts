@@ -1,4 +1,4 @@
-import { isAbsolute, relative } from "node:path";
+import { isAbsolute, relative, resolve } from "node:path";
 
 /** Relative, `/`-separated, plain segments only. Also the pattern of file paths in item schemas. */
 export const PLAIN_PATH_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9._-]*(?:\/[A-Za-z0-9_][A-Za-z0-9._-]*)*$/;
@@ -18,4 +18,14 @@ export function isPlainPath(path: string): boolean {
 export function isInside(folder: string, path: string): boolean {
   const rest = relative(folder, path);
   return rest !== "" && !rest.startsWith("..") && !isAbsolute(rest);
+}
+
+/**
+ * The absolute path of a project path that the CLI writes to or serves, which must be inside the
+ * project. Throws for one that leaves it, such as `../shared` or `/tmp/blocks`.
+ */
+export function projectPath(root: string, path: string, name: string): string {
+  const absolute = resolve(root, path);
+  if (!isInside(root, absolute)) throw new Error(`${name} "${path}" is outside the project.`);
+  return absolute;
 }

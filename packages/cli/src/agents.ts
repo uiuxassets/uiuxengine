@@ -3,6 +3,7 @@ import {
   componentAlias,
   type EngineManifest,
   type IconRef,
+  inSpecs,
   isPropBinding,
   type JsonSchema,
   type ManifestComponent,
@@ -71,9 +72,42 @@ const npmIds = new Set<string>(engineComponents.map(({ contract }) => contract.i
 /**
  * A spec of the component as its design previews it: text props and slots get the design's
  * placeholders, and content slots get the placeholder items, so agents see a realistic, valid use.
+ * With `usable`, the components a spec can use, a placeholder item a spec can't use is replaced
+ * with an example of the first one the slot accepts that it can, which the slot's owner names
+ * when it labels the slot's item.
  */
-export function exampleSpec(component: ManifestComponent): SpecNode {
+export function exampleSpec(
+  component: ManifestComponent,
+  usable?: readonly ManifestComponent[],
+): SpecNode {
   const { contract, design } = component;
+  const usableById = usable && new Map(usable.map((entry) => [entry.id, entry]));
+  const itemsFor = (slot: string, placeholder: readonly SpecNode[]): SpecNode[] => {
+    const def = contract.slots?.[slot];
+    if (!usableById || def?.kind !== "content") return [...placeholder];
+    if (placeholder.every((item) => usableById.has(item.component))) return [...placeholder];
+    const substitute = def.accepts.map((id) => usableById.get(id)).find(Boolean);
+    if (!substitute) return [];
+    const example = exampleSpec(substitute, usable);
+    if (contract.semantics.slots?.[slot]?.labelledBy !== undefined && example.props) {
+      const named = new Set(
+        [substitute.contract.semantics, ...Object.values(substitute.contract.semantics.parts ?? {})]
+          .map((semantics) => semantics.label)
+          .filter(Boolean),
+      );
+      const props = Object.fromEntries(
+        Object.entries(example.props).filter(([prop]) => !named.has(prop)),
+      );
+      return [
+        {
+          component: example.component,
+          ...(Object.keys(props).length > 0 ? { props } : {}),
+          ...(example.slots ? { slots: example.slots } : {}),
+        },
+      ];
+    }
+    return [example];
+  };
   const props: Record<string, unknown> = {};
   const slots: Record<string, IconRef | SpecNode | SpecNode[]> = {};
   const textProp = (name: string) => contract.props[name]?.kind === "text";
@@ -94,10 +128,10 @@ export function exampleSpec(component: ManifestComponent): SpecNode {
     }
     if (node.kind === "slot" && node.placeholder?.length) {
       const slot = contract.slots?.[node.source.slot];
-      const items = node.placeholder.map((item) => ({
-        component: item.component,
-        props: { ...item.props },
-      }));
+      const items = itemsFor(
+        node.source.slot,
+        node.placeholder.map((item) => ({ component: item.component, props: { ...item.props } })),
+      );
       slots[node.source.slot] =
         slot?.kind === "content" && slot.multiple ? items : (items[0] ?? []);
     }
@@ -130,8 +164,9 @@ export interface AgentIndexOptions {
 }
 
 /**
- * The agent index of a manifest. A definition with a registry item is a `registry` definition,
- * one of the Engine's npm components is `npm`, and anything else is the project's own.
+ * The agent index of a manifest: the definitions a spec can use. A definition with a registry item
+ * is a `registry` definition, one of the Engine's npm components is `npm`, and anything else is
+ * the project's own.
  */
 export function agentIndex(
   manifest: EngineManifest,
@@ -139,10 +174,11 @@ export function agentIndex(
   options: AgentIndexOptions = {},
 ): AgentIndex {
   const byId = new Map(items.map((item) => [item.id, item]));
+  const usable = manifest.components.filter(({ contract }) => inSpecs(contract));
   return {
     agentIndexVersion: AGENT_INDEX_VERSION,
     engineVersion: manifest.engineVersion,
-    definitions: manifest.components.map((component) => {
+    definitions: usable.map((component) => {
       const { contract } = component;
       const item = byId.get(component.id);
       const alias = componentAlias(contract.id);
@@ -175,7 +211,7 @@ export function agentIndex(
         ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
           ? { state: stateSchema(contract) }
           : {}),
-        example: exampleSpec(component),
+        example: exampleSpec(component, usable),
         ...(install ? { install } : {}),
         ...(item ? { access: item.access } : {}),
       };

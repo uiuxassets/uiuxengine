@@ -137,6 +137,14 @@ function find(root: string, ref: string): [string, LockedItem] | undefined {
   );
 }
 
+/** Refuses an item whose required items the project hasn't installed. */
+function checkRequires(root: string, item: RegistryItem) {
+  const missing = item.requires.filter((name) => !find(root, name));
+  if (missing.length > 0) {
+    throw new Error(`${item.id} needs ${missing.join(", ")}. Add them first.`);
+  }
+}
+
 /**
  * Copies an item's files into the project and records them in the lockfile. Refuses an item that
  * is installed already, one whose Engine range excludes the project's Engine, and files that
@@ -159,10 +167,7 @@ export async function add(
       `${item.id} is installed already. Run npx @uiuxengine/cli upgrade ${item.name}.`,
     );
   }
-  const missing = item.requires.filter((name) => !find(root, name));
-  if (missing.length > 0) {
-    throw new Error(`${item.id} needs ${missing.join(", ")}. Add them first.`);
-  }
+  checkRequires(root, item);
 
   const targets = targetsOf(root, config, item);
   const clashing = targets.filter(({ path, file }) => {
@@ -221,6 +226,7 @@ export async function upgrade(
   const item = await readItem(location);
   if (item.id !== id) throw new Error(`${location} is ${item.id}, not ${id}.`);
   checkEngine(item, engine);
+  checkRequires(root, item);
 
   const overwrite = new Set(options.overwrite ?? []);
   const files: Record<string, string> = {};

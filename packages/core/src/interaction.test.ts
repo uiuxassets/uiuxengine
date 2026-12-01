@@ -3,22 +3,22 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { emitCSS } from "./css.ts";
 import {
   ariaAttributes,
+  componentClass,
   type DesignDefinition,
   dataAttributes,
   defineContract,
   defineDesign,
   type EventPayload,
-  effectiveStates,
   event,
   type InferState,
   keyOf,
-  type PayloadDef,
   partAriaAttributes,
-  payloadFitProblem,
   payloadSchema,
+  previewCases,
   prop,
-  type SpecRegistry,
+  rootRelationAttributes,
   slot,
+  specRegistry,
   state,
   stateSchema,
   toSpecSchema,
@@ -29,6 +29,11 @@ import {
   validateSpec,
   validateState,
 } from "./index.ts";
+import { effectiveStates } from "./states.ts";
+import { payloadFitProblem } from "./validate.ts";
+
+/** The lookup for designs that contain no other component. */
+const standalone = { component: () => undefined };
 
 const picker = defineContract({
   id: "test.picker",
@@ -240,6 +245,38 @@ describe("component state", () => {
   });
 });
 
+describe("payload fit for a required action field", () => {
+  const takesNote = { note: prop.text() };
+  const fit = (required: boolean) =>
+    payloadFitProblem({ note: prop.text({ required }) }, takesNote);
+
+  it("accepts an event field the event always reports", () => {
+    expect(fit(true)).toBeUndefined();
+  });
+
+  it("rejects an event field the event may leave out", () => {
+    expect(fit(false)).toBe('"note" is required but not always provided.');
+    expect(
+      payloadFitProblem(
+        { note: prop.text({ required: false }) },
+        {
+          note: prop.text({ required: false }),
+        },
+      ),
+    ).toBeUndefined();
+  });
+
+  // Limitation: value bounds are checked at dispatch, not when a binding is validated.
+  it("leaves value bounds to dispatch", () => {
+    const bounded = { count: prop.number({ min: 1, max: 5, integer: true }) };
+    expect(payloadFitProblem({ count: prop.number() }, bounded)).toBeUndefined();
+    expect(validatePayload(bounded, { count: 9.5 }).ok).toBe(false);
+    const short = { value: prop.text({ maxLength: 3 }) };
+    expect(payloadFitProblem({ value: prop.text() }, short)).toBeUndefined();
+    expect(validatePayload(short, { value: "long" }).ok).toBe(false);
+  });
+});
+
 describe("specs with state, keys and payloads", () => {
   const choice = defineContract({
     id: "test.choice",
@@ -256,17 +293,15 @@ describe("specs with state, keys and payloads", () => {
     props: { ...picker.props, accessibleLabel: prop.text() },
     slots: { options: slot.content({ accepts: ["test.choice"], multiple: true }) },
   });
-  const payloads: Record<string, PayloadDef | undefined> = {
-    "size.set": { value: prop.text({ nullable: true }) },
-    "size.count": { count: prop.number() },
-    "panel.toggle": undefined,
-  };
-  const registry: SpecRegistry = {
+  const registry = specRegistry({
     components: [picker, choice, optionalLabel],
-    hasIcon: () => false,
-    hasAction: (name) => Object.hasOwn(payloads, name),
-    actionPayload: (name) => payloads[name],
-  };
+    icons: [],
+    actions: {
+      "size.set": { payload: { value: prop.text({ nullable: true }) }, allowAgent: true },
+      "size.count": { payload: { count: prop.number() }, allowAgent: true },
+      "panel.toggle": { allowAgent: true },
+    },
+  });
   const options = (...values: string[]) =>
     values.map((value) => ({ component: "test.choice", props: { value, label: value } }));
   const node = (extra: Record<string, unknown> = {}) => ({
@@ -403,11 +438,89 @@ describe("part semantics", () => {
       "aria-activedescendant": "item-1",
     });
   });
+
+  it("names and describes the root by its parts, leaving out hidden ones (ADR 0034)", () => {
+    const panel = defineContract({
+      id: "test.panel",
+      name: "panel",
+      version: "1.0.0",
+      props: { heading: prop.text({ required: true }), note: prop.text() },
+      semantics: {
+        role: "dialog",
+        nativeElement: "dialog",
+        labelledBy: "heading",
+        describedBy: ["note"],
+        parts: { heading: { role: "heading", nativeElement: "h2" } },
+      },
+    });
+    const text = (part: string) => ({
+      id: part,
+      kind: "text" as const,
+      content: { prop: part },
+      placeholder: part,
+      style: {},
+    });
+    const panelDesign = defineDesign({
+      component: "test.panel",
+      axes: [],
+      states: {},
+      root: {
+        id: "root",
+        kind: "frame",
+        layout: { direction: "vertical" },
+        style: { foreground: token("color.fg.default") },
+        children: [text("heading"), text("note")],
+      },
+      rules: [],
+    });
+    expect(validateContract(panel)).toEqual([]);
+    expect(validateDesign(panelDesign, panel, standalone)).toEqual([]);
+    expect(ariaAttributes(panel, { heading: "Rename" })).toEqual({});
+    expect(rootRelationAttributes(panel, { id })).toEqual({
+      "aria-labelledby": "p-heading",
+      "aria-describedby": "p-note",
+    });
+    expect(rootRelationAttributes(panel, { id, shown: (part) => part !== "note" })).toEqual({
+      "aria-labelledby": "p-heading",
+    });
+    // A component that shows nothing while closed has previews that hold it open.
+    expect(previewCases(panel, panelDesign).map((preview) => preview.forced)).toEqual([{}]);
+    const shut = { ...panel, state: { open: state.boolean(), busy: state.text() } };
+    expect(
+      previewCases(shut, { ...panelDesign, previewState: { open: true } }).map(
+        (preview) => preview.forced,
+      ),
+    ).toEqual([{ "data-open": "" }]);
+    expect(
+      validateDesign(
+        {
+          ...panelDesign,
+          states: { open: { kind: "state", state: "open" } },
+          previewState: { open: true, busy: true, gone: true },
+        },
+        shut,
+        standalone,
+      ).map((issue) => `${issue.path}: ${issue.message}`),
+    ).toEqual([
+      'previewState.open: "open" is a state dimension, which previews vary.',
+      'previewState.busy: "busy" must be a boolean state, held on.',
+      'previewState.gone: "gone" must be a boolean state, held on.',
+    ]);
+
+    const broken = { ...panel, semantics: { ...panel.semantics, labelledBy: "nowhere" } };
+    expect(validateContract(broken).map((issue) => `${issue.path}: ${issue.message}`)).toEqual([
+      'semantics.labelledBy: "nowhere" must be a semantic part.',
+    ]);
+    const missing = { ...panelDesign, root: { ...panelDesign.root, children: [text("heading")] } };
+    expect(validateDesign(missing, panel, standalone).map((issue) => issue.message)).toContain(
+      'describedBy names "note", which isn\'t a part.',
+    );
+  });
 });
 
 describe("state dimensions and overlays", () => {
   it("accepts a design with a state dimension, part states, an overlay and derived text", () => {
-    expect(validateDesign(pickerDesign, picker)).toEqual([]);
+    expect(validateDesign(pickerDesign, picker, standalone)).toEqual([]);
   });
 
   it("follow forcing first, then the component's state", () => {
@@ -439,7 +552,9 @@ describe("state dimensions and overlays", () => {
     list.overlay = { anchor: "list", open: "highlighted", side: "inline-end", align: "middle" };
     list.id = "popup";
     expect(
-      validateDesign(broken as unknown as DesignDefinition, picker).map((issue) => issue.message),
+      validateDesign(broken as unknown as DesignDefinition, picker, standalone).map(
+        (issue) => issue.message,
+      ),
     ).toEqual(
       expect.arrayContaining([
         'Unknown part "missing".',
@@ -464,5 +579,73 @@ describe("state dimensions and overlays", () => {
     expect(css).toContain("overscroll-behavior: contain");
     expect(css).toContain(":not([data-open])");
     expect(css).toContain(':has(> [data-part="trigger"]:hover)');
+  });
+
+  describe("in a forced preview, without popover", () => {
+    const list = `.${componentClass(picker)} > [data-part="list"]:not([popover])`;
+    const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const inPlace = (css: string) => css.match(new RegExp(`^${literal(list)} \\{\\n[^}]*\\}`, "m"));
+    const variant = (change: (design: DesignDefinition) => void) => {
+      const design = JSON.parse(JSON.stringify(pickerDesign)) as DesignDefinition;
+      change(design);
+      return emitCSS(picker, design, collections);
+    };
+    const listOf = (design: DesignDefinition) => {
+      const part = design.root.children[1];
+      if (part?.kind !== "frame" || !part.overlay) throw new Error("No list.");
+      return part as typeof part & { overlay: NonNullable<typeof part.overlay> };
+    };
+
+    it("sits below its anchor with the offset and alignment, outside @supports", () => {
+      const css = emitCSS(picker, pickerDesign, collections);
+      expect(inPlace(css)?.[0]).toBe(
+        `${list} {\n  align-self: flex-start;\n  margin-block-start: 4px;\n}`,
+      );
+      expect(css.indexOf(`${list} {`)).toBeLessThan(css.indexOf("@supports"));
+    });
+
+    it("is at least as wide as the frame when it matches its anchor's width", () => {
+      const css = variant((design) => {
+        listOf(design).overlay.matchAnchorWidth = true;
+        listOf(design).overlay.align = "end";
+      });
+      expect(inPlace(css)?.[0]).toBe(
+        `${list} {\n  align-self: flex-end;\n  margin-block-start: 4px;\n  min-inline-size: 100%;\n}`,
+      );
+    });
+
+    it("takes the frame's gap off the offset, which the flow already puts in", () => {
+      const tokenGap = variant((design) => {
+        design.root.layout.gap = token("control.gap.sm");
+        listOf(design).overlay.offset = token("control.gap.sm");
+      });
+      expect(inPlace(tokenGap)?.[0]).toContain(
+        "margin-block-start: calc(var(--ue-control-gap-sm) - var(--ue-control-gap-sm));",
+      );
+      const noOffset = variant((design) => {
+        design.root.layout.gap = 8;
+        delete listOf(design).overlay.offset;
+      });
+      expect(inPlace(noOffset)?.[0]).toContain("margin-block-start: calc(0px - 8px);");
+    });
+
+    it("stays where the flow puts it when its anchor isn't right before it in a vertical frame", () => {
+      const notAdjacent = variant((design) => {
+        const [trigger, ...rest] = design.root.children;
+        if (!trigger) throw new Error("No trigger.");
+        const hint = {
+          id: "hint",
+          kind: "frame",
+          layout: { direction: "horizontal" },
+          children: [],
+        };
+        design.root.children = [trigger, hint as typeof trigger, ...rest];
+      });
+      expect(inPlace(notAdjacent)).toBeNull();
+      const horizontal = variant((design) => {
+        design.root.layout.direction = "horizontal";
+      });
+      expect(inPlace(horizontal)).toBeNull();
+    });
   });
 });

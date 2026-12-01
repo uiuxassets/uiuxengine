@@ -26,6 +26,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./behavior": {
+      "@uiuxengine/source": "./src/behavior/index.ts",
+      "types": "./dist/behavior/index.d.ts",
+      "default": "./dist/behavior/index.js"
+    },
     "./css": {
       "@uiuxengine/source": "./src/css.ts",
       "types": "./dist/css.d.ts",

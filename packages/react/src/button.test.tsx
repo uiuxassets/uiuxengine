@@ -231,6 +231,48 @@ describe("Button interaction", () => {
     await userEvent.click(screen.getByRole("button"));
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  // `press` has no payload, so onPress gets nothing. onClick gets the DOM event.
+  it("calls onPress with no arguments", async () => {
+    const onPress = vi.fn();
+    const screen = await render(<Button label="Run" onPress={onPress} />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(onPress).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  /** Renders a Button in a disabled fieldset next to a disabled one, for comparison. */
+  async function renderInDisabledFieldset() {
+    const ref = { current: null as HTMLButtonElement | null };
+    const screen = await render(
+      <form data-theme="light">
+        <fieldset disabled>
+          <Button label="Send" variant="primary" ref={ref} />
+        </fieldset>
+        <Button label="Reference" variant="primary" disabled />
+      </form>,
+    );
+    const button = screen.getByRole("button", { name: "Send" }).element() as HTMLButtonElement;
+    const reference = screen.getByRole("button", { name: "Reference" }).element();
+    return { screen, button, reference, ref };
+  }
+
+  it("looks disabled in a disabled fieldset, and passes on its ref", async () => {
+    const { button, reference, ref } = await renderInDisabledFieldset();
+    expect(button.matches(":disabled")).toBe(true);
+    await vi.waitFor(() => expect(button).toHaveAttribute("data-disabled"));
+    expect(getComputedStyle(button).backgroundColor).toBe(
+      getComputedStyle(reference).backgroundColor,
+    );
+    expect(ref.current).toBe(button);
+  });
+
+  it("is enabled again once its fieldset is", async () => {
+    const { screen, button } = await renderInDisabledFieldset();
+    await vi.waitFor(() => expect(button).toHaveAttribute("data-disabled"));
+    screen.container.querySelector("fieldset")?.removeAttribute("disabled");
+    await vi.waitFor(() => expect(button).not.toHaveAttribute("data-disabled"));
+    expect(button.matches(":disabled")).toBe(false);
+  });
 });
 
 describe("Button accessibility", () => {

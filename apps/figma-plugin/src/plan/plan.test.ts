@@ -184,6 +184,7 @@ describe("component set", () => {
     expect(part(root, "spinner")).toMatchObject({ swap: null, icon: { id: "spinner" } });
     expect(plan.icons).toEqual([
       { id: "chevron-down", style: "line", weight: "regular" },
+      { id: "envelope", style: "line", weight: "regular" },
       { id: "plus", style: "line", weight: "regular" },
       { id: "spinner", style: "line", weight: "regular" },
     ]);
@@ -225,12 +226,14 @@ describe("component set", () => {
     expect(disabled.every((v) => v.values.pointer === "rest" && !ringOf(v))).toBe(true);
   });
 
-  it("reports what Figma can't express", () => {
-    expect(button.unsupported).toEqual([
+  it("reports what Figma can't express apart from what the definition could change", () => {
+    expect(button.limitations).toEqual([
       '"accessibleLabel" has no visual part, so it isn\'t a Figma property.',
       expect.stringContaining('Rule "icon-only-sm" applies when "label" is absent.'),
       expect.stringContaining('Rule "icon-only-md"'),
       expect.stringContaining('Rule "icon-only-lg"'),
+    ]);
+    expect(button.warnings).toEqual([
       "72 variants, more than the 64 a component set stays quick with in Figma.",
     ]);
   });
@@ -285,6 +288,55 @@ describe("Select in Figma", () => {
   });
 });
 
+describe("Menu in Figma", () => {
+  const menu = plan.componentSets.find((set) => set.id === "engine.menu");
+  const item = plan.componentSets.find((set) => set.id === "engine.menu-item");
+  const button = plan.componentSets.find((set) => set.id === "engine.button");
+  if (!menu || !item || !button) throw new Error("Expected Menu, MenuItem and Button sets.");
+  const open = menu.variants.find((variant) => variant.values.open === "true");
+  if (!open) throw new Error("No open variant");
+  const part = (name: string) => {
+    const found = open.root.children.find((child) => child.props.name === name);
+    if (!found) throw new Error(`No part ${name}`);
+    return found.props;
+  };
+
+  it("plans the open state as its only variant axis, and items with active and disabled", () => {
+    expect(menu.variants.map((variant) => variant.name)).toEqual(["open=false", "open=true"]);
+    expect(menu.limitations).toEqual([
+      'Overlay "list" flips to the other side when there\'s no room in a browser. Figma shows it on one side.',
+    ]);
+    expect(menu.warnings).toEqual([]);
+    expect(item.variants.map((variant) => variant.name)).toEqual([
+      "active=false, disabled=false",
+      "active=false, disabled=true",
+      "active=true, disabled=false",
+      "active=true, disabled=true",
+    ]);
+  });
+
+  it("makes the trigger a Button instance and places the list below it at its own width", () => {
+    const secondary = button.variants.find(
+      (variant) =>
+        variant.values.variant === "secondary" &&
+        variant.values.size === "md" &&
+        variant.values.pointer === "rest" &&
+        variant.values.disabled === "false" &&
+        variant.values.loading === "false",
+    );
+    expect(part("trigger")).toMatchObject({
+      kind: "instance",
+      component: secondary?.root.id,
+      overrides: { label: "Actions", showLeadingIcon: false },
+    });
+    expect(part("list")).toMatchObject({
+      maxHeight: { value: 320 },
+      scroll: true,
+      overlay: { anchor: `${open.root.id}/trigger`, side: "below", matchWidth: false },
+    });
+  });
+});
+
 describe("layouts beyond the Button", () => {
   const fixtureManifest = buildManifest({ sets: [fixtureSet] });
   const fixturePlan = planSync(fixtureManifest);
@@ -330,7 +382,7 @@ describe("layouts beyond the Button", () => {
     }
     const set = setOf("fixture.card", planSync(changed));
     expect(set.variants[0]?.root.props).toMatchObject({ width: "hug" });
-    expect(set.unsupported).toContainEqual(
+    expect(set.warnings).toContainEqual(
       expect.stringContaining("The root fills its container's width"),
     );
   });
@@ -485,7 +537,8 @@ describe("layouts beyond the Button", () => {
     const flat = card.variants.find((variant) => variant.name === "pointer=hover, selected=true");
     expect(flat?.root.props).not.toHaveProperty("shadow");
     expect(flat?.root.children.at(-1)?.props.kind).toBe("ring");
-    expect(card.unsupported).toEqual([]);
+    expect(card.limitations).toEqual([]);
+    expect(card.warnings).toEqual([]);
   });
 
   it("warns when a component set has many variants", () => {
@@ -498,7 +551,7 @@ describe("layouts beyond the Button", () => {
     }
     const set = setOf("fixture.list-item", planSync(changed));
     expect(set.variants).toHaveLength(280);
-    expect(set.unsupported).toContainEqual(expect.stringContaining("280 variants"));
+    expect(set.warnings).toContainEqual(expect.stringContaining("280 variants"));
   });
 });
 
@@ -571,33 +624,58 @@ describe("composition in Figma", () => {
       height: "hug",
       swap: null,
     });
-    expect(setOf("fixture.card").unsupported).not.toContainEqual(
+    expect(setOf("fixture.card").limitations).not.toContainEqual(
       expect.stringContaining('"actionLabel"'),
     );
   });
 
-  it("makes a single slot a swappable instance that offers the accepted components", () => {
+  it("makes a single slot a SLOT property for one accepted component, with its placeholder", () => {
     const list = variantOf("fixture.list", {});
     expect(setOf("fixture.card").properties).toContainEqual({
       name: "content",
-      type: "INSTANCE_SWAP",
-      default: { component: list.root.id },
+      type: "SLOT",
+      description: "",
       preferred: ["fixture.list"],
+      min: null,
+      max: 1,
+      stretch: true,
+      onlyPreferred: true,
+      emptyByDefault: false,
     });
-    expect(part(card.root, "content").props).toMatchObject({
-      kind: "instance",
+    const content = part(card.root, "content");
+    expect(content.props).toMatchObject({
+      kind: "frame",
+      name: "content",
       visible: { property: "showContent" },
-      component: list.root.id,
-      overrides: {},
-      width: "fill",
-      swap: "content",
+      slot: "content",
     });
+    expect(content.children).toEqual([
+      {
+        id: `${content.id}/0`,
+        props: expect.objectContaining({
+          kind: "instance",
+          name: "content-1",
+          component: list.root.id,
+          width: "fill",
+          swap: null,
+        }),
+        children: [],
+      },
+    ]);
   });
 
-  it("makes a multiple slot a frame of sample instances", () => {
+  it("makes a multiple slot a SLOT property whose default content is its placeholders", () => {
+    expect(setOf("fixture.list").properties).toContainEqual(
+      expect.objectContaining({ name: "items", type: "SLOT", min: 1, max: null }),
+    );
     const list = variantOf("fixture.list", {});
     const items = part(list.root, "items");
-    expect(items.props).toMatchObject({ kind: "frame", direction: "VERTICAL", width: "fill" });
+    expect(items.props).toMatchObject({
+      kind: "frame",
+      direction: "VERTICAL",
+      width: "fill",
+      slot: "items",
+    });
     const item = (disabled: string) =>
       variantOf("fixture.list-item", { size: "md", pointer: "rest", disabled }).root.id;
     expect(items.children.map((child) => [child.id, child.props])).toEqual([
@@ -774,6 +852,36 @@ describe("parseManifest", () => {
       );
     }
     expect(() => parseManifest("nope")).toThrow();
+  });
+
+  it("rejects a manifest that is missing parts the plugin reads", () => {
+    const { icons: _icons, ...withoutIcons } = manifest;
+    expect(() => parseManifest(withoutIcons)).toThrow(/no icon defaults/);
+    expect(() => parseManifest({ ...manifest, components: [{ id: "engine.button" }] })).toThrow(
+      /Component 0 in the manifest has no contract or design/,
+    );
+  });
+
+  it("checks every contract and design with core, against the manifest's own tokens", () => {
+    const [first, ...rest] = manifest.components;
+    if (!first) throw new Error("No components.");
+    const unknownToken = {
+      ...first,
+      design: {
+        ...first.design,
+        root: {
+          ...first.design.root,
+          style: { ...first.design.root.style, fill: { token: "color.nowhere" } },
+        },
+      },
+    };
+    expect(() => parseManifest({ ...manifest, components: [unknownToken, ...rest] })).toThrow(
+      /invalid definitions:\n.*color\.nowhere/,
+    );
+    const misnamed = { ...first, contract: { ...first.contract, id: "Not An Id" } };
+    expect(() => parseManifest({ ...manifest, components: [misnamed, ...rest] })).toThrow(
+      /invalid definitions/,
+    );
   });
 });
 

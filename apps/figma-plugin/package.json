@@ -16,7 +16,7 @@
     "@uiuxengine/components": "workspace:*",
     "@uiuxengine/fixtures": "workspace:*",
     "@uiuxengine/registry": "workspace:*",
-    "@uiuxicons/core": "0.8.13",
+    "@uiuxicons/core": "^0.8.13",
     "esbuild": "0.28.2"
   }
 }

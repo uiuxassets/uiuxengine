@@ -1,11 +1,5 @@
 import "../../styles.css";
-import {
-  firstEnabled,
-  isEnabled,
-  listboxKeyAction,
-  moveActive,
-  toggleItem,
-} from "@uiuxengine/core";
+import { isEnabled, listboxKeyAction, moveActive, toggleItem } from "@uiuxengine/core/behavior";
 import { emitCSS } from "@uiuxengine/core/css";
 import { listContract, listDesign, listItemContract, listItemDesign } from "@uiuxengine/fixtures";
 import { collections } from "@uiuxengine/tokens";
@@ -114,7 +108,7 @@ function Listbox({ label, value, defaultValue, onValueChange, children }: Listbo
   const onFocus = () => {
     if (active !== null) return;
     const selected = selection.value.find((key) => isEnabled(collection, key));
-    setActive(selected ?? firstEnabled(collection));
+    setActive(selected ?? moveActive(collection, null, "first"));
   };
 
   const owner = {

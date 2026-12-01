@@ -34,10 +34,11 @@ export interface PartContent {
 
 /**
  * What a component puts on one of its parts: the element to render instead of a `span`, and its
- * attributes, handlers and ref. The design still decides the part's layout and style.
+ * attributes, handlers and ref. The design still decides the part's layout and style. On an owned
+ * instance, `props` are merged into the instance's props, which put them on its root element.
  */
 export interface PartBinding {
-  /** The element to render the part as, a `span` when unset. */
+  /** The element to render the part as, a `span` when unset. Not used for an owned instance. */
   element?: string | undefined;
   props?: Record<string, unknown>;
 }
@@ -69,11 +70,10 @@ function renderNode(
 ): ReactNode {
   if (!isNodeVisible(node, context)) return null;
   if (node.kind === "instance") {
+    const props = { ...instanceProps(node, context.props), ...bindings[node.id]?.props };
     return (
       <Fragment key={node.id}>
-        {renderComponent(content, node.component, instanceProps(node, context.props), {
-          "data-part": node.id,
-        })}
+        {renderComponent(content, node.component, props, { "data-part": node.id })}
       </Fragment>
     );
   }
@@ -106,7 +106,7 @@ function renderNode(
  * Renders the children of a design's root in definition order, as `data-part` spans the generated
  * CSS targets. The component renders the root element itself. Owned instances and slot items
  * render through `content.component`; core resolves their props. `bindings` give parts their own
- * element, attributes, handlers and refs.
+ * element, attributes, handlers and refs, and owned instances extra props.
  */
 export function renderParts(
   design: DesignDefinition,

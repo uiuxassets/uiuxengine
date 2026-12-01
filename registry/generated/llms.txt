@@ -26,6 +26,65 @@ Example spec:
 {"component":"engine.button","props":{"label":"Button"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
 ```
 
+### engine.input (alias `input`)
+
+A single line of text that a person types. Takes part in forms like a native input.
+
+- Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.
+- The placeholder is an example of what to type, not a label, and it disappears as a person types.
+- Act on valueCommit, when a person leaves the field or presses Enter, rather than on every keystroke.
+- Set invalid while the host shows a validation message for it. The input doesn't set it by itself.
+
+Events: `valueChange` (value), `valueCommit` (value).
+
+State a spec may set: `value`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"leadingIcon":{"type":"icon","id":"envelope"}}}
+```
+
+### engine.menu-item (alias `menu-item`)
+
+One command in a menu.
+
+- Use only inside a menu.
+- Labels are short verbs or verb phrases, for example 'Duplicate'. End with an ellipsis when the command asks for more before it runs, for example 'Rename…'.
+- Values are unique within a menu and stay the same when labels change; the menu reports the value of the item that was pressed.
+- Disable an item that can't run now rather than removing it. It stays focusable, so people still find it and hear that it's unavailable.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.menu-item","props":{"label":"Menu item","value":"value"}}
+```
+
+### engine.menu (alias `menu`)
+
+A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.
+
+- Use for commands, for example 'Duplicate' or 'Archive'. Links that navigate, such as site navigation, belong in a navigation list, not a menu.
+- The trigger's label names the group of commands, for example 'Actions'. An icon-only trigger needs an accessibleLabel.
+- Keep menus short and flat. Put the commands people use most first.
+- A command that needs confirmation or more input opens a dialog from itemPress. The menu has closed and focus is on its trigger by then.
+
+Events: `itemPress` (value), `openChange` (open).
+
+State a spec may set: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.menu","props":{"label":"Actions"},"slots":{"items":[{"component":"engine.menu-item","props":{"value":"duplicate","label":"Duplicate"}},{"component":"engine.menu-item","props":{"value":"rename","label":"Rename…"}},{"component":"engine.menu-item","props":{"value":"archive","label":"Archive"}}]}}
+```
+
 ### engine.option (alias `option`)
 
 One choice in a select's list.
@@ -47,7 +106,7 @@ Example spec:
 Chooses one option from a list that opens below a button. Takes part in forms like a native select.
 
 - Use for choosing one of several known options. For two options, consider a switch or radio buttons.
-- Name every select: with accessibleLabel, or with a label element that points at its id. A spec can only use accessibleLabel.
+- Name every select: put it in a field, or use accessibleLabel or a label element that points at its id. In a spec, a field or accessibleLabel names it.
 - The placeholder says what to choose, for example 'Choose a region'. It isn't a label.
 - Set invalid while the host shows a validation message for it. The select doesn't set it by itself.
 - Keep options short. Long lists scroll; a select is not a search field.
@@ -62,6 +121,22 @@ Example spec:
 
 ```json
 {"component":"engine.select","props":{"placeholder":"Choose an option","accessibleLabel":"Select"},"slots":{"options":[{"component":"engine.option","props":{"value":"apple","label":"Apple"}},{"component":"engine.option","props":{"value":"banana","label":"Banana"}},{"component":"engine.option","props":{"value":"cherry","label":"Cherry"}}]}}
+```
+
+### engine.field (alias `field`)
+
+Gives one control a visible label, a description and an error message, and relates them to it.
+
+- Use a field for every input or select that has a visible label.
+- Keep the label short. Put instructions and formats in the description.
+- Set invalid and error together while the host shows why the value is wrong. Say how to fix it.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"engine.input","props":{"placeholder":"Placeholder"}}}}
 ```
 
 ## Blocks
