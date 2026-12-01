@@ -48,17 +48,23 @@ The model for interactive components, proven by Select and Option across React, 
 
 The Figma self-test and the Button migration passed in Figma on 29 November 2026, the browser tests pass in CI in all three engines, Button's set is migrated (ADR 0029), and Select passes with VoiceOver and Safari (ADR 0026). NVDA and mobile screen readers aren't tested yet. The [review of 0.3.0](reviews/0.3.0.md) lists what the release got wrong, and [ADR 0030](adr/0030-runtime-state-lifecycle.md) what changed.
 
+## Milestone 6: menus, fields and dialogs (0.4.0, released)
+
+Menu and MenuItem, Input and Field, and Dialog, with trustworthy runtime state, attributable actions and spec eligibility on the contract, in ADRs [0030](adr/0030-runtime-state-lifecycle.md) to [0036](adr/0036-spec-eligibility.md), and the fixes from the [audit before 0.4.0](reviews/pre-0.4.0.md). Content slots sync to Figma as native slots ([ADR 0037](adr/0037-native-figma-slots.md)).
+
+The Figma self-test passed in Figma on 1 December 2026, with the Engine's sets synced, and the browser tests pass in all three engines. 0.4.0 shipped without the screen reader passes below, and its changelog says so.
+
 ## Capabilities
 
 The work after 0.3.0 is organized by what it lets people and agents do, not by component. A capability is done when it works in React, CSS, Figma, specs and agent discovery, or when its ADR says which of them it leaves out and why.
 
 | Capability                           | What it covers                                                                                                                                                                               | Status                                                                                                   |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Trustworthy runtime state            | Every lifecycle transition of held state defined and tested ([ADR 0030](adr/0030-runtime-state-lifecycle.md))                                                                                | Built for 0.4.0, with the outcome observer and the stricter payload fit                                  |
-| Attributable actions                 | A spec has an author, and an agent's spec binds only what the agent may call ([ADR 0031](adr/0031-action-provenance-and-binding.md))                                                         | Built for 0.4.0                                                                                          |
-| Composite navigation with real focus | Menu and MenuItem ([ADR 0032](adr/0032-menu.md)), then submenus and Tabs                                                                                                                     | Menu built for 0.4.0, in specs. Submenus deferred                                                        |
-| Editable values and labelled fields  | Input and Field ([ADR 0033](adr/0033-input-and-field.md))                                                                                                                                    | Built for 0.4.0, in specs                                                                                |
-| Modal interaction                    | Dialog ([ADR 0034](adr/0034-dialog.md))                                                                                                                                                      | Built for 0.4.0. Out of specs by its contract ([ADR 0036](adr/0036-spec-eligibility.md))                 |
+| Trustworthy runtime state            | Every lifecycle transition of held state defined and tested ([ADR 0030](adr/0030-runtime-state-lifecycle.md))                                                                                | Released in 0.4.0, with the outcome observer and the stricter payload fit                                |
+| Attributable actions                 | A spec has an author, and an agent's spec binds only what the agent may call ([ADR 0031](adr/0031-action-provenance-and-binding.md))                                                         | Released in 0.4.0                                                                                        |
+| Composite navigation with real focus | Menu and MenuItem ([ADR 0032](adr/0032-menu.md)), then submenus and Tabs                                                                                                                     | Menu released in 0.4.0, in specs. Submenus deferred                                                      |
+| Editable values and labelled fields  | Input and Field ([ADR 0033](adr/0033-input-and-field.md))                                                                                                                                    | Released in 0.4.0, in specs                                                                              |
+| Modal interaction                    | Dialog ([ADR 0034](adr/0034-dialog.md))                                                                                                                                                      | Released in 0.4.0. Out of specs by its contract ([ADR 0036](adr/0036-spec-eligibility.md))               |
 | Reactive runtime                     | State shared between nodes, authoritative state, outcomes, catalog data, incremental updates, then protocol adapters (AG-UI, A2UI) where they fit ([ADR 0035](adr/0035-reactive-runtime.md)) | Boundaries proposed and reviewed at Checkpoint D. State shared between nodes comes first, in its own ADR |
 | More shell components                | Combobox and Tooltip, on the same foundation                                                                                                                                                 | Not started                                                                                              |
 | Density and scale                    | Virtualization, Tree, Data Grid, resizable and dockable panels, and a command palette                                                                                                        | Not started                                                                                              |
@@ -68,7 +74,7 @@ Screen reader passes still owed: Select has passed with VoiceOver and Safari, bu
 
 ## Next
 
-1. **Release 0.4.0**, with approval: Menu, Input, Field and Dialog, ADRs 0030, 0031 and 0036, and the fixes from the [audit before 0.4.0](reviews/pre-0.4.0.md). Before it, run the Figma self-test, and do the screen reader passes listed above.
+1. **The screen reader passes** listed above, for Menu, Input, Field and Dialog with VoiceOver and NVDA.
 2. **State shared between nodes**, the first reactive capability, chosen at Checkpoint D. It gets its own ADR, and lets a spec open a Dialog and submit what an Input holds.
 
 A behavior hook becomes public when an independently distributed component or block needs it ([ADR 0032](adr/0032-menu.md)).

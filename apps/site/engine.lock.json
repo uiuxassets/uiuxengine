@@ -6,7 +6,7 @@
       "version": "0.1.0",
       "hash": "501888c0dab0fb60d2024ea7c119cb819f592305ba415a9cf3c12fd22be8b02f",
       "source": "../../registry/generated/empty-state.json",
-      "engine": "0.3.0",
+      "engine": "0.4.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": {

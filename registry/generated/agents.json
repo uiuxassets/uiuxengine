@@ -1,6 +1,6 @@
 {
   "agentIndexVersion": 1,
-  "engineVersion": "0.3.0",
+  "engineVersion": "0.4.0",
   "definitions": [
     {
       "id": "engine.button",

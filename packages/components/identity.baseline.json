@@ -416,6 +416,12 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "color.invalid.fg",
+    "name": "color.invalid.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "color.shadow.ambient",
     "name": "color.shadow.ambient"
   },
@@ -424,6 +430,12 @@
     "scope": "tokens",
     "key": "color.shadow.key",
     "name": "color.shadow.key"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.backdrop",
+    "name": "color.backdrop"
   },
   {
     "kind": "token",
@@ -899,6 +911,329 @@
   {
     "kind": "component",
     "scope": "components",
+    "key": "engine.input",
+    "name": "engine.input"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.input",
+    "key": "root",
+    "name": "root",
+    "component": "engine.input"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.input",
+    "key": "leading-icon",
+    "name": "leading-icon",
+    "component": "engine.input"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.input",
+    "key": "input",
+    "name": "input",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "type",
+    "name": "type",
+    "component": "engine.input"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.input/props/type",
+    "key": "text",
+    "name": "text",
+    "component": "engine.input",
+    "prop": "type"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.input/props/type",
+    "key": "email",
+    "name": "email",
+    "component": "engine.input",
+    "prop": "type"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.input/props/type",
+    "key": "url",
+    "name": "url",
+    "component": "engine.input",
+    "prop": "type"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.input/props/type",
+    "key": "tel",
+    "name": "tel",
+    "component": "engine.input",
+    "prop": "type"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "placeholder",
+    "name": "placeholder",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "name",
+    "name": "name",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "autocomplete",
+    "name": "autocomplete",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "required",
+    "name": "required",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "minLength",
+    "name": "minLength",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "maxLength",
+    "name": "maxLength",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "readOnly",
+    "name": "readOnly",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "engine.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.input/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "engine.input"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.input/props",
+    "key": "leadingIcon",
+    "name": "leadingIcon",
+    "component": "engine.input"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.menu-item",
+    "name": "engine.menu-item"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.menu-item",
+    "key": "root",
+    "name": "root",
+    "component": "engine.menu-item"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.menu-item",
+    "key": "label",
+    "name": "label",
+    "component": "engine.menu-item"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu-item/props",
+    "key": "value",
+    "name": "value",
+    "component": "engine.menu-item"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu-item/props",
+    "key": "label",
+    "name": "label",
+    "component": "engine.menu-item"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu-item/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "engine.menu-item"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.menu",
+    "name": "engine.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.menu",
+    "key": "root",
+    "name": "root",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.menu",
+    "key": "trigger",
+    "name": "trigger",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.menu",
+    "key": "list",
+    "name": "list",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.menu",
+    "key": "items",
+    "name": "items",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu/props",
+    "key": "variant",
+    "name": "variant",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/variant",
+    "key": "primary",
+    "name": "primary",
+    "component": "engine.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/variant",
+    "key": "secondary",
+    "name": "secondary",
+    "component": "engine.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/variant",
+    "key": "ghost",
+    "name": "ghost",
+    "component": "engine.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/variant",
+    "key": "danger",
+    "name": "danger",
+    "component": "engine.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu/props",
+    "key": "size",
+    "name": "size",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "engine.menu",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "engine.menu",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.menu/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "engine.menu",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu/props",
+    "key": "label",
+    "name": "label",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.menu/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.menu/props",
+    "key": "icon",
+    "name": "icon",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.menu/props",
+    "key": "items",
+    "name": "items",
+    "component": "engine.menu"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
     "key": "engine.option",
     "name": "engine.option"
   },
@@ -1040,5 +1375,216 @@
     "key": "options",
     "name": "options",
     "component": "engine.select"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.field",
+    "name": "engine.field"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.field",
+    "key": "root",
+    "name": "root",
+    "component": "engine.field"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.field",
+    "key": "label",
+    "name": "label",
+    "component": "engine.field"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.field",
+    "key": "control",
+    "name": "control",
+    "component": "engine.field"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.field",
+    "key": "description",
+    "name": "description",
+    "component": "engine.field"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.field",
+    "key": "error",
+    "name": "error",
+    "component": "engine.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.field/props",
+    "key": "label",
+    "name": "label",
+    "component": "engine.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.field/props",
+    "key": "description",
+    "name": "description",
+    "component": "engine.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.field/props",
+    "key": "error",
+    "name": "error",
+    "component": "engine.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.field/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "engine.field"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.field/props",
+    "key": "control",
+    "name": "control",
+    "component": "engine.field"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "engine.dialog",
+    "name": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "root",
+    "name": "root",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "header",
+    "name": "header",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "title",
+    "name": "title",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "close",
+    "name": "close",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "body",
+    "name": "body",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "description",
+    "name": "description",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "content",
+    "name": "content",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "engine.dialog",
+    "key": "actions",
+    "name": "actions",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.dialog/props",
+    "key": "title",
+    "name": "title",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.dialog/props",
+    "key": "description",
+    "name": "description",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.dialog/props",
+    "key": "size",
+    "name": "size",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.dialog/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "engine.dialog",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.dialog/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "engine.dialog",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "engine.dialog/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "engine.dialog",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.dialog/props",
+    "key": "dismissible",
+    "name": "dismissible",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "engine.dialog/props",
+    "key": "closeLabel",
+    "name": "closeLabel",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.dialog/props",
+    "key": "content",
+    "name": "content",
+    "component": "engine.dialog"
+  },
+  {
+    "kind": "slot",
+    "scope": "engine.dialog/props",
+    "key": "actions",
+    "name": "actions",
+    "component": "engine.dialog"
   }
 ]
