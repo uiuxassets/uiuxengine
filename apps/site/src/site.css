@@ -357,8 +357,10 @@ img {
 
 .choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ue-size-2);
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -383,6 +385,11 @@ main {
   min-height: 0;
   overflow: auto;
   padding: var(--ue-size-32) var(--site-gutter) var(--ue-size-48);
+}
+
+/* An anchor's target stops short of main's edge */
+main [id] {
+  scroll-margin-top: var(--ue-size-16);
 }
 
 /* Home */
@@ -438,7 +445,7 @@ main {
 
 .channels {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--ue-size-16);
   margin-top: var(--ue-size-16);
 }
@@ -819,7 +826,7 @@ summary {
 
 .spec {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--ue-size-16);
 }
 

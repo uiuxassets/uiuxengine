@@ -391,6 +391,34 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
     return { page, errors };
   }
 
+  /** Opens a page in a context of its own, so that its storage starts empty. */
+  async function isolated(
+    path: string,
+    {
+      options = {},
+      setup,
+      hydrate = true,
+    }: {
+      options?: Parameters<Browser["newContext"]>[0];
+      setup?: (page: Page) => Promise<unknown>;
+      hydrate?: boolean;
+    } = {},
+  ) {
+    const own = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
+    const page = await own.newPage();
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await setup?.(page);
+    await page.goto(`${origin}${path}`);
+    if (hydrate) {
+      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+    }
+    return { page, errors, close: () => own.close() };
+  }
+
   async function axeViolations(page: Page): Promise<string[]> {
     const axe = join(dirname(createRequire(import.meta.url).resolve("axe-core")), "axe.min.js");
     await page.addScriptTag({ path: axe });
@@ -683,6 +711,306 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
     await page.waitForURL("**/components/menu/");
     expect(await scrollTop()).toBe(40);
     await page.close();
+  });
+
+  describe("the shell", () => {
+    const LAYOUT_KEY = "uiuxengine.layout";
+    const scrolls = (page: Page) =>
+      page.evaluate(() => {
+        const document_ = document.scrollingElement as Element;
+        const main = document.querySelector("main") as HTMLElement;
+        return {
+          document: document_.scrollHeight > window.innerHeight,
+          sideways: document_.scrollWidth > window.innerWidth,
+          main: main.scrollHeight > main.clientHeight,
+        };
+      });
+
+    it("has one banner, labelled navigation, one main and contentinfo, with the skip link first", async () => {
+      const { page, close } = await isolated("/components/button/");
+      expect(await page.getByRole("banner").count()).toBe(1);
+      expect(await page.getByRole("main").count()).toBe(1);
+      expect(await page.getByRole("contentinfo").count()).toBe(1);
+      const navigation = await page.getByRole("navigation").all();
+      expect(navigation.length).toBeGreaterThanOrEqual(2);
+      for (const nav of navigation) expect(await nav.getAttribute("aria-label")).toBeTruthy();
+      expect(await page.evaluate(() => document.body.firstElementChild?.getAttribute("href"))).toBe(
+        "#main",
+      );
+      const main = page.getByRole("main");
+      expect(await main.getByRole("region", { name: "Inspector", exact: true }).count()).toBe(1);
+      expect(await main.getByRole("region", { name: "Output", exact: true }).count()).toBe(1);
+
+      await page.goto(`${origin}/docs/installation/`);
+      expect(await page.getByRole("complementary", { name: "On this page" }).count()).toBe(1);
+      expect(await page.getByRole("main").getByRole("complementary").count()).toBe(0);
+      await close();
+    });
+
+    it("collapses a panel from its toggle, keeps focus there, and remembers the choice", async () => {
+      const { page, errors, close } = await isolated("/components/button/");
+      const toggle = page.getByRole("button", { name: "Inspector", exact: true });
+      const inspector = page.locator("#inspector");
+      expect(await toggle.getAttribute("aria-controls")).toBe("inspector");
+      expect(await toggle.getAttribute("aria-expanded")).toBe("true");
+
+      await toggle.focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(await inspector.isVisible()).toBe(false);
+      expect(await toggle.evaluate((element) => element === document.activeElement)).toBe(true);
+
+      await page.reload();
+      expect(await page.locator("html").getAttribute("data-inspector-closed")).not.toBeNull();
+      expect(await inspector.isVisible()).toBe(false);
+      // A tier that has no toggles shows the panel, and widening restores the choice.
+      await page.setViewportSize({ width: 600, height: 900 });
+      expect(await inspector.isVisible()).toBe(true);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      expect(await inspector.isVisible()).toBe(false);
+
+      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+      await toggle.click();
+      await expect.poll(() => inspector.isVisible()).toBe(true);
+      expect(await page.evaluate((key) => localStorage.getItem(key), LAYOUT_KEY)).toBeNull();
+      expect(errors).toEqual([]);
+      await close();
+    });
+
+    it("scrolls each region on wide and medium screens, and the document on narrow ones", async () => {
+      const { page, close } = await isolated("/docs/installation/");
+      for (const width of [1440, 1000]) {
+        await page.setViewportSize({ width, height: 700 });
+        expect(await scrolls(page), `${width}`).toMatchObject({ document: false, main: true });
+      }
+      await page.setViewportSize({ width: 600, height: 700 });
+      expect(await scrolls(page)).toMatchObject({ document: true, main: false });
+
+      await page.setViewportSize({ width: 1440, height: 700 });
+      await page.goto(`${origin}/tokens/`);
+      await page.locator("#sidebar").getByRole("link", { name: "Density" }).click();
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const main = (document.querySelector("main") as HTMLElement).getBoundingClientRect();
+            const target = document.getElementById("collection-density")?.getBoundingClientRect();
+            return !!target && target.top >= main.top - 1 && target.top < main.bottom;
+          }),
+        )
+        .toBe(true);
+      expect(await page.locator("main").evaluate((element) => element.scrollTop)).toBeGreaterThan(
+        0,
+      );
+      expect(await page.evaluate(() => document.scrollingElement?.scrollTop)).toBe(0);
+      await close();
+    });
+
+    it("runs view transitions only without a reduced motion preference, and never animates panels", async () => {
+      const { page, close } = await isolated("/components/button/", {
+        options: { reducedMotion: "reduce" },
+      });
+      const name = () =>
+        page
+          .locator(".top-bar")
+          .evaluate((element) =>
+            getComputedStyle(element).getPropertyValue("view-transition-name"),
+          );
+      expect(["", "none"]).toContain(await name());
+      for (const selector of ["#sidebar", "#inspector", "#bottom-panel", ".navigation"]) {
+        expect(
+          await page.locator(selector).evaluate((element) => {
+            const style = getComputedStyle(element);
+            return [style.animationName, style.transitionDuration];
+          }),
+          selector,
+        ).toEqual(["none", "0s"]);
+      }
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      if (await page.evaluate(() => CSS.supports("view-transition-name", "a"))) {
+        expect(await name()).toBe("top-bar");
+      }
+      await close();
+    });
+
+    it.runIf(isChromium)(
+      "keeps panel boundaries and the current link in forced colors",
+      async () => {
+        const { page, close } = await isolated("/components/button/", {
+          options: { forcedColors: "active" },
+        });
+        const borders: [string, string][] = [
+          [".top-bar", "border-bottom"],
+          [".status-bar", "border-top"],
+          [".navigation", "border-right"],
+          ["#sidebar", "border-left"],
+          ["#inspector", "border-left"],
+          ["#bottom-panel", "border-top"],
+        ];
+        for (const [selector, side] of borders) {
+          expect(
+            await page
+              .locator(selector)
+              .evaluate(
+                (element, side) => [
+                  getComputedStyle(element).getPropertyValue(`${side}-style`),
+                  Number.parseFloat(getComputedStyle(element).getPropertyValue(`${side}-width`)) >
+                    0,
+                ],
+                side,
+              ),
+            `${selector} ${side}`,
+          ).toEqual(["solid", true]);
+        }
+        expect(
+          await page
+            .locator('.rail a[aria-current="true"]')
+            .evaluate((element) => getComputedStyle(element).outlineStyle),
+        ).toBe("solid");
+        await close();
+      },
+    );
+
+    it("never scrolls the page sideways at 320 px wide, or at 200% and 400% zoom", async () => {
+      const paths = ["/", "/docs/installation/", "/components/button/", "/tokens/", "/changelog/"];
+      // A 1280 by 1024 window at 200% and 400% zoom is 640 by 512 and 320 by 256 CSS pixels.
+      const sizes: [number, number][] = [
+        [320, 640],
+        [640, 512],
+        [320, 256],
+      ];
+      for (const [width, height] of sizes) {
+        const { page, close } = await isolated("/", { options: { viewport: { width, height } } });
+        for (const path of paths) {
+          await page.goto(`${origin}${path}`);
+          expect((await scrolls(page)).sideways, `${path} at ${width} by ${height}`).toBe(false);
+          expect(await page.getByRole("button", { name: "Menu" }).isVisible()).toBe(true);
+        }
+        await close();
+      }
+    }, 60_000);
+
+    it.each([
+      ["invalid", "{"],
+      ["from another version", JSON.stringify({ version: 2, panels: { inspector: false } })],
+      ["incomplete", JSON.stringify({ version: 1, panels: { inspector: false } })],
+    ])("falls back to the default layout when the stored one is %s", async (_case, stored) => {
+      const { page, errors, close } = await isolated("/components/button/", {
+        setup: (page) =>
+          page.addInitScript(
+            ({ key, value }) => {
+              if (!sessionStorage.getItem("seeded")) {
+                sessionStorage.setItem("seeded", "true");
+                localStorage.setItem(key, value);
+              }
+            },
+            { key: LAYOUT_KEY, value: stored },
+          ),
+      });
+      for (const panel of ["sidebar", "inspector", "bottom"]) {
+        expect(await page.locator("html").getAttribute(`data-${panel}-closed`)).toBeNull();
+      }
+      expect(await page.locator("#inspector").isVisible()).toBe(true);
+      expect(await page.evaluate((key) => localStorage.getItem(key), LAYOUT_KEY)).toBeNull();
+      expect(errors).toEqual([]);
+      await close();
+    });
+
+    it("works for the page when storage is unavailable", async () => {
+      const { page, errors, close } = await isolated("/components/button/", {
+        setup: (page) =>
+          page.addInitScript(() => {
+            for (const name of ["localStorage", "sessionStorage"]) {
+              Object.defineProperty(window, name, {
+                get() {
+                  throw new DOMException("Storage is disabled.", "SecurityError");
+                },
+              });
+            }
+          }),
+      });
+      const toggle = page.getByRole("button", { name: "Inspector", exact: true });
+      await toggle.click();
+      await expect.poll(() => page.locator("#inspector").isVisible()).toBe(false);
+      await page.getByRole("button", { name: "dark", exact: true }).click();
+      await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe("dark");
+      expect(errors).toEqual([]);
+      await close();
+    });
+
+    it("reads and navigates without JavaScript, with no panel toggles shown", async () => {
+      const { page, close } = await isolated("/components/button/", {
+        options: { javaScriptEnabled: false, viewport: { width: 600, height: 800 } },
+        hydrate: false,
+      });
+      expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Button");
+      expect(await page.locator(".panel-toggles").isVisible()).toBe(false);
+      expect(await page.locator("#inspector").isVisible()).toBe(true);
+      await page.getByRole("button", { name: "Menu" }).click();
+      const dialogLink = page.locator("#sidebar").getByRole("link", { name: "Dialog" });
+      await expect.poll(() => dialogLink.isVisible()).toBe(true);
+      await dialogLink.click();
+      await page.waitForURL("**/components/dialog/");
+      expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Dialog");
+      await close();
+    });
+
+    it("shows a panel toggle only once it works", async () => {
+      const blocked = await isolated("/components/button/", {
+        setup: (page) => page.route("**/*.js", (route) => route.abort()),
+        hydrate: false,
+      });
+      expect(await blocked.page.locator(".panel-toggle").first().isHidden()).toBe(true);
+      await blocked.close();
+
+      const { page, close } = await isolated("/components/button/", { hydrate: false });
+      const toggle = page.getByRole("button", { name: "Output", exact: true });
+      await toggle.waitFor({ state: "visible" });
+      await toggle.click();
+      await expect.poll(() => toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(await page.locator("#bottom-panel").isVisible()).toBe(false);
+      await close();
+    });
+
+    it("lays out the wide, medium, narrow and short tiers", async () => {
+      const { page, close } = await isolated("/components/button/");
+      const shown = (selector: string) => page.locator(selector).isVisible();
+      const position = (selector: string) =>
+        page.locator(selector).evaluate((element) => getComputedStyle(element).position);
+      const menu = page.getByRole("button", { name: "Menu" });
+      const sidebarToggle = page.getByRole("button", { name: "Sidebar", exact: true });
+
+      expect(await shown(".rail")).toBe(true);
+      expect(await shown("#sidebar")).toBe(true);
+      expect(await menu.isVisible()).toBe(false);
+      expect(await sidebarToggle.isVisible()).toBe(true);
+      expect(await position("#inspector")).toBe("sticky");
+      expect(await position("#bottom-panel")).toBe("sticky");
+
+      await page.setViewportSize({ width: 1000, height: 800 });
+      expect(await shown(".rail")).toBe(true);
+      expect(await shown("#sidebar")).toBe(false);
+      expect(await menu.isVisible()).toBe(true);
+      expect(await sidebarToggle.isVisible()).toBe(false);
+      expect(await shown("#inspector")).toBe(true);
+      await menu.focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => shown("#sidebar")).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect.poll(() => shown("#sidebar")).toBe(false);
+      expect(await menu.evaluate((element) => element === document.activeElement)).toBe(true);
+
+      await page.setViewportSize({ width: 600, height: 800 });
+      expect(await shown(".rail")).toBe(false);
+      expect(await menu.isVisible()).toBe(true);
+      expect(await shown(".panel-toggles")).toBe(false);
+      expect(await position("#inspector")).toBe("static");
+      expect(await position("#bottom-panel")).toBe("static");
+
+      await page.setViewportSize({ width: 1300, height: 560 });
+      expect(await position("#inspector")).toBe("sticky");
+      expect(await position("#bottom-panel")).toBe("static");
+      await close();
+    });
   });
 
   it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {

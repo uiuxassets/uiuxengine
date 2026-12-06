@@ -4,6 +4,8 @@
 
 Proposed, for Milestone 8. It amends the layout of [ADR 0038](0038-reference-application.md), which otherwise stays, and keeps [ADR 0021](0021-site.md): the site is still static HTML built from the definitions, with islands. It is accepted when Milestone 8 meets the acceptance criteria below.
 
+Milestone 8 is implemented, and every criterion but the screen reader pass is tested in Chromium, Firefox and WebKit. The ADR is accepted once the [screen reader pass](#screen-reader-pass) is recorded.
+
 ## Context
 
 ADR 0038 gave component, block and token pages a three-column workspace and a generated workbench. The site still reads as a documentation website, though: a sticky header and a notice above a page that scrolls as a whole, a footer below it, and a sidebar and an inspector that stick to the top of the window. The applications the Engine is for, such as developer tools, design tools and music software, are laid out in panels that each keep their place and scroll on their own.
@@ -62,7 +64,7 @@ Each piece of state has one owner and one place it's kept:
 | Preferences       | Theme and density                                                                     | `uiuxengine.theme`, `uiuxengine.density` | Until changed       |
 | Layout            | Which panels are open; later their sizes and active tabs                              | `uiuxengine.layout`                      | Until changed       |
 | Theme draft       | The token overrides being edited                                                      | `uiuxengine.tokens.v1`                   | Until reset         |
-| Page state        | The scroll positions of the sidebar and other regions                                 | `sessionStorage`, per path               | The browser session |
+| Page state        | The scroll position of each section's sidebar                                         | `sessionStorage`, per section            | The browser session |
 | Workbench session | A node's props, slots and state, forced states, scenario, stage context and event log | Memory, in the workbench island          | The page            |
 
 - **Validated on every read.** The script in the head that applies persisted data before paint checks it, and so does the client. The layout is stored as `{ "version": 1, … }`. Data that is invalid, of another version or missing falls back to the defaults, which then replace it. There is no migration, as [ADR 0009](0009-version-policy.md) allows before 1.0. Preferences are checked against their allowed values, and token overrides against the Engine version, as they are today.
@@ -114,6 +116,27 @@ Workbench session state ends with the page. Milestone 10 decides whether a workb
 
   They are recorded with the roadmap's other screen reader passes.
 - **Checks.** axe passes on every page in Chromium, Firefox and WebKit, and each stand-in is in the gap log with its triage.
+
+## Screen reader pass
+
+The browser tests in `apps/site/build.test.ts` cover every criterion above but this one, in Chromium, Firefox and WebKit. What a screen reader announces needs a person. The pass uses the Button page (`/components/button/`), a guide (`/docs/installation/`) and the token page (`/tokens/`), first in a wide window and then in a narrow one, and checks that:
+
+- **Landmarks.** The landmarks list (the rotor in VoiceOver, Insert+F7 or D in NVDA) has the banner, the navigation "Sections", the navigation named after the section, main and the content info. On the Button page, main holds the regions "Workbench", "Output" and "Inspector". On the guide, the complementary "On this page" follows main.
+- **Skip link.** The first Tab announces "Skip to content", and activating it moves to main.
+- **Current page.** The sidebar's link to the page is announced as the current page, and the rail's link to its section as current.
+- **Panel toggles.** Each toggle announces its name, a button and "expanded". Pressing it announces "collapsed", focus stays on it, and the panel leaves the reading order.
+- **Scroll regions.** The sidebar, main, the inspector, the bottom panel's code and its event log are each reached by Tab or by moving through landmarks and regions, announced by name, and scroll with the reading cursor.
+- **The workbench's parts,** placed with `display: contents`, keep their roles and names: the stage's comboboxes and component, the bottom panel's React, Spec and Events buttons announced as toggle buttons with their pressed state, and the inspector's labelled controls.
+- **Event log.** With the Events view shown, pressing the stage's Button announces the new entry.
+- **Menu.** In a narrow window, the Menu button announces a collapsed button. Opening it puts the rail and the sidebar next in the reading order, and Escape closes it and returns focus to the button.
+
+| Screen reader | Version | Browser | Version | Result     |
+| ------------- | ------- | ------- | ------- | ---------- |
+| VoiceOver     |         | Safari  |         | Not tested |
+| NVDA          |         | Firefox |         | Not tested |
+| NVDA          |         | Chrome  |         | Not tested |
+
+A row is filled in with the versions used and either "Passes" or the defects found, each fixed before this ADR is accepted.
 
 ## Consequences
 

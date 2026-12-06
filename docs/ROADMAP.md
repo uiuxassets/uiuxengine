@@ -84,6 +84,8 @@ uiuxengine.com becomes a panelled application ([ADR 0044](adr/0044-application-s
   - Manual screen reader passes cover the landmarks, the scroll regions and the parts placed with `display: contents`.
   - Every stand-in is in the gap log.
 
+The shell is implemented, and every acceptance criterion but the screen reader pass has a browser test that passes in Chromium, Firefox and WebKit, with axe on every page. The gap log has the stand-ins: the bottom panel's switch and the narrow tier's stacking wait for Tabs, the rail's labels for Tooltip, and the fixed panel sizes for a Splitter. The milestone is done, and ADR 0044 accepted, once the [screen reader pass](adr/0044-application-shell.md#screen-reader-pass) with VoiceOver and NVDA is recorded.
+
 ## Milestone 9: application shell primitives
 
 The components the shell's stand-ins ask for, in four groups that each release on their own. Each primitive closes a gap-log entry, goes through React, CSS, Figma, specs and agent discovery, and replaces its stand-in in the site. Two things come first:
