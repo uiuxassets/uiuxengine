@@ -1,8 +1,8 @@
 import { REPOSITORY_URL, SITE_URL } from "./config.ts";
 import { Island } from "./island.tsx";
-import { APPLY_SETTINGS } from "./islands/settings.tsx";
 import { APPLY_TOKENS } from "./islands/token-store.ts";
 import { href, type NavGroup, type Page, type SiteData } from "./site.ts";
+import { APPLY_SETTINGS } from "./store.ts";
 
 /** The client bundle's files, as paths from the site's root. */
 export interface Assets {

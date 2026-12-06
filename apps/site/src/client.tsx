@@ -5,7 +5,10 @@ import { createElement } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { type IslandName, IslandRoot, islands } from "./islands/index.tsx";
 import { initTokens } from "./islands/token-store.ts";
+import { applySettings, followOtherTabs } from "./store.ts";
 
+followOtherTabs();
+applySettings();
 initTokens();
 
 const elements = [...document.querySelectorAll<HTMLElement>("[data-island]")];
@@ -26,9 +29,14 @@ for (const element of elements) {
     continue;
   }
   const props = JSON.parse(element.dataset.props ?? "{}") as object;
+  // An island's controls that need script show once their handlers are ready (see site.css).
+  const ready = () => {
+    element.dataset.ready = "true";
+    markHydrated();
+  };
   hydrateRoot(
     element,
-    <IslandRoot onHydrated={markHydrated}>{createElement(component, props)}</IslandRoot>,
+    <IslandRoot onHydrated={ready}>{createElement(component, props)}</IslandRoot>,
     { identifierPrefix: element.dataset.prefix ?? "" },
   );
 }

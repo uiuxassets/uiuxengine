@@ -432,6 +432,11 @@ main.with-inspector {
   display: contents;
 }
 
+/* Controls that need script stay hidden until their island has hydrated, so none is ever dead */
+[data-island]:not([data-ready]) .needs-script {
+  display: none;
+}
+
 .with-inspector > .intro {
   grid-area: intro;
 }
