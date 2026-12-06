@@ -130,11 +130,11 @@ The browser tests in `apps/site/build.test.ts` cover every criterion above but t
 - **Event log.** With the Events view shown, pressing the stage's Button announces the new entry.
 - **Menu.** In a narrow window, the Menu button announces a collapsed button. Opening it puts the rail and the sidebar next in the reading order, and Escape closes it and returns focus to the button.
 
-| Screen reader | Version | Browser | Version | Result     |
-| ------------- | ------- | ------- | ------- | ---------- |
-| VoiceOver     |         | Safari  |         | Not tested |
-| NVDA          |         | Firefox |         | Not tested |
-| NVDA          |         | Chrome  |         | Not tested |
+| Screen reader | Version      | Browser | Version | Result                                                                             |
+| ------------- | ------------ | ------- | ------- | ---------------------------------------------------------------------------------- |
+| VoiceOver     | macOS 27.2.1 | Safari  | 27.2    | Spot-checked on 6 December 2026, no defects found. The full script is still to run |
+| NVDA          |              | Firefox |         | Not tested                                                                         |
+| NVDA          |              | Chrome  |         | Not tested                                                                         |
 
 A row is filled in with the versions used and either "Passes" or the defects found, each fixed as a defect of the shell.
 
