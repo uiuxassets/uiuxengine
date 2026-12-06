@@ -30,6 +30,7 @@ export function guidePages(data: SiteData): Page[] {
       title: guide.title,
       description: guide.description,
       section: "guides" as const,
+      outline: guide.headings,
       body: (
         <article className="docs-article">
           <h1>{guide.title}</h1>

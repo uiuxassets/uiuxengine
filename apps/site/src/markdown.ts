@@ -6,7 +6,7 @@ import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import MarkdownIt from "markdown-it";
 import { islandHtml } from "./island.tsx";
-import { href } from "./site.ts";
+import { type Heading, href } from "./site.ts";
 
 hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("css", css);
@@ -88,6 +88,8 @@ export interface RenderedMarkdown {
   description: string;
   /** Everything after the first heading. */
   html: string;
+  /** The second-level headings, for the page's outline. */
+  headings: Heading[];
 }
 
 /**
@@ -104,5 +106,16 @@ export function renderMarkdown(source: string, from: string, files?: string): Re
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[`*_]/g, "");
   const body = headingIndex === -1 ? tokens : tokens.slice(headingIndex + 3);
-  return { title, description, html: markdown.renderer.render(body, markdown.options, env) };
+  const headings = body.flatMap((token, index) => {
+    const content = body[index + 1]?.content ?? "";
+    return token.type === "heading_open" && token.tag === "h2"
+      ? [{ id: slug(content), title: content.replace(/[`*_]/g, "") }]
+      : [];
+  });
+  return {
+    title,
+    description,
+    html: markdown.renderer.render(body, markdown.options, env),
+    headings,
+  };
 }

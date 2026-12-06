@@ -10,8 +10,8 @@
 /* Text colors the Engine has no tokens for yet, readable on the canvas and surfaces of each theme */
 
 :root {
-  /* The sticky header's height, which the sticky sidebar and inspector sit below */
-  --site-header-height: 52px;
+  /* The space between a region's edge and its content */
+  --site-gutter: var(--ue-size-24);
 }
 
 :root,
@@ -46,9 +46,6 @@ html {
 
 body {
   margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
 
 a {
@@ -140,19 +137,30 @@ img {
   max-width: 46rem;
 }
 
-/* Header and footer */
+/* The application shell (ADR 0044): the top bar, the rail and the sidebar, main, the outline and
+   the status bar. On wide and medium screens the shell fills the window and each region scrolls
+   on its own; on narrow ones it is one column and the document scrolls. */
 
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
+.shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top top top"
+    "nav main outline"
+    "status status status";
+  height: 100dvh;
+}
+
+.top-bar {
+  grid-area: top;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ue-size-8) var(--ue-size-24);
-  padding: var(--ue-size-8) var(--ue-size-24);
+  gap: var(--ue-size-4) var(--ue-size-16);
+  padding: var(--ue-size-6) var(--ue-size-16);
   background: var(--ue-color-bg-surface);
-  box-shadow: inset 0 -1px 0 var(--ue-color-border-default);
+  border-bottom: 1px solid var(--ue-color-border-default);
 }
 
 .brand {
@@ -161,31 +169,184 @@ img {
   text-decoration: none;
 }
 
-.site-nav ul {
+.top-bar-section {
+  padding-inline-start: var(--ue-size-16);
+  border-inline-start: 1px solid var(--ue-color-border-default);
+  color: var(--ue-color-fg-muted);
+}
+
+.menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--ue-control-height-md);
+  height: var(--ue-control-height-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-action-ghost-fg);
+  background: var(--ue-color-action-ghost-bg);
+  cursor: pointer;
+}
+
+.menu-button:hover {
+  background: var(--ue-color-action-ghost-bg-hover);
+}
+
+.menu-button svg {
+  width: var(--ue-icon-size-md);
+  height: var(--ue-icon-size-md);
+}
+
+.site-settings {
+  margin-inline-start: auto;
+}
+
+/* The rail and the sidebar share one element, a popover that opens over the page where they don't
+   fit. Where they do, the popover's own styles are reset and it is laid out in the shell. */
+.navigation {
+  grid-area: nav;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--ue-size-4) var(--ue-size-16);
+  min-height: 0;
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-end: 1px solid var(--ue-color-border-default);
+  overflow: visible;
+  color: inherit;
+  background: var(--ue-color-bg-surface);
+}
+
+.navigation::backdrop {
+  background: var(--ue-color-backdrop);
+}
+
+.rail {
+  width: 5.5rem;
+  overflow-y: auto;
+  padding: var(--ue-size-8) var(--ue-size-4);
+}
+
+.rail ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ue-size-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.site-nav a {
+.rail a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ue-size-2);
+  padding: var(--ue-size-6) var(--ue-size-2);
+  border-radius: 8px;
+  color: var(--ue-color-fg-muted);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.rail svg {
+  width: var(--ue-icon-size-lg);
+  height: var(--ue-icon-size-lg);
+}
+
+.rail a:where(:hover) {
+  color: var(--ue-color-fg-default);
+  background: var(--ue-color-action-ghost-bg-hover);
+}
+
+.rail a:where([aria-current]) {
+  color: var(--ue-color-fg-default);
+  background: var(--ue-color-bg-canvas);
+  font-weight: var(--ue-font-weight-semibold);
+}
+
+.sidebar {
+  width: 15rem;
+  overflow-y: auto;
+  padding: var(--ue-size-16) var(--ue-size-12) var(--ue-size-24);
+  border-inline-start: 1px solid var(--ue-color-border-default);
+  font-size: 0.92rem;
+}
+
+.outline {
+  grid-area: outline;
+  width: 15rem;
+  overflow-y: auto;
+  padding: var(--ue-size-32) var(--ue-size-16);
+  border-inline-start: 1px solid var(--ue-color-border-default);
+  font-size: 0.88rem;
+}
+
+.outline-title {
+  margin: 0 0 var(--ue-size-8);
+  font-size: 0.9rem;
+  font-weight: var(--ue-font-weight-semibold);
+}
+
+.outline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outline li + li {
+  margin-top: var(--ue-size-6);
+}
+
+.outline a {
   color: var(--ue-color-fg-muted);
   text-decoration: none;
 }
 
-.site-nav a:where(:hover, [aria-current="page"]) {
+.outline a:where(:hover) {
   color: var(--ue-color-fg-default);
-}
-
-.site-nav a:where([aria-current="page"]) {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
 }
 
-.site-settings {
-  margin-inline-start: auto;
+.status-bar {
+  grid-area: status;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ue-size-2) var(--ue-size-16);
+  padding: var(--ue-size-4) var(--ue-size-16);
+  border-top: 1px solid var(--ue-color-border-default);
+  color: var(--ue-color-fg-muted);
+  background: var(--ue-color-bg-surface);
+  font-size: 0.8rem;
+}
+
+.status-bar p {
+  margin: 0;
+}
+
+.status-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ue-size-2) var(--ue-size-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-bar a {
+  color: inherit;
+}
+
+.status-bar a:where(:hover) {
+  color: var(--ue-color-fg-default);
 }
 
 .settings {
@@ -216,35 +377,19 @@ img {
   font-size: 0.85rem;
 }
 
-.notice {
-  margin: 0;
-  padding: var(--ue-size-6) var(--ue-size-24);
-  font-size: 0.9rem;
-  color: var(--ue-color-fg-muted);
-  box-shadow: inset 0 -1px 0 var(--ue-color-border-default);
-}
-
 main {
-  flex: 1;
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: var(--ue-size-32) var(--ue-size-24) var(--ue-size-48);
-}
-
-.site-footer {
-  padding: var(--ue-size-24);
-  font-size: 0.9rem;
-  color: var(--ue-color-fg-muted);
-  box-shadow: inset 0 1px 0 var(--ue-color-border-default);
-}
-
-.site-footer p {
-  max-width: 1180px;
-  margin: 0 auto var(--ue-size-4);
+  grid-area: main;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--ue-size-32) var(--site-gutter) var(--ue-size-48);
 }
 
 /* Home */
+
+.home {
+  max-width: 72rem;
+}
 
 .hero {
   padding: var(--ue-size-24) 0 var(--ue-size-16);
@@ -345,32 +490,7 @@ main {
   font-size: 1.1rem;
 }
 
-/* Workspace: the sidebar, then main, which may have an inspector column of its own */
-
-.workspace {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  width: 100%;
-  max-width: 1680px;
-  margin: 0 auto;
-}
-
-.workspace > main {
-  max-width: none;
-  margin: 0;
-  min-width: 0;
-}
-
-.sidebar {
-  position: sticky;
-  top: var(--site-header-height);
-  align-self: start;
-  max-height: calc(100vh - var(--site-header-height));
-  overflow-y: auto;
-  padding: var(--ue-size-24) var(--ue-size-12) var(--ue-size-24) var(--ue-size-24);
-  font-size: 0.92rem;
-}
+/* The sidebar's groups of links */
 
 .sidebar-group + .sidebar-group {
   margin-top: var(--ue-size-16);
@@ -411,23 +531,29 @@ main {
 
 .sidebar :where(li) a:where([aria-current="page"]) {
   color: var(--ue-color-fg-default);
-  background: var(--ue-color-bg-surface);
-  box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
+  background: var(--ue-color-bg-canvas);
+  font-weight: var(--ue-font-weight-semibold);
 }
 
+/* A workbench page: main is a grid of the page, the stage and the bottom panel beside the
+   inspector. Main is a size container, so the inspector and the bottom panel stick to its edges
+   while the page scrolls, and each scrolls on its own. */
 main.with-inspector {
+  container-type: size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 22rem);
   grid-template-areas:
     "intro inspector"
     "stage inspector"
-    "reference inspector";
-  grid-template-rows: auto auto 1fr;
-  column-gap: var(--ue-size-32);
+    "reference inspector"
+    "bottom inspector";
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: var(--site-gutter);
   align-items: start;
+  padding: 0 0 0 var(--site-gutter);
 }
 
-/* The workbench island's wrapper, whose stage and inspector are columns of main's grid */
+/* The workbench island's wrapper, whose stage and panels are cells of main's grid */
 .workbench-island {
   display: contents;
 }
@@ -439,42 +565,13 @@ main.with-inspector {
 
 .with-inspector > .intro {
   grid-area: intro;
+  padding-top: var(--ue-size-32);
 }
 
 .with-inspector > .reference {
   grid-area: reference;
   min-width: 0;
-}
-
-@media (max-width: 1100px) {
-  main.with-inspector {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "stage" "inspector" "reference";
-    grid-template-rows: none;
-  }
-}
-
-@media (max-width: 760px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sidebar {
-    position: static;
-    max-height: none;
-    padding: var(--ue-size-16) var(--ue-size-24) 0;
-    box-shadow: inset 0 -1px 0 var(--ue-color-border-default);
-  }
-
-  .sidebar ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ue-size-2) var(--ue-size-4);
-  }
-
-  .sidebar-group + .sidebar-group {
-    margin-top: var(--ue-size-8);
-  }
+  padding-bottom: var(--ue-size-48);
 }
 
 .docs-article,
@@ -490,12 +587,6 @@ main.with-inspector {
   margin-top: var(--ue-size-48);
   padding-top: var(--ue-size-16);
   box-shadow: inset 0 1px 0 var(--ue-color-border-default);
-}
-
-@media (max-width: 760px) {
-  .site-settings {
-    margin-inline-start: 0;
-  }
 }
 
 .prose ul,
@@ -822,44 +913,133 @@ summary {
   font-size: 0.9rem;
 }
 
-.workbench-code .code {
-  margin: 0;
+/* The bottom panel: the stage's code and its events, docked to the bottom of main */
+.bottom-panel {
+  grid-area: bottom;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: var(--ue-size-16);
+  border: 1px solid var(--ue-color-border-default);
+  border-radius: 12px;
+  background: var(--ue-color-bg-surface);
 }
 
-.workbench-code .code pre {
-  max-height: 360px;
+.bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ue-size-4) var(--ue-size-16);
+  padding: var(--ue-size-4) var(--ue-size-12);
+  border-bottom: 1px solid var(--ue-color-border-default);
+}
+
+.bottom-bar h2 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: var(--ue-font-weight-semibold);
 }
 
 .code-switch {
   display: flex;
   gap: var(--ue-size-4);
   min-width: 0;
-  margin: 0 0 var(--ue-size-6);
+  margin: 0;
   padding: 0;
   border: 0;
+}
+
+.bottom-panel > .code {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  border-radius: 0 0 12px 12px;
+  box-shadow: none;
+}
+
+.bottom-panel > .code pre {
+  height: 100%;
+  max-height: 24rem;
+  box-sizing: border-box;
+}
+
+.events {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-content: start;
+  gap: var(--ue-size-12) var(--ue-size-32);
+  padding: var(--ue-size-12);
 }
 
 .inspector {
   margin-top: var(--ue-size-16);
   padding: var(--ue-size-16);
+  border: 1px solid var(--ue-color-border-default);
   border-radius: 12px;
   background: var(--ue-color-bg-surface);
-  box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
 }
 
-.with-inspector .inspector {
-  grid-area: inspector;
-  position: sticky;
-  top: calc(var(--site-header-height) + var(--ue-size-16));
-  max-height: calc(100vh - var(--site-header-height) - var(--ue-size-32));
-  overflow-y: auto;
-}
-
-@media (max-width: 1100px) {
+/* On wide and medium screens the panels are flush with main's edges, and stick to them */
+@media (min-width: 56.0625em) {
   .with-inspector .inspector {
-    position: static;
+    grid-area: inspector;
+    position: sticky;
+    top: 0;
+    align-self: stretch;
+    height: 100cqh;
+    box-sizing: border-box;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+
+  .with-inspector .bottom-panel {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    height: clamp(10rem, 36cqh, 24rem);
+    box-sizing: border-box;
+    margin: 0 calc(-1 * var(--site-gutter));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .with-inspector .bottom-panel > .code {
+    border-radius: 0;
+  }
+
+  .with-inspector .bottom-panel > .code pre {
     max-height: none;
-    overflow: visible;
+    border-radius: 0;
+  }
+}
+
+/* On short screens the bottom panel would leave too little room, so it follows the stage instead */
+@media (min-width: 56.0625em) and (max-height: 40em) {
+  main.with-inspector {
+    grid-template-areas:
+      "intro inspector"
+      "stage inspector"
+      "bottom inspector"
+      "reference inspector";
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .with-inspector .bottom-panel {
+    position: static;
+    height: auto;
+    margin: var(--ue-size-16) 0 0;
+    border-width: 1px;
+    border-radius: 12px;
+  }
+
+  .with-inspector .bottom-panel > .code pre {
+    max-height: 20rem;
   }
 }
 
@@ -1067,9 +1247,105 @@ summary {
   font-size: 0.92rem;
 }
 
+/* Tiers. A tier collapses panels without changing what a person chose: the choices only apply
+   where their toggles show. Wide is the default above. */
+
+@media (min-width: 72.0625em) {
+  [data-sidebar-closed] .sidebar {
+    display: none;
+  }
+}
+
+@media (min-width: 56.0625em) {
+  [data-inspector-closed] .outline,
+  [data-inspector-closed] .with-inspector .inspector,
+  [data-bottom-closed] .bottom-panel {
+    display: none;
+  }
+
+  [data-inspector-closed] main.with-inspector {
+    grid-template-columns: minmax(0, 1fr) 0;
+    column-gap: 0;
+    padding-inline-end: var(--site-gutter);
+  }
+}
+
+/* The navigation popover, wherever the sidebar doesn't fit beside main */
+@media (max-width: 72em) {
+  .navigation:popover-open {
+    position: fixed;
+    inset: 0 auto 0 0;
+    height: 100%;
+    max-width: calc(100vw - var(--ue-size-32));
+    z-index: 2;
+  }
+
+  .navigation:not(:popover-open) .sidebar,
+  .panel-toggle-sidebar {
+    display: none;
+  }
+}
+
+/* Medium: the rail stays, and the menu opens the sidebar over the page */
+@media (max-width: 72em) and (min-width: 56.0625em) {
+  .shell {
+    grid-template-columns: calc(5.5rem + 1px) minmax(0, 1fr) auto;
+  }
+
+  .shell:not([data-sidebar="none"]) .menu-button {
+    display: inline-flex;
+  }
+}
+
+/* Narrow: one column that the document scrolls, with the panels stacked after the stage */
+@media (max-width: 56em) {
+  .shell {
+    display: block;
+    height: auto;
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+
+  .navigation:not(:popover-open),
+  .panel-toggles,
+  .outline {
+    display: none;
+  }
+
+  main {
+    overflow: visible;
+    padding: var(--ue-size-24) var(--ue-size-16) var(--ue-size-40);
+  }
+
+  main.with-inspector {
+    container-type: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 var(--ue-size-16) var(--ue-size-40);
+  }
+
+  .with-inspector > .intro {
+    padding-top: var(--ue-size-24);
+  }
+}
+
+/* Forced colors drop backgrounds, so the current link keeps an outline */
+@media (forced-colors: active) {
+  .rail a:where([aria-current]),
+  .sidebar :where(li) a:where([aria-current="page"]) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
 /* Focus, last so that it wins over the rules above */
 
 a:focus-visible,
+.menu-button:focus-visible,
+.events:focus-visible,
 .code pre:focus-visible,
 main:focus-visible,
 summary:focus-visible,

@@ -252,6 +252,7 @@ function definitionPage(
     title,
     section: isBlock ? "blocks" : "components",
     inspector: true,
+    workbench: true,
     description:
       contract.description ?? `${title}, a UI/UX Engine ${isBlock ? "block" : "component"}.`,
     body: (

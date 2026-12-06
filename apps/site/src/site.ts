@@ -14,9 +14,15 @@ export interface SiteData {
   preview: boolean;
 }
 
-/** The groups of the workspace's sidebar, in the order it shows them. */
+/** The sections that have a sidebar of their own. */
 export const SECTIONS = ["guides", "components", "blocks", "tokens"] as const;
 export type SectionName = (typeof SECTIONS)[number];
+
+/** A heading of a page's own, which its outline links to. */
+export interface Heading {
+  id: string;
+  title: string;
+}
 
 export interface Page {
   /** The URL path, starting and ending with `/`, or a file such as `/404.html`. */
@@ -26,12 +32,18 @@ export interface Page {
   body: React.ReactNode;
   /** Pages that aren't in the sitemap, such as the 404 page. */
   hidden?: boolean;
-  /** The sidebar group the page belongs to. Pages with one are laid out as a workspace. */
+  /** The section the page belongs to, whose links the sidebar shows. */
   section?: SectionName;
-  /** The group's own page, such as `/components/`, which its heading links to. */
+  /** The section's own page, such as `/components/`. */
   sectionIndex?: boolean;
   /** Whether `main` has an inspector column next to its content. */
   inspector?: boolean;
+  /** Whether the page has a workbench, whose output is in the bottom panel. */
+  workbench?: boolean;
+  /** The headings the inspector lists as the page's outline, on pages without a workbench. */
+  outline?: readonly Heading[];
+  /** Links within the page that the sidebar shows, for a section with one page. */
+  anchors?: readonly Heading[];
 }
 
 /** A link in the sidebar. */
@@ -41,35 +53,80 @@ export interface NavEntry {
 }
 
 export interface NavGroup {
-  section: SectionName;
   title: string;
-  /** The group's own page, when it has one. */
-  path?: string;
   entries: NavEntry[];
 }
 
-const SECTION_TITLES: Record<SectionName, string> = {
-  guides: "Guides",
-  components: "Components",
-  blocks: "Blocks",
-  tokens: "Tokens",
-};
+/** The sections in the rail, in order, with the UI/UX Icons id of each. */
+export const RAIL = [
+  { path: "/", label: "Home", icon: "house" },
+  { path: "/docs/", label: "Docs", icon: "book-open" },
+  { path: "/components/", label: "Components", icon: "cube" },
+  { path: "/blocks/", label: "Blocks", icon: "layers" },
+  { path: "/tokens/", label: "Tokens", icon: "palette" },
+  { path: "/changelog/", label: "Changelog", icon: "clock" },
+] as const;
 
-/** The sidebar: every page with a section, grouped, in page order. */
-export function navigation(pages: readonly Page[]): NavGroup[] {
-  return SECTIONS.map((section) => {
-    const members = pages.filter((page) => page.section === section);
-    const index = members.find((page) => page.sectionIndex);
-    const group: NavGroup = {
-      section,
-      title: SECTION_TITLES[section],
-      entries: members
-        .filter((page) => !page.sectionIndex)
-        .map(({ path, title }) => ({ path, title })),
-    };
-    if (index) group.path = index.path;
-    return group;
-  }).filter((group) => group.entries.length > 0 || group.path !== undefined);
+/** The rail's section a page belongs to, if any. */
+export function railSection(path: string): (typeof RAIL)[number] | undefined {
+  return RAIL.find((item) => (item.path === "/" ? path === "/" : path.startsWith(item.path)));
+}
+
+/**
+ * The groups of the components' sidebar, by the last segment of each page's path. They are the
+ * site's data: contracts get no field that only the documentation reads (ADR 0038).
+ */
+export const COMPONENT_GROUPS: readonly { title: string; names: readonly string[] }[] = [
+  { title: "Actions", names: ["button"] },
+  { title: "Menus", names: ["menu", "menu-item"] },
+  { title: "Forms", names: ["field", "input", "select", "option"] },
+  { title: "Overlays", names: ["dialog"] },
+];
+
+/** The group for components that aren't in one yet. A test keeps it empty. */
+export const UNGROUPED = "More";
+
+const nameOf = (path: string) => path.split("/").filter(Boolean).at(-1) ?? "";
+
+/** The sidebar of the page's section: its own page first, then its pages, grouped. */
+export function navigation(pages: readonly Page[], page: Page): NavGroup[] {
+  const { section } = page;
+  if (!section) return [];
+  const members = pages.filter((candidate) => candidate.section === section);
+  const index = members.find((candidate) => candidate.sectionIndex);
+  const entries = members
+    .filter((candidate) => !candidate.sectionIndex)
+    .map(({ path, title }) => ({ path, title }));
+  const overview: NavGroup[] = index
+    ? [{ title: "", entries: [{ path: index.path, title: "Overview" }] }]
+    : [];
+  if (section === "components") {
+    const grouped = new Set(COMPONENT_GROUPS.flatMap((group) => group.names));
+    const groups = [
+      ...COMPONENT_GROUPS.map(({ title, names }) => ({
+        title,
+        entries: names.flatMap((name) => entries.filter(({ path }) => nameOf(path) === name)),
+      })),
+      { title: UNGROUPED, entries: entries.filter(({ path }) => !grouped.has(nameOf(path))) },
+    ];
+    return [...overview, ...groups.filter((group) => group.entries.length > 0)];
+  }
+  if (section === "tokens" && index?.anchors) {
+    return [
+      ...overview,
+      {
+        title: "Collections",
+        entries: index.anchors.map(({ id, title }) => ({ path: `${index.path}#${id}`, title })),
+      },
+    ];
+  }
+  const titles: Record<SectionName, string> = {
+    guides: "Guides",
+    components: "Components",
+    blocks: "Blocks",
+    tokens: "Tokens",
+  };
+  return [...overview, ...(entries.length > 0 ? [{ title: titles[section], entries }] : [])];
 }
 
 /** The page's file in the output: `/docs/` is `docs/index.html`. */

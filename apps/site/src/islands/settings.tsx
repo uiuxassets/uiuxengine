@@ -1,6 +1,31 @@
-import { Button } from "@uiuxengine/react";
-import { DENSITIES, density, store, THEMES, theme, useSetting } from "../store.ts";
+import { Button, type IconComponent } from "@uiuxengine/react";
+import { IconPanelBottom } from "@uiuxicons/react/icons/panel-bottom";
+import { IconPanelRight } from "@uiuxicons/react/icons/panel-right";
+import { IconSidebar } from "@uiuxicons/react/icons/sidebar";
+import {
+  DENSITIES,
+  density,
+  layout,
+  type Panel,
+  store,
+  THEMES,
+  theme,
+  useSetting,
+} from "../store.ts";
 import { RESET_TOKENS, useStoredTokens } from "./token-store.ts";
+
+/** The element each panel toggle controls. */
+export const PANEL_IDS: Readonly<Record<Panel, string>> = {
+  sidebar: "sidebar",
+  inspector: "inspector",
+  bottom: "bottom-panel",
+};
+
+const PANEL_ICONS: Readonly<Record<Panel, IconComponent>> = {
+  sidebar: IconSidebar,
+  inspector: IconPanelRight,
+  bottom: IconPanelBottom,
+};
 
 function Choice<T extends string>(props: {
   label: string;
@@ -25,14 +50,44 @@ function Choice<T extends string>(props: {
   );
 }
 
-/** The theme and density switches. Both set attributes on the root element, as an app would. */
-export function Settings() {
+/** Buttons that collapse and expand the page's panels, and remember it. */
+function PanelToggles({ panels }: { panels: readonly { panel: Panel; label: string }[] }) {
+  const { panels: open } = useSetting(layout);
+  if (panels.length === 0) return null;
+  return (
+    <fieldset className="choice panel-toggles needs-script">
+      <legend className="sr-only">Panels</legend>
+      {panels.map(({ panel, label }) => (
+        <Button
+          key={panel}
+          size="sm"
+          variant="ghost"
+          className={`panel-toggle panel-toggle-${panel}`}
+          leadingIcon={PANEL_ICONS[panel]}
+          label={label}
+          aria-expanded={open[panel]}
+          aria-controls={PANEL_IDS[panel]}
+          onPress={() =>
+            store.set(layout, { panels: { ...store.get(layout).panels, [panel]: !open[panel] } })
+          }
+        />
+      ))}
+    </fieldset>
+  );
+}
+
+/**
+ * The top bar's controls: the theme and density switches, which set attributes on the root
+ * element as an app would, and the toggles of the panels the page has.
+ */
+export function Settings({ panels }: { panels: readonly { panel: Panel; label: string }[] }) {
   const chosenTheme = useSetting(theme);
   const chosenDensity = useSetting(density);
   const tokens = useStoredTokens();
 
   return (
     <div className="settings">
+      <PanelToggles panels={panels} />
       <Choice
         label="Theme"
         options={THEMES}

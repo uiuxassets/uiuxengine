@@ -31,10 +31,9 @@ export interface RenderedPage {
 
 export function renderSite(data: SiteData, assets: Assets): RenderedPage[] {
   const pages = sitePages(data);
-  const nav = navigation(pages);
   return pages.map((page) => ({
     path: page.path,
     hidden: page.hidden ?? false,
-    html: `<!doctype html>${renderToStaticMarkup(<Document page={page} data={data} assets={assets} nav={nav} />)}`,
+    html: `<!doctype html>${renderToStaticMarkup(<Document page={page} data={data} assets={assets} nav={navigation(pages, page)} />)}`,
   }));
 }

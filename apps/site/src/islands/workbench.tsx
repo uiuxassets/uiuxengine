@@ -48,6 +48,15 @@ const DENSITIES = ["inherit", "compact", "standard", "comfortable"] as const;
 const NONE = "(none)";
 const EXAMPLE = "example";
 
+/** What the bottom panel shows. */
+const VIEWS = ["react", "spec", "events"] as const;
+type View = (typeof VIEWS)[number];
+const VIEW_LABELS: Readonly<Record<View, string>> = {
+  react: "React",
+  spec: "Spec",
+  events: "Events",
+};
+
 /** The React prop of a contract event: `valueChange` is `onValueChange`. */
 const eventProp = (event: string) => `on${event.charAt(0).toUpperCase()}${event.slice(1)}`;
 
@@ -178,7 +187,7 @@ function Bench({
   const [theme, setTheme] = useState<string>("inherit");
   const [density, setDensity] = useState<string>("inherit");
   const [log, setLog] = useState<string[]>([]);
-  const [code, setCode] = useState<"react" | "spec">("react");
+  const [view, setView] = useState<View>("react");
   const [generation, setGeneration] = useState(0);
   const { stored } = useStoredTokens();
   const page = usePageModes();
@@ -211,7 +220,8 @@ function Bench({
     const folder = blocks[component];
     return npm.has(component) || !folder ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
   };
-  const text = code === "react" ? reactExample(spec, importOf) : JSON.stringify(spec, null, 2);
+  const text = view === "spec" ? JSON.stringify(spec, null, 2) : reactExample(spec, importOf);
+  const views = VIEWS.filter((candidate) => candidate !== "events" || controls.events.length > 0);
 
   const attributes = forcedAttributes(contract, design, node.props, forced, node.state);
   const own = {
@@ -329,33 +339,39 @@ function Bench({
             <Issues issues={issues} />
           </div>
         ) : null}
-        <div className="workbench-code">
+      </section>
+      <section className="bottom-panel" id="bottom-panel" aria-labelledby={`${baseId}output`}>
+        <div className="bottom-bar">
+          <h2 id={`${baseId}output`}>Output</h2>
           <fieldset className="code-switch">
-            <legend className="sr-only">Code</legend>
-            {(["react", "spec"] as const).map((value) => (
+            <legend className="sr-only">Show</legend>
+            {views.map((value) => (
               <Button
                 key={value}
                 size="sm"
-                variant={code === value ? "secondary" : "ghost"}
-                aria-pressed={code === value}
-                label={value === "react" ? "React" : "Spec"}
-                onPress={() => setCode(value)}
+                variant={view === value ? "secondary" : "ghost"}
+                aria-pressed={view === value}
+                label={VIEW_LABELS[value]}
+                onPress={() => setView(value)}
               />
             ))}
           </fieldset>
-          <div className="code">
+        </div>
+        {view === "events" ? (
+          <Events baseId={baseId} contract={contract} events={controls.events} log={log} />
+        ) : (
+          <div className="code workbench-code">
             {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long code */}
             <pre tabIndex={0}>
               <code>{text}</code>
             </pre>
             <CopyButton />
           </div>
-        </div>
+        )}
       </section>
-      <section className="inspector" aria-labelledby={`${baseId}inspector`}>
+      <section className="inspector" id="inspector" aria-labelledby={`${baseId}inspector`}>
         <h2 id={`${baseId}inspector`}>Inspector</h2>
         <Inspector
-          baseId={baseId}
           contract={contract}
           controls={controls}
           node={node}
@@ -363,7 +379,6 @@ function Bench({
           examples={examples}
           set={set}
           force={(name, value) => setForced((current) => ({ ...current, [name]: value }))}
-          log={log}
         />
         <PartTokens
           design={design}
@@ -443,7 +458,6 @@ function Choose({
 const same = (value: string) => ({ value, label: value });
 
 function Inspector({
-  baseId,
   contract,
   controls,
   node,
@@ -451,9 +465,7 @@ function Inspector({
   examples,
   set,
   force,
-  log,
 }: {
-  baseId: string;
   contract: ComponentContract;
   controls: Controls;
   node: WorkbenchNode;
@@ -461,7 +473,6 @@ function Inspector({
   examples: Record<string, SpecNode>;
   set: (group: "props" | "slots" | "state", name: string, value: unknown) => void;
   force: (name: string, value: string | boolean) => void;
-  log: readonly string[];
 }) {
   return (
     <>
@@ -632,32 +643,55 @@ function Inspector({
           })}
         </Group>
       ) : null}
-
-      {controls.events.length > 0 ? (
-        <Group title="Events">
-          <ul className="inspector-events">
-            {controls.events.map((event) => (
-              <li key={event}>
-                <code>{event}</code>{" "}
-                <span className="muted">{contract.events?.[event]?.description}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="inspector-name" id={`${baseId}log`}>
-            Log
-          </p>
-          <ol className="event-log" aria-labelledby={`${baseId}log`} aria-live="polite">
-            {log.length === 0 ? <li className="muted">Nothing yet. Use the component.</li> : null}
-            {log.map((entry, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the log only grows at the start
-              <li key={`${log.length - index}`}>
-                <code>{entry}</code>
-              </li>
-            ))}
-          </ol>
-        </Group>
-      ) : null}
     </>
+  );
+}
+
+/** The events the component emits, and the latest it emitted, newest first. */
+function Events({
+  baseId,
+  contract,
+  events,
+  log,
+}: {
+  baseId: string;
+  contract: ComponentContract;
+  events: readonly string[];
+  log: readonly string[];
+}) {
+  return (
+    <section
+      className="events"
+      aria-label="Event log"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll the log in a short panel
+      tabIndex={0}
+    >
+      <div>
+        <p className="inspector-name" id={`${baseId}log`}>
+          Log
+        </p>
+        <ol className="event-log" aria-labelledby={`${baseId}log`} aria-live="polite">
+          {log.length === 0 ? <li className="muted">Nothing yet. Use the component.</li> : null}
+          {log.map((entry, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the log only grows at the start
+            <li key={`${log.length - index}`}>
+              <code>{entry}</code>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        <p className="inspector-name">Events</p>
+        <ul className="inspector-events">
+          {events.map((event) => (
+            <li key={event}>
+              <code>{event}</code>{" "}
+              <span className="muted">{contract.events?.[event]?.description}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 

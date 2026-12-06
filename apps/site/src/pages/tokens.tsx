@@ -54,6 +54,10 @@ export function tokensPage(): Page {
     section: "tokens",
     sectionIndex: true,
     inspector: true,
+    anchors: sorted.map((collection) => ({
+      id: `collection-${collection.id}`,
+      title: collection.name,
+    })),
     description:
       "Every UI/UX Engine design token in every theme and density, with the primitive it refers to and the components it reaches. Point them at your own primitives and export the override file.",
     body: (

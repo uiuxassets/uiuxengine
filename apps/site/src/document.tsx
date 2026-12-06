@@ -1,8 +1,17 @@
+import type { IconComponent } from "@uiuxengine/react";
+import { IconBookOpen } from "@uiuxicons/react/icons/book-open";
+import { IconClock } from "@uiuxicons/react/icons/clock";
+import { IconCube } from "@uiuxicons/react/icons/cube";
+import { IconHouse } from "@uiuxicons/react/icons/house";
+import { IconLayers } from "@uiuxicons/react/icons/layers";
+import { IconMenu } from "@uiuxicons/react/icons/menu";
+import { IconPalette } from "@uiuxicons/react/icons/palette";
 import { REPOSITORY_URL, SITE_URL } from "./config.ts";
 import { Island } from "./island.tsx";
+import { PANEL_IDS } from "./islands/settings.tsx";
 import { APPLY_TOKENS } from "./islands/token-store.ts";
-import { href, type NavGroup, type Page, type SiteData } from "./site.ts";
-import { APPLY_SETTINGS } from "./store.ts";
+import { href, type NavGroup, type Page, RAIL, railSection, type SiteData } from "./site.ts";
+import { APPLY_SETTINGS, type Panel } from "./store.ts";
 
 /** The client bundle's files, as paths from the site's root. */
 export interface Assets {
@@ -10,41 +19,67 @@ export interface Assets {
   styles: readonly string[];
 }
 
-const NAVIGATION = [
-  { path: "/docs/", label: "Docs" },
-  { path: "/components/", label: "Components" },
-  { path: "/blocks/", label: "Blocks" },
-  { path: "/tokens/", label: "Tokens" },
-  { path: "/changelog/", label: "Changelog" },
-  { path: "/pro/", label: "Pro" },
-] as const;
+const RAIL_ICONS: Readonly<Record<(typeof RAIL)[number]["icon"], IconComponent>> = {
+  house: IconHouse,
+  "book-open": IconBookOpen,
+  cube: IconCube,
+  layers: IconLayers,
+  palette: IconPalette,
+  clock: IconClock,
+};
 
-/** The workspace's sidebar: the guides, every component and block, and the tokens. */
+/** The sections, each a link with an icon and a visible label. */
+function Rail({ page, link }: { page: Page; link: (to: string) => string }) {
+  const current = railSection(page.path);
+  return (
+    <nav className="rail" aria-label="Sections">
+      <ul>
+        {RAIL.map((item) => {
+          const Icon = RAIL_ICONS[item.icon];
+          return (
+            <li key={item.path}>
+              <a
+                href={link(item.path)}
+                aria-current={
+                  item.path === page.path ? "page" : item === current ? "true" : undefined
+                }
+              >
+                <Icon aria-hidden focusable="false" />
+                <span>{item.label}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** The current section's links, in groups. */
 function Sidebar({
   nav,
   page,
+  label,
   link,
 }: {
   nav: NavGroup[];
   page: Page;
+  label: string;
   link: (to: string) => string;
 }) {
   const current = (path: string) => (path === page.path ? "page" : undefined);
   return (
-    <nav className="sidebar" aria-label="Documentation">
-      {nav.map((group) => (
-        <div key={group.section} className="sidebar-group">
-          <p className="sidebar-heading" id={`nav-${group.section}`}>
-            {group.path ? (
-              <a href={link(group.path)} aria-current={current(group.path)}>
+    <nav className="sidebar" id={PANEL_IDS.sidebar} aria-label={label}>
+      {nav.map((group, index) => {
+        const id = `nav-${index}`;
+        return (
+          <div key={group.title || id} className="sidebar-group">
+            {group.title ? (
+              <p className="sidebar-heading" id={id}>
                 {group.title}
-              </a>
-            ) : (
-              group.title
-            )}
-          </p>
-          {group.entries.length > 0 ? (
-            <ul aria-labelledby={`nav-${group.section}`}>
+              </p>
+            ) : null}
+            <ul aria-labelledby={group.title ? id : undefined}>
               {group.entries.map((entry) => (
                 <li key={entry.path}>
                   <a href={link(entry.path)} aria-current={current(entry.path)}>
@@ -53,14 +88,27 @@ function Sidebar({
                 </li>
               ))}
             </ul>
-          ) : null}
-        </div>
-      ))}
+          </div>
+        );
+      })}
     </nav>
   );
 }
 
-/** A full HTML page: metadata, the header with the theme and density switches, and the footer. */
+/** The panels a page has, for the toggles in the top bar. */
+function panelsOf(page: Page, hasSidebar: boolean): { panel: Panel; label: string }[] {
+  const panels: { panel: Panel; label: string }[] = [];
+  if (hasSidebar) panels.push({ panel: "sidebar", label: "Sidebar" });
+  if (page.inspector) panels.push({ panel: "inspector", label: "Inspector" });
+  else if (page.outline?.length) panels.push({ panel: "inspector", label: "Outline" });
+  if (page.workbench) panels.push({ panel: "bottom", label: "Output" });
+  return panels;
+}
+
+/**
+ * A full HTML page in the application shell: the top bar, the rail and the sidebar, the page in
+ * `main`, the outline of a guide, and the status bar.
+ */
 export function Document({
   page,
   data,
@@ -78,6 +126,9 @@ export function Document({
   // The 404 page answers at any depth, so its links resolve from the site's root.
   const from = page.hidden ? "/" : page.path;
   const link = (to: string) => href(from, to);
+  const section = railSection(page.path);
+  const hasSidebar = nav.length > 0;
+  const outline = !page.inspector && page.outline?.length ? page.outline : undefined;
 
   return (
     <html lang="en">
@@ -118,59 +169,88 @@ export function Document({
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <header className="site-header">
-          <a className="brand" href={link("/")}>
-            UI/UX Engine
-          </a>
-          <nav className="site-nav" aria-label="Main">
-            <ul>
-              {NAVIGATION.map((item) => (
-                <li key={item.path}>
-                  <a
-                    href={link(item.path)}
-                    aria-current={page.path.startsWith(item.path) ? "page" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+        <div
+          className="shell"
+          data-sidebar={hasSidebar ? undefined : "none"}
+          data-outline={outline ? "" : undefined}
+        >
+          <header className="top-bar">
+            <button
+              type="button"
+              className="menu-button"
+              popoverTarget="navigation"
+              aria-label="Menu"
+            >
+              <IconMenu aria-hidden focusable="false" />
+            </button>
+            <a className="brand" href={link("/")}>
+              UI/UX Engine
+            </a>
+            {section && section.path !== "/" ? (
+              <span className="top-bar-section">{section.label}</span>
+            ) : null}
+            <Island
+              name="settings"
+              props={{ panels: panelsOf(page, hasSidebar) }}
+              className="site-settings"
+            />
+          </header>
+          <div className="navigation" id="navigation" popover="auto">
+            <Rail page={page} link={link} />
+            {hasSidebar ? (
+              <Sidebar nav={nav} page={page} label={section?.label ?? page.title} link={link} />
+            ) : null}
+          </div>
+          <main
+            id="main"
+            tabIndex={-1}
+            className={page.inspector ? "with-inspector" : undefined}
+            data-workbench={page.workbench ? "" : undefined}
+          >
+            {page.body}
+          </main>
+          {outline ? (
+            <aside className="outline" id={PANEL_IDS.inspector} aria-labelledby="outline-title">
+              <p className="outline-title" id="outline-title">
+                On this page
+              </p>
+              <ul>
+                {outline.map((heading) => (
+                  <li key={heading.id}>
+                    <a href={`#${heading.id}`}>{heading.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          ) : null}
+          <footer className="status-bar">
+            <p className="status-version">
+              <strong>Early preview {data.version}.</strong> APIs may change in any minor version
+              before 1.0.
+              {data.preview ? " This build is from unreleased definitions." : ""}
+            </p>
+            <ul className="status-links">
+              <li>
+                <a href={link("/docs/registry/")}>Registry</a>
+              </li>
+              <li>
+                <a href={link("/llms.txt")}>llms.txt</a>
+              </li>
+              <li>
+                <a href={link("/docs/licensing/")}>Licensing</a>
+              </li>
+              <li>
+                <a href={`${REPOSITORY_URL}/blob/main/SECURITY.md`}>Security</a>
+              </li>
+              <li>
+                <a href={link("/pro/")}>Pro</a>
+              </li>
               <li>
                 <a href={REPOSITORY_URL}>GitHub</a>
               </li>
             </ul>
-          </nav>
-          <Island name="settings" props={{}} className="site-settings" />
-        </header>
-        <aside className="notice" aria-label="Release status">
-          <strong>Early preview.</strong> This is version {data.version}. APIs may change in any
-          minor version before 1.0.
-          {data.preview ? " This build is from unreleased definitions." : ""}
-        </aside>
-        {page.section ? (
-          <div className="workspace">
-            <Sidebar nav={nav} page={page} link={link} />
-            <main id="main" tabIndex={-1} className={page.inspector ? "with-inspector" : undefined}>
-              {page.body}
-            </main>
-          </div>
-        ) : (
-          <main id="main" tabIndex={-1}>
-            {page.body}
-          </main>
-        )}
-        <footer className="site-footer">
-          <p>
-            UI/UX Engine is open source under the{" "}
-            <a href={`${REPOSITORY_URL}/blob/main/LICENSE`}>MIT license</a>. Icons by{" "}
-            <a href="https://uiuxicons.com">UI/UX Icons</a>.
-          </p>
-          <p>
-            "UI/UX Engine" and "UI/UX Icons" are trademarks of UI/UX Assets.{" "}
-            <a href={link("/docs/licensing/")}>Licensing</a> ·{" "}
-            <a href={`${REPOSITORY_URL}/blob/main/SECURITY.md`}>Security</a> ·{" "}
-            <a href={link("/llms.txt")}>llms.txt</a>
-          </p>
-        </footer>
+          </footer>
+        </div>
       </body>
     </html>
   );

@@ -35,6 +35,7 @@ import {
 import { liveProblems } from "./scripts/live-check.ts";
 import { SITE_URL } from "./src/config.ts";
 import { islands } from "./src/islands/index.tsx";
+import { UNGROUPED } from "./src/site.ts";
 
 const released = releasedVersions();
 const generated = join(siteRoot, "../../registry/generated");
@@ -106,6 +107,16 @@ describe("the built site", () => {
       ]),
     );
     for (const path of paths) expect(html(path)).toMatch(/^<!doctype html>/i);
+  });
+
+  it("puts every component in a group of the sidebar", () => {
+    const sidebar = html("/components/").match(/<nav class="sidebar".*?<\/nav>/s)?.[0] ?? "";
+    expect(sidebar).not.toContain(`>${UNGROUPED}</p>`);
+    for (const { path } of site.pages) {
+      if (path.startsWith("/components/") && path !== "/components/") {
+        expect(sidebar, path).toContain(`href="..${path}"`);
+      }
+    }
   });
 
   it("gives every page its title, description and social metadata", () => {
@@ -504,7 +515,8 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
     });
 
     await stage.getByRole("button", { name: "Save" }).click();
-    await expect.poll(() => inspector.locator(".event-log").textContent()).toContain("press");
+    await page.locator(".code-switch").getByRole("button", { name: "Events" }).click();
+    await expect.poll(() => page.locator(".event-log").textContent()).toContain("press");
 
     await page.getByRole("combobox", { name: "Stage theme" }).click();
     await page.getByRole("option", { name: "dark", exact: true }).click();
@@ -536,11 +548,12 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
     await expect
       .poll(() => inspector.getByRole("combobox", { name: "value", exact: true }).textContent())
       .toBe("banana");
-    expect(await inspector.locator(".event-log").textContent()).toContain(
-      'valueChange {"value":"banana"}',
-    );
     expect(await page.locator(".workbench-code code").textContent()).toContain(
       'defaultValue="banana"',
+    );
+    await page.locator(".code-switch").getByRole("button", { name: "Events" }).click();
+    expect(await page.locator(".event-log").textContent()).toContain(
+      'valueChange {"value":"banana"}',
     );
     expect(errors).toEqual([]);
     await page.close();

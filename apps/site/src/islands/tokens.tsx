@@ -282,7 +282,11 @@ export function TokenEditor({ guide }: TokenEditorProps) {
             : "The overrides apply to this preview and the component workbenches only."}
         </p>
       </section>
-      <section className="inspector token-editor" aria-labelledby={`${baseId}editor`}>
+      <section
+        className="inspector token-editor"
+        id="inspector"
+        aria-labelledby={`${baseId}editor`}
+      >
         <h2 id={`${baseId}editor`}>Token editor</h2>
         {notice || message ? (
           <p className="inspector-note" role="status">
