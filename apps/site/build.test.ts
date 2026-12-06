@@ -660,6 +660,31 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
     await page.close();
   });
 
+  it("shows the sidebar's current link, and keeps the sidebar's place between pages", async () => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 1300, height: 360 });
+    await page.goto(`${origin}/components/dialog/`);
+    const sidebar = page.locator("#sidebar");
+    const scrollTop = () => sidebar.evaluate((element) => element.scrollTop);
+    expect(await sidebar.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+      true,
+    );
+    expect(await scrollTop()).toBeGreaterThan(0);
+    expect(
+      await sidebar.evaluate((element) => {
+        const area = element.getBoundingClientRect();
+        const link = element.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+        return !!link && link.top >= area.top && link.bottom <= area.bottom;
+      }),
+    ).toBe(true);
+
+    await sidebar.evaluate((element) => element.scrollTo(0, 40));
+    await sidebar.getByRole("link", { name: "Menu", exact: true }).click();
+    await page.waitForURL("**/components/menu/");
+    expect(await scrollTop()).toBe(40);
+    await page.close();
+  });
+
   it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {
     const page = await context.newPage();
     await page.route(`${SITE_URL}/**`, (route) => route.abort());

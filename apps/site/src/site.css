@@ -1356,6 +1356,51 @@ summary {
   }
 }
 
+/* Navigating between pages cross-fades the page, while the shell's regions stay where they are.
+   Browsers without cross-document view transitions simply navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .top-bar {
+    view-transition-name: top-bar;
+  }
+
+  .rail {
+    view-transition-name: rail;
+  }
+
+  .sidebar {
+    view-transition-name: sidebar;
+  }
+
+  .status-bar {
+    view-transition-name: status-bar;
+  }
+
+  ::view-transition-group(top-bar),
+  ::view-transition-group(rail),
+  ::view-transition-group(sidebar),
+  ::view-transition-group(status-bar) {
+    animation: none;
+  }
+
+  ::view-transition-old(top-bar),
+  ::view-transition-old(rail),
+  ::view-transition-old(sidebar),
+  ::view-transition-old(status-bar) {
+    display: none;
+  }
+
+  ::view-transition-new(top-bar),
+  ::view-transition-new(rail),
+  ::view-transition-new(sidebar),
+  ::view-transition-new(status-bar) {
+    animation: none;
+  }
+}
+
 /* Forced colors drop backgrounds, so the current link keeps an outline */
 @media (forced-colors: active) {
   .rail a:where([aria-current]),

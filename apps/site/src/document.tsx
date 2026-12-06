@@ -95,6 +95,34 @@ function Sidebar({
   );
 }
 
+/**
+ * Runs at the end of the shell, once its regions are laid out: restores where the sidebar of this section was
+ * scrolled to, then scrolls the current link into view if it isn't, and saves the position when
+ * the page is left. Storage that throws leaves the sidebar at the top.
+ */
+export const RESTORE_SIDEBAR = `(() => {
+  const sidebar = document.getElementById("sidebar");
+  if (!sidebar) return;
+  const key = "uiuxengine.sidebar." + sidebar.getAttribute("aria-label");
+  try {
+    const top = Number(sessionStorage.getItem(key));
+    if (top > 0) sidebar.scrollTop = top;
+  } catch {}
+  const current = sidebar.querySelector('[aria-current="page"]');
+  if (current) {
+    const link = current.getBoundingClientRect();
+    const area = sidebar.getBoundingClientRect();
+    if (link.top < area.top || link.bottom > area.bottom) {
+      sidebar.scrollTop += link.top - area.top - (area.height - link.height) / 2;
+    }
+  }
+  addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem(key, String(sidebar.scrollTop));
+    } catch {}
+  });
+})();`;
+
 /** The panels a page has, for the toggles in the top bar. */
 function panelsOf(page: Page, hasSidebar: boolean): { panel: Panel; label: string }[] {
   const panels: { panel: Panel; label: string }[] = [];
@@ -250,6 +278,10 @@ export function Document({
               </li>
             </ul>
           </footer>
+          {hasSidebar ? (
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that restores the sidebar's scroll position once the shell is laid out.
+            <script dangerouslySetInnerHTML={{ __html: RESTORE_SIDEBAR }} />
+          ) : null}
         </div>
       </body>
     </html>
