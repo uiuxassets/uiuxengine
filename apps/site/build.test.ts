@@ -1006,7 +1006,8 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
       expect(await position("#inspector")).toBe("static");
       expect(await position("#bottom-panel")).toBe("static");
 
-      await page.setViewportSize({ width: 1300, height: 560 });
+      // A docked panel would leave the stage too little height to show a preview.
+      await page.setViewportSize({ width: 1280, height: 720 });
       expect(await position("#inspector")).toBe("sticky");
       expect(await position("#bottom-panel")).toBe("static");
       await close();

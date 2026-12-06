@@ -49,7 +49,7 @@ The tiers follow from their sums. Media queries use `em`, so browser zoom and a 
   - A menu button in the top bar opens the navigation as a popover, declared with the HTML `popover` attribute, which works without JavaScript.
   - The stage comes first, then what the inspector and the bottom panel hold on wider screens. Until the Engine has Tabs (Milestone 9), Milestone 8 shows them as stacked sections, or switches between them with a site-local stand-in recorded in the gap log. Tabs replace either.
   - The document scrolls instead of its regions.
-- **Short** viewports, under 40em tall: the bottom panel stops docking and follows the stage, so the stage keeps the height and nothing a person chose is hidden.
+- **Short** viewports, under 48em tall, such as a 1280 by 720 window: the bottom panel stops docking and follows the stage, so the stage keeps the height and nothing a person chose is hidden.
 
 As space shrinks, the sidebar collapses first, then the inspector moves below the stage, then the bottom panel. The minimums decide when a tier changes. On the wide and medium tiers the stage never gets narrower than its minimum. On the narrow tier it takes the column's width, down to 320 CSS px, and content wider than that scrolls sideways inside the stage, so the page itself never scrolls sideways. A tier collapses panels without changing what a person chose, so widening the window restores their choice.
 

@@ -1051,7 +1051,7 @@ summary {
 }
 
 /* On short screens the bottom panel would leave too little room, so it follows the stage instead */
-@media (min-width: 56.0625em) and (max-height: 40em) {
+@media (min-width: 56.0625em) and (max-height: 48em) {
   main.with-inspector {
     grid-template-areas:
       "intro inspector"
@@ -1083,6 +1083,7 @@ summary {
   display: flex;
   flex-direction: column;
   gap: var(--ue-size-12);
+  min-width: 0;
   margin: 0;
   padding: var(--ue-size-12) 0;
   border: 0;
@@ -1276,6 +1277,10 @@ summary {
   flex-direction: column;
   gap: var(--ue-size-4);
   font-size: 0.92rem;
+}
+
+.file-input input {
+  max-width: 100%;
 }
 
 /* Tiers. A tier collapses panels without changing what a person chose: the choices only apply
