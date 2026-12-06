@@ -19,7 +19,7 @@ Rules:
 - Composite tokens are `typography` (font family, size, line height and weight) and `shadow` (a list of layers with color, offsets, blur and spread). Every field is an alias, so a composite follows the theme and density of the tokens it refers to; it can't refer to different tokens in different modes. They become Figma text and effect styles with every field bound to its variable. See [ADR 0013](adr/0013-composite-tokens.md).
 - Semantic color and dimension tokens must alias primitives.
 - Every mode of a collection defines exactly the same tokens. Tests enforce this.
-- Components bind to semantic tokens. Component-level tokens will be added only when a real customization need appears. The theme and component workbench is that need, and how a project customizes one component is decided in its own ADR before Milestone 9 ([ROADMAP.md](ROADMAP.md#milestone-10-the-theme-and-component-workbench)).
+- Components bind to semantic tokens. There are no component-level tokens: a project customizes one component with entries in its token override file, which point one binding at another token ([ADR 0045](adr/0045-component-customization.md)).
 
 Interaction tokens, which Select, Input, Field and Dialog use:
 
@@ -79,7 +79,7 @@ A typography token expands to the variables of its fields. A shadow becomes one 
 
 ## Customization
 
-- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors and dimensions. `engine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred.
+- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors and dimensions. `engine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred. Component entries in the same file, which change one binding of one component, are decided for Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
 - **Platform customization:** add CSS for `.ue-button` or `[data-part]`. Generated variant and state conditions are wrapped in `:where()`. Root rules therefore have the specificity of one class, and part rules one class plus one attribute, whatever the variant or state. Customer CSS with the same specificity, loaded later, overrides them. Platform customization doesn't reach Figma.
 
 ## Color contrast

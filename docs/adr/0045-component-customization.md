@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. The roadmap asks for this decision before Milestone 9 adds designs, because one of the options changes how every design binds tokens. It needs the maintainer's choice between the two options below; the decision section describes the one recommended.
+Accepted, for Milestone 10. The roadmap asked for this decision before Milestone 9 adds designs, because the other option would change how every design binds tokens. New designs keep binding to semantic tokens.
 
 ## Context
 
@@ -36,7 +36,7 @@ A component token layer that keeps today's designs needs a token for each distin
 
 ## Decision
 
-Recommended: **component entries in the token override file.** It adds no layer, keeps every design as it is, and reuses ADR 0039's file, check and pipeline. The points the roadmap lists:
+**Component entries in the token override file.** It adds no layer, keeps every design as it is, and reuses ADR 0039's file, check and pipeline. The points the roadmap lists:
 
 ### 1. What is customized, and what wins
 
@@ -107,10 +107,10 @@ There is no component token for every CSS property. Every binding a design has c
 - **One API.** The site's preview and `engine generate` call the same functions, as for global overrides, so the workbench and a project can't disagree.
 - **The format goes up to 2.** A reader of format 1 would ignore the `components` section and misread the file, so ADR 0009's rule raises `format`, and the schema gets a new folder, `tokens-v2/`. Readers keep accepting format 1.
 
-### Open questions for the decision
+### Deferred
 
-- **Per-mode project values.** Whether a project may add semantic tokens of its own, with modes, so that an entry can point at a value that differs per theme. Until then, per-mode values come from the Engine's semantic tokens.
-- **Composites.** Whether an entry may point a typography or shadow binding at another composite. Global overrides deferred composites; component entries would inherit that limit at first.
+- **Per-mode project values.** A project can't add semantic tokens of its own, with modes, so an entry can't point at a value that differs per theme other than through the Engine's semantic tokens. It comes when the workbench's gap log shows the need.
+- **Composites.** An entry can't point a typography or shadow binding at another composite, as global overrides can't. It comes with composites in global overrides.
 
 ## Alternatives considered
 

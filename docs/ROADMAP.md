@@ -88,10 +88,7 @@ The shell is implemented, and every acceptance criterion but the screen reader p
 
 ## Milestone 9: application shell primitives
 
-The components the shell's stand-ins ask for, in four groups that each release on their own. Each primitive closes a gap-log entry, goes through React, CSS, Figma, specs and agent discovery, and replaces its stand-in in the site. Two things come first:
-
-- the screen reader passes below;
-- the component customization decision of Milestone 10, because it may change how every new design binds tokens.
+The components the shell's stand-ins ask for, in four groups that each release on their own. Each primitive closes a gap-log entry, goes through React, CSS, Figma, specs and agent discovery, and replaces its stand-in in the site. The screen reader passes below come first. New designs bind to semantic tokens as today, since component customization adds no token layer ([ADR 0045](adr/0045-component-customization.md)).
 
 1. **Choice controls:** Checkbox or Switch, and a toggle Button with a pressed state, for the workbench's boolean props and the theme and density switches.
 2. **Composite navigation:** orientation-aware keyboard tables and roving focus in core, which settles the deferred keyboard tables. Then a segmented control, Tabs and Toolbar, for the bottom panel, the inspector and the stage bar.
@@ -106,14 +103,14 @@ The workbench becomes the place to customize a component visually and take the r
 
 - **Context:** the stage's theme and density, and later its zoom. Density belongs to the context, never to a component's props.
 - **Instance:** props, slots, state and forced visual states. They become the JSX and the spec: usage, not configuration.
-- **Component:** the token each part binds to, by rule. The workbench shows it today, and will change it as far as the component customization decision allows.
+- **Component:** the token each part binds to, by rule. The workbench shows it today, and will change it with component entries in the token override file ([ADR 0045](adr/0045-component-customization.md)).
 - **Global:** theme and density tokens, in the token override file ([ADR 0039](adr/0039-project-token-overrides.md)).
 
 Customizing works like this:
 
 - **Provenance.** Every value says where it comes from: the Engine's default, a project override from an imported file, or an unsaved draft.
 - **Reset.** A value can be reset on its own, for a component, for a layer, or all at once.
-- **Export is Engine configuration only:** `engine.tokens.json`, and component customization in the format its ADR chooses. Generated CSS is shown as derived output, because CSS alone never reaches the manifest, Figma or agents.
+- **Export is Engine configuration only:** `engine.tokens.json`, with global overrides and component entries. Generated CSS is shown as derived output, because CSS alone never reaches the manifest, Figma or agents.
 - The token editor moves into the workbench.
 - This milestone decides whether a workbench's configuration goes into the URL, so it can be shared.
 - A numeric field comes with it if the gap log still asks for one.
@@ -209,7 +206,7 @@ Screen reader passes still owed: Select has passed with VoiceOver and Safari, bu
 ## Next
 
 1. **Milestone 8**, the application shell, is implemented and passes its browser tests in three engines. It is done once its screen reader pass is recorded.
-2. **The component customization decision** in [ADR 0045](adr/0045-component-customization.md), proposed, and **the screen reader passes** listed above, for Menu, Input, Field and Dialog with VoiceOver and NVDA. Both come before Milestone 9 adds components.
+2. **The screen reader passes** listed above, for Menu, Input, Field and Dialog with VoiceOver and NVDA, before Milestone 9 adds components. Component customization is decided: entries in the token override file, built in Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
 3. **Milestone 9**, one group at a time, then **Milestones 10 to 12**.
 
 New components come from the gap log, not to fill out the catalogue ([ADR 0038](adr/0038-reference-application.md)).
