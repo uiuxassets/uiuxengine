@@ -54,7 +54,7 @@ Requirements: Node 26 (see `.node-version`) and pnpm 12.
 pnpm install
 pnpm dev            # playground at http://localhost:5173
 pnpm test           # unit, browser and site tests
-pnpm generate       # regenerate CSS, DTCG tokens, the manifest and the registry from the definitions
+pnpm generate       # regenerate CSS, DTCG tokens, the manifests, the registry and the site's Engine files
 pnpm site:preview   # build uiuxengine.com into apps/site/dist from the current definitions
 pnpm site:serve     # serve apps/site/dist at http://localhost:4173; run site:preview again and refresh
 ```

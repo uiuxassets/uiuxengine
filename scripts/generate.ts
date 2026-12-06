@@ -34,11 +34,7 @@ if (process.argv.includes("--check")) {
     writeFileSync(path, content);
     written.push(relative(repoRoot, path));
   }
-  if (!process.argv.includes("--quiet")) {
-    console.log(
-      written.length > 0
-        ? `Updated:\n  ${written.join("\n  ")}`
-        : "Generated files are up to date.",
-    );
-  }
+  console.log(
+    written.length > 0 ? `Updated:\n  ${written.join("\n  ")}` : "Generated files are up to date.",
+  );
 }

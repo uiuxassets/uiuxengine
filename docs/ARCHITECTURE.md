@@ -92,7 +92,7 @@ The Engine supports the browsers in which every feature it uses is Baseline newl
 
 - ESM only. Strict TypeScript. Source files import each other with `.ts` extensions, which `tsc` rewrites to `.js`.
 - Each package exports a `@uiuxengine/source` condition that points at `src/`. The workspace (TypeScript, Vite, Vitest and Node scripts) resolves that condition, so nothing needs to be built during development.
-- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`. `pnpm build` compiles packages to `dist/`. `pnpm pack:check` proves the packed packages install and work in a project outside the workspace, and `pnpm block:check` proves the Empty State through the CLI, generation, rendering, MCP, the Figma bundle and an upgrade, and a token override file through generation and a Figma plan, in one ([DISTRIBUTION.md](DISTRIBUTION.md#checked-outside-the-workspace)).
+- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`, then the site's CSS and manifest with `engine generate`, as a project would. `pnpm build` compiles packages to `dist/`. `pnpm pack:check` proves the packed packages install and work in a project outside the workspace, and `pnpm block:check` proves the Empty State through the CLI, generation, rendering, MCP, the Figma bundle and an upgrade, and a token override file through generation and a Figma plan, in one ([DISTRIBUTION.md](DISTRIBUTION.md#checked-outside-the-workspace)).
 - All published packages share one version. See [ADR 0009](adr/0009-version-policy.md).
 
 ## The manifest (Implemented)

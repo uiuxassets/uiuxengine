@@ -88,7 +88,7 @@ function setVersion(version: string): void {
     const text = readFileSync(path, "utf8");
     writeFileSync(path, text.replace(/"version": "[^"]*"/, `"version": "${version}"`));
   }
-  step("node", ["--conditions=@uiuxengine/source", "scripts/generate.ts", "--quiet"]);
+  step("pnpm", ["--silent", "generate"]);
   writeFileSync(
     identityBaseline,
     `${JSON.stringify(identityEntries({ collections, components }), null, 2)}\n`,
