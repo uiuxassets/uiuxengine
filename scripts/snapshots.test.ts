@@ -146,6 +146,12 @@ describe("registry snapshots", () => {
     }
   });
 
+  it("include the release being made as the definitions make it now", () => {
+    // Once tagged, the definitions move on and the tag holds the snapshot.
+    if (!versions.includes(ENGINE_VERSION) || hasTag(ENGINE_VERSION)) return;
+    expect(unreleasedChanges(ENGINE_VERSION)).toEqual([]);
+  });
+
   it.each(versions)("%s has free MIT items that need that Engine", (version) => {
     const items = releasedItems(version);
     expect(items.length).toBeGreaterThan(0);

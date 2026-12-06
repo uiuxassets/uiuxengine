@@ -5,7 +5,7 @@ The six packages in `packages/` (all but `fixtures`) share one version and are r
 ## Every release
 
 1. Add the changes under `## <version>` at the top of [CHANGELOG.md](../CHANGELOG.md).
-2. Run `pnpm release version <version>`. It sets the version of the six packages, runs `pnpm generate`, records the identity baseline ([ADR 0012](adr/0012-rename-identity.md)) and writes `registry/releases/<version>/`. It refuses a version that isn't after the last release, and one without a changelog entry.
+2. Run `pnpm release version <version>`. It sets the version of the six packages, runs `pnpm generate`, records the identity baseline ([ADR 0012](adr/0012-rename-identity.md)) and writes `registry/releases/<version>/`. It refuses a version that isn't after the last release, and one without a changelog entry. Until the tag exists, `pnpm test` fails if a later change makes the snapshot stale. Since nothing has released it yet, delete `registry/releases/<version>/` and run this step again.
 3. Review the diff, run the checks in [CONTRIBUTING.md](../CONTRIBUTING.md), then commit and tag:
 
    ```bash
