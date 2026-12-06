@@ -337,696 +337,711 @@ describe("the live check", () => {
 
 const engines = { chromium, firefox, webkit };
 
-describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s", (name) => {
-  const engine = engines[name];
-  const isChromium = name === "chromium";
-  let server: Server;
-  let browser: Browser;
-  let context: BrowserContext;
-  let origin = "";
+// Each test drives a real browser, several times slower on CI runners than on a laptop.
+describe.for(Object.keys(engines) as (keyof typeof engines)[])(
+  "the site in %s",
+  { timeout: 30_000 },
+  (name) => {
+    const engine = engines[name];
+    const isChromium = name === "chromium";
+    let server: Server;
+    let browser: Browser;
+    let context: BrowserContext;
+    let origin = "";
 
-  beforeAll(async () => {
-    server = createServer((request, response) => {
-      const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
-      const file = join(out, path.endsWith("/") ? `${path}index.html` : path);
-      const found = file.startsWith(out) && existsSync(file);
-      const types: Record<string, string> = {
-        ".html": "text/html",
-        ".js": "text/javascript",
-        ".css": "text/css",
-        ".svg": "image/svg+xml",
-        ".png": "image/png",
-        ".json": "application/json",
-      };
-      response.writeHead(found ? 200 : 404, {
-        "content-type": types[found ? extname(file) : ".html"] ?? "text/plain",
-      });
-      response.end(readFileSync(found ? file : join(out, "404.html")));
-    });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    browser = await engine.launch();
-    context = await browser.newContext();
-    // Only Chromium lets a test grant clipboard access.
-    if (isChromium) {
-      await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
-    }
-  }, 60_000);
-
-  afterAll(async () => {
-    await browser?.close();
-    await new Promise((resolve) => server?.close(resolve));
-  });
-
-  /** Opens a page and collects the errors it logs, hydration mismatches included. */
-  async function open(path: string): Promise<{ page: Page; errors: string[] }> {
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`${origin}${path}`);
-    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-    return { page, errors };
-  }
-
-  /** Opens a page in a context of its own, so that its storage starts empty. */
-  async function isolated(
-    path: string,
-    {
-      options = {},
-      setup,
-      hydrate = true,
-    }: {
-      options?: Parameters<Browser["newContext"]>[0];
-      setup?: (page: Page) => Promise<unknown>;
-      hydrate?: boolean;
-    } = {},
-  ) {
-    const own = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
-    const page = await own.newPage();
-    const errors: string[] = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    page.on("pageerror", (error) => errors.push(error.message));
-    await setup?.(page);
-    await page.goto(`${origin}${path}`);
-    if (hydrate) {
-      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-    }
-    return { page, errors, close: () => own.close() };
-  }
-
-  async function axeViolations(page: Page): Promise<string[]> {
-    const axe = join(dirname(createRequire(import.meta.url).resolve("axe-core")), "axe.min.js");
-    await page.addScriptTag({ path: axe });
-    return page.evaluate(async () => {
-      const axe = (
-        window as unknown as {
-          axe: {
-            run: (
-              context: Document,
-              options: object,
-            ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
-          };
-        }
-      ).axe;
-      const results = await axe.run(document, {
-        runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
-      });
-      return results.violations.flatMap((violation) =>
-        violation.nodes.map((node) => `${violation.id}: ${node.target.join(" ")}`),
-      );
-    });
-  }
-
-  it("hydrates every page without errors or accessibility violations", async () => {
-    // The 404 page loads its assets from SITE_URL, so that it works at any depth.
-    for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
-      const { page, errors } = await open(path);
-      expect(errors, path).toEqual([]);
-      expect(await axeViolations(page), path).toEqual([]);
-      await page.close();
-    }
-  }, 120_000);
-
-  it("meets the same rules, contrast included, in the dark theme", async () => {
-    for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
-      const { page } = await open(path);
-      // Buttons transition their colors, and axe must not measure them halfway. Firefox and
-      // WebKit never settle some transitions, so they're turned off rather than awaited.
-      await page.addStyleTag({ content: "*, ::before, ::after { transition: none !important; }" });
-      await page.evaluate(() => {
-        document.documentElement.dataset.theme = "dark";
-      });
-      expect(await axeViolations(page), path).toEqual([]);
-      await page.close();
-    }
-  }, 120_000);
-
-  it("switches and remembers the theme and density", async () => {
-    const { page } = await open("/");
-    const root = page.locator("html");
-    await page.getByRole("button", { name: "dark", exact: true }).click();
-    await page.getByRole("button", { name: "compact", exact: true }).click();
-    await expect.poll(() => root.getAttribute("data-theme")).toBe("dark");
-    expect(await root.getAttribute("data-density")).toBe("compact");
-
-    await page.goto(`${origin}/docs/`);
-    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-    expect(await root.getAttribute("data-theme")).toBe("dark");
-    expect(
-      await page.getByRole("button", { name: "dark", exact: true }).getAttribute("aria-pressed"),
-    ).toBe("true");
-
-    await page.getByRole("button", { name: "system", exact: true }).click();
-    await page.getByRole("button", { name: "standard", exact: true }).click();
-    await expect.poll(() => root.getAttribute("data-theme")).toBeNull();
-    expect(await root.getAttribute("data-density")).toBeNull();
-    await page.close();
-  });
-
-  it("copies code", async () => {
-    const { page } = await open("/docs/installation/");
-    const block = page.locator(".code").first();
-    await block.getByRole("button", { name: "Copy code" }).click();
-    if (isChromium) {
-      await expect.poll(() => block.getByRole("status").textContent()).toBe("Copied");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        await block.locator("code").textContent(),
-      );
-    }
-    await page.close();
-  });
-
-  it("renders a spec only while it validates, and runs its actions", async () => {
-    const { page } = await open("/");
-    const demo = page.locator(".spec");
-    const input = demo.getByRole("textbox");
-    await demo.getByRole("button", { name: "Create report" }).click();
-    await expect
-      .poll(() => demo.locator(".spec-log").textContent())
-      .toBe("reports.create ran, from human.");
-
-    await input.fill('{ "component": "engine.empty-state", "props": {} }');
-    await expect.poll(() => demo.locator(".issues").count()).toBe(1);
-    expect(await demo.getByRole("button", { name: "Create report" }).count()).toBe(0);
-
-    await input.fill("{");
-    await expect.poll(() => demo.locator(".issues").textContent()).toMatch(/^spec /);
-    await page.close();
-  });
-
-  it("hydrates a Select from a spec that opens, chooses and keeps its choice", async () => {
-    const { page, errors } = await open("/components/select/");
-    const demo = page.locator(".spec");
-    const select = demo.getByRole("combobox", { name: "Select" });
-    expect(await select.textContent()).toBe("Choose an option");
-    await select.click();
-    await expect.poll(() => select.getAttribute("aria-expanded")).toBe("true");
-    await demo.getByRole("option", { name: "Banana" }).click();
-    await expect.poll(() => select.textContent()).toBe("Banana");
-    expect(await select.getAttribute("aria-expanded")).toBe("false");
-
-    const input = demo.getByRole("textbox");
-    const spec = JSON.parse(await input.inputValue());
-    await input.fill(JSON.stringify({ ...spec, props: { ...spec.props, placeholder: "Pick" } }));
-    await expect.poll(() => select.textContent()).toBe("Banana");
-    expect(errors).toEqual([]);
-    await page.close();
-  });
-
-  it("edits a Button in the workbench, with its code, events, issues and own theme", async () => {
-    const { page, errors } = await open("/components/button/");
-    const stage = page.locator(".stage");
-    const inspector = page.locator(".inspector");
-    const code = page.locator(".workbench-code code");
-    const label = inspector.getByRole("textbox", { name: "label", exact: true });
-
-    await label.fill("Save");
-    await expect.poll(() => stage.getByRole("button").textContent()).toBe("Save");
-    expect(await code.textContent()).toContain('label="Save"');
-    await page.locator(".code-switch").getByRole("button", { name: "Spec" }).click();
-    expect(JSON.parse((await code.textContent()) ?? "")).toMatchObject({
-      component: "engine.button",
-      props: { label: "Save" },
-    });
-
-    await stage.getByRole("button", { name: "Save" }).click();
-    await page.locator(".code-switch").getByRole("button", { name: "Events" }).click();
-    await expect.poll(() => page.locator(".event-log").textContent()).toContain("press");
-
-    await page.getByRole("combobox", { name: "Stage theme" }).click();
-    await page.getByRole("option", { name: "dark", exact: true }).click();
-    await expect.poll(() => stage.getAttribute("data-theme")).toBe("dark");
-
-    await label.fill("");
-    await expect
-      .poll(() => page.locator(".stage-issues").textContent())
-      .toContain("A button needs a label or an accessibleLabel.");
-
-    await page.getByRole("button", { name: "Reset", exact: true }).click();
-    await expect.poll(() => stage.getByRole("button").textContent()).toBe("Button");
-    expect(await stage.getAttribute("data-theme")).toBeNull();
-    expect(await page.locator(".stage-issues").count()).toBe(0);
-    // The Button reports the label it was left without in development, as it should.
-    expect(errors.filter((error) => !error.includes("needs a label"))).toEqual([]);
-    await page.close();
-  });
-
-  it("holds a Select's state in the workbench and follows its events", async () => {
-    const { page, errors } = await open("/components/select/");
-    const stage = page.locator(".stage");
-    const inspector = page.locator(".inspector");
-    await stage.getByRole("combobox").click();
-    await expect
-      .poll(() => inspector.getByRole("checkbox", { name: "open" }).isChecked())
-      .toBe(true);
-    await stage.getByRole("option", { name: "Banana" }).click();
-    await expect
-      .poll(() => inspector.getByRole("combobox", { name: "value", exact: true }).textContent())
-      .toBe("banana");
-    expect(await page.locator(".workbench-code code").textContent()).toContain(
-      'defaultValue="banana"',
-    );
-    await page.locator(".code-switch").getByRole("button", { name: "Events" }).click();
-    expect(await page.locator(".event-log").textContent()).toContain(
-      'valueChange {"value":"banana"}',
-    );
-    expect(errors).toEqual([]);
-    await page.close();
-  });
-
-  it("shows a Dialog in place, opens it as a modal in the stage's theme, and closes it", async () => {
-    const { page, errors } = await open("/components/dialog/");
-    const stage = page.locator(".stage");
-    const openState = page.locator(".inspector").getByRole("checkbox", { name: "open" });
-    expect(await stage.locator("dialog[data-open]").count()).toBe(1);
-
-    await page.getByRole("combobox", { name: "Stage theme" }).click();
-    await page.getByRole("option", { name: "dark", exact: true }).click();
-    await openState.check();
-    const dialog = stage.getByRole("dialog");
-    await expect.poll(() => dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
-    // The modal is in the top layer, and still takes the stage's theme from the DOM tree.
-    const canvas = (locator: ReturnType<Page["locator"]>) =>
-      locator.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue("--ue-color-bg-canvas"),
-      );
-    expect(await canvas(dialog)).toBe(await canvas(stage));
-    expect(await canvas(stage)).not.toBe(await canvas(page.locator("html")));
-
-    await page.keyboard.press("Escape");
-    await expect.poll(() => openState.isChecked()).toBe(false);
-    expect(errors).toEqual([]);
-    await page.close();
-  });
-
-  it("edits a token for previews, then for the whole site, and resets it from any page", async () => {
-    const { page, errors } = await open("/tokens/");
-    const editor = page.locator(".token-editor");
-    const stage = page.locator(".token-stage");
-    const primary = (locator: ReturnType<Page["locator"]>) =>
-      locator.evaluate((element) =>
-        getComputedStyle(element).getPropertyValue("--ue-color-action-primary-bg").trim(),
-      );
-    const engineValue = await primary(page.locator("html"));
-
-    await editor.getByRole("textbox", { name: "New value, light" }).fill("#5b3df5");
-    await editor.getByRole("button", { name: "Use" }).first().click();
-    await expect.poll(() => primary(stage)).toBe("#5b3df5");
-    expect(await primary(page.locator("html"))).toBe(engineValue);
-    await expect
-      .poll(() =>
-        stage
-          .getByRole("button", { name: "Save" })
-          .evaluate((b) => getComputedStyle(b).backgroundColor),
-      )
-      .toBe("rgb(91, 61, 245)");
-    expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(1);
-
-    await editor.getByRole("button", { name: "Whole site" }).click();
-    await expect.poll(() => primary(page.locator("html"))).toBe("#5b3df5");
-
-    await page.goto(`${origin}/docs/`, { waitUntil: "domcontentloaded" });
-    expect(await page.locator("style#token-overrides").count()).toBe(1);
-    expect(await primary(page.locator("html"))).toBe("#5b3df5");
-
-    await page.getByRole("link", { name: "Reset tokens" }).click();
-    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-    expect(new URL(page.url()).search).toBe("");
-    expect(await page.locator("style#token-overrides").count()).toBe(0);
-    expect(await primary(page.locator("html"))).toBe(engineValue);
-    expect(await page.evaluate(() => localStorage.getItem("uiuxengine.tokens.v1"))).toBeNull();
-    expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(0);
-    expect(errors).toEqual([]);
-    await page.close();
-  });
-
-  it("keeps the inspector and the bottom panel at main's edges while main scrolls", async () => {
-    const { page, errors } = await open("/components/button/");
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const main = page.locator("main");
-    const box = async (selector: string) => {
-      const found = await page.locator(selector).boundingBox();
-      if (!found) throw new Error(`${selector} isn't shown.`);
-      return found;
-    };
-    await main.evaluate((element) => element.scrollTo(0, 800));
-    expect(await main.evaluate((element) => element.scrollTop)).toBe(800);
-    expect(await page.evaluate(() => document.scrollingElement?.scrollTop)).toBe(0);
-    const area = await box("main");
-    const inspector = await box("#inspector");
-    const bottom = await box("#bottom-panel");
-    expect(Math.round(inspector.y)).toBe(Math.round(area.y));
-    expect(Math.round(inspector.height)).toBe(Math.round(area.height));
-    expect(Math.round(bottom.y + bottom.height)).toBe(Math.round(area.y + area.height));
-    expect(bottom.x + bottom.width).toBeLessThanOrEqual(inspector.x + 1);
-    expect(errors).toEqual([]);
-    await page.close();
-  });
-
-  it("shows the sidebar's current link, and keeps the sidebar's place between pages", async () => {
-    const page = await context.newPage();
-    await page.setViewportSize({ width: 1300, height: 360 });
-    await page.goto(`${origin}/components/dialog/`);
-    const sidebar = page.locator("#sidebar");
-    const scrollTop = () => sidebar.evaluate((element) => element.scrollTop);
-    expect(await sidebar.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
-      true,
-    );
-    expect(await scrollTop()).toBeGreaterThan(0);
-    expect(
-      await sidebar.evaluate((element) => {
-        const area = element.getBoundingClientRect();
-        const link = element.querySelector('[aria-current="page"]')?.getBoundingClientRect();
-        return !!link && link.top >= area.top && link.bottom <= area.bottom;
-      }),
-    ).toBe(true);
-
-    await sidebar.evaluate((element) => element.scrollTo(0, 40));
-    await sidebar.getByRole("link", { name: "Menu", exact: true }).click();
-    await page.waitForURL("**/components/menu/");
-    expect(await scrollTop()).toBe(40);
-    await page.close();
-  });
-
-  describe("the shell", () => {
-    const LAYOUT_KEY = "uiuxengine.layout";
-    const scrolls = (page: Page) =>
-      page.evaluate(() => {
-        const document_ = document.scrollingElement as Element;
-        const main = document.querySelector("main") as HTMLElement;
-        return {
-          document: document_.scrollHeight > window.innerHeight,
-          sideways: document_.scrollWidth > window.innerWidth,
-          main: main.scrollHeight > main.clientHeight,
+    beforeAll(async () => {
+      server = createServer((request, response) => {
+        const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+        const file = join(out, path.endsWith("/") ? `${path}index.html` : path);
+        const found = file.startsWith(out) && existsSync(file);
+        const types: Record<string, string> = {
+          ".html": "text/html",
+          ".js": "text/javascript",
+          ".css": "text/css",
+          ".svg": "image/svg+xml",
+          ".png": "image/png",
+          ".json": "application/json",
         };
-      });
-
-    it("has one banner, labelled navigation, one main and contentinfo, with the skip link first", async () => {
-      const { page, close } = await isolated("/components/button/");
-      expect(await page.getByRole("banner").count()).toBe(1);
-      expect(await page.getByRole("main").count()).toBe(1);
-      expect(await page.getByRole("contentinfo").count()).toBe(1);
-      const navigation = await page.getByRole("navigation").all();
-      expect(navigation.length).toBeGreaterThanOrEqual(2);
-      for (const nav of navigation) expect(await nav.getAttribute("aria-label")).toBeTruthy();
-      expect(await page.evaluate(() => document.body.firstElementChild?.getAttribute("href"))).toBe(
-        "#main",
-      );
-      const main = page.getByRole("main");
-      expect(await main.getByRole("region", { name: "Inspector", exact: true }).count()).toBe(1);
-      expect(await main.getByRole("region", { name: "Output", exact: true }).count()).toBe(1);
-
-      await page.goto(`${origin}/docs/installation/`);
-      expect(await page.getByRole("complementary", { name: "On this page" }).count()).toBe(1);
-      expect(await page.getByRole("main").getByRole("complementary").count()).toBe(0);
-      await close();
-    });
-
-    it("collapses a panel from its toggle, keeps focus there, and remembers the choice", async () => {
-      const { page, errors, close } = await isolated("/components/button/");
-      const toggle = page.getByRole("button", { name: "Inspector", exact: true });
-      const inspector = page.locator("#inspector");
-      expect(await toggle.getAttribute("aria-controls")).toBe("inspector");
-      expect(await toggle.getAttribute("aria-expanded")).toBe("true");
-
-      await toggle.focus();
-      await page.keyboard.press("Enter");
-      await expect.poll(() => toggle.getAttribute("aria-expanded")).toBe("false");
-      expect(await inspector.isVisible()).toBe(false);
-      expect(await toggle.evaluate((element) => element === document.activeElement)).toBe(true);
-
-      await page.reload();
-      expect(await page.locator("html").getAttribute("data-inspector-closed")).not.toBeNull();
-      expect(await inspector.isVisible()).toBe(false);
-      // A tier that has no toggles shows the panel, and widening restores the choice.
-      await page.setViewportSize({ width: 600, height: 900 });
-      expect(await inspector.isVisible()).toBe(true);
-      await page.setViewportSize({ width: 1440, height: 900 });
-      expect(await inspector.isVisible()).toBe(false);
-
-      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-      await toggle.click();
-      await expect.poll(() => inspector.isVisible()).toBe(true);
-      expect(await page.evaluate((key) => localStorage.getItem(key), LAYOUT_KEY)).toBeNull();
-      expect(errors).toEqual([]);
-      await close();
-    });
-
-    it("scrolls each region on wide and medium screens, and the document on narrow ones", async () => {
-      const { page, close } = await isolated("/docs/installation/");
-      for (const width of [1440, 1000]) {
-        await page.setViewportSize({ width, height: 700 });
-        expect(await scrolls(page), `${width}`).toMatchObject({ document: false, main: true });
-      }
-      await page.setViewportSize({ width: 600, height: 700 });
-      expect(await scrolls(page)).toMatchObject({ document: true, main: false });
-
-      await page.setViewportSize({ width: 1440, height: 700 });
-      await page.goto(`${origin}/tokens/`);
-      await page.locator("#sidebar").getByRole("link", { name: "Density" }).click();
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const main = (document.querySelector("main") as HTMLElement).getBoundingClientRect();
-            const target = document.getElementById("collection-density")?.getBoundingClientRect();
-            return !!target && target.top >= main.top - 1 && target.top < main.bottom;
-          }),
-        )
-        .toBe(true);
-      expect(await page.locator("main").evaluate((element) => element.scrollTop)).toBeGreaterThan(
-        0,
-      );
-      expect(await page.evaluate(() => document.scrollingElement?.scrollTop)).toBe(0);
-      await close();
-    });
-
-    it("runs view transitions only without a reduced motion preference, and never animates panels", async () => {
-      const { page, close } = await isolated("/components/button/", {
-        options: { reducedMotion: "reduce" },
-      });
-      const name = () =>
-        page
-          .locator(".top-bar")
-          .evaluate((element) =>
-            getComputedStyle(element).getPropertyValue("view-transition-name"),
-          );
-      expect(["", "none"]).toContain(await name());
-      for (const selector of ["#sidebar", "#inspector", "#bottom-panel", ".navigation"]) {
-        expect(
-          await page.locator(selector).evaluate((element) => {
-            const style = getComputedStyle(element);
-            return [style.animationName, style.transitionDuration];
-          }),
-          selector,
-        ).toEqual(["none", "0s"]);
-      }
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      if (await page.evaluate(() => CSS.supports("view-transition-name", "a"))) {
-        expect(await name()).toBe("top-bar");
-      }
-      await close();
-    });
-
-    it.runIf(isChromium)(
-      "keeps panel boundaries and the current link in forced colors",
-      async () => {
-        const { page, close } = await isolated("/components/button/", {
-          options: { forcedColors: "active" },
+        response.writeHead(found ? 200 : 404, {
+          "content-type": types[found ? extname(file) : ".html"] ?? "text/plain",
         });
-        const borders: [string, string][] = [
-          [".top-bar", "border-bottom"],
-          [".status-bar", "border-top"],
-          [".navigation", "border-right"],
-          ["#sidebar", "border-left"],
-          ["#inspector", "border-left"],
-          ["#bottom-panel", "border-top"],
-        ];
-        for (const [selector, side] of borders) {
-          expect(
-            await page
-              .locator(selector)
-              .evaluate(
-                (element, side) => [
-                  getComputedStyle(element).getPropertyValue(`${side}-style`),
-                  Number.parseFloat(getComputedStyle(element).getPropertyValue(`${side}-width`)) >
-                    0,
-                ],
-                side,
-              ),
-            `${selector} ${side}`,
-          ).toEqual(["solid", true]);
-        }
-        expect(
-          await page
-            .locator('.rail a[aria-current="true"]')
-            .evaluate((element) => getComputedStyle(element).outlineStyle),
-        ).toBe("solid");
-        await close();
-      },
-    );
-
-    it("never scrolls the page sideways at 320 px wide, or at 200% and 400% zoom", async () => {
-      const paths = ["/", "/docs/installation/", "/components/button/", "/tokens/", "/changelog/"];
-      // A 1280 by 1024 window at 200% and 400% zoom is 640 by 512 and 320 by 256 CSS pixels.
-      const sizes: [number, number][] = [
-        [320, 640],
-        [640, 512],
-        [320, 256],
-      ];
-      for (const [width, height] of sizes) {
-        const { page, close } = await isolated("/", { options: { viewport: { width, height } } });
-        for (const path of paths) {
-          await page.goto(`${origin}${path}`);
-          expect((await scrolls(page)).sideways, `${path} at ${width} by ${height}`).toBe(false);
-          expect(await page.getByRole("button", { name: "Menu" }).isVisible()).toBe(true);
-        }
-        await close();
+        response.end(readFileSync(found ? file : join(out, "404.html")));
+      });
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+      browser = await engine.launch();
+      context = await browser.newContext();
+      // Only Chromium lets a test grant clipboard access.
+      if (isChromium) {
+        await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
       }
     }, 60_000);
 
-    it.each([
-      ["invalid", "{"],
-      ["from another version", JSON.stringify({ version: 2, panels: { inspector: false } })],
-      ["incomplete", JSON.stringify({ version: 1, panels: { inspector: false } })],
-    ])("falls back to the default layout when the stored one is %s", async (_case, stored) => {
-      const { page, errors, close } = await isolated("/components/button/", {
-        setup: (page) =>
-          page.addInitScript(
-            ({ key, value }) => {
-              if (!sessionStorage.getItem("seeded")) {
-                sessionStorage.setItem("seeded", "true");
-                localStorage.setItem(key, value);
-              }
-            },
-            { key: LAYOUT_KEY, value: stored },
-          ),
+    afterAll(async () => {
+      await browser?.close();
+      await new Promise((resolve) => server?.close(resolve));
+    });
+
+    /** Opens a page and collects the errors it logs, hydration mismatches included. */
+    async function open(path: string): Promise<{ page: Page; errors: string[] }> {
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
       });
-      for (const panel of ["sidebar", "inspector", "bottom"]) {
-        expect(await page.locator("html").getAttribute(`data-${panel}-closed`)).toBeNull();
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(`${origin}${path}`);
+      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+      return { page, errors };
+    }
+
+    /** Opens a page in a context of its own, so that its storage starts empty. */
+    async function isolated(
+      path: string,
+      {
+        options = {},
+        setup,
+        hydrate = true,
+      }: {
+        options?: Parameters<Browser["newContext"]>[0];
+        setup?: (page: Page) => Promise<unknown>;
+        hydrate?: boolean;
+      } = {},
+    ) {
+      const own = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
+      const page = await own.newPage();
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      page.on("pageerror", (error) => errors.push(error.message));
+      await setup?.(page);
+      await page.goto(`${origin}${path}`);
+      if (hydrate) {
+        await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
       }
-      expect(await page.locator("#inspector").isVisible()).toBe(true);
-      expect(await page.evaluate((key) => localStorage.getItem(key), LAYOUT_KEY)).toBeNull();
-      expect(errors).toEqual([]);
-      await close();
-    });
+      return { page, errors, close: () => own.close() };
+    }
 
-    it("works for the page when storage is unavailable", async () => {
-      const { page, errors, close } = await isolated("/components/button/", {
-        setup: (page) =>
-          page.addInitScript(() => {
-            for (const name of ["localStorage", "sessionStorage"]) {
-              Object.defineProperty(window, name, {
-                get() {
-                  throw new DOMException("Storage is disabled.", "SecurityError");
-                },
-              });
-            }
-          }),
+    async function axeViolations(page: Page): Promise<string[]> {
+      const axe = join(dirname(createRequire(import.meta.url).resolve("axe-core")), "axe.min.js");
+      await page.addScriptTag({ path: axe });
+      return page.evaluate(async () => {
+        const axe = (
+          window as unknown as {
+            axe: {
+              run: (
+                context: Document,
+                options: object,
+              ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
+            };
+          }
+        ).axe;
+        const results = await axe.run(document, {
+          runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+        });
+        return results.violations.flatMap((violation) =>
+          violation.nodes.map((node) => `${violation.id}: ${node.target.join(" ")}`),
+        );
       });
-      const toggle = page.getByRole("button", { name: "Inspector", exact: true });
-      await toggle.click();
-      await expect.poll(() => page.locator("#inspector").isVisible()).toBe(false);
+    }
+
+    it("hydrates every page without errors or accessibility violations", async () => {
+      // The 404 page loads its assets from SITE_URL, so that it works at any depth.
+      for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
+        const { page, errors } = await open(path);
+        expect(errors, path).toEqual([]);
+        expect(await axeViolations(page), path).toEqual([]);
+        await page.close();
+      }
+    }, 120_000);
+
+    it("meets the same rules, contrast included, in the dark theme", async () => {
+      for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
+        const { page } = await open(path);
+        // Buttons transition their colors, and axe must not measure them halfway. Firefox and
+        // WebKit never settle some transitions, so they're turned off rather than awaited.
+        await page.addStyleTag({
+          content: "*, ::before, ::after { transition: none !important; }",
+        });
+        await page.evaluate(() => {
+          document.documentElement.dataset.theme = "dark";
+        });
+        expect(await axeViolations(page), path).toEqual([]);
+        await page.close();
+      }
+    }, 120_000);
+
+    it("switches and remembers the theme and density", async () => {
+      const { page } = await open("/");
+      const root = page.locator("html");
       await page.getByRole("button", { name: "dark", exact: true }).click();
-      await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe("dark");
+      await page.getByRole("button", { name: "compact", exact: true }).click();
+      await expect.poll(() => root.getAttribute("data-theme")).toBe("dark");
+      expect(await root.getAttribute("data-density")).toBe("compact");
+
+      await page.goto(`${origin}/docs/`);
+      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+      expect(await root.getAttribute("data-theme")).toBe("dark");
+      expect(
+        await page.getByRole("button", { name: "dark", exact: true }).getAttribute("aria-pressed"),
+      ).toBe("true");
+
+      await page.getByRole("button", { name: "system", exact: true }).click();
+      await page.getByRole("button", { name: "standard", exact: true }).click();
+      await expect.poll(() => root.getAttribute("data-theme")).toBeNull();
+      expect(await root.getAttribute("data-density")).toBeNull();
+      await page.close();
+    });
+
+    it("copies code", async () => {
+      const { page } = await open("/docs/installation/");
+      const block = page.locator(".code").first();
+      await block.getByRole("button", { name: "Copy code" }).click();
+      if (isChromium) {
+        await expect.poll(() => block.getByRole("status").textContent()).toBe("Copied");
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+          await block.locator("code").textContent(),
+        );
+      }
+      await page.close();
+    });
+
+    it("renders a spec only while it validates, and runs its actions", async () => {
+      const { page } = await open("/");
+      const demo = page.locator(".spec");
+      const input = demo.getByRole("textbox");
+      await demo.getByRole("button", { name: "Create report" }).click();
+      await expect
+        .poll(() => demo.locator(".spec-log").textContent())
+        .toBe("reports.create ran, from human.");
+
+      await input.fill('{ "component": "engine.empty-state", "props": {} }');
+      await expect.poll(() => demo.locator(".issues").count()).toBe(1);
+      expect(await demo.getByRole("button", { name: "Create report" }).count()).toBe(0);
+
+      await input.fill("{");
+      await expect.poll(() => demo.locator(".issues").textContent()).toMatch(/^spec /);
+      await page.close();
+    });
+
+    it("hydrates a Select from a spec that opens, chooses and keeps its choice", async () => {
+      const { page, errors } = await open("/components/select/");
+      const demo = page.locator(".spec");
+      const select = demo.getByRole("combobox", { name: "Select" });
+      expect(await select.textContent()).toBe("Choose an option");
+      await select.click();
+      await expect.poll(() => select.getAttribute("aria-expanded")).toBe("true");
+      await demo.getByRole("option", { name: "Banana" }).click();
+      await expect.poll(() => select.textContent()).toBe("Banana");
+      expect(await select.getAttribute("aria-expanded")).toBe("false");
+
+      const input = demo.getByRole("textbox");
+      const spec = JSON.parse(await input.inputValue());
+      await input.fill(JSON.stringify({ ...spec, props: { ...spec.props, placeholder: "Pick" } }));
+      await expect.poll(() => select.textContent()).toBe("Banana");
       expect(errors).toEqual([]);
-      await close();
+      await page.close();
     });
 
-    it("reads and navigates without JavaScript, with no panel toggles shown", async () => {
-      const { page, close } = await isolated("/components/button/", {
-        options: { javaScriptEnabled: false, viewport: { width: 600, height: 800 } },
-        hydrate: false,
+    it("edits a Button in the workbench, with its code, events, issues and own theme", async () => {
+      const { page, errors } = await open("/components/button/");
+      const stage = page.locator(".stage");
+      const inspector = page.locator(".inspector");
+      const code = page.locator(".workbench-code code");
+      const label = inspector.getByRole("textbox", { name: "label", exact: true });
+
+      await label.fill("Save");
+      await expect.poll(() => stage.getByRole("button").textContent()).toBe("Save");
+      expect(await code.textContent()).toContain('label="Save"');
+      await page.locator(".code-switch").getByRole("button", { name: "Spec" }).click();
+      expect(JSON.parse((await code.textContent()) ?? "")).toMatchObject({
+        component: "engine.button",
+        props: { label: "Save" },
       });
-      expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Button");
-      expect(await page.locator(".panel-toggles").isVisible()).toBe(false);
-      expect(await page.locator("#inspector").isVisible()).toBe(true);
-      await page.getByRole("button", { name: "Menu" }).click();
-      const dialogLink = page.locator("#sidebar").getByRole("link", { name: "Dialog" });
-      await expect.poll(() => dialogLink.isVisible()).toBe(true);
-      await dialogLink.click();
-      await page.waitForURL("**/components/dialog/");
-      expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Dialog");
-      await close();
+
+      await stage.getByRole("button", { name: "Save" }).click();
+      await page.locator(".code-switch").getByRole("button", { name: "Events" }).click();
+      await expect.poll(() => page.locator(".event-log").textContent()).toContain("press");
+
+      await page.getByRole("combobox", { name: "Stage theme" }).click();
+      await page.getByRole("option", { name: "dark", exact: true }).click();
+      await expect.poll(() => stage.getAttribute("data-theme")).toBe("dark");
+
+      await label.fill("");
+      await expect
+        .poll(() => page.locator(".stage-issues").textContent())
+        .toContain("A button needs a label or an accessibleLabel.");
+
+      await page.getByRole("button", { name: "Reset", exact: true }).click();
+      await expect.poll(() => stage.getByRole("button").textContent()).toBe("Button");
+      expect(await stage.getAttribute("data-theme")).toBeNull();
+      expect(await page.locator(".stage-issues").count()).toBe(0);
+      // The Button reports the label it was left without in development, as it should.
+      expect(errors.filter((error) => !error.includes("needs a label"))).toEqual([]);
+      await page.close();
     });
 
-    it("shows a panel toggle only once it works", async () => {
-      const blocked = await isolated("/components/button/", {
-        setup: (page) => page.route("**/*.js", (route) => route.abort()),
-        hydrate: false,
-      });
-      expect(await blocked.page.locator(".panel-toggle").first().isHidden()).toBe(true);
-      await blocked.close();
-
-      const { page, close } = await isolated("/components/button/", { hydrate: false });
-      const toggle = page.getByRole("button", { name: "Output", exact: true });
-      await toggle.waitFor({ state: "visible" });
-      await toggle.click();
-      await expect.poll(() => toggle.getAttribute("aria-expanded")).toBe("false");
-      expect(await page.locator("#bottom-panel").isVisible()).toBe(false);
-      await close();
+    it("holds a Select's state in the workbench and follows its events", async () => {
+      const { page, errors } = await open("/components/select/");
+      const stage = page.locator(".stage");
+      const inspector = page.locator(".inspector");
+      await stage.getByRole("combobox").click();
+      await expect
+        .poll(() => inspector.getByRole("checkbox", { name: "open" }).isChecked())
+        .toBe(true);
+      await stage.getByRole("option", { name: "Banana" }).click();
+      await expect
+        .poll(() => inspector.getByRole("combobox", { name: "value", exact: true }).textContent())
+        .toBe("banana");
+      expect(await page.locator(".workbench-code code").textContent()).toContain(
+        'defaultValue="banana"',
+      );
+      await page.locator(".code-switch").getByRole("button", { name: "Events" }).click();
+      expect(await page.locator(".event-log").textContent()).toContain(
+        'valueChange {"value":"banana"}',
+      );
+      expect(errors).toEqual([]);
+      await page.close();
     });
 
-    it("lays out the wide, medium, narrow and short tiers", async () => {
-      const { page, close } = await isolated("/components/button/");
-      const shown = (selector: string) => page.locator(selector).isVisible();
-      const position = (selector: string) =>
-        page.locator(selector).evaluate((element) => getComputedStyle(element).position);
-      const menu = page.getByRole("button", { name: "Menu" });
-      const sidebarToggle = page.getByRole("button", { name: "Sidebar", exact: true });
+    it("shows a Dialog in place, opens it as a modal in the stage's theme, and closes it", async () => {
+      const { page, errors } = await open("/components/dialog/");
+      const stage = page.locator(".stage");
+      const openState = page.locator(".inspector").getByRole("checkbox", { name: "open" });
+      expect(await stage.locator("dialog[data-open]").count()).toBe(1);
 
-      expect(await shown(".rail")).toBe(true);
-      expect(await shown("#sidebar")).toBe(true);
-      expect(await menu.isVisible()).toBe(false);
-      expect(await sidebarToggle.isVisible()).toBe(true);
-      expect(await position("#inspector")).toBe("sticky");
-      expect(await position("#bottom-panel")).toBe("sticky");
+      await page.getByRole("combobox", { name: "Stage theme" }).click();
+      await page.getByRole("option", { name: "dark", exact: true }).click();
+      await openState.check();
+      const dialog = stage.getByRole("dialog");
+      await expect.poll(() => dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
+      // The modal is in the top layer, and still takes the stage's theme from the DOM tree.
+      const canvas = (locator: ReturnType<Page["locator"]>) =>
+        locator.evaluate((element) =>
+          getComputedStyle(element).getPropertyValue("--ue-color-bg-canvas"),
+        );
+      expect(await canvas(dialog)).toBe(await canvas(stage));
+      expect(await canvas(stage)).not.toBe(await canvas(page.locator("html")));
 
-      await page.setViewportSize({ width: 1000, height: 800 });
-      expect(await shown(".rail")).toBe(true);
-      expect(await shown("#sidebar")).toBe(false);
-      expect(await menu.isVisible()).toBe(true);
-      expect(await sidebarToggle.isVisible()).toBe(false);
-      expect(await shown("#inspector")).toBe(true);
-      await menu.focus();
-      await page.keyboard.press("Enter");
-      await expect.poll(() => shown("#sidebar")).toBe(true);
       await page.keyboard.press("Escape");
-      await expect.poll(() => shown("#sidebar")).toBe(false);
-      expect(await menu.evaluate((element) => element === document.activeElement)).toBe(true);
-
-      await page.setViewportSize({ width: 600, height: 800 });
-      expect(await shown(".rail")).toBe(false);
-      expect(await menu.isVisible()).toBe(true);
-      expect(await shown(".panel-toggles")).toBe(false);
-      expect(await position("#inspector")).toBe("static");
-      expect(await position("#bottom-panel")).toBe("static");
-
-      // A docked panel would leave the stage too little height to show a preview.
-      await page.setViewportSize({ width: 1280, height: 720 });
-      expect(await position("#inspector")).toBe("sticky");
-      expect(await position("#bottom-panel")).toBe("static");
-      await close();
+      await expect.poll(() => openState.isChecked()).toBe(false);
+      expect(errors).toEqual([]);
+      await page.close();
     });
-  });
 
-  it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {
-    const page = await context.newPage();
-    await page.route(`${SITE_URL}/**`, (route) => route.abort());
-    const response = await page.goto(`${origin}/no/such/page/`, { waitUntil: "domcontentloaded" });
-    expect(response?.status()).toBe(404);
-    expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Page not found");
-    expect(await page.locator("base").getAttribute("href")).toBe(`${SITE_URL}/`);
-    expect(
-      await page
-        .getByRole("link", { name: "Docs", exact: true })
-        .first()
-        .evaluate((link) => (link as HTMLAnchorElement).href),
-    ).toBe(`${SITE_URL}/docs/`);
-    await page.close();
-  }, 30_000);
-});
+    it("edits a token for previews, then for the whole site, and resets it from any page", async () => {
+      const { page, errors } = await open("/tokens/");
+      const editor = page.locator(".token-editor");
+      const stage = page.locator(".token-stage");
+      const primary = (locator: ReturnType<Page["locator"]>) =>
+        locator.evaluate((element) =>
+          getComputedStyle(element).getPropertyValue("--ue-color-action-primary-bg").trim(),
+        );
+      const engineValue = await primary(page.locator("html"));
+
+      await editor.getByRole("textbox", { name: "New value, light" }).fill("#5b3df5");
+      await editor.getByRole("button", { name: "Use" }).first().click();
+      await expect.poll(() => primary(stage)).toBe("#5b3df5");
+      expect(await primary(page.locator("html"))).toBe(engineValue);
+      await expect
+        .poll(() =>
+          stage
+            .getByRole("button", { name: "Save" })
+            .evaluate((b) => getComputedStyle(b).backgroundColor),
+        )
+        .toBe("rgb(91, 61, 245)");
+      expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(1);
+
+      await editor.getByRole("button", { name: "Whole site" }).click();
+      await expect.poll(() => primary(page.locator("html"))).toBe("#5b3df5");
+
+      await page.goto(`${origin}/docs/`, { waitUntil: "domcontentloaded" });
+      expect(await page.locator("style#token-overrides").count()).toBe(1);
+      expect(await primary(page.locator("html"))).toBe("#5b3df5");
+
+      await page.getByRole("link", { name: "Reset tokens" }).click();
+      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+      expect(new URL(page.url()).search).toBe("");
+      expect(await page.locator("style#token-overrides").count()).toBe(0);
+      expect(await primary(page.locator("html"))).toBe(engineValue);
+      expect(await page.evaluate(() => localStorage.getItem("uiuxengine.tokens.v1"))).toBeNull();
+      expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(0);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+    it("keeps the inspector and the bottom panel at main's edges while main scrolls", async () => {
+      const { page, errors } = await open("/components/button/");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const main = page.locator("main");
+      const box = async (selector: string) => {
+        const found = await page.locator(selector).boundingBox();
+        if (!found) throw new Error(`${selector} isn't shown.`);
+        return found;
+      };
+      await main.evaluate((element) => element.scrollTo(0, 800));
+      expect(await main.evaluate((element) => element.scrollTop)).toBe(800);
+      expect(await page.evaluate(() => document.scrollingElement?.scrollTop)).toBe(0);
+      const area = await box("main");
+      const inspector = await box("#inspector");
+      const bottom = await box("#bottom-panel");
+      expect(Math.round(inspector.y)).toBe(Math.round(area.y));
+      expect(Math.round(inspector.height)).toBe(Math.round(area.height));
+      expect(Math.round(bottom.y + bottom.height)).toBe(Math.round(area.y + area.height));
+      expect(bottom.x + bottom.width).toBeLessThanOrEqual(inspector.x + 1);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+    it("shows the sidebar's current link, and keeps the sidebar's place between pages", async () => {
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 1300, height: 360 });
+      await page.goto(`${origin}/components/dialog/`);
+      const sidebar = page.locator("#sidebar");
+      const scrollTop = () => sidebar.evaluate((element) => element.scrollTop);
+      expect(await sidebar.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
+        true,
+      );
+      expect(await scrollTop()).toBeGreaterThan(0);
+      expect(
+        await sidebar.evaluate((element) => {
+          const area = element.getBoundingClientRect();
+          const link = element.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+          return !!link && link.top >= area.top && link.bottom <= area.bottom;
+        }),
+      ).toBe(true);
+
+      await sidebar.evaluate((element) => element.scrollTo(0, 40));
+      await sidebar.getByRole("link", { name: "Menu", exact: true }).click();
+      await page.waitForURL("**/components/menu/");
+      expect(await scrollTop()).toBe(40);
+      await page.close();
+    });
+
+    describe("the shell", () => {
+      const LAYOUT_KEY = "uiuxengine.layout";
+      const scrolls = (page: Page) =>
+        page.evaluate(() => {
+          const document_ = document.scrollingElement as Element;
+          const main = document.querySelector("main") as HTMLElement;
+          return {
+            document: document_.scrollHeight > window.innerHeight,
+            sideways: document_.scrollWidth > window.innerWidth,
+            main: main.scrollHeight > main.clientHeight,
+          };
+        });
+
+      it("has one banner, labelled navigation, one main and contentinfo, with the skip link first", async () => {
+        const { page, close } = await isolated("/components/button/");
+        expect(await page.getByRole("banner").count()).toBe(1);
+        expect(await page.getByRole("main").count()).toBe(1);
+        expect(await page.getByRole("contentinfo").count()).toBe(1);
+        const navigation = await page.getByRole("navigation").all();
+        expect(navigation.length).toBeGreaterThanOrEqual(2);
+        for (const nav of navigation) expect(await nav.getAttribute("aria-label")).toBeTruthy();
+        expect(
+          await page.evaluate(() => document.body.firstElementChild?.getAttribute("href")),
+        ).toBe("#main");
+        const main = page.getByRole("main");
+        expect(await main.getByRole("region", { name: "Inspector", exact: true }).count()).toBe(1);
+        expect(await main.getByRole("region", { name: "Output", exact: true }).count()).toBe(1);
+
+        await page.goto(`${origin}/docs/installation/`);
+        expect(await page.getByRole("complementary", { name: "On this page" }).count()).toBe(1);
+        expect(await page.getByRole("main").getByRole("complementary").count()).toBe(0);
+        await close();
+      });
+
+      it("collapses a panel from its toggle, keeps focus there, and remembers the choice", async () => {
+        const { page, errors, close } = await isolated("/components/button/");
+        const toggle = page.getByRole("button", { name: "Inspector", exact: true });
+        const inspector = page.locator("#inspector");
+        expect(await toggle.getAttribute("aria-controls")).toBe("inspector");
+        expect(await toggle.getAttribute("aria-expanded")).toBe("true");
+
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        await expect.poll(() => toggle.getAttribute("aria-expanded")).toBe("false");
+        expect(await inspector.isVisible()).toBe(false);
+        expect(await toggle.evaluate((element) => element === document.activeElement)).toBe(true);
+
+        await page.reload();
+        expect(await page.locator("html").getAttribute("data-inspector-closed")).not.toBeNull();
+        expect(await inspector.isVisible()).toBe(false);
+        // A tier that has no toggles shows the panel, and widening restores the choice.
+        await page.setViewportSize({ width: 600, height: 900 });
+        expect(await inspector.isVisible()).toBe(true);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        expect(await inspector.isVisible()).toBe(false);
+
+        await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+        await toggle.click();
+        await expect.poll(() => inspector.isVisible()).toBe(true);
+        expect(await page.evaluate((key) => localStorage.getItem(key), LAYOUT_KEY)).toBeNull();
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("scrolls each region on wide and medium screens, and the document on narrow ones", async () => {
+        const { page, close } = await isolated("/docs/installation/");
+        for (const width of [1440, 1000]) {
+          await page.setViewportSize({ width, height: 700 });
+          expect(await scrolls(page), `${width}`).toMatchObject({ document: false, main: true });
+        }
+        await page.setViewportSize({ width: 600, height: 700 });
+        expect(await scrolls(page)).toMatchObject({ document: true, main: false });
+
+        await page.setViewportSize({ width: 1440, height: 700 });
+        await page.goto(`${origin}/tokens/`);
+        await page.locator("#sidebar").getByRole("link", { name: "Density" }).click();
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const main = (document.querySelector("main") as HTMLElement).getBoundingClientRect();
+              const target = document.getElementById("collection-density")?.getBoundingClientRect();
+              return !!target && target.top >= main.top - 1 && target.top < main.bottom;
+            }),
+          )
+          .toBe(true);
+        expect(await page.locator("main").evaluate((element) => element.scrollTop)).toBeGreaterThan(
+          0,
+        );
+        expect(await page.evaluate(() => document.scrollingElement?.scrollTop)).toBe(0);
+        await close();
+      });
+
+      it("runs view transitions only without a reduced motion preference, and never animates panels", async () => {
+        const { page, close } = await isolated("/components/button/", {
+          options: { reducedMotion: "reduce" },
+        });
+        const name = () =>
+          page
+            .locator(".top-bar")
+            .evaluate((element) =>
+              getComputedStyle(element).getPropertyValue("view-transition-name"),
+            );
+        expect(["", "none"]).toContain(await name());
+        for (const selector of ["#sidebar", "#inspector", "#bottom-panel", ".navigation"]) {
+          expect(
+            await page.locator(selector).evaluate((element) => {
+              const style = getComputedStyle(element);
+              return [style.animationName, style.transitionDuration];
+            }),
+            selector,
+          ).toEqual(["none", "0s"]);
+        }
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        if (await page.evaluate(() => CSS.supports("view-transition-name", "a"))) {
+          expect(await name()).toBe("top-bar");
+        }
+        await close();
+      });
+
+      it.runIf(isChromium)(
+        "keeps panel boundaries and the current link in forced colors",
+        async () => {
+          const { page, close } = await isolated("/components/button/", {
+            options: { forcedColors: "active" },
+          });
+          const borders: [string, string][] = [
+            [".top-bar", "border-bottom"],
+            [".status-bar", "border-top"],
+            [".navigation", "border-right"],
+            ["#sidebar", "border-left"],
+            ["#inspector", "border-left"],
+            ["#bottom-panel", "border-top"],
+          ];
+          for (const [selector, side] of borders) {
+            expect(
+              await page
+                .locator(selector)
+                .evaluate(
+                  (element, side) => [
+                    getComputedStyle(element).getPropertyValue(`${side}-style`),
+                    Number.parseFloat(getComputedStyle(element).getPropertyValue(`${side}-width`)) >
+                      0,
+                  ],
+                  side,
+                ),
+              `${selector} ${side}`,
+            ).toEqual(["solid", true]);
+          }
+          expect(
+            await page
+              .locator('.rail a[aria-current="true"]')
+              .evaluate((element) => getComputedStyle(element).outlineStyle),
+          ).toBe("solid");
+          await close();
+        },
+      );
+
+      it("never scrolls the page sideways at 320 px wide, or at 200% and 400% zoom", async () => {
+        const paths = [
+          "/",
+          "/docs/installation/",
+          "/components/button/",
+          "/tokens/",
+          "/changelog/",
+        ];
+        // A 1280 by 1024 window at 200% and 400% zoom is 640 by 512 and 320 by 256 CSS pixels.
+        const sizes: [number, number][] = [
+          [320, 640],
+          [640, 512],
+          [320, 256],
+        ];
+        for (const [width, height] of sizes) {
+          const { page, close } = await isolated("/", { options: { viewport: { width, height } } });
+          for (const path of paths) {
+            await page.goto(`${origin}${path}`);
+            expect((await scrolls(page)).sideways, `${path} at ${width} by ${height}`).toBe(false);
+            expect(await page.getByRole("button", { name: "Menu" }).isVisible()).toBe(true);
+          }
+          await close();
+        }
+      }, 60_000);
+
+      it.each([
+        ["invalid", "{"],
+        ["from another version", JSON.stringify({ version: 2, panels: { inspector: false } })],
+        ["incomplete", JSON.stringify({ version: 1, panels: { inspector: false } })],
+      ])("falls back to the default layout when the stored one is %s", async (_case, stored) => {
+        const { page, errors, close } = await isolated("/components/button/", {
+          setup: (page) =>
+            page.addInitScript(
+              ({ key, value }) => {
+                if (!sessionStorage.getItem("seeded")) {
+                  sessionStorage.setItem("seeded", "true");
+                  localStorage.setItem(key, value);
+                }
+              },
+              { key: LAYOUT_KEY, value: stored },
+            ),
+        });
+        for (const panel of ["sidebar", "inspector", "bottom"]) {
+          expect(await page.locator("html").getAttribute(`data-${panel}-closed`)).toBeNull();
+        }
+        expect(await page.locator("#inspector").isVisible()).toBe(true);
+        expect(await page.evaluate((key) => localStorage.getItem(key), LAYOUT_KEY)).toBeNull();
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("works for the page when storage is unavailable", async () => {
+        const { page, errors, close } = await isolated("/components/button/", {
+          setup: (page) =>
+            page.addInitScript(() => {
+              for (const name of ["localStorage", "sessionStorage"]) {
+                Object.defineProperty(window, name, {
+                  get() {
+                    throw new DOMException("Storage is disabled.", "SecurityError");
+                  },
+                });
+              }
+            }),
+        });
+        const toggle = page.getByRole("button", { name: "Inspector", exact: true });
+        await toggle.click();
+        await expect.poll(() => page.locator("#inspector").isVisible()).toBe(false);
+        await page.getByRole("button", { name: "dark", exact: true }).click();
+        await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe("dark");
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("reads and navigates without JavaScript, with no panel toggles shown", async () => {
+        const { page, close } = await isolated("/components/button/", {
+          options: { javaScriptEnabled: false, viewport: { width: 600, height: 800 } },
+          hydrate: false,
+        });
+        expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Button");
+        expect(await page.locator(".panel-toggles").isVisible()).toBe(false);
+        expect(await page.locator("#inspector").isVisible()).toBe(true);
+        await page.getByRole("button", { name: "Menu" }).click();
+        const dialogLink = page.locator("#sidebar").getByRole("link", { name: "Dialog" });
+        await expect.poll(() => dialogLink.isVisible()).toBe(true);
+        await dialogLink.click();
+        await page.waitForURL("**/components/dialog/");
+        expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Dialog");
+        await close();
+      });
+
+      it("shows a panel toggle only once it works", async () => {
+        const blocked = await isolated("/components/button/", {
+          setup: (page) => page.route("**/*.js", (route) => route.abort()),
+          hydrate: false,
+        });
+        expect(await blocked.page.locator(".panel-toggle").first().isHidden()).toBe(true);
+        await blocked.close();
+
+        const { page, close } = await isolated("/components/button/", { hydrate: false });
+        const toggle = page.getByRole("button", { name: "Output", exact: true });
+        await toggle.waitFor({ state: "visible" });
+        await toggle.click();
+        await expect.poll(() => toggle.getAttribute("aria-expanded")).toBe("false");
+        expect(await page.locator("#bottom-panel").isVisible()).toBe(false);
+        await close();
+      });
+
+      it("lays out the wide, medium, narrow and short tiers", async () => {
+        const { page, close } = await isolated("/components/button/");
+        const shown = (selector: string) => page.locator(selector).isVisible();
+        const position = (selector: string) =>
+          page.locator(selector).evaluate((element) => getComputedStyle(element).position);
+        const menu = page.getByRole("button", { name: "Menu" });
+        const sidebarToggle = page.getByRole("button", { name: "Sidebar", exact: true });
+
+        expect(await shown(".rail")).toBe(true);
+        expect(await shown("#sidebar")).toBe(true);
+        expect(await menu.isVisible()).toBe(false);
+        expect(await sidebarToggle.isVisible()).toBe(true);
+        expect(await position("#inspector")).toBe("sticky");
+        expect(await position("#bottom-panel")).toBe("sticky");
+
+        await page.setViewportSize({ width: 1000, height: 800 });
+        expect(await shown(".rail")).toBe(true);
+        expect(await shown("#sidebar")).toBe(false);
+        expect(await menu.isVisible()).toBe(true);
+        expect(await sidebarToggle.isVisible()).toBe(false);
+        expect(await shown("#inspector")).toBe(true);
+        await menu.focus();
+        await page.keyboard.press("Enter");
+        await expect.poll(() => shown("#sidebar")).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect.poll(() => shown("#sidebar")).toBe(false);
+        expect(await menu.evaluate((element) => element === document.activeElement)).toBe(true);
+
+        await page.setViewportSize({ width: 600, height: 800 });
+        expect(await shown(".rail")).toBe(false);
+        expect(await menu.isVisible()).toBe(true);
+        expect(await shown(".panel-toggles")).toBe(false);
+        expect(await position("#inspector")).toBe("static");
+        expect(await position("#bottom-panel")).toBe("static");
+
+        // A docked panel would leave the stage too little height to show a preview.
+        await page.setViewportSize({ width: 1280, height: 720 });
+        expect(await position("#inspector")).toBe("sticky");
+        expect(await position("#bottom-panel")).toBe("static");
+        await close();
+      });
+    });
+
+    it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {
+      const page = await context.newPage();
+      await page.route(`${SITE_URL}/**`, (route) => route.abort());
+      const response = await page.goto(`${origin}/no/such/page/`, {
+        waitUntil: "domcontentloaded",
+      });
+      expect(response?.status()).toBe(404);
+      expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe("Page not found");
+      expect(await page.locator("base").getAttribute("href")).toBe(`${SITE_URL}/`);
+      expect(
+        await page
+          .getByRole("link", { name: "Docs", exact: true })
+          .first()
+          .evaluate((link) => (link as HTMLAnchorElement).href),
+      ).toBe(`${SITE_URL}/docs/`);
+      await page.close();
+    }, 30_000);
+  },
+);
