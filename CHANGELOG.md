@@ -2,6 +2,12 @@
 
 The six published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.5.1
+
+The first published release of everything under 0.5.0. Version 0.5.0 was tagged, but its release stopped before publishing, when a slow test timed out, so it isn't on npm. The packages are those of 0.5.0 apart from their version. The 0.5.0 registry snapshot stays at `https://uiuxengine.com/r/v/0.5.0/`, and its items work with 0.5.1.
+
+- uiuxengine.com is an application shell: a top bar with panel toggles, a rail of sections, a sidebar for the current one and a status bar, with the inspector and the React, Spec and Events panel docked beside each preview ([ADR 0044](docs/adr/0044-application-shell.md)).
+
 ## 0.5.0
 
 uiuxengine.com becomes the Engine's reference application ([ADR 0038](docs/adr/0038-reference-application.md)), and a project can change its theme and density in a file the Engine reads, from the CSS to Figma ([ADR 0039](docs/adr/0039-project-token-overrides.md)).
