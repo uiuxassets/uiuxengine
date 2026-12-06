@@ -84,9 +84,10 @@ const variable = (plan: SyncPlan, id: string) =>
 
 describe("identity across renames", () => {
   it("keeps every Engine id when names change", () => {
+    const [before, after] = [new Set(engineIds(first)), new Set(engineIds(third))];
     expect(engineIds(second)).toEqual(engineIds(first));
-    const added = engineIds(third).filter((id) => !engineIds(first).includes(id));
-    expect(engineIds(first).every((id) => engineIds(third).includes(id))).toBe(true);
+    const added = [...after].filter((id) => !before.has(id));
+    expect([...before].every((id) => after.has(id))).toBe(true);
     expect(added.length).toBeGreaterThan(0);
     expect(added.every((id) => id.endsWith("/trailing-icon"))).toBe(true);
   });
