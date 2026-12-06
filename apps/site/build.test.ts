@@ -119,6 +119,18 @@ describe("the built site", () => {
     }
   });
 
+  it("links each component and block to its source folder", () => {
+    const repository = join(siteRoot, "../..");
+    for (const { path } of site.pages) {
+      if (!/^\/(components|blocks)\/[^/]+\/$/.test(path)) continue;
+      const folder = html(path).match(
+        /href="https:\/\/github\.com\/[^/]+\/[^/]+\/tree\/main\/([^"]+)">Source</,
+      )?.[1];
+      expect(folder, path).toBeDefined();
+      expect(existsSync(join(repository, folder ?? "")), folder).toBe(true);
+    }
+  });
+
   it("gives every page its title, description and social metadata", () => {
     for (const { path, hidden } of site.pages) {
       const page = html(path);
@@ -621,6 +633,29 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s",
     expect(await primary(page.locator("html"))).toBe(engineValue);
     expect(await page.evaluate(() => localStorage.getItem("uiuxengine.tokens.v1"))).toBeNull();
     expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(0);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("keeps the inspector and the bottom panel at main's edges while main scrolls", async () => {
+    const { page, errors } = await open("/components/button/");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const main = page.locator("main");
+    const box = async (selector: string) => {
+      const found = await page.locator(selector).boundingBox();
+      if (!found) throw new Error(`${selector} isn't shown.`);
+      return found;
+    };
+    await main.evaluate((element) => element.scrollTo(0, 800));
+    expect(await main.evaluate((element) => element.scrollTop)).toBe(800);
+    expect(await page.evaluate(() => document.scrollingElement?.scrollTop)).toBe(0);
+    const area = await box("main");
+    const inspector = await box("#inspector");
+    const bottom = await box("#bottom-panel");
+    expect(Math.round(inspector.y)).toBe(Math.round(area.y));
+    expect(Math.round(inspector.height)).toBe(Math.round(area.height));
+    expect(Math.round(bottom.y + bottom.height)).toBe(Math.round(area.y + area.height));
+    expect(bottom.x + bottom.width).toBeLessThanOrEqual(inspector.x + 1);
     expect(errors).toEqual([]);
     await page.close();
   });

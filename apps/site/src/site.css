@@ -726,6 +726,30 @@ thead th {
 
 /* Definitions */
 
+/* The page bar: the page's title, and its links at the end */
+.page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ue-size-8) var(--ue-size-24);
+  margin-bottom: var(--ue-size-12);
+}
+
+.page-bar h1 {
+  margin-bottom: 0;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ue-size-4) var(--ue-size-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
 .eyebrow {
   margin-bottom: var(--ue-size-4);
   color: var(--ue-color-fg-muted);

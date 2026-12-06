@@ -9,6 +9,7 @@ import {
 } from "@uiuxengine/core";
 import { reactComponents } from "@uiuxengine/react";
 import { Fragment } from "react";
+import { REPOSITORY_URL } from "../config.ts";
 import { designs, siteComponents } from "../definitions.ts";
 import { Island } from "../island.tsx";
 import type { WorkbenchProps } from "../islands/workbench.tsx";
@@ -258,13 +259,35 @@ function definitionPage(
     body: (
       <>
         <header className="intro">
-          <p className="eyebrow">
-            <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
-              {isBlock ? "Blocks" : "Components"}
-            </a>{" "}
-            · <code>{definition.id}</code> · version {definition.version}
-          </p>
-          <h1>{title}</h1>
+          <div className="page-bar">
+            <div>
+              <p className="eyebrow">
+                <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
+                  {isBlock ? "Blocks" : "Components"}
+                </a>{" "}
+                · <code>{definition.id}</code> · version {definition.version}
+              </p>
+              <h1>{title}</h1>
+            </div>
+            <ul className="page-actions" aria-label={`${title} links`}>
+              <li>
+                <a
+                  href={`${REPOSITORY_URL}/tree/main/${
+                    isBlock
+                      ? `registry/blocks/${folder}`
+                      : `packages/components/src/${contract.name}`
+                  }`}
+                >
+                  Source
+                </a>
+              </li>
+              {isBlock && item ? (
+                <li>
+                  <a href={href(path, `/r/${item.name}.json`)}>Registry item</a>
+                </li>
+              ) : null}
+            </ul>
+          </div>
           <p className="lead">{contract.description}</p>
         </header>
 
