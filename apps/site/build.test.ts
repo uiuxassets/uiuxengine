@@ -13,7 +13,14 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, posix } from "node:path";
 import { ENGINE_VERSION } from "@uiuxengine/components";
-import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
+import {
+  type Browser,
+  type BrowserContext,
+  chromium,
+  firefox,
+  type Page,
+  webkit,
+} from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   type BuiltSite,
@@ -305,7 +312,11 @@ describe("the live check", () => {
   });
 });
 
-describe("the site in a browser", () => {
+const engines = { chromium, firefox, webkit };
+
+describe.for(Object.keys(engines) as (keyof typeof engines)[])("the site in %s", (name) => {
+  const engine = engines[name];
+  const isChromium = name === "chromium";
   let server: Server;
   let browser: Browser;
   let context: BrowserContext;
@@ -331,9 +342,12 @@ describe("the site in a browser", () => {
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    browser = await chromium.launch();
+    browser = await engine.launch();
     context = await browser.newContext();
-    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    // Only Chromium lets a test grant clipboard access.
+    if (isChromium) {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    }
   }, 60_000);
 
   afterAll(async () => {
@@ -390,13 +404,11 @@ describe("the site in a browser", () => {
   it("meets the same rules, contrast included, in the dark theme", async () => {
     for (const { path } of site.pages.filter(({ hidden }) => !hidden)) {
       const { page } = await open(path);
-      // Buttons transition their colors, and axe must not measure them halfway.
-      await page.evaluate(async () => {
+      // Buttons transition their colors, and axe must not measure them halfway. Firefox and
+      // WebKit never settle some transitions, so they're turned off rather than awaited.
+      await page.addStyleTag({ content: "*, ::before, ::after { transition: none !important; }" });
+      await page.evaluate(() => {
         document.documentElement.dataset.theme = "dark";
-        const transitions = document
-          .getAnimations()
-          .filter((animation) => animation instanceof CSSTransition);
-        await Promise.all(transitions.map((transition) => transition.finished));
       });
       expect(await axeViolations(page), path).toEqual([]);
       await page.close();
@@ -429,10 +441,12 @@ describe("the site in a browser", () => {
     const { page } = await open("/docs/installation/");
     const block = page.locator(".code").first();
     await block.getByRole("button", { name: "Copy code" }).click();
-    await expect.poll(() => block.getByRole("status").textContent()).toBe("Copied");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      await block.locator("code").textContent(),
-    );
+    if (isChromium) {
+      await expect.poll(() => block.getByRole("status").textContent()).toBe("Copied");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        await block.locator("code").textContent(),
+      );
+    }
     await page.close();
   });
 

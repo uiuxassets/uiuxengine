@@ -89,7 +89,7 @@ Workbench session state ends with the page. Milestone 10 decides whether a workb
 
 ### Acceptance criteria for Milestone 8
 
-- **Landmarks.** One `banner`, labelled `navigation` landmarks, one `main`, the inspector as `complementary` and the status bar as `contentinfo`. The skip link to `main` stays first.
+- **Landmarks.** One `banner`, labelled `navigation` landmarks, one `main` and the status bar as `contentinfo`. The skip link to `main` stays first. On workbench pages the inspector is a labelled `region` inside `main`, because the workbench's island renders there and a `complementary` landmark can't sit inside `main`. On guides, the outline is `complementary`, outside `main`.
 - **Keyboard.**
   - Tab order follows the visual order at every tier, and everything is reachable.
   - Each panel toggle is a button with `aria-expanded` and `aria-controls`.
