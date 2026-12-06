@@ -14,7 +14,7 @@ export const fieldDesign = defineDesign({
       direction: "vertical",
       gap: token("control.gap.sm"),
       width: "fill",
-      maxWidth: 320,
+      minWidth: 160,
     },
     style: { foreground: token("color.fg.default") },
     children: [

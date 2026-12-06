@@ -1,0 +1,803 @@
+import {
+  applyDefaults,
+  type ComponentContract,
+  type ContentItem,
+  type DesignContext,
+  type DesignDefinition,
+  isContentItem,
+  isPartVisible,
+  type StateValues,
+  slotItems,
+} from "@uiuxengine/core";
+import { Button, Field, Input, Option, reactComponents, Select } from "@uiuxengine/react";
+import { collections } from "@uiuxengine/tokens";
+import { type ReactNode, useId, useMemo, useState } from "react";
+import { designs, siteComponents } from "../definitions.ts";
+import { icons } from "../icons.ts";
+import { reactExample } from "../workbench/code.ts";
+import { type Controls, controlsOf, type StateControl } from "../workbench/controls.ts";
+import {
+  type Contracts,
+  forcedAttributes,
+  nodeIssues,
+  nodeSpec,
+  type SpecNode,
+  startNode,
+  type WorkbenchNode,
+  withScenario,
+} from "../workbench/node.ts";
+import { stageProperties } from "../workbench/overrides.ts";
+import { scenarios } from "../workbench/scenarios.ts";
+import {
+  type PartToken,
+  partTokens,
+  type TokenEntry,
+  type TokenIndex,
+  tokenIndex,
+} from "../workbench/tokens.ts";
+import { CopyButton } from "./copy.tsx";
+import { Issues } from "./spec.tsx";
+import { usePageModes, useStoredTokens } from "./token-store.ts";
+
+const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry]));
+const contracts: Contracts = new Map(siteComponents.map(({ contract }) => [contract.id, contract]));
+const npm = new Set(reactComponents.map(({ contract }) => contract.id));
+
+const THEMES = ["inherit", "light", "dark"] as const;
+const DENSITIES = ["inherit", "compact", "standard", "comfortable"] as const;
+const NONE = "(none)";
+const EXAMPLE = "example";
+
+/** The React prop of a contract event: `valueChange` is `onValueChange`. */
+const eventProp = (event: string) => `on${event.charAt(0).toUpperCase()}${event.slice(1)}`;
+
+/** Props with content slot items rendered as components, items within items included. */
+function withElements(
+  contract: ComponentContract,
+  props: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...props };
+  for (const [name, slot] of Object.entries(contract.slots ?? {})) {
+    if (slot.kind !== "content" || props[name] === undefined) continue;
+    const items = slotItems(props[name]).map((item, index) =>
+      isContentItem(item) ? element(item, index) : (item as ReactNode),
+    );
+    result[name] = slot.multiple ? items : items[0];
+  }
+  return result;
+}
+
+function element(item: ContentItem, index: number): ReactNode {
+  const entry = byId.get(item.component);
+  if (!entry) return null;
+  const Component = entry.component;
+  const props = item.props ?? {};
+  const key = entry.contract.item ? String(props[entry.contract.item.key]) : index;
+  return <Component key={key} {...withElements(entry.contract, props)} />;
+}
+
+/** The handlers for a contract's events: each logs its payload and updates the state it requests. */
+function handlers(
+  contract: ComponentContract,
+  log: (entry: string) => void,
+  setState: (name: string, value: unknown) => void,
+): Record<string, (payload?: Record<string, unknown>) => void> {
+  const result: Record<string, (payload?: Record<string, unknown>) => void> = {};
+  for (const event of Object.keys(contract.events ?? {})) {
+    result[eventProp(event)] = (payload) => {
+      log(payload ? `${event} ${JSON.stringify(payload)}` : event);
+      for (const [name, def] of Object.entries(contract.state ?? {})) {
+        if (def.event === event && payload && name in payload) setState(name, payload[name]);
+      }
+    };
+  }
+  return result;
+}
+
+interface Container {
+  id: string;
+  example: SpecNode;
+}
+
+export interface WorkbenchProps {
+  /** The definition the workbench edits. */
+  id: string;
+  /** Its example spec, where the workbench starts. */
+  example?: SpecNode;
+  /** For an item, the definition it renders in and that definition's example. */
+  container?: Container;
+  /** Examples of the components the definition's single content slots take, to switch between. */
+  examples: Record<string, SpecNode>;
+  /** The folders of installed blocks, by id, for their imports. */
+  blocks: Record<string, string>;
+  /** The token reference page, relative to this page. */
+  tokensPage: string;
+}
+
+let index: TokenIndex | undefined;
+/** The token index, built on first use from the Engine's collections and the site's designs. */
+const tokens = () => {
+  index ??= tokenIndex(collections, designs.values());
+  return index;
+};
+
+/**
+ * A component on its own stage, with every prop, slot, state and visual state its contract and
+ * design define in the inspector, and the same node as React and as a spec. Nothing in it is
+ * specific to one component.
+ */
+export function Workbench({
+  id,
+  example,
+  container,
+  examples,
+  blocks,
+  tokensPage,
+}: WorkbenchProps) {
+  const entry = byId.get(id);
+  const design = designs.get(id);
+  if (!entry || !design) return null;
+  return (
+    <Bench
+      contract={entry.contract}
+      design={design}
+      example={example}
+      container={container}
+      examples={examples}
+      blocks={blocks}
+      tokensPage={tokensPage}
+    />
+  );
+}
+
+function Bench({
+  contract,
+  design,
+  example,
+  container,
+  examples,
+  blocks,
+  tokensPage,
+}: {
+  contract: ComponentContract;
+  design: DesignDefinition;
+  example: SpecNode | undefined;
+  container: Container | undefined;
+  examples: Record<string, SpecNode>;
+  blocks: Record<string, string>;
+  tokensPage: string;
+}) {
+  const baseId = useId();
+  const start = useMemo(() => startNode(contract, design, example), [contract, design, example]);
+  const controls = useMemo(() => controlsOf(contract, design), [contract, design]);
+  const options = scenarios[contract.id] ?? [];
+
+  const [node, setNode] = useState(start);
+  const [scenario, setScenario] = useState(EXAMPLE);
+  const [forced, setForced] = useState<StateValues>({});
+  const [theme, setTheme] = useState<string>("inherit");
+  const [density, setDensity] = useState<string>("inherit");
+  const [log, setLog] = useState<string[]>([]);
+  const [code, setCode] = useState<"react" | "spec">("react");
+  const [generation, setGeneration] = useState(0);
+  const { stored } = useStoredTokens();
+  const page = usePageModes();
+
+  const restart = (next: WorkbenchNode) => {
+    setNode(next);
+    setForced({});
+    setLog([]);
+    setGeneration((value) => value + 1);
+  };
+  const chooseScenario = (value: string) => {
+    setScenario(value);
+    const chosen = options[Number(value)];
+    restart(chosen ? withScenario(start, chosen) : start);
+  };
+  const reset = () => {
+    setScenario(EXAMPLE);
+    setTheme("inherit");
+    setDensity("inherit");
+    restart(start);
+  };
+
+  const set = (group: "props" | "slots" | "state", name: string, value: unknown) =>
+    setNode((current) => ({ ...current, [group]: { ...current[group], [name]: value } }));
+  const addLog = (entry: string) => setLog((current) => [entry, ...current].slice(0, 6));
+
+  const issues = nodeIssues(contract, node);
+  const spec = nodeSpec(node, contracts);
+  const importOf = (component: string) => {
+    const folder = blocks[component];
+    return npm.has(component) || !folder ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
+  };
+  const text = code === "react" ? reactExample(spec, importOf) : JSON.stringify(spec, null, 2);
+
+  const attributes = forcedAttributes(contract, design, node.props, forced, node.state);
+  const own = {
+    ...withElements(contract, { ...node.props, ...node.slots }),
+    ...node.state,
+    ...handlers(contract, addLog, (name, value) => set("state", name, value)),
+    ...attributes,
+  };
+
+  let preview: ReactNode;
+  const holder = container ? byId.get(container.id) : undefined;
+  const holderDesign = container ? designs.get(container.id) : undefined;
+  if (container && holder && holderDesign) {
+    const slotName = Object.entries(holder.contract.slots ?? {}).find(
+      ([, slot]) => slot.kind === "content" && slot.accepts.includes(contract.id),
+    )?.[0];
+    const base = startNode(holder.contract, holderDesign, container.example);
+    const key = contract.item?.key;
+    const edited: ContentItem = { component: contract.id, props: own };
+    const others = slotItems(slotName ? base.slots[slotName] : undefined).filter(
+      (item) =>
+        !(isContentItem(item) && key !== undefined && item.props?.[key] === node.props[key]),
+    );
+    const Holder = holder.component;
+    const holderAttributes = forcedAttributes(
+      holder.contract,
+      holderDesign,
+      base.props,
+      { open: true },
+      {},
+    );
+    preview = (
+      <Holder
+        {...withElements(holder.contract, {
+          ...base.props,
+          ...base.slots,
+          ...(slotName ? { [slotName]: [edited, ...others] } : {}),
+        })}
+        {...holderAttributes}
+      />
+    );
+  } else {
+    const Component = byId.get(contract.id)?.component;
+    preview = Component ? <Component {...own} /> : null;
+  }
+
+  return (
+    <>
+      <section className="stage-area" aria-labelledby={`${baseId}stage`}>
+        <h2 id={`${baseId}stage`} className="sr-only">
+          Workbench
+        </h2>
+        <div className="stage-bar">
+          {options.length > 0 ? (
+            <Field label="Start from">
+              <Select
+                value={scenario}
+                onValueChange={({ value }) => chooseScenario(value ?? EXAMPLE)}
+              >
+                <Option value={EXAMPLE} label="The example" />
+                {options.map((option, index) => (
+                  <Option key={option.title} value={String(index)} label={option.title} />
+                ))}
+              </Select>
+            </Field>
+          ) : null}
+          <Field label="Stage theme">
+            <Select value={theme} onValueChange={({ value }) => setTheme(value ?? "inherit")}>
+              {THEMES.map((value) => (
+                <Option
+                  key={value}
+                  value={value}
+                  label={value === "inherit" ? "As the page" : value}
+                />
+              ))}
+            </Select>
+          </Field>
+          <Field label="Stage density">
+            <Select value={density} onValueChange={({ value }) => setDensity(value ?? "inherit")}>
+              {DENSITIES.map((value) => (
+                <Option
+                  key={value}
+                  value={value}
+                  label={value === "inherit" ? "As the page" : value}
+                />
+              ))}
+            </Select>
+          </Field>
+          <Button variant="ghost" size="sm" label="Reset" onPress={reset} />
+        </div>
+        <div
+          className="stage"
+          data-theme={theme === "inherit" ? undefined : theme}
+          data-density={density === "inherit" ? undefined : density}
+          style={
+            stored?.scope === "preview"
+              ? stageProperties(stored.file, {
+                  theme: theme === "inherit" ? (page.theme as string) : theme,
+                  density: density === "inherit" ? (page.density as string) : density,
+                })
+              : undefined
+          }
+          key={generation}
+        >
+          {preview}
+        </div>
+        {container ? (
+          <p className="muted stage-note">
+            Shown in a {byId.get(container.id)?.contract.name}, held open, because its role needs
+            that container.
+          </p>
+        ) : null}
+        {issues.length > 0 ? (
+          <div className="stage-issues" role="status">
+            <Issues issues={issues} />
+          </div>
+        ) : null}
+        <div className="workbench-code">
+          <fieldset className="code-switch">
+            <legend className="sr-only">Code</legend>
+            {(["react", "spec"] as const).map((value) => (
+              <Button
+                key={value}
+                size="sm"
+                variant={code === value ? "secondary" : "ghost"}
+                aria-pressed={code === value}
+                label={value === "react" ? "React" : "Spec"}
+                onPress={() => setCode(value)}
+              />
+            ))}
+          </fieldset>
+          <div className="code">
+            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long code */}
+            <pre tabIndex={0}>
+              <code>{text}</code>
+            </pre>
+            <CopyButton />
+          </div>
+        </div>
+      </section>
+      <section className="inspector" aria-labelledby={`${baseId}inspector`}>
+        <h2 id={`${baseId}inspector`}>Inspector</h2>
+        <Inspector
+          baseId={baseId}
+          contract={contract}
+          controls={controls}
+          node={node}
+          forced={forced}
+          examples={examples}
+          set={set}
+          force={(name, value) => setForced((current) => ({ ...current, [name]: value }))}
+          log={log}
+        />
+        <PartTokens
+          design={design}
+          context={{
+            props: applyDefaults(contract, { ...node.props, ...node.slots }),
+            states: forced,
+            state: node.state,
+          }}
+          tokensPage={tokensPage}
+        />
+      </section>
+    </>
+  );
+}
+
+export function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="inspector-group">
+      <legend>{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+function Check({
+  label,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      {label}
+    </label>
+  );
+}
+
+function Choose({
+  label,
+  value,
+  values,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  values: readonly { value: string; label: string }[];
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Field label={label}>
+      <Select
+        value={value}
+        disabled={disabled === true}
+        onValueChange={({ value: next }) => onChange(next ?? NONE)}
+      >
+        {values.map((option) => (
+          <Option key={option.value} value={option.value} label={option.label} />
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+const same = (value: string) => ({ value, label: value });
+
+function Inspector({
+  baseId,
+  contract,
+  controls,
+  node,
+  forced,
+  examples,
+  set,
+  force,
+  log,
+}: {
+  baseId: string;
+  contract: ComponentContract;
+  controls: Controls;
+  node: WorkbenchNode;
+  forced: StateValues;
+  examples: Record<string, SpecNode>;
+  set: (group: "props" | "slots" | "state", name: string, value: unknown) => void;
+  force: (name: string, value: string | boolean) => void;
+  log: readonly string[];
+}) {
+  return (
+    <>
+      {controls.props.length > 0 ? (
+        <Group title="Props">
+          {controls.props.map(({ name, def }) => {
+            const value = node.props[name];
+            switch (def.kind) {
+              case "enum": {
+                const unset = def.required || def.default !== undefined ? [] : [same(NONE)];
+                return (
+                  <Choose
+                    key={name}
+                    label={name}
+                    value={String(value ?? def.default ?? NONE)}
+                    values={[...unset, ...def.values.map(same)]}
+                    onChange={(next) => set("props", name, next === NONE ? undefined : next)}
+                  />
+                );
+              }
+              case "boolean":
+                return (
+                  <Check
+                    key={name}
+                    label={name}
+                    checked={(value ?? def.default) === true}
+                    onChange={(checked) => set("props", name, checked)}
+                  />
+                );
+              case "number":
+                return (
+                  <label key={name} className="number">
+                    <span>{name}</span>
+                    <input
+                      type="number"
+                      min={def.min}
+                      max={def.max}
+                      step={def.integer ? 1 : "any"}
+                      value={typeof value === "number" ? value : ""}
+                      onChange={(event) =>
+                        set(
+                          "props",
+                          name,
+                          event.target.value === "" ? undefined : Number(event.target.value),
+                        )
+                      }
+                    />
+                  </label>
+                );
+              default:
+                return (
+                  <Field key={name} label={name}>
+                    <Input
+                      value={typeof value === "string" ? value : ""}
+                      onValueChange={({ value: next }) =>
+                        set("props", name, next === "" ? undefined : next)
+                      }
+                    />
+                  </Field>
+                );
+            }
+          })}
+        </Group>
+      ) : null}
+
+      {controls.slots.length > 0 ? (
+        <Group title="Slots">
+          {controls.slots.map((slot) => {
+            const value = node.slots[slot.name];
+            if (slot.kind === "icon") {
+              const id = (value as { id?: string } | undefined)?.id ?? NONE;
+              return (
+                <Choose
+                  key={slot.name}
+                  label={slot.name}
+                  value={id}
+                  values={[same(NONE), ...Object.keys(icons).map(same)]}
+                  onChange={(next) =>
+                    set("slots", slot.name, next === NONE ? undefined : { type: "icon", id: next })
+                  }
+                />
+              );
+            }
+            const items = slotItems(value).filter(isContentItem);
+            const choices = slot.def.accepts.filter((accepted) => examples[accepted]);
+            if (!slot.def.multiple && choices.length > 1) {
+              const current = items[0]?.component ?? NONE;
+              return (
+                <Choose
+                  key={slot.name}
+                  label={slot.name}
+                  value={current}
+                  values={[
+                    ...(slot.def.required ? [] : [same(NONE)]),
+                    ...choices.map((accepted) => ({
+                      value: accepted,
+                      label: contracts.get(accepted)?.name ?? accepted,
+                    })),
+                  ]}
+                  onChange={(next) => {
+                    const spec = examples[next];
+                    set("slots", slot.name, spec ? itemOf(spec) : undefined);
+                  }}
+                />
+              );
+            }
+            return (
+              <div key={slot.name} className="inspector-read">
+                <span className="inspector-name">{slot.name}</span>
+                <span className="muted">
+                  {items.length === 0
+                    ? "Empty"
+                    : items.map((item) => contracts.get(item.component)?.name).join(", ")}
+                </span>
+              </div>
+            );
+          })}
+        </Group>
+      ) : null}
+
+      {controls.state.length > 0 ? (
+        <Group title="State">
+          {controls.state.map((state) => (
+            <StateInput
+              key={state.name}
+              state={state}
+              node={node}
+              owner={contract.item !== undefined}
+              onChange={(value) => set("state", state.name, value)}
+            />
+          ))}
+        </Group>
+      ) : null}
+
+      {controls.visual.length > 0 ? (
+        <Group title="Visual state">
+          {controls.visual.map(({ name, values, suppressedBy }) => {
+            const holding = suppressedBy.filter((prop) => node.props[prop] === true);
+            const note =
+              holding.length > 0 ? (
+                <p className="muted inspector-note">At rest while {holding.join(" and ")} is on.</p>
+              ) : null;
+            if (typeof values[0] === "boolean") {
+              return (
+                <div key={name}>
+                  <Check
+                    label={name}
+                    checked={forced[name] === true}
+                    disabled={holding.length > 0}
+                    onChange={(checked) => force(name, checked)}
+                  />
+                  {note}
+                </div>
+              );
+            }
+            return (
+              <div key={name}>
+                <Choose
+                  label={name}
+                  value={String(forced[name] ?? values[0])}
+                  values={values.map((value) => same(String(value)))}
+                  disabled={holding.length > 0}
+                  onChange={(next) => force(name, next)}
+                />
+                {note}
+              </div>
+            );
+          })}
+        </Group>
+      ) : null}
+
+      {controls.events.length > 0 ? (
+        <Group title="Events">
+          <ul className="inspector-events">
+            {controls.events.map((event) => (
+              <li key={event}>
+                <code>{event}</code>{" "}
+                <span className="muted">{contract.events?.[event]?.description}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="inspector-name" id={`${baseId}log`}>
+            Log
+          </p>
+          <ol className="event-log" aria-labelledby={`${baseId}log`} aria-live="polite">
+            {log.length === 0 ? <li className="muted">Nothing yet. Use the component.</li> : null}
+            {log.map((entry, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the log only grows at the start
+              <li key={`${log.length - index}`}>
+                <code>{entry}</code>
+              </li>
+            ))}
+          </ol>
+        </Group>
+      ) : null}
+    </>
+  );
+}
+
+/** A token's values in each mode, with the aliases followed to reach each. */
+export function ModeValues({ entry }: { entry: TokenEntry }) {
+  return (
+    <dl className="token-modes">
+      {entry.modes.map((mode) => (
+        <div key={mode.mode}>
+          <dt>{mode.mode}</dt>
+          <dd>
+            {mode.color ? (
+              <span className="swatch" style={{ background: mode.color }} aria-hidden="true" />
+            ) : null}
+            <code>{mode.value}</code>
+            {mode.chain.length > 1 ? (
+              <span className="muted token-chain"> via {mode.chain.slice(1).join(" → ")}</span>
+            ) : null}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * The tokens each visible part uses for the current props, state and forced states, and the rule
+ * that set each one.
+ */
+function PartTokens({
+  design,
+  context,
+  tokensPage,
+}: {
+  design: DesignDefinition;
+  context: DesignContext;
+  tokensPage: string;
+}) {
+  const byPart = new Map<string, PartToken[]>();
+  for (const used of partTokens(design, context)) {
+    if (!isPartVisible(design, used.part, context)) continue;
+    byPart.set(used.part, [...(byPart.get(used.part) ?? []), used]);
+  }
+  return (
+    <Group title="Tokens">
+      {[...byPart].map(([part, used]) => (
+        <details key={part} className="token-part">
+          <summary>
+            <code>{part}</code> <span className="muted">{used.length}</span>
+          </summary>
+          <ul className="token-list">
+            {used.map(({ property, token, rule }) => {
+              const entry = tokens().get(token);
+              return (
+                <li key={property}>
+                  <span className="inspector-name">{property}</span>{" "}
+                  <a href={`${tokensPage}#${token}`}>{token}</a>
+                  {rule ? <span className="muted"> from rule {rule}</span> : null}
+                  {entry ? <ModeValues entry={entry} /> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ))}
+    </Group>
+  );
+}
+
+/** A spec node as a content item, its slots among its props. */
+function itemOf(spec: SpecNode): ContentItem {
+  const props: Record<string, unknown> = { ...spec.props };
+  for (const [name, value] of Object.entries(spec.slots ?? {})) {
+    props[name] = Array.isArray(value)
+      ? value.map((item) => itemOf(item as SpecNode))
+      : typeof value === "object" && value !== null && "component" in value
+        ? itemOf(value as SpecNode)
+        : value;
+  }
+  return { component: spec.component, props };
+}
+
+function StateInput({
+  state,
+  node,
+  owner,
+  onChange,
+}: {
+  state: StateControl;
+  node: WorkbenchNode;
+  owner: boolean;
+  onChange: (value: unknown) => void;
+}) {
+  const value = node.state[state.name];
+  if (!state.controllable) {
+    return (
+      <div className="inspector-read">
+        <span className="inspector-name">{state.name}</span>
+        <span className="muted">
+          {owner
+            ? "Set by the component it belongs to. Force how it looks under Visual state."
+            : "Set by the component that contains this one."}
+        </span>
+      </div>
+    );
+  }
+  if (state.def.kind === "boolean") {
+    return <Check label={state.name} checked={value === true} onChange={onChange} />;
+  }
+  if (state.def.kind === "text" && state.keys) {
+    const keys = slotItems(node.slots[state.keys])
+      .filter(isContentItem)
+      .flatMap((item) => {
+        const descriptor = contracts.get(item.component)?.item;
+        const key = descriptor ? item.props?.[descriptor.key] : undefined;
+        return typeof key === "string" ? [key] : [];
+      });
+    return (
+      <Choose
+        label={state.name}
+        value={typeof value === "string" ? value : NONE}
+        values={[same(NONE), ...keys.map(same)]}
+        onChange={(next) => onChange(next === NONE ? null : next)}
+      />
+    );
+  }
+  if (state.def.kind === "text") {
+    return (
+      <Field label={state.name}>
+        <Input
+          value={typeof value === "string" ? value : ""}
+          onValueChange={({ value: next }) => onChange(next)}
+        />
+      </Field>
+    );
+  }
+  return (
+    <div className="inspector-read">
+      <span className="inspector-name">{state.name}</span>
+      <code>{JSON.stringify(value)}</code>
+    </div>
+  );
+}

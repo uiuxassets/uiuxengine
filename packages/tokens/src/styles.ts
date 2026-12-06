@@ -1,30 +1,53 @@
 import { shadow, typography } from "./composite.ts";
 import type { TokenGroup } from "./types.ts";
 
-const control = (size: "sm" | "md" | "lg") =>
-  typography({
-    fontFamily: "font.family.ui",
-    fontSize: `control.font-size.${size}`,
-    lineHeight: `control.line-height.${size}`,
-    fontWeight: "font.weight.control",
-  });
+type Step = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
+
+const text = (
+  step: Step,
+  weight: "body" | "control" | "heading",
+  family: "ui" | "code" = "ui",
+  description?: string,
+) =>
+  typography(
+    {
+      fontFamily: `font.family.${family}`,
+      fontSize: `font.size.${step}`,
+      lineHeight: `font.line-height.${step}`,
+      fontWeight: `font.weight.${weight}`,
+    },
+    description,
+  );
 
 /**
  * Composite tokens. They have no modes of their own: every field is an alias, so they follow the
  * theme and density of the tokens they refer to. A composite can't refer to different tokens in
  * different modes.
  */
+const body = "Text that reads as prose and may wrap, such as a description.";
+const control = "Text in a control, such as a label or a value.";
+const heading = "The title of a dialog, a panel or a section.";
+
 export const styleTokens = {
   text: {
-    control: { sm: control("sm"), md: control("md"), lg: control("lg") },
+    caption: text("xs", "body", "ui", "Meta and helper text, such as a timestamp or a hint."),
     body: {
-      md: typography({
-        fontFamily: "font.family.ui",
-        fontSize: "control.font-size.md",
-        lineHeight: "control.line-height.md",
-        fontWeight: "font.weight.body",
-      }),
+      sm: text("sm", "body", "ui", body),
+      md: text("md", "body", "ui", body),
+      lg: text("lg", "body", "ui", body),
     },
+    control: {
+      sm: text("sm", "control", "ui", control),
+      md: text("md", "control", "ui", control),
+      lg: text("lg", "control", "ui", control),
+    },
+    heading: {
+      sm: text("md", "heading", "ui", heading),
+      md: text("lg", "heading", "ui", heading),
+      lg: text("2xl", "heading", "ui", heading),
+      xl: text("3xl", "heading", "ui", heading),
+    },
+    code: text("sm", "body", "code", "Code, and values a person may copy."),
   },
   shadow: {
     raised: shadow(

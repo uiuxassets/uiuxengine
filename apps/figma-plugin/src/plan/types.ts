@@ -102,7 +102,8 @@ export interface FrameProps {
   primaryAlign: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
   counterAlign: "MIN" | "CENTER" | "MAX";
   gap: Value;
-  paddingX: Value;
+  paddingLeft: Value;
+  paddingRight: Value;
   paddingY: Value;
   width: Sizing;
   height: Sizing;

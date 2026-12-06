@@ -12,6 +12,11 @@ import {
   registryIndexSchema,
   registryItemSchema,
 } from "@uiuxengine/cli";
+import {
+  TOKEN_OVERRIDES_FORMAT,
+  TOKEN_OVERRIDES_SCHEMA_URL,
+  tokenOverridesSchema,
+} from "@uiuxengine/tokens";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { repoRoot, schemaFolder } from "./artifacts.ts";
@@ -73,14 +78,29 @@ describe("the published JSON Schemas", () => {
     );
   });
 
+  it("include the token override schema for the current format, at the URL it names", () => {
+    const folder = join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`);
+    expect(readJson(join(folder, "engine-tokens.json"))).toEqual(tokenOverridesSchema);
+    expect(tokenOverridesSchema.$id).toBe(TOKEN_OVERRIDES_SCHEMA_URL);
+    expect(TOKEN_OVERRIDES_SCHEMA_URL).toBe(
+      `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/engine-tokens.json`,
+    );
+  });
+
   it.each(releasedVersions())("never change once %s released them", (version) => {
-    for (const file of ["registry-item.json", "registry.json"]) {
-      for (let format = 1; format <= ITEM_FORMAT; format++) {
-        const path = `registry/schema/v${format}/${file}`;
-        const released = atTag(version, path);
-        if (released !== undefined) {
-          expect(readFileSync(join(repoRoot, path), "utf8"), path).toBe(released);
-        }
+    const paths = [
+      ...["registry-item.json", "registry.json"].flatMap((file) =>
+        Array.from({ length: ITEM_FORMAT }, (_, index) => `registry/schema/v${index + 1}/${file}`),
+      ),
+      ...Array.from(
+        { length: TOKEN_OVERRIDES_FORMAT },
+        (_, index) => `registry/schema/tokens-v${index + 1}/engine-tokens.json`,
+      ),
+    ];
+    for (const path of paths) {
+      const released = atTag(version, path);
+      if (released !== undefined) {
+        expect(readFileSync(join(repoRoot, path), "utf8"), path).toBe(released);
       }
     }
   });

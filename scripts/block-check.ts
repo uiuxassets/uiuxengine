@@ -33,6 +33,17 @@ import {
   readItem,
   releaseRegistry,
 } from "@uiuxengine/cli";
+import { ENGINE_VERSION } from "@uiuxengine/components";
+import type { EngineManifest } from "@uiuxengine/core";
+import { parseHex, TOKEN_OVERRIDES_FORMAT, TOKEN_OVERRIDES_SCHEMA_URL } from "@uiuxengine/tokens";
+import {
+  type Change,
+  diffSync,
+  parseManifest,
+  planSync,
+} from "../apps/figma-plugin/src/plan/index.ts";
+import { appliedSnapshot } from "../apps/figma-plugin/src/plan/testing.ts";
+import { checkFile, exportFile, previewResolver } from "../apps/site/src/workbench/overrides.ts";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
 
@@ -44,6 +55,9 @@ const release = flag === -1 ? undefined : process.argv[flag + 1];
 if (flag !== -1 && !release) throw new Error("--published needs a version, such as 0.1.0.");
 /** The hosted snapshot a release check installs from; a local check uses the generated registry. */
 const hosted = release ? releaseRegistry(release) : undefined;
+/** Token override files arrived in 0.5.0 (ADR 0039). */
+const [releaseMajor = 0, releaseMinor = 0] = (release ?? "").split(".").map(Number);
+const tokensSupported = !release || releaseMajor > 0 || releaseMinor >= 5;
 
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
@@ -129,8 +143,11 @@ export const noticeDesign = defineDesign({
 });
 `;
 
-/** The project's config, with the project's own set and, for the collision cases, another. */
-function config(extra = ""): string {
+/**
+ * The project's config, with the project's own set and, for the collision cases, another, and
+ * optionally its token overrides.
+ */
+function config(extra = "", tokens = false): string {
   return `import type { DefinitionSet } from "@uiuxengine/core";
 import { noticeContract } from "./src/acme/notice.contract.ts";
 import { noticeDesign } from "./src/acme/notice.design.ts";
@@ -140,8 +157,142 @@ const acme: DefinitionSet = {
   components: [{ contract: noticeContract, design: noticeDesign }],
 };
 ${extra}
-export default { ${hosted ? "" : 'registry: "registry", '}sets: [acme${extra ? ", extra" : ""}] };
+export default { ${hosted ? "" : 'registry: "registry", '}sets: [acme${extra ? ", extra" : ""}]${tokens ? ', tokens: "engine.tokens.json"' : ""} };
 `;
+}
+
+/** What the project's override file says, before the editor's check puts it in canonical form. */
+const tokenFile = (engineVersion: string) => ({
+  $schema: TOKEN_OVERRIDES_SCHEMA_URL,
+  format: TOKEN_OVERRIDES_FORMAT,
+  engine: engineVersion,
+  namespace: "acme",
+  primitives: { acme: { brand: { "600": { $type: "color", $value: parseHex("#5b3df5") } } } },
+  overrides: {
+    theme: {
+      light: {
+        color: { action: { primary: { bg: { $type: "color", $value: "{acme.brand.600}" } } } },
+      },
+      dark: {
+        color: { action: { primary: { bg: { $type: "color", $value: "{palette.blue.700}" } } } },
+      },
+    },
+    density: {
+      compact: { control: { height: { md: { $type: "dimension", $value: "{size.32}" } } } },
+    },
+  },
+});
+const overriddenPaths = ["color.action.primary.bg", "control.height.md"];
+
+/** A token's literal value in the manifest for the given modes, following its aliases. */
+function manifestValue(
+  manifest: EngineManifest,
+  path: string,
+  modes: Record<string, string>,
+): unknown {
+  let current = path;
+  for (let hop = 0; hop < 16; hop++) {
+    const collection = manifest.tokens.collections.find(({ tokens }) =>
+      tokens.some((token) => token.path === current),
+    );
+    const token = collection?.tokens.find((candidate) => candidate.path === current);
+    check(collection !== undefined && token !== undefined, `The manifest has no ${current}.`);
+    const value = token.values[modes[collection.id] ?? collection.defaultMode];
+    if (typeof value !== "object" || value === null || !("alias" in value)) return value;
+    current = (value as { alias: string }).alias;
+  }
+  throw new Error(`${path} doesn't resolve in the manifest.`);
+}
+
+/**
+ * Applies a token override file with a project primitive and checks the loop: deterministic
+ * output, the site editor's values in the manifest, every mode in the CSS, a Figma plan that
+ * changes only what the file overrides, and an import and export that keep the file.
+ */
+function checkTokenLoop(project: string, engine: string, outputs: string[]): void {
+  console.log("Overriding the Engine's tokens with the project's own primitive…");
+  const [manifestPath, cssPath] = outputs as [string, string];
+  const engineSynced = planSync(
+    parseManifest(JSON.parse(readFileSync(join(project, manifestPath), "utf8"))),
+  );
+  const installedVersion = release ?? ENGINE_VERSION;
+  const editorFile = checkFile(tokenFile(installedVersion), installedVersion);
+  check(
+    editorFile.overrides !== undefined,
+    `The editor refuses the override file:\n${JSON.stringify(editorFile.issues)}`,
+  );
+  write(project, "engine.tokens.json", exportFile(editorFile.overrides));
+  write(project, "engine.config.ts", config("", true));
+  const overridden = () => {
+    rmSync(join(project, "src/engine"), { recursive: true, force: true });
+    const output = run(engine, ["generate"], project);
+    check(!output.includes("Warning"), `generate warned about the overrides:\n${output}`);
+    return outputs.map((path) => readFileSync(join(project, path), "utf8"));
+  };
+  const [tokenManifest = "", tokenCss = ""] = overridden();
+  check(
+    overridden().join() === [tokenManifest, tokenCss].join(),
+    "Two runs with overrides differ.",
+  );
+  check(attempt(engine, ["generate", "--check"], project).status === 0, "generate --check failed.");
+
+  const manifestWithTokens = parseManifest(JSON.parse(tokenManifest));
+  const preview = previewResolver(editorFile.overrides);
+  for (const theme of ["light", "dark"]) {
+    for (const density of ["compact", "standard", "comfortable"]) {
+      for (const path of [...overriddenPaths, "acme.brand.600"]) {
+        const modes = { theme, density };
+        const site = JSON.stringify(preview.resolve(path, modes).value);
+        const generated = JSON.stringify(manifestValue(manifestWithTokens, path, modes));
+        check(
+          site === generated,
+          `${path} in ${theme}, ${density}: the site shows ${site}, the manifest has ${generated}.`,
+        );
+      }
+    }
+  }
+  assertIncludes("The overridden CSS", tokenCss, [
+    ":root {\n  --ue-acme-brand-600: #5b3df5;\n}",
+    '[data-theme="light"] {\n  --ue-color-action-primary-bg: var(--ue-acme-brand-600);\n}',
+    '[data-theme="dark"] {\n  --ue-color-action-primary-bg: var(--ue-palette-blue-700);\n}',
+    "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    --ue-color-action-primary-bg: var(--ue-palette-blue-700);",
+    '[data-density="compact"] {\n  --ue-control-height-md: var(--ue-size-32);\n}',
+  ]);
+  check(
+    tokenCss.indexOf("--ue-acme-brand-600: #5b3df5") < tokenCss.indexOf(".ue-empty-state"),
+    `The overrides don't come before the components' CSS in ${cssPath}.`,
+  );
+
+  console.log("Planning the overrides against a Figma file synced with the Engine…");
+  const withTokens = planSync(manifestWithTokens);
+  const pending = (changes: Change[]) => changes.filter(({ status }) => status !== "unchanged");
+  const changes = pending(diffSync(withTokens, appliedSnapshot(engineSynced)));
+  check(
+    JSON.stringify(changes.map(({ status, kind, id }) => `${status} ${kind} ${id}`)) ===
+      JSON.stringify([
+        ...overriddenPaths.map((path) => `update variable ${path}`),
+        "create collection acme.primitives",
+        "create variable acme.brand.600",
+      ]),
+    `The Figma plan does more than the overrides:\n${changes.map(({ status, id }) => `${status} ${id}`).join("\n")}`,
+  );
+  const variables = withTokens.collections.flatMap(({ variables }) =>
+    variables.map(({ path }) => path),
+  );
+  check(new Set(variables).size === variables.length, "The Figma plan has duplicate variables.");
+  check(
+    pending(diffSync(withTokens, appliedSnapshot(withTokens))).length === 0,
+    "The Figma plan has changes left after an apply.",
+  );
+
+  console.log("Importing the file into the editor and exporting it again…");
+  const written = readFileSync(join(project, "engine.tokens.json"), "utf8");
+  const imported = checkFile(JSON.parse(written), installedVersion).overrides;
+  check(
+    imported !== undefined && exportFile(imported) === written,
+    "The editor's export differs from the file it imported.",
+  );
+  console.log("The project's token overrides reach its CSS, manifest and Figma plan.");
 }
 
 const duplicateId = `
@@ -366,7 +517,8 @@ declare const process: { stdout: { write(text: string): void } };
     item,
     { version: "0.2.0" },
     {
-      [contractPath]: (content) => content.replace('version: "0.1.0"', 'version: "0.2.0"'),
+      [contractPath]: (content) =>
+        content.replace(`version: "${item.version}"`, 'version: "0.2.0"'),
       [designPath]: (content) => content.replace('"No items yet"', '"Nothing here yet"'),
     },
   );
@@ -387,7 +539,7 @@ declare const process: { stdout: { write(text: string): void } };
 
   console.log("Adding the Empty State…");
   assertIncludes("engine add", run(engine, ["add", "empty-state"], project), [
-    "Added engine.empty-state 0.1.0",
+    `Added engine.empty-state ${item.version}`,
     `added       ${block}/empty-state.tsx`,
   ]);
   const lock = (): Lockfile => JSON.parse(readFileSync(join(project, "engine.lock.json"), "utf8"));
@@ -522,7 +674,7 @@ declare const process: { stdout: { write(text: string): void } };
   );
   check(upgrade.status === 1, `The conflicting upgrade succeeded:\n${upgrade.output}`);
   assertIncludes("The upgrade report", upgrade.output, [
-    "Upgraded engine.empty-state 0.2.0 (from 0.1.0)",
+    `Upgraded engine.empty-state 0.2.0 (from ${item.version})`,
     `updated     ${contract}`,
     `conflict    ${design}`,
     `kept        ${tsx}`,
@@ -557,6 +709,9 @@ declare const process: { stdout: { write(text: string): void } };
     readFileSync(join(project, "src/engine/engine.manifest.json"), "utf8"),
     ['"Nothing to show"'],
   );
+
+  if (tokensSupported) checkTokenLoop(project, engine, outputs);
+  else console.log(`Skipping token overrides, which ${release} doesn't have…`);
 
   console.log(
     "The Empty State installs, generates, renders, syncs and upgrades outside the workspace.",

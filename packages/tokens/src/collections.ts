@@ -42,11 +42,18 @@ export const styles = {
 /** All collections, in dependency order: semantic collections alias primitives. */
 export const collections: readonly TokenCollection[] = [primitives, theme, density, styles];
 
-/**
- * Renamed and removed tokens, oldest first. Keep each record for the deprecation window in
- * ADR 0012. Nothing has been published yet, so there are none.
- */
-export const tokenRecords: readonly TokenRecord[] = [];
+/** Renamed and removed tokens, oldest first. Keep each record for the deprecation window in ADR 0012. */
+export const tokenRecords: readonly TokenRecord[] = (["sm", "md", "lg"] as const).flatMap(
+  (size) => [
+    { kind: "token", from: `control.font-size.${size}`, to: `font.size.${size}`, since: "0.5.0" },
+    {
+      kind: "token",
+      from: `control.line-height.${size}`,
+      to: `font.line-height.${size}`,
+      since: "0.5.0",
+    },
+  ],
+);
 
 export type ThemeTokenPath = TokenPaths<typeof lightTheme>;
 export type DensityTokenPath = TokenPaths<typeof standardDensity>;

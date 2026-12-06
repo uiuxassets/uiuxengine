@@ -1,44 +1,130 @@
 {
   "text": {
-    "control": {
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": "{font.size.xs}",
+        "lineHeight": "{font.line-height.xs}",
+        "fontWeight": "{font.weight.body}"
+      },
+      "$description": "Meta and helper text, such as a timestamp or a hint."
+    },
+    "body": {
       "sm": {
         "$type": "typography",
         "$value": {
           "fontFamily": "{font.family.ui}",
-          "fontSize": "{control.font-size.sm}",
-          "lineHeight": "{control.line-height.sm}",
-          "fontWeight": "{font.weight.control}"
-        }
+          "fontSize": "{font.size.sm}",
+          "lineHeight": "{font.line-height.sm}",
+          "fontWeight": "{font.weight.body}"
+        },
+        "$description": "Text that reads as prose and may wrap, such as a description."
       },
       "md": {
         "$type": "typography",
         "$value": {
           "fontFamily": "{font.family.ui}",
-          "fontSize": "{control.font-size.md}",
-          "lineHeight": "{control.line-height.md}",
-          "fontWeight": "{font.weight.control}"
-        }
+          "fontSize": "{font.size.md}",
+          "lineHeight": "{font.line-height.md}",
+          "fontWeight": "{font.weight.body}"
+        },
+        "$description": "Text that reads as prose and may wrap, such as a description."
       },
       "lg": {
         "$type": "typography",
         "$value": {
           "fontFamily": "{font.family.ui}",
-          "fontSize": "{control.font-size.lg}",
-          "lineHeight": "{control.line-height.lg}",
-          "fontWeight": "{font.weight.control}"
-        }
+          "fontSize": "{font.size.lg}",
+          "lineHeight": "{font.line-height.lg}",
+          "fontWeight": "{font.weight.body}"
+        },
+        "$description": "Text that reads as prose and may wrap, such as a description."
       }
     },
-    "body": {
+    "control": {
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.sm}",
+          "lineHeight": "{font.line-height.sm}",
+          "fontWeight": "{font.weight.control}"
+        },
+        "$description": "Text in a control, such as a label or a value."
+      },
       "md": {
         "$type": "typography",
         "$value": {
           "fontFamily": "{font.family.ui}",
-          "fontSize": "{control.font-size.md}",
-          "lineHeight": "{control.line-height.md}",
-          "fontWeight": "{font.weight.body}"
-        }
+          "fontSize": "{font.size.md}",
+          "lineHeight": "{font.line-height.md}",
+          "fontWeight": "{font.weight.control}"
+        },
+        "$description": "Text in a control, such as a label or a value."
+      },
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.lg}",
+          "lineHeight": "{font.line-height.lg}",
+          "fontWeight": "{font.weight.control}"
+        },
+        "$description": "Text in a control, such as a label or a value."
       }
+    },
+    "heading": {
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.md}",
+          "lineHeight": "{font.line-height.md}",
+          "fontWeight": "{font.weight.heading}"
+        },
+        "$description": "The title of a dialog, a panel or a section."
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.lg}",
+          "lineHeight": "{font.line-height.lg}",
+          "fontWeight": "{font.weight.heading}"
+        },
+        "$description": "The title of a dialog, a panel or a section."
+      },
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.2xl}",
+          "lineHeight": "{font.line-height.2xl}",
+          "fontWeight": "{font.weight.heading}"
+        },
+        "$description": "The title of a dialog, a panel or a section."
+      },
+      "xl": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.3xl}",
+          "lineHeight": "{font.line-height.3xl}",
+          "fontWeight": "{font.weight.heading}"
+        },
+        "$description": "The title of a dialog, a panel or a section."
+      }
+    },
+    "code": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.code}",
+        "fontSize": "{font.size.sm}",
+        "lineHeight": "{font.line-height.sm}",
+        "fontWeight": "{font.weight.body}"
+      },
+      "$description": "Code, and values a person may copy."
     }
   },
   "shadow": {

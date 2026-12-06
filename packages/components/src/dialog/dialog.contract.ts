@@ -3,7 +3,7 @@ import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 export const dialogContract = defineContract({
   id: "engine.dialog",
   name: "dialog",
-  version: "0.1.0",
+  version: "0.1.1",
   description:
     "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
   guidelines: [
@@ -52,7 +52,11 @@ export const dialogContract = defineContract({
     openChange: event({
       description:
         "A person asked to close the dialog with Escape or its close button, or the browser closed it.",
-      payload: { open: prop.boolean() },
+      payload: {
+        open: prop.boolean({
+          description: "Whether the dialog should be open: false when it asks to close.",
+        }),
+      },
     }),
   },
   // The close button is an owned Button, which keeps its own role and name (ADR 0032).

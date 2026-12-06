@@ -2,18 +2,19 @@
 
 UI/UX Engine is a framework-independent interface SDK. One serializable definition per component drives React, Figma and declarative specs. Read the relevant doc before changing an area:
 
-| Area                                     | Read                                               |
-| ---------------------------------------- | -------------------------------------------------- |
-| Package boundaries and data flow         | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)       |
-| Contracts, design definitions, renderers | [docs/COMPONENT-MODEL.md](docs/COMPONENT-MODEL.md) |
-| Tokens, themes, density                  | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)     |
-| Icons                                    | [docs/ICONOGRAPHY.md](docs/ICONOGRAPHY.md)         |
-| Blocks, registry, CLI, lockfile, MCP     | [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)       |
-| Free and Pro, public and private         | [docs/COMMERCIAL.md](docs/COMMERCIAL.md)           |
-| Releases, npm, registry snapshots        | [docs/RELEASING.md](docs/RELEASING.md)             |
-| uiuxengine.com (`apps/site`)             | [docs/adr/0021-site.md](docs/adr/0021-site.md)     |
-| Naming, code style, tests                | [docs/CONVENTIONS.md](docs/CONVENTIONS.md)         |
-| Why things are the way they are          | [docs/adr/](docs/adr/README.md)                    |
+| Area                                     | Read                                                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Package boundaries and data flow         | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                               |
+| Contracts, design definitions, renderers | [docs/COMPONENT-MODEL.md](docs/COMPONENT-MODEL.md)                                                                                         |
+| Tokens, themes, density                  | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                                                                             |
+| Icons                                    | [docs/ICONOGRAPHY.md](docs/ICONOGRAPHY.md)                                                                                                 |
+| Blocks, registry, CLI, lockfile, MCP     | [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)                                                                                               |
+| Free and Pro, public and private         | [docs/COMMERCIAL.md](docs/COMMERCIAL.md)                                                                                                   |
+| Releases, npm, registry snapshots        | [docs/RELEASING.md](docs/RELEASING.md)                                                                                                     |
+| uiuxengine.com (`apps/site`)             | [docs/adr/0021-site.md](docs/adr/0021-site.md), [0038](docs/adr/0038-reference-application.md), [0044](docs/adr/0044-application-shell.md) |
+| What to build next, and why              | [docs/GAPS.md](docs/GAPS.md)                                                                                                               |
+| Naming, code style, tests                | [docs/CONVENTIONS.md](docs/CONVENTIONS.md)                                                                                                 |
+| Why things are the way they are          | [docs/adr/](docs/adr/README.md)                                                                                                            |
 
 ## Rules
 

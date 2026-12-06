@@ -1,4 +1,4 @@
-import { alias } from "./helpers.ts";
+import { alias, withKey } from "./helpers.ts";
 import type { PrimitiveTokenPath, SameShape } from "./theme.ts";
 import type { TokenGroup } from "./types.ts";
 
@@ -6,16 +6,52 @@ type Size = PrimitiveTokenPath & `size.${string}`;
 
 const d = (path: Size) => alias("dimension", path);
 
+/** Font size and line height pairs, smallest first. Every density uses seven in a row. */
+export const typeRamp: readonly (readonly [Size, Size])[] = [
+  ["size.11", "size.16"],
+  ["size.12", "size.16"],
+  ["size.13", "size.18"],
+  ["size.14", "size.20"],
+  ["size.16", "size.24"],
+  ["size.18", "size.24"],
+  ["size.20", "size.28"],
+  ["size.24", "size.32"],
+  ["size.28", "size.36"],
+];
+
+export const typeSteps = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
+
+/** Steps that were `control.font-size` and `control.line-height` before 0.5.0. */
+const renamed = new Set<string>(["sm", "md", "lg"]);
+
 interface Scale {
   height: [Size, Size, Size];
   paddingX: [Size, Size, Size];
+  /** The padding on a side that starts or ends with an icon: `(height - iconSize) / 2`. */
+  paddingIcon: [Size, Size, Size];
   gap: [Size, Size, Size];
-  fontSize: [Size, Size, Size];
-  lineHeight: [Size, Size, Size];
   iconSize: [Size, Size, Size];
+  /** Where the density's `xs` sits in `typeRamp`. */
+  typeOffset: number;
 }
 
-/** Builds the density tokens for the `sm`, `md` and `lg` control sizes. */
+type Steps = Record<(typeof typeSteps)[number], ReturnType<typeof d>>;
+
+/** The density's font sizes and line heights: `typeRamp` from its offset. */
+function fonts(offset: number) {
+  const step = (field: 0 | 1, old: string) =>
+    Object.fromEntries(
+      typeSteps.map((name, index) => {
+        const pair = typeRamp[offset + index];
+        if (!pair) throw new Error(`The type ramp has no step ${offset + index}.`);
+        const token = d(pair[field]);
+        return [name, renamed.has(name) ? withKey(token, `control.${old}.${name}`) : token];
+      }),
+    ) as Steps;
+  return { size: step(0, "font-size"), "line-height": step(1, "line-height") };
+}
+
+/** Builds the density tokens for the `sm`, `md` and `lg` control sizes, and the type ramp. */
 function density(scale: Scale) {
   const bySize = (values: [Size, Size, Size]) => ({
     sm: d(values[0]),
@@ -26,10 +62,10 @@ function density(scale: Scale) {
     control: {
       height: bySize(scale.height),
       "padding-x": bySize(scale.paddingX),
+      "padding-icon": bySize(scale.paddingIcon),
       gap: bySize(scale.gap),
-      "font-size": bySize(scale.fontSize),
-      "line-height": bySize(scale.lineHeight),
     },
+    font: fonts(scale.typeOffset),
     icon: {
       size: bySize(scale.iconSize),
     },
@@ -39,27 +75,27 @@ function density(scale: Scale) {
 export const standardDensity = density({
   height: ["size.28", "size.32", "size.40"],
   paddingX: ["size.10", "size.12", "size.16"],
+  paddingIcon: ["size.6", "size.8", "size.10"],
   gap: ["size.6", "size.6", "size.8"],
-  fontSize: ["size.13", "size.14", "size.16"],
-  lineHeight: ["size.18", "size.20", "size.24"],
   iconSize: ["size.16", "size.16", "size.20"],
+  typeOffset: 1,
 });
 
 /** Compact controls stay at least 24 px high to meet the WCAG 2.2 target size minimum. */
 export const compactDensity = density({
   height: ["size.24", "size.28", "size.32"],
   paddingX: ["size.6", "size.8", "size.10"],
+  paddingIcon: ["size.5", "size.6", "size.8"],
   gap: ["size.4", "size.4", "size.6"],
-  fontSize: ["size.12", "size.13", "size.13"],
-  lineHeight: ["size.16", "size.18", "size.18"],
   iconSize: ["size.14", "size.16", "size.16"],
+  typeOffset: 0,
 }) satisfies SameShape<typeof standardDensity>;
 
 export const comfortableDensity = density({
   height: ["size.32", "size.40", "size.48"],
   paddingX: ["size.12", "size.16", "size.20"],
+  paddingIcon: ["size.8", "size.10", "size.14"],
   gap: ["size.6", "size.8", "size.8"],
-  fontSize: ["size.14", "size.16", "size.16"],
-  lineHeight: ["size.20", "size.24", "size.24"],
   iconSize: ["size.16", "size.20", "size.20"],
+  typeOffset: 2,
 }) satisfies SameShape<typeof standardDensity>;

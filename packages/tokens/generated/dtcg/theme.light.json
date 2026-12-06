@@ -26,6 +26,14 @@
       "on-accent": {
         "$type": "color",
         "$value": "{palette.neutral.0}"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{palette.blue.600}"
+      },
+      "link-hover": {
+        "$type": "color",
+        "$value": "{palette.blue.800}"
       }
     },
     "border": {
@@ -202,6 +210,10 @@
       "ui": {
         "$type": "fontFamily",
         "$value": "{font.family.sans}"
+      },
+      "code": {
+        "$type": "fontFamily",
+        "$value": "{font.family.mono}"
       }
     },
     "weight": {
@@ -212,6 +224,10 @@
       "body": {
         "$type": "fontWeight",
         "$value": "{font.weight.regular}"
+      },
+      "heading": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.semibold}"
       }
     }
   },

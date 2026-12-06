@@ -25,6 +25,8 @@ Everything else is derived from or validated against that description: TypeScrip
 
 Framework independence, design and code parity within a defined vocabulary, human and agent parity through shared actions, determinism, composability, accessibility, developer ownership (no required service or account), interoperability with existing standards, and commercial sustainability through premium application experiences built on the same open foundation.
 
+Depth over breadth: the Engine is measured by how well its foundation carries sophisticated, high-density applications across code, agents and Figma, not by how many components it ships. uiuxengine.com, built as a reference application, is the demonstration ([ADR 0038](adr/0038-reference-application.md)).
+
 ## Ecosystem
 
 | Product                  | Role                                             | Status                      |

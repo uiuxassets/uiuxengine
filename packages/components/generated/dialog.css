@@ -32,9 +32,9 @@
   flex: 1 1 0;
   min-width: 0;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-lg);
-  line-height: var(--ue-control-line-height-lg);
-  font-weight: var(--ue-font-weight-control);
+  font-size: var(--ue-font-size-lg);
+  line-height: var(--ue-font-line-height-lg);
+  font-weight: var(--ue-font-weight-heading);
 }
 
 .ue-dialog > [data-part="body"] {
@@ -51,8 +51,8 @@
   overflow-wrap: anywhere;
   align-self: stretch;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-body);
   color: var(--ue-color-fg-muted);
 }
@@ -63,6 +63,10 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
+  align-self: stretch;
+}
+
+.ue-dialog > [data-part="body"] > [data-part="content"] > * {
   align-self: stretch;
 }
 

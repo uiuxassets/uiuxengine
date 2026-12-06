@@ -160,6 +160,69 @@ describe("Button icons", () => {
     expect([box.width, box.height]).toEqual([32, 32]);
   });
 
+  it("puts an icon as far from the edge as an icon-only button does, in every size and density", async () => {
+    const insets: Record<string, number> = {};
+    for (const density of ["compact", "standard", "comfortable"]) {
+      for (const size of ["sm", "md", "lg"] as const) {
+        const screen = await render(
+          <div data-density={density}>
+            <Button size={size} accessibleLabel="Settings" leadingIcon={IconGear} />
+            <Button size={size} label="Run" />
+            <Button size={size} label="Run" leadingIcon={IconPlay} />
+            <Button size={size} label="Run" trailingIcon={IconPlay} />
+            <Button size={size} label="Run" leadingIcon={IconPlay} trailingIcon={IconPlay} />
+            <Button size={size} label="Run" loading />
+          </div>,
+        );
+        const [iconOnly, labelOnly, leading, trailing, both, loading] = [
+          ...screen.container.querySelectorAll("button"),
+        ];
+        if (!iconOnly || !labelOnly || !leading || !trailing || !both || !loading) {
+          throw new Error("Buttons didn't render");
+        }
+        const box = (button: Element, part: string) => {
+          const element = button.querySelector(`[data-part="${part}"]`);
+          if (!element) throw new Error(`No ${part}`);
+          return element.getBoundingClientRect();
+        };
+        const edge = (button: Element) => button.getBoundingClientRect();
+        // Rounded, because Firefox lays text out at subpixel widths.
+        const startGap = (button: Element, part: string) =>
+          Math.round(box(button, part).left - edge(button).left);
+        const endGap = (button: Element, part: string) =>
+          Math.round(edge(button).right - box(button, part).right);
+        const name = `${size} in ${density}`;
+        const inset = startGap(iconOnly, "leading-icon");
+        expect(endGap(iconOnly, "leading-icon"), name).toBe(inset);
+        expect(startGap(leading, "leading-icon"), name).toBe(inset);
+        expect(endGap(trailing, "trailing-icon"), name).toBe(inset);
+        expect(startGap(both, "leading-icon"), name).toBe(inset);
+        expect(endGap(both, "trailing-icon"), name).toBe(inset);
+        expect(startGap(loading, "spinner"), name).toBe(inset);
+        const labelSide = startGap(labelOnly, "label");
+        expect(endGap(labelOnly, "label"), name).toBe(labelSide);
+        expect(endGap(leading, "label"), name).toBe(labelSide);
+        expect(startGap(trailing, "label"), name).toBe(labelSide);
+        expect(leading.hasAttribute("data-has-leading-icon"), name).toBe(true);
+        expect(trailing.hasAttribute("data-has-trailing-icon"), name).toBe(true);
+        expect(labelOnly.hasAttribute("data-has-leading-icon"), name).toBe(false);
+        insets[name] = inset;
+        await screen.unmount();
+      }
+    }
+    expect(insets).toEqual({
+      "sm in compact": 5,
+      "md in compact": 6,
+      "lg in compact": 8,
+      "sm in standard": 6,
+      "md in standard": 8,
+      "lg in standard": 10,
+      "sm in comfortable": 8,
+      "md in comfortable": 10,
+      "lg in comfortable": 14,
+    });
+  });
+
   it("reports contract violations in development", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     await render(<Button leadingIcon={IconGear} />);

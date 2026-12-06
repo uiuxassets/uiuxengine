@@ -63,6 +63,11 @@ exports[`emitCSS > is stable 1`] = `
   color: var(--ue-fg-muted);
 }
 
+/* with-icon */
+.ue-test_tag:where([data-has-icon]) {
+  padding-inline-start: var(--ue-pad-icon);
+}
+
 /* icon-only */
 .ue-test_tag:where(:not([data-has-label])) {
   padding-inline: 0;

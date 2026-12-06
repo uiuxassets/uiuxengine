@@ -36,6 +36,7 @@ describe("applySync", () => {
     const handles = emptyHandles();
     handles.componentSets.set(set.id, {
       name: set.name,
+      children: [],
       componentPropertyDefinitions: {
         "action#1:2": { type: "INSTANCE_SWAP", defaultValue: "1:1" },
       },
@@ -58,4 +59,91 @@ describe("applySync", () => {
     ]);
     expect(edit).not.toHaveBeenCalled();
   });
+
+  it("claims variants as it creates them, and reclaims those a failed sync left without an id", async () => {
+    const component = (name = "") => {
+      const data: Record<string, string> = {};
+      return {
+        type: "COMPONENT",
+        name,
+        fills: [],
+        children: [],
+        remove: vi.fn(),
+        getSharedPluginData: (_: string, key: string) => data[key] ?? "",
+        setSharedPluginData: (_: string, key: string, value: string) => {
+          data[key] = value;
+        },
+      };
+    };
+    const created: ReturnType<typeof component>[] = [];
+    vi.stubGlobal("figma", {
+      loadFontAsync: async () => {},
+      createComponent: () => {
+        const node = component();
+        created.push(node);
+        return node;
+      },
+    });
+    const { applySync } = await import("./apply.ts");
+    const set = button();
+    const [missing, existing] = set.variants;
+    if (!missing || !existing) throw new Error("Expected Button variants.");
+    const leftover = component(missing.name);
+    const duplicate = component(existing.name);
+    const handles = emptyHandles();
+    handles.componentSets.set(set.id, {
+      name: set.name,
+      children: [leftover, duplicate],
+      appendChild: () => {},
+      getSharedPluginData: () => "",
+      get componentPropertyDefinitions() {
+        throw new Error("Component set has existing errors");
+      },
+    } as unknown as ComponentSetNode);
+    handles.nodes.set(existing.root.id, component(existing.name) as unknown as ComponentNode);
+
+    const result = await applySync(
+      { ...planSync(buildManifest()), collections: [], styles: [], componentSets: [set] },
+      [{ kind: "componentSet", id: set.id, label: set.name, status: "unchanged", fields: [] }],
+      handles,
+      { overwriteConflicts: false, icons: new Map() },
+    );
+    expect(result.errors).toEqual([`${set.name}: Component set has existing errors`]);
+    expect(leftover.getSharedPluginData("uiuxengine", "id")).toBe(missing.root.id);
+    expect(duplicate.remove).toHaveBeenCalled();
+    expect(created).toHaveLength(set.variants.length - 2);
+    expect(created.every((node) => node.getSharedPluginData("uiuxengine", "id") !== "")).toBe(true);
+  });
 });
+
+describe("variantsFit", () => {
+  const variant = (x: number, y: number, height = 32, overlay = 0) =>
+    ({
+      x,
+      y,
+      width: 100,
+      height,
+      children: overlay
+        ? [{ visible: true, layoutPositioning: "ABSOLUTE", y: height, height: overlay }]
+        : [],
+    }) as unknown as ComponentNode;
+  const set = { width: 300, height: 200 } as ComponentSetNode;
+
+  it("accepts variants that sit apart inside their set", async () => {
+    const { variantsFit } = await import("./apply.ts");
+    expect(variantsFit(set, [variant(24, 24), variant(148, 24), variant(24, 80)])).toBe(true);
+  });
+
+  it("rejects variants a larger design makes overlap, or that spill out of the set", async () => {
+    const { variantsFit } = await import("./apply.ts");
+    expect(variantsFit(set, [variant(24, 24, 64), variant(24, 80)])).toBe(false);
+    expect(variantsFit(set, [variant(24, 24, 32, 100), variant(24, 80)])).toBe(false);
+    expect(variantsFit(set, [variant(24, 150, 64)])).toBe(false);
+  });
+});
+
+function button() {
+  const set = planSync(buildManifest()).componentSets.find(({ id }) => id === "engine.button");
+  if (!set) throw new Error("No Button set.");
+  return set;
+}

@@ -17,14 +17,17 @@ import type { ComponentContract } from "./contract.ts";
 import type { DesignDefinition } from "./design.ts";
 import { walkDesign } from "./design.ts";
 import { validateDesign } from "./design-validate.ts";
-import { contentHash } from "./hash.ts";
+import { contentHash, stableStringify } from "./hash.ts";
 import { type IdentityRecord, identityEntries, identityIssues } from "./identity.ts";
 import { componentClass, NAMESPACE_PATTERN, namespaceOf } from "./ids.ts";
 import { type JsonSchema, toJSONSchema } from "./json-schema.ts";
 import { validateContract } from "./validate.ts";
 
-/** 2 adds component state, state dimensions, overlays, scrolling and derived text (ADR 0024). */
-export const MANIFEST_VERSION = 2;
+/**
+ * 2 adds component state, state dimensions, overlays, scrolling and derived text (ADR 0024). 3 adds
+ * rules on present props and padding per side (ADR 0041).
+ */
+export const MANIFEST_VERSION = 3;
 
 /** The fields of a composite, each an alias to a token path. */
 export type ManifestCompositeFields = Record<string, { alias: string }>;
@@ -59,6 +62,8 @@ export interface ManifestToken {
   description?: string;
   /** Value per mode: a literal, or an alias to another token path. */
   values: Record<string, ManifestTokenValue>;
+  /** The Engine's values in the modes a project overrides (ADR 0039). */
+  defaults?: Record<string, ManifestTokenValue>;
 }
 
 export interface ManifestCollection {
@@ -169,28 +174,42 @@ export interface ManifestInput {
   iconDefaults: { style: string; weight: string };
   components: readonly { contract: ComponentContract; design: DesignDefinition }[];
   records?: readonly IdentityRecord[];
+  /** The collections before a project's token overrides. Overridden tokens record these values. */
+  defaults?: readonly TokenCollection[];
 }
 
-function manifestCollection(collection: TokenCollection): ManifestCollection {
+function manifestCollection(
+  collection: TokenCollection,
+  defaults: TokenCollection | undefined,
+): ManifestCollection {
   const reference = collection.tokens[collection.defaultMode];
   if (!reference) throw new Error(`Collection "${collection.id}" has no default mode tokens.`);
+  const byMode = (source: TokenCollection, mode: string) =>
+    new Map(flattenTokens(source.tokens[mode] ?? {}).map((entry) => [entry.path, entry.token]));
+  const modes = new Map(collection.modes.map((mode) => [mode, byMode(collection, mode)]));
+  const defaultModes = defaults
+    ? new Map(defaults.modes.map((mode) => [mode, byMode(defaults, mode)]))
+    : undefined;
   const tokens = flattenTokens(reference).map(({ path, token }) => {
     const values: Record<string, ManifestTokenValue> = {};
+    const overridden: Record<string, ManifestTokenValue> = {};
     for (const mode of collection.modes) {
-      const tree = collection.tokens[mode];
-      const modeToken = tree
-        ? flattenTokens(tree).find((entry) => entry.path === path)?.token
-        : undefined;
+      const modeToken = modes.get(mode)?.get(path);
       if (!modeToken) throw new Error(`Token "${path}" is missing in mode "${mode}".`);
       if (tokenKey(path, modeToken) !== tokenKey(path, token)) {
         throw new Error(`Token "${path}" has a different key in mode "${mode}".`);
       }
       values[mode] = manifestValue(modeToken);
+      const before = defaultModes?.get(mode)?.get(path);
+      if (before && stableStringify(before.$value) !== stableStringify(modeToken.$value)) {
+        overridden[mode] = manifestValue(before);
+      }
     }
     const entry: ManifestToken = { path, type: token.$type, cssVar: cssVar(path), values };
     const key = tokenKey(path, token);
     if (key !== path) entry.key = key;
     if (token.$description) entry.description = token.$description;
+    if (Object.keys(overridden).length > 0) entry.defaults = overridden;
     return entry;
   });
   const result: ManifestCollection = {
@@ -273,7 +292,12 @@ export function createManifest(input: ManifestInput): EngineManifest {
   }
   if (problems.length > 0) throw new Error(`Invalid definitions:\n${problems.join("\n")}`);
 
-  const collections = input.collections.map(manifestCollection);
+  const collections = input.collections.map((collection) =>
+    manifestCollection(
+      collection,
+      input.defaults?.find(({ id }) => id === collection.id),
+    ),
+  );
   return {
     manifestVersion: MANIFEST_VERSION,
     engineVersion: input.engineVersion,

@@ -4,7 +4,8 @@ import { definitionPages } from "./pages/definitions.tsx";
 import { guidePages } from "./pages/docs.tsx";
 import { homePage } from "./pages/home.tsx";
 import { changelogPage, notFoundPage, proPage } from "./pages/other.tsx";
-import type { Page, SiteData } from "./site.ts";
+import { tokensPage } from "./pages/tokens.tsx";
+import { navigation, type Page, type SiteData } from "./site.ts";
 
 export type { Assets } from "./document.tsx";
 export { fileOf } from "./site.ts";
@@ -15,6 +16,7 @@ export function sitePages(data: SiteData): Page[] {
     homePage(data),
     ...guidePages(data),
     ...definitionPages(data),
+    tokensPage(),
     changelogPage(data),
     proPage(data),
     notFoundPage(),
@@ -28,9 +30,11 @@ export interface RenderedPage {
 }
 
 export function renderSite(data: SiteData, assets: Assets): RenderedPage[] {
-  return sitePages(data).map((page) => ({
+  const pages = sitePages(data);
+  const nav = navigation(pages);
+  return pages.map((page) => ({
     path: page.path,
     hidden: page.hidden ?? false,
-    html: `<!doctype html>${renderToStaticMarkup(<Document page={page} data={data} assets={assets} />)}`,
+    html: `<!doctype html>${renderToStaticMarkup(<Document page={page} data={data} assets={assets} nav={nav} />)}`,
   }));
 }

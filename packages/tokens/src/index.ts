@@ -24,6 +24,13 @@ export {
   typography,
 } from "./composite.ts";
 export {
+  type ContrastPair,
+  type ContrastProblem,
+  contrastPairs,
+  contrastProblems,
+  contrastRatio,
+} from "./contrast.ts";
+export {
   CSS_PREFIX,
   cssValue,
   cssVar,
@@ -47,6 +54,21 @@ export {
   withKey,
 } from "./helpers.ts";
 export { type IconDefaults, iconDefaults } from "./icons.ts";
+export {
+  applyTokenOverrides,
+  type CheckTokenOverridesOptions,
+  checkTokenOverrides,
+  emitTokenOverridesCSS,
+  MIN_CONTROL_HEIGHT,
+  projectCollectionId,
+  TOKEN_OVERRIDES_FORMAT,
+  TOKEN_OVERRIDES_SCHEMA_URL,
+  type TokenIssue,
+  type TokenOverrides,
+  type TokenOverridesCheck,
+  tokenOverrideProperties,
+} from "./overrides.ts";
+export { tokenOverridesSchema } from "./overrides-schema.ts";
 export {
   createTokenResolver,
   type FlatToken,

@@ -8,9 +8,9 @@ import {
 import type { ReactNode } from "react";
 import { designs, siteComponents } from "../definitions.ts";
 
-const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry.component]));
+const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry]));
 
-/** Preview props with content slot items rendered as components, as a spec renders them. */
+/** Preview props with content slot items rendered as components, items within items included. */
 function withElements(
   contract: ComponentContract,
   props: Record<string, unknown>,
@@ -18,12 +18,15 @@ function withElements(
   const result = { ...props };
   for (const [name, slot] of Object.entries(contract.slots ?? {})) {
     if (slot.kind !== "content" || props[name] === undefined) continue;
-    result[name] = slotItems(props[name]).map((item, index) => {
+    const items = slotItems(props[name]).map((item, index) => {
       if (!isContentItem(item)) return item as ReactNode;
-      const Child = byId.get(item.component);
+      const child = byId.get(item.component);
+      if (!child) return null;
+      const Child = child.component;
       // biome-ignore lint/suspicious/noArrayIndexKey: placeholder items are static
-      return Child ? <Child key={index} {...item.props} /> : null;
+      return <Child key={index} {...withElements(child.contract, item.props ?? {})} />;
     });
+    result[name] = slot.multiple ? items : items[0];
   }
   return result;
 }

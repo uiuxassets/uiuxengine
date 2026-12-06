@@ -32,6 +32,30 @@ describe("button design", () => {
     expect(ring({ loading: true })).toBeDefined();
     expect(ring({ disabled: true })).toBeUndefined();
   });
+
+  it("insets a side with an icon or the spinner as far as an icon-only button's sides", () => {
+    const padding = (props: Record<string, unknown>, states: Record<string, boolean> = {}) =>
+      resolveDesign(buttonDesign, { props: applyDefaults(buttonContract, props), states }).layout
+        .padding;
+    const label = { size: "sm", label: "Run" };
+    const inset = { token: "control.padding-icon.sm" };
+    const sm = { x: { token: "control.padding-x.sm" }, y: 0 };
+    expect(padding(label)).toEqual(sm);
+    expect(padding({ ...label, leadingIcon: icon("play") })).toEqual({ ...sm, start: inset });
+    expect(padding({ ...label, trailingIcon: icon("chevron-down") })).toEqual({
+      ...sm,
+      end: inset,
+    });
+    expect(
+      padding({ ...label, leadingIcon: icon("play"), trailingIcon: icon("chevron-down") }),
+    ).toEqual({ ...sm, start: inset, end: inset });
+    expect(padding({ ...label, loading: true }, { loading: true })).toEqual({
+      ...sm,
+      start: inset,
+    });
+    expect(padding({ size: "sm", leadingIcon: icon("gear") })).toEqual({ x: 0, y: 0 });
+    expect(padding({ size: "sm", trailingIcon: icon("gear") })).toEqual({ x: 0, y: 0 });
+  });
 });
 
 describe("button props validation", () => {

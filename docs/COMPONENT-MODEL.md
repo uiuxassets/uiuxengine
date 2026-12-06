@@ -126,10 +126,10 @@ export const buttonDesign = defineDesign({
 ```
 
 - **Parts** have stable ids (`root`, `spinner`, `leading-icon`, `label`, `trailing-icon`). Ids appear in the DOM as `data-part` and in Figma as plugin data, so tools can rely on them.
-- **Layout** uses a vocabulary that maps to both flexbox and Figma auto layout: direction, align, justify, gap, padding, sizing (`hug`, `fill`, `{ fixed }`), and min and max sizes. Frames nest. `align` and `justify` default to `start` on every platform, and a child that fills stretches across its parent's direction.
+- **Layout** uses a vocabulary that maps to both flexbox and Figma auto layout: direction, align, justify, gap, padding, sizing (`hug`, `fill`, `{ fixed }`), and min and max sizes. Padding has `x` and `y`, and `start` and `end` for one side, which override `x` there. A rule that sets `x` resets both sides, as CSS `padding-inline` does. Frames nest. `align` and `justify` default to `start` on every platform, and a child that fills stretches across its parent's direction.
 - **Styles** bind to semantic tokens: fill, stroke, radius, foreground, a shadow token and a focus ring for frames; a typography token, or font family, size, line height and weight, for text; size for icons. Text and icons inherit the nearest foreground, and validation rejects a text or icon with no color of its own and no foreground around it, because no platform has a default the others share. Typography and shadow tokens are composites in the `styles` collection ([ADR 0013](adr/0013-composite-tokens.md)).
 - **States** are independent dimensions: pointer (`rest`, `hover`, `pressed`), focus, boolean props such as `disabled`, and boolean component state such as Select's `open` (`{ kind: "state", state: "open" }`). Pointer and focus can follow a part instead of the root: Select's are on its trigger. A prop dimension can suppress the others, which then stay at rest, so a disabled button shows no hover and can't show focus, and a disabled select can't be open. States are what a component looks like. What assistive technology is told is `semantics.states` in the contract, and behavior stays in the renderer. Forcing a state in a preview changes looks only: it fires no event, opens no popover and moves no focus. See [ADR 0011](adr/0011-state-model.md) and [ADR 0024](adr/0024-component-state-and-events.md).
-- **Rules** are ordered conditional overrides, like a cascade. A rule applies when its prop values, state values (`states: { pointer: "hover", focus: true }`) and absent props match. Matching rules apply in list order and later rules win, on every platform. `resolveDesign` is the reference that the CSS and the Figma planner follow.
+- **Rules** are ordered conditional overrides, like a cascade. A rule applies when its prop values, state values (`states: { pointer: "hover", focus: true }`), present props and absent props match. Button's `leading-icon-md` rule matches `{ props: { size: "md" }, present: ["leadingIcon"] }` and insets that side by `control.padding-icon.md` ([ADR 0041](adr/0041-icon-side-padding.md)). Matching rules apply in list order and later rules win, on every platform. `resolveDesign` is the reference that the CSS and the Figma planner follow.
 - **Visibility** (`visibleWhen`) depends on prop presence or boolean props, for example the spinner shows only while loading.
 - **Overlays.** A frame's `overlay` states intent: the part it's anchored to, the state that opens it, the side, alignment and offset, whether it matches its anchor's width and which way it flips. It names no platform feature. Select's list is `{ anchor: "trigger", open: "open", side: "block-end", align: "start", offset: 4, matchAnchorWidth: true, flip: "block" }`. An overlay stays mounted while closed, so it keeps its ids and relationships. See [ADR 0027](adr/0027-overlays.md).
 - **Scrolling.** A frame's `scroll: { block: 240 }` gives it a maximum height past which its content scrolls.
@@ -141,7 +141,7 @@ export const buttonDesign = defineDesign({
 `emitCSS(design)` produces plain CSS from the design definition:
 
 - the root class is `ue-{name}` and parts are selected with `[data-part="…"]`;
-- axis props become attributes (`data-variant="primary"`), boolean state props become `data-disabled` and `data-loading`, component state becomes `data-open` or `data-selected` from `stateAttributes`, and props used in `absent` conditions get `data-has-{prop}` when present;
+- axis props become attributes (`data-variant="primary"`), boolean state props become `data-disabled` and `data-loading`, component state becomes `data-open` or `data-selected` from `stateAttributes`, and props used in `present` or `absent` conditions get `data-has-{prop}` when present;
 - `hover` is `:hover` and `pressed` is `:active`, and focus is `:focus-visible`. Each is off while a prop that suppresses it is set. Previews force them with `data-pointer="hover"` and `data-focus`, which change looks only;
 - a ring is an `outline` with `outline-offset`, so it coexists with strokes and shadows. Typography expands to the variables of its fields, and a shadow and a stroke compose into one `box-shadow`, so a rule that changes one keeps the other;
 - all rule conditions are wrapped in `:where()`, so every rule has the same specificity and the cascade follows rule order;
@@ -207,31 +207,34 @@ Once installed with `engine add`, the project's copy is the definition: `engine 
 
 ## Figma mapping
 
-| Engine                                    | Figma                                                              |
-| ----------------------------------------- | ------------------------------------------------------------------ |
-| Token collections and modes               | Variable collections and modes, with aliases and web code syntax   |
-| Axis props (`variant`, `size`)            | VARIANT properties                                                 |
-| State dimensions                          | One VARIANT property each; suppressed combinations have no variant |
-| A focus dimension that only shows rings   | A `focus` BOOLEAN property that shows the ring layers              |
-| Text props bound to a text part (`label`) | TEXT property                                                      |
-| Selected text                             | TEXT property named after the part, with its placeholder           |
-| Icon slots                                | INSTANCE_SWAP property plus a BOOLEAN visibility property          |
-| Owned parts (`instance` nodes)            | Exposed nested instance of the child's matching variant            |
-| Content slots                             | SLOT property that allows only the accepted component sets         |
-| A slot's `required` and `multiple`        | The slot's minimum of one item and maximum of one item             |
-| A slot node and its placeholder items     | A SLOT node in each variant, with the items as its default         |
-| Boolean props that show a part            | BOOLEAN property of the same name, with the contract default       |
-| Layout, including min and max sizes       | Auto layout                                                        |
-| A root that fills its container           | Fixed at its max size, or else its min size; instances can fill    |
-| Token bindings                            | Variable bindings                                                  |
-| Typography and shadow tokens              | Text and effect styles, with every field bound to its variable     |
-| Focus ring                                | A layer with an outside stroke, the ring offset outside its frame  |
-| Overlays                                  | An absolute layer against its anchor, in the variants where open   |
-| Scrolling frames                          | A maximum height that clips and scrolls vertically                 |
-| Component sets                            | A background bound to `color.bg.canvas`                            |
-| Part ids, component ids                   | Shared plugin data                                                 |
+| Engine                                    | Figma                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| Token collections and modes               | Variable collections and modes, with aliases and web code syntax    |
+| Axis props (`variant`, `size`)            | VARIANT properties                                                  |
+| State dimensions                          | One VARIANT property each; suppressed combinations have no variant  |
+| A focus dimension that only shows rings   | A `focus` BOOLEAN property that shows the ring layers               |
+| Text props bound to a text part (`label`) | TEXT property                                                       |
+| Selected text                             | TEXT property named after the part, with its placeholder            |
+| Icon slots                                | INSTANCE_SWAP property, plus a BOOLEAN visibility property          |
+| Owned parts (`instance` nodes)            | Exposed nested instance of the child's matching variant             |
+| Content slots                             | SLOT property that allows only the accepted component sets          |
+| A slot's `required` and `multiple`        | The slot's minimum of one item and maximum of one item              |
+| A slot node and its placeholder items     | A SLOT node in each variant, with the items as its default          |
+| An optional part shown when present       | A `show…` BOOLEAN, on for text and for slots with placeholder items |
+| Boolean props that show a part            | BOOLEAN property of the same name, with the contract default        |
+| Props a rule needs present or absent      | A `has…` VARIANT property instead of the BOOLEAN, `true` for text   |
+| Padding per side (`start`, `end`)         | `paddingLeft` and `paddingRight`                                    |
+| Layout, including min and max sizes       | Auto layout                                                         |
+| A root that fills its container           | Fixed at its max size, or else its min size; instances can fill     |
+| Token bindings                            | Variable bindings                                                   |
+| Typography and shadow tokens              | Text and effect styles, with every field bound to its variable      |
+| Focus ring                                | A layer with an outside stroke, the ring offset outside its frame   |
+| Overlays                                  | An absolute layer against its anchor, in the variants where open    |
+| Scrolling frames                          | A maximum height that clips and scrolls vertically                  |
+| Component sets                            | A background bound to `color.bg.canvas`                             |
+| Part ids, component ids                   | Shared plugin data                                                  |
 
-What the plugin can't express, such as rules on absent props (icon-only buttons), is listed in the sync report instead of being approximated silently.
+A prop that a rule needs present or absent becomes a variant property, so an icon-only Button is square in Figma as in code, and a side with an icon is inset as in code. Button's are `hasLabel`, which defaults to `true`, and `hasLeadingIcon` and `hasTrailingIcon`, which default to `false`. Combinations a `requireOneOf` constraint rules out aren't planned: an icon-only Button has its leading icon ([ADR 0040](adr/0040-absence-in-figma.md), [ADR 0041](adr/0041-icon-side-padding.md)). What the plugin can't express, such as an overlay that flips side when there's no room, is listed in the sync report instead of being approximated silently.
 
 ## Differences between projections
 

@@ -15,6 +15,7 @@ const config: ResolvedConfig = {
   output: "src/engine",
   registry: "registry",
   sets: [],
+  tokens: undefined,
 };
 
 const v1 = {

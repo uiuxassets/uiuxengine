@@ -72,7 +72,7 @@ A frame style gains `ring: { color, width, offset }` or `"none"`.
 
 - Each dimension is a VARIANT property: the pointer values, or `false` and `true` for focus and props. Combinations that suppression rules out have no variant.
 - Variant names and node ids use the dimension names as they are: `pointer=hover, focus=false, selected=true`.
-- Core sets no variant limit. The planner warns above 64 variants in a set, and the self-test records each set's count.
+- Core sets no variant limit. The planner warned above 64 variants in a set until 0.5.0 ([ADR 0029](0029-figma-variant-budget.md)), and the self-test records each set's count.
 - Toggling the ring layer with a BOOLEAN property would stop a focus dimension from doubling the variants. The fixtures have 6 to 8 variants each. Button has 120, so the planner warns for it; the toggle can be added later without changing the model.
 
 ### Verified in Figma

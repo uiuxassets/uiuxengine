@@ -25,6 +25,28 @@ function sizeRule(size: Size): Rule {
   };
 }
 
+/** A side with an icon or the spinner is as far from the icon as an icon-only button's sides. */
+function insetRules(size: Size): Rule[] {
+  const inset = token(`control.padding-icon.${size}`);
+  return [
+    {
+      id: `leading-icon-${size}`,
+      when: { props: { size }, present: ["leadingIcon"] },
+      set: { root: { layout: { padding: { start: inset } } } },
+    },
+    {
+      id: `loading-${size}`,
+      when: { props: { size }, states: { loading: true } },
+      set: { root: { layout: { padding: { start: inset } } } },
+    },
+    {
+      id: `trailing-icon-${size}`,
+      when: { props: { size }, present: ["trailingIcon"] },
+      set: { root: { layout: { padding: { end: inset } } } },
+    },
+  ];
+}
+
 function iconOnlyRule(size: Size): Rule {
   return {
     id: `icon-only-${size}`,
@@ -138,6 +160,7 @@ export const buttonDesign = defineDesign({
   rules: [
     sizeRule("sm"),
     sizeRule("lg"),
+    ...sizes.flatMap(insetRules),
     ...sizes.map(iconOnlyRule),
     ...variants.flatMap(variantRules),
     {

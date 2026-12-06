@@ -1,8 +1,8 @@
 {
-  "manifestVersion": 2,
-  "engineVersion": "0.4.0",
+  "manifestVersion": 3,
+  "engineVersion": "0.5.0",
   "tokens": {
-    "hash": "0575475980a8bb",
+    "hash": "04c93572491d5f",
     "collections": [
       {
         "id": "primitives",
@@ -567,6 +567,17 @@
             }
           },
           {
+            "path": "size.5",
+            "type": "dimension",
+            "cssVar": "--ue-size-5",
+            "values": {
+              "value": {
+                "value": 5,
+                "unit": "px"
+              }
+            }
+          },
+          {
             "path": "size.6",
             "type": "dimension",
             "cssVar": "--ue-size-6",
@@ -595,6 +606,17 @@
             "values": {
               "value": {
                 "value": 10,
+                "unit": "px"
+              }
+            }
+          },
+          {
+            "path": "size.11",
+            "type": "dimension",
+            "cssVar": "--ue-size-11",
+            "values": {
+              "value": {
+                "value": 11,
                 "unit": "px"
               }
             }
@@ -889,6 +911,32 @@
               },
               "dark": {
                 "alias": "palette.neutral.0"
+              }
+            }
+          },
+          {
+            "path": "color.fg.link",
+            "type": "color",
+            "cssVar": "--ue-color-fg-link",
+            "values": {
+              "light": {
+                "alias": "palette.blue.600"
+              },
+              "dark": {
+                "alias": "palette.blue.300"
+              }
+            }
+          },
+          {
+            "path": "color.fg.link-hover",
+            "type": "color",
+            "cssVar": "--ue-color-fg-link-hover",
+            "values": {
+              "light": {
+                "alias": "palette.blue.800"
+              },
+              "dark": {
+                "alias": "palette.blue.400"
               }
             }
           },
@@ -1361,6 +1409,19 @@
             }
           },
           {
+            "path": "font.family.code",
+            "type": "fontFamily",
+            "cssVar": "--ue-font-family-code",
+            "values": {
+              "light": {
+                "alias": "font.family.mono"
+              },
+              "dark": {
+                "alias": "font.family.mono"
+              }
+            }
+          },
+          {
             "path": "font.weight.control",
             "type": "fontWeight",
             "cssVar": "--ue-font-weight-control",
@@ -1383,6 +1444,19 @@
               },
               "dark": {
                 "alias": "font.weight.regular"
+              }
+            }
+          },
+          {
+            "path": "font.weight.heading",
+            "type": "fontWeight",
+            "cssVar": "--ue-font-weight-heading",
+            "values": {
+              "light": {
+                "alias": "font.weight.semibold"
+              },
+              "dark": {
+                "alias": "font.weight.semibold"
               }
             }
           },
@@ -1516,6 +1590,54 @@
             }
           },
           {
+            "path": "control.padding-icon.sm",
+            "type": "dimension",
+            "cssVar": "--ue-control-padding-icon-sm",
+            "values": {
+              "compact": {
+                "alias": "size.5"
+              },
+              "standard": {
+                "alias": "size.6"
+              },
+              "comfortable": {
+                "alias": "size.8"
+              }
+            }
+          },
+          {
+            "path": "control.padding-icon.md",
+            "type": "dimension",
+            "cssVar": "--ue-control-padding-icon-md",
+            "values": {
+              "compact": {
+                "alias": "size.6"
+              },
+              "standard": {
+                "alias": "size.8"
+              },
+              "comfortable": {
+                "alias": "size.10"
+              }
+            }
+          },
+          {
+            "path": "control.padding-icon.lg",
+            "type": "dimension",
+            "cssVar": "--ue-control-padding-icon-lg",
+            "values": {
+              "compact": {
+                "alias": "size.8"
+              },
+              "standard": {
+                "alias": "size.10"
+              },
+              "comfortable": {
+                "alias": "size.14"
+              }
+            }
+          },
+          {
             "path": "control.gap.sm",
             "type": "dimension",
             "cssVar": "--ue-control-gap-sm",
@@ -1564,9 +1686,25 @@
             }
           },
           {
-            "path": "control.font-size.sm",
+            "path": "font.size.xs",
             "type": "dimension",
-            "cssVar": "--ue-control-font-size-sm",
+            "cssVar": "--ue-font-size-xs",
+            "values": {
+              "compact": {
+                "alias": "size.11"
+              },
+              "standard": {
+                "alias": "size.12"
+              },
+              "comfortable": {
+                "alias": "size.13"
+              }
+            }
+          },
+          {
+            "path": "font.size.sm",
+            "type": "dimension",
+            "cssVar": "--ue-font-size-sm",
             "values": {
               "compact": {
                 "alias": "size.12"
@@ -1577,12 +1715,13 @@
               "comfortable": {
                 "alias": "size.14"
               }
-            }
+            },
+            "key": "control.font-size.sm"
           },
           {
-            "path": "control.font-size.md",
+            "path": "font.size.md",
             "type": "dimension",
-            "cssVar": "--ue-control-font-size-md",
+            "cssVar": "--ue-font-size-md",
             "values": {
               "compact": {
                 "alias": "size.13"
@@ -1593,28 +1732,30 @@
               "comfortable": {
                 "alias": "size.16"
               }
-            }
+            },
+            "key": "control.font-size.md"
           },
           {
-            "path": "control.font-size.lg",
+            "path": "font.size.lg",
             "type": "dimension",
-            "cssVar": "--ue-control-font-size-lg",
+            "cssVar": "--ue-font-size-lg",
             "values": {
               "compact": {
-                "alias": "size.13"
+                "alias": "size.14"
               },
               "standard": {
                 "alias": "size.16"
               },
               "comfortable": {
-                "alias": "size.16"
+                "alias": "size.18"
               }
-            }
+            },
+            "key": "control.font-size.lg"
           },
           {
-            "path": "control.line-height.sm",
+            "path": "font.size.xl",
             "type": "dimension",
-            "cssVar": "--ue-control-line-height-sm",
+            "cssVar": "--ue-font-size-xl",
             "values": {
               "compact": {
                 "alias": "size.16"
@@ -1628,9 +1769,9 @@
             }
           },
           {
-            "path": "control.line-height.md",
+            "path": "font.size.2xl",
             "type": "dimension",
-            "cssVar": "--ue-control-line-height-md",
+            "cssVar": "--ue-font-size-2xl",
             "values": {
               "compact": {
                 "alias": "size.18"
@@ -1644,18 +1785,133 @@
             }
           },
           {
-            "path": "control.line-height.lg",
+            "path": "font.size.3xl",
             "type": "dimension",
-            "cssVar": "--ue-control-line-height-lg",
+            "cssVar": "--ue-font-size-3xl",
+            "values": {
+              "compact": {
+                "alias": "size.20"
+              },
+              "standard": {
+                "alias": "size.24"
+              },
+              "comfortable": {
+                "alias": "size.28"
+              }
+            }
+          },
+          {
+            "path": "font.line-height.xs",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-xs",
+            "values": {
+              "compact": {
+                "alias": "size.16"
+              },
+              "standard": {
+                "alias": "size.16"
+              },
+              "comfortable": {
+                "alias": "size.18"
+              }
+            }
+          },
+          {
+            "path": "font.line-height.sm",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-sm",
+            "values": {
+              "compact": {
+                "alias": "size.16"
+              },
+              "standard": {
+                "alias": "size.18"
+              },
+              "comfortable": {
+                "alias": "size.20"
+              }
+            },
+            "key": "control.line-height.sm"
+          },
+          {
+            "path": "font.line-height.md",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-md",
             "values": {
               "compact": {
                 "alias": "size.18"
+              },
+              "standard": {
+                "alias": "size.20"
+              },
+              "comfortable": {
+                "alias": "size.24"
+              }
+            },
+            "key": "control.line-height.md"
+          },
+          {
+            "path": "font.line-height.lg",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-lg",
+            "values": {
+              "compact": {
+                "alias": "size.20"
               },
               "standard": {
                 "alias": "size.24"
               },
               "comfortable": {
                 "alias": "size.24"
+              }
+            },
+            "key": "control.line-height.lg"
+          },
+          {
+            "path": "font.line-height.xl",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-xl",
+            "values": {
+              "compact": {
+                "alias": "size.24"
+              },
+              "standard": {
+                "alias": "size.24"
+              },
+              "comfortable": {
+                "alias": "size.28"
+              }
+            }
+          },
+          {
+            "path": "font.line-height.2xl",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-2xl",
+            "values": {
+              "compact": {
+                "alias": "size.24"
+              },
+              "standard": {
+                "alias": "size.28"
+              },
+              "comfortable": {
+                "alias": "size.32"
+              }
+            }
+          },
+          {
+            "path": "font.line-height.3xl",
+            "type": "dimension",
+            "cssVar": "--ue-font-line-height-3xl",
+            "values": {
+              "compact": {
+                "alias": "size.28"
+              },
+              "standard": {
+                "alias": "size.32"
+              },
+              "comfortable": {
+                "alias": "size.36"
               }
             }
           },
@@ -1719,67 +1975,48 @@
         "defaultMode": "value",
         "tokens": [
           {
-            "path": "text.control.sm",
+            "path": "text.caption",
             "type": "typography",
-            "cssVar": "--ue-text-control-sm",
+            "cssVar": "--ue-text-caption",
             "values": {
               "value": {
                 "fontFamily": {
                   "alias": "font.family.ui"
                 },
                 "fontSize": {
-                  "alias": "control.font-size.sm"
+                  "alias": "font.size.xs"
                 },
                 "lineHeight": {
-                  "alias": "control.line-height.sm"
+                  "alias": "font.line-height.xs"
                 },
                 "fontWeight": {
-                  "alias": "font.weight.control"
+                  "alias": "font.weight.body"
                 }
               }
-            }
+            },
+            "description": "Meta and helper text, such as a timestamp or a hint."
           },
           {
-            "path": "text.control.md",
+            "path": "text.body.sm",
             "type": "typography",
-            "cssVar": "--ue-text-control-md",
+            "cssVar": "--ue-text-body-sm",
             "values": {
               "value": {
                 "fontFamily": {
                   "alias": "font.family.ui"
                 },
                 "fontSize": {
-                  "alias": "control.font-size.md"
+                  "alias": "font.size.sm"
                 },
                 "lineHeight": {
-                  "alias": "control.line-height.md"
+                  "alias": "font.line-height.sm"
                 },
                 "fontWeight": {
-                  "alias": "font.weight.control"
+                  "alias": "font.weight.body"
                 }
               }
-            }
-          },
-          {
-            "path": "text.control.lg",
-            "type": "typography",
-            "cssVar": "--ue-text-control-lg",
-            "values": {
-              "value": {
-                "fontFamily": {
-                  "alias": "font.family.ui"
-                },
-                "fontSize": {
-                  "alias": "control.font-size.lg"
-                },
-                "lineHeight": {
-                  "alias": "control.line-height.lg"
-                },
-                "fontWeight": {
-                  "alias": "font.weight.control"
-                }
-              }
-            }
+            },
+            "description": "Text that reads as prose and may wrap, such as a description."
           },
           {
             "path": "text.body.md",
@@ -1791,16 +2028,215 @@
                   "alias": "font.family.ui"
                 },
                 "fontSize": {
-                  "alias": "control.font-size.md"
+                  "alias": "font.size.md"
                 },
                 "lineHeight": {
-                  "alias": "control.line-height.md"
+                  "alias": "font.line-height.md"
                 },
                 "fontWeight": {
                   "alias": "font.weight.body"
                 }
               }
-            }
+            },
+            "description": "Text that reads as prose and may wrap, such as a description."
+          },
+          {
+            "path": "text.body.lg",
+            "type": "typography",
+            "cssVar": "--ue-text-body-lg",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.lg"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.lg"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.body"
+                }
+              }
+            },
+            "description": "Text that reads as prose and may wrap, such as a description."
+          },
+          {
+            "path": "text.control.sm",
+            "type": "typography",
+            "cssVar": "--ue-text-control-sm",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.sm"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.sm"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.control"
+                }
+              }
+            },
+            "description": "Text in a control, such as a label or a value."
+          },
+          {
+            "path": "text.control.md",
+            "type": "typography",
+            "cssVar": "--ue-text-control-md",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.md"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.md"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.control"
+                }
+              }
+            },
+            "description": "Text in a control, such as a label or a value."
+          },
+          {
+            "path": "text.control.lg",
+            "type": "typography",
+            "cssVar": "--ue-text-control-lg",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.lg"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.lg"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.control"
+                }
+              }
+            },
+            "description": "Text in a control, such as a label or a value."
+          },
+          {
+            "path": "text.heading.sm",
+            "type": "typography",
+            "cssVar": "--ue-text-heading-sm",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.md"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.md"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.heading"
+                }
+              }
+            },
+            "description": "The title of a dialog, a panel or a section."
+          },
+          {
+            "path": "text.heading.md",
+            "type": "typography",
+            "cssVar": "--ue-text-heading-md",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.lg"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.lg"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.heading"
+                }
+              }
+            },
+            "description": "The title of a dialog, a panel or a section."
+          },
+          {
+            "path": "text.heading.lg",
+            "type": "typography",
+            "cssVar": "--ue-text-heading-lg",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.2xl"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.2xl"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.heading"
+                }
+              }
+            },
+            "description": "The title of a dialog, a panel or a section."
+          },
+          {
+            "path": "text.heading.xl",
+            "type": "typography",
+            "cssVar": "--ue-text-heading-xl",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.3xl"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.3xl"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.heading"
+                }
+              }
+            },
+            "description": "The title of a dialog, a panel or a section."
+          },
+          {
+            "path": "text.code",
+            "type": "typography",
+            "cssVar": "--ue-text-code",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.code"
+                },
+                "fontSize": {
+                  "alias": "font.size.sm"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.sm"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.body"
+                }
+              }
+            },
+            "description": "Code, and values a person may copy."
           },
           {
             "path": "shadow.raised",
@@ -1913,7 +2349,7 @@
       "namespace": "engine",
       "name": "button",
       "version": "0.1.0",
-      "hash": "0758d263ede815",
+      "hash": "08d3b79a20539c",
       "className": "ue-button",
       "contract": {
         "id": "engine.button",
@@ -2286,6 +2722,204 @@
                 "style": {
                   "size": {
                     "token": "icon.size.lg"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leading-icon-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "present": [
+                "leadingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "loading-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "states": {
+                "loading": true
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "trailing-icon-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "present": [
+                "trailingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "end": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leading-icon-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "present": [
+                "leadingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.md"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "loading-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "states": {
+                "loading": true
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.md"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "trailing-icon-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "present": [
+                "trailingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "end": {
+                      "token": "control.padding-icon.md"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leading-icon-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "present": [
+                "leadingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.lg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "loading-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "states": {
+                "loading": true
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.lg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "trailing-icon-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "present": [
+                "trailingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "end": {
+                      "token": "control.padding-icon.lg"
+                    }
                   }
                 }
               }
@@ -2820,13 +3454,13 @@
       "id": "engine.input",
       "namespace": "engine",
       "name": "input",
-      "version": "0.1.0",
-      "hash": "126c18d61818ec",
+      "version": "0.1.1",
+      "hash": "0cd6ab6021294e",
       "className": "ue-input",
       "contract": {
         "id": "engine.input",
         "name": "input",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "guidelines": [
           "Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.",
@@ -2919,7 +3553,8 @@
             "payload": {
               "value": {
                 "kind": "text",
-                "nullable": true
+                "nullable": true,
+                "description": "The text after the edit or reset."
               }
             }
           },
@@ -2927,7 +3562,8 @@
             "description": "A person left the field after an edit, or pressed Enter.",
             "payload": {
               "value": {
-                "kind": "text"
+                "kind": "text",
+                "description": "The text the person left in the field."
               }
             }
           }
@@ -2988,7 +3624,6 @@
             },
             "width": "fill",
             "minWidth": 160,
-            "maxWidth": 320,
             "height": {
               "fixed": {
                 "token": "control.height.md"
@@ -3171,7 +3806,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.input@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.input@0.1.1",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
@@ -3488,13 +4123,13 @@
       "id": "engine.menu",
       "namespace": "engine",
       "name": "menu",
-      "version": "0.1.0",
-      "hash": "16075c52d1f412",
+      "version": "0.1.1",
+      "hash": "0b823a99c346f9",
       "className": "ue-menu",
       "contract": {
         "id": "engine.menu",
         "name": "menu",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
         "guidelines": [
           "Use for commands, for example 'Duplicate' or 'Archive'. Links that navigate, such as site navigation, belong in a navigation list, not a menu.",
@@ -3568,7 +4203,8 @@
             "payload": {
               "value": {
                 "kind": "text",
-                "required": true
+                "required": true,
+                "description": "The pressed item's value."
               }
             }
           },
@@ -3576,7 +4212,8 @@
             "description": "The menu was opened or closed.",
             "payload": {
               "open": {
-                "kind": "boolean"
+                "kind": "boolean",
+                "description": "Whether the list is now shown."
               }
             }
           }
@@ -3753,7 +4390,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.menu@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.menu@0.1.1",
         "title": "menu",
         "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
         "type": "object",
@@ -4163,13 +4800,13 @@
       "id": "engine.select",
       "namespace": "engine",
       "name": "select",
-      "version": "0.4.0",
-      "hash": "07184643933c35",
+      "version": "0.4.1",
+      "hash": "1d3939c1e30d94",
       "className": "ue-select",
       "contract": {
         "id": "engine.select",
         "name": "select",
-        "version": "0.4.0",
+        "version": "0.4.1",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "guidelines": [
           "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
@@ -4239,7 +4876,8 @@
             "payload": {
               "value": {
                 "kind": "text",
-                "nullable": true
+                "nullable": true,
+                "description": "The chosen option's value, or null when a reset leaves none chosen."
               }
             }
           },
@@ -4247,7 +4885,8 @@
             "description": "The list was opened or closed.",
             "payload": {
               "open": {
-                "kind": "boolean"
+                "kind": "boolean",
+                "description": "Whether the list is now shown."
               }
             }
           }
@@ -4324,8 +4963,7 @@
           "layout": {
             "direction": "vertical",
             "width": "fill",
-            "minWidth": 160,
-            "maxWidth": 240
+            "minWidth": 160
           },
           "children": [
             {
@@ -4601,7 +5239,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.select@0.4.0",
+        "$id": "urn:uiuxengine:component:engine.select@0.4.1",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
@@ -4698,7 +5336,7 @@
       "namespace": "engine",
       "name": "field",
       "version": "0.1.0",
-      "hash": "1afa88a0ccd5e0",
+      "hash": "1f3431da1d1ef9",
       "className": "ue-field",
       "contract": {
         "id": "engine.field",
@@ -4785,7 +5423,7 @@
               "token": "control.gap.sm"
             },
             "width": "fill",
-            "maxWidth": 320
+            "minWidth": 160
           },
           "style": {
             "foreground": {
@@ -4978,13 +5616,13 @@
       "id": "engine.dialog",
       "namespace": "engine",
       "name": "dialog",
-      "version": "0.1.0",
-      "hash": "09c30d2a662ea2",
+      "version": "0.1.1",
+      "hash": "1a7e6677239d3b",
       "className": "ue-dialog",
       "contract": {
         "id": "engine.dialog",
         "name": "dialog",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
         "guidelines": [
           "Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.",
@@ -5060,7 +5698,8 @@
             "description": "A person asked to close the dialog with Escape or its close button, or the browser closed it.",
             "payload": {
               "open": {
-                "kind": "boolean"
+                "kind": "boolean",
+                "description": "Whether the dialog should be open: false when it asks to close."
               }
             }
           }
@@ -5154,7 +5793,7 @@
                   },
                   "style": {
                     "typography": {
-                      "token": "text.control.lg"
+                      "token": "text.heading.md"
                     }
                   }
                 },
@@ -5228,12 +5867,20 @@
                     "gap": 16,
                     "width": "fill"
                   },
+                  "items": {
+                    "width": "fill"
+                  },
                   "placeholder": [
                     {
-                      "component": "engine.input",
+                      "component": "engine.field",
                       "props": {
-                        "accessibleLabel": "Name",
-                        "placeholder": "Placeholder"
+                        "label": "Name",
+                        "control": {
+                          "component": "engine.input",
+                          "props": {
+                            "placeholder": "Placeholder"
+                          }
+                        }
                       }
                     }
                   ]
@@ -5316,7 +5963,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.dialog@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.dialog@0.1.1",
         "title": "dialog",
         "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
         "type": "object",
@@ -5437,13 +6084,13 @@
       "id": "engine.empty-state",
       "namespace": "engine",
       "name": "emptyState",
-      "version": "0.1.0",
-      "hash": "014935e4e439a6",
+      "version": "0.1.1",
+      "hash": "049e71ee79f649",
       "className": "ue-empty-state",
       "contract": {
         "id": "engine.empty-state",
         "name": "emptyState",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
         "guidelines": [
           "Use it in place of a list, table or result that is empty, not for errors or loading.",
@@ -5571,7 +6218,7 @@
                   },
                   "style": {
                     "typography": {
-                      "token": "text.control.lg"
+                      "token": "text.heading.md"
                     }
                   }
                 },
@@ -5664,7 +6311,7 @@
               "title": {
                 "style": {
                   "typography": {
-                    "token": "text.control.md"
+                    "token": "text.heading.sm"
                   }
                 }
               }
@@ -5674,7 +6321,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.empty-state@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.empty-state@0.1.1",
         "title": "emptyState",
         "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
         "type": "object",
@@ -5756,5 +6403,42 @@
       }
     }
   ],
-  "records": []
+  "records": [
+    {
+      "kind": "token",
+      "from": "control.font-size.sm",
+      "to": "font.size.sm",
+      "since": "0.5.0"
+    },
+    {
+      "kind": "token",
+      "from": "control.line-height.sm",
+      "to": "font.line-height.sm",
+      "since": "0.5.0"
+    },
+    {
+      "kind": "token",
+      "from": "control.font-size.md",
+      "to": "font.size.md",
+      "since": "0.5.0"
+    },
+    {
+      "kind": "token",
+      "from": "control.line-height.md",
+      "to": "font.line-height.md",
+      "since": "0.5.0"
+    },
+    {
+      "kind": "token",
+      "from": "control.font-size.lg",
+      "to": "font.size.lg",
+      "since": "0.5.0"
+    },
+    {
+      "kind": "token",
+      "from": "control.line-height.lg",
+      "to": "font.line-height.lg",
+      "since": "0.5.0"
+    }
+  ]
 }

@@ -379,6 +379,9 @@
   alias
   aliasTarget
   type AliasValue
+  applyTokenOverrides
+  checkTokenOverrides
+  type CheckTokenOverridesOptions
   collections
   color
   type ColorValue
@@ -387,6 +390,11 @@
   type CompositeRef
   compositeRefs
   type CompositeTokenType
+  type ContrastPair
+  contrastPairs
+  type ContrastProblem
+  contrastProblems
+  contrastRatio
   createTokenResolver
   CSS_PREFIX
   cssValue
@@ -397,6 +405,7 @@
   type DimensionValue
   type DurationValue
   emitDtcgFiles
+  emitTokenOverridesCSS
   emitTokensCSS
   flattenTokens
   type FlatToken
@@ -407,11 +416,13 @@
   isAlias
   isCompositeType
   isToken
+  MIN_CONTROL_HEIGHT
   type ModeSelection
   ms
   parseHex
   primitives
   type PrimitiveTokenPath
+  projectCollectionId
   px
   renamedTokens
   type ResolvedComposite
@@ -431,9 +442,16 @@
   type ThemeTokenPath
   token
   type Token
+  TOKEN_OVERRIDES_FORMAT
+  TOKEN_OVERRIDES_SCHEMA_URL
   type TokenCollection
   type TokenGroup
+  type TokenIssue
   tokenKey
+  tokenOverrideProperties
+  type TokenOverrides
+  type TokenOverridesCheck
+  tokenOverridesSchema
   type TokenPaths
   type TokenRecord
   tokenRecords

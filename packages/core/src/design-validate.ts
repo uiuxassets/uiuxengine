@@ -62,7 +62,7 @@ export function collectTokenRefs(design: DesignDefinition): string[] {
   return [...paths];
 }
 
-const CONDITION_KEYS: ReadonlySet<string> = new Set(["props", "states", "absent"]);
+const CONDITION_KEYS: ReadonlySet<string> = new Set(["props", "states", "present", "absent"]);
 
 export interface ValidateDesignOptions {
   /** Reports token bindings to paths for which this returns false. */
@@ -345,8 +345,13 @@ export function validateDesign(
         problem(path, `${JSON.stringify(value)} is not a value of "${name}".`);
       }
     }
-    for (const name of rule.when.absent ?? []) {
+    for (const name of [...(rule.when.present ?? []), ...(rule.when.absent ?? [])]) {
       if (!known(name)) problem(path, `"${name}" is not a prop or slot.`);
+    }
+    for (const name of rule.when.present ?? []) {
+      if (rule.when.absent?.includes(name)) {
+        problem(path, `"${name}" can't be both present and absent, so the rule never applies.`);
+      }
     }
     for (const [partId, override] of Object.entries(rule.set)) {
       const node = nodes.get(partId);

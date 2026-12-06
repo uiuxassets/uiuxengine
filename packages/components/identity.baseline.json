@@ -206,6 +206,12 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "size.5",
+    "name": "size.5"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "size.6",
     "name": "size.6"
   },
@@ -220,6 +226,12 @@
     "scope": "tokens",
     "key": "size.10",
     "name": "size.10"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.11",
+    "name": "size.11"
   },
   {
     "kind": "token",
@@ -370,6 +382,18 @@
     "scope": "tokens",
     "key": "color.fg.on-accent",
     "name": "color.fg.on-accent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.link",
+    "name": "color.fg.link"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.link-hover",
+    "name": "color.fg.link-hover"
   },
   {
     "kind": "token",
@@ -590,6 +614,12 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "font.family.code",
+    "name": "font.family.code"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "font.weight.control",
     "name": "font.weight.control"
   },
@@ -598,6 +628,12 @@
     "scope": "tokens",
     "key": "font.weight.body",
     "name": "font.weight.body"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.heading",
+    "name": "font.weight.heading"
   },
   {
     "kind": "token",
@@ -650,6 +686,24 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "control.padding-icon.sm",
+    "name": "control.padding-icon.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-icon.md",
+    "name": "control.padding-icon.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-icon.lg",
+    "name": "control.padding-icon.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "control.gap.sm",
     "name": "control.gap.sm"
   },
@@ -668,38 +722,86 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "font.size.xs",
+    "name": "font.size.xs"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "control.font-size.sm",
-    "name": "control.font-size.sm"
+    "name": "font.size.sm"
   },
   {
     "kind": "token",
     "scope": "tokens",
     "key": "control.font-size.md",
-    "name": "control.font-size.md"
+    "name": "font.size.md"
   },
   {
     "kind": "token",
     "scope": "tokens",
     "key": "control.font-size.lg",
-    "name": "control.font-size.lg"
+    "name": "font.size.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.xl",
+    "name": "font.size.xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.2xl",
+    "name": "font.size.2xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.3xl",
+    "name": "font.size.3xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.xs",
+    "name": "font.line-height.xs"
   },
   {
     "kind": "token",
     "scope": "tokens",
     "key": "control.line-height.sm",
-    "name": "control.line-height.sm"
+    "name": "font.line-height.sm"
   },
   {
     "kind": "token",
     "scope": "tokens",
     "key": "control.line-height.md",
-    "name": "control.line-height.md"
+    "name": "font.line-height.md"
   },
   {
     "kind": "token",
     "scope": "tokens",
     "key": "control.line-height.lg",
-    "name": "control.line-height.lg"
+    "name": "font.line-height.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.xl",
+    "name": "font.line-height.xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.2xl",
+    "name": "font.line-height.2xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.3xl",
+    "name": "font.line-height.3xl"
   },
   {
     "kind": "token",
@@ -722,6 +824,30 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "text.caption",
+    "name": "text.caption"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.sm",
+    "name": "text.body.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.md",
+    "name": "text.body.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.lg",
+    "name": "text.body.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "text.control.sm",
     "name": "text.control.sm"
   },
@@ -740,8 +866,32 @@
   {
     "kind": "token",
     "scope": "tokens",
-    "key": "text.body.md",
-    "name": "text.body.md"
+    "key": "text.heading.sm",
+    "name": "text.heading.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.md",
+    "name": "text.heading.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.lg",
+    "name": "text.heading.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.xl",
+    "name": "text.heading.xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.code",
+    "name": "text.code"
   },
   {
     "kind": "token",

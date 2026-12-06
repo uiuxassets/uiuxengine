@@ -196,7 +196,11 @@ describe("the built site", () => {
 
   it("serves the JSON Schemas at /schema/ byte for byte", () => {
     expect(schemaFiles()).toEqual(
-      expect.arrayContaining(["v2/registry-item.json", "v2/registry.json"]),
+      expect.arrayContaining([
+        "tokens-v1/engine-tokens.json",
+        "v2/registry-item.json",
+        "v2/registry.json",
+      ]),
     );
     expect(filesUnder(join(out, "schema"))).toEqual(schemaFiles());
     for (const file of schemaFiles()) {
@@ -465,6 +469,131 @@ describe("the site in a browser", () => {
     const spec = JSON.parse(await input.inputValue());
     await input.fill(JSON.stringify({ ...spec, props: { ...spec.props, placeholder: "Pick" } }));
     await expect.poll(() => select.textContent()).toBe("Banana");
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("edits a Button in the workbench, with its code, events, issues and own theme", async () => {
+    const { page, errors } = await open("/components/button/");
+    const stage = page.locator(".stage");
+    const inspector = page.locator(".inspector");
+    const code = page.locator(".workbench-code code");
+    const label = inspector.getByRole("textbox", { name: "label", exact: true });
+
+    await label.fill("Save");
+    await expect.poll(() => stage.getByRole("button").textContent()).toBe("Save");
+    expect(await code.textContent()).toContain('label="Save"');
+    await page.locator(".code-switch").getByRole("button", { name: "Spec" }).click();
+    expect(JSON.parse((await code.textContent()) ?? "")).toMatchObject({
+      component: "engine.button",
+      props: { label: "Save" },
+    });
+
+    await stage.getByRole("button", { name: "Save" }).click();
+    await expect.poll(() => inspector.locator(".event-log").textContent()).toContain("press");
+
+    await page.getByRole("combobox", { name: "Stage theme" }).click();
+    await page.getByRole("option", { name: "dark", exact: true }).click();
+    await expect.poll(() => stage.getAttribute("data-theme")).toBe("dark");
+
+    await label.fill("");
+    await expect
+      .poll(() => page.locator(".stage-issues").textContent())
+      .toContain("A button needs a label or an accessibleLabel.");
+
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect.poll(() => stage.getByRole("button").textContent()).toBe("Button");
+    expect(await stage.getAttribute("data-theme")).toBeNull();
+    expect(await page.locator(".stage-issues").count()).toBe(0);
+    // The Button reports the label it was left without in development, as it should.
+    expect(errors.filter((error) => !error.includes("needs a label"))).toEqual([]);
+    await page.close();
+  });
+
+  it("holds a Select's state in the workbench and follows its events", async () => {
+    const { page, errors } = await open("/components/select/");
+    const stage = page.locator(".stage");
+    const inspector = page.locator(".inspector");
+    await stage.getByRole("combobox").click();
+    await expect
+      .poll(() => inspector.getByRole("checkbox", { name: "open" }).isChecked())
+      .toBe(true);
+    await stage.getByRole("option", { name: "Banana" }).click();
+    await expect
+      .poll(() => inspector.getByRole("combobox", { name: "value", exact: true }).textContent())
+      .toBe("banana");
+    expect(await inspector.locator(".event-log").textContent()).toContain(
+      'valueChange {"value":"banana"}',
+    );
+    expect(await page.locator(".workbench-code code").textContent()).toContain(
+      'defaultValue="banana"',
+    );
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("shows a Dialog in place, opens it as a modal in the stage's theme, and closes it", async () => {
+    const { page, errors } = await open("/components/dialog/");
+    const stage = page.locator(".stage");
+    const openState = page.locator(".inspector").getByRole("checkbox", { name: "open" });
+    expect(await stage.locator("dialog[data-open]").count()).toBe(1);
+
+    await page.getByRole("combobox", { name: "Stage theme" }).click();
+    await page.getByRole("option", { name: "dark", exact: true }).click();
+    await openState.check();
+    const dialog = stage.getByRole("dialog");
+    await expect.poll(() => dialog.evaluate((element) => element.matches(":modal"))).toBe(true);
+    // The modal is in the top layer, and still takes the stage's theme from the DOM tree.
+    const canvas = (locator: ReturnType<Page["locator"]>) =>
+      locator.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--ue-color-bg-canvas"),
+      );
+    expect(await canvas(dialog)).toBe(await canvas(stage));
+    expect(await canvas(stage)).not.toBe(await canvas(page.locator("html")));
+
+    await page.keyboard.press("Escape");
+    await expect.poll(() => openState.isChecked()).toBe(false);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
+  it("edits a token for previews, then for the whole site, and resets it from any page", async () => {
+    const { page, errors } = await open("/tokens/");
+    const editor = page.locator(".token-editor");
+    const stage = page.locator(".token-stage");
+    const primary = (locator: ReturnType<Page["locator"]>) =>
+      locator.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--ue-color-action-primary-bg").trim(),
+      );
+    const engineValue = await primary(page.locator("html"));
+
+    await editor.getByRole("textbox", { name: "New value, light" }).fill("#5b3df5");
+    await editor.getByRole("button", { name: "Use" }).first().click();
+    await expect.poll(() => primary(stage)).toBe("#5b3df5");
+    expect(await primary(page.locator("html"))).toBe(engineValue);
+    await expect
+      .poll(() =>
+        stage
+          .getByRole("button", { name: "Save" })
+          .evaluate((b) => getComputedStyle(b).backgroundColor),
+      )
+      .toBe("rgb(91, 61, 245)");
+    expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(1);
+
+    await editor.getByRole("button", { name: "Whole site" }).click();
+    await expect.poll(() => primary(page.locator("html"))).toBe("#5b3df5");
+
+    await page.goto(`${origin}/docs/`, { waitUntil: "domcontentloaded" });
+    expect(await page.locator("style#token-overrides").count()).toBe(1);
+    expect(await primary(page.locator("html"))).toBe("#5b3df5");
+
+    await page.getByRole("link", { name: "Reset tokens" }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+    expect(new URL(page.url()).search).toBe("");
+    expect(await page.locator("style#token-overrides").count()).toBe(0);
+    expect(await primary(page.locator("html"))).toBe(engineValue);
+    expect(await page.evaluate(() => localStorage.getItem("uiuxengine.tokens.v1"))).toBeNull();
+    expect(await page.getByRole("link", { name: "Reset tokens" }).count()).toBe(0);
     expect(errors).toEqual([]);
     await page.close();
   });

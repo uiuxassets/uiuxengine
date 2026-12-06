@@ -1,5 +1,6 @@
 import { Button } from "@uiuxengine/react";
 import { useEffect, useState } from "react";
+import { RESET_TOKENS, useStoredTokens } from "./token-store.ts";
 
 const THEMES = ["system", "light", "dark"] as const;
 const DENSITIES = ["compact", "standard", "comfortable"] as const;
@@ -56,6 +57,7 @@ function Choice<T extends string>(props: {
 export function Settings() {
   const [theme, setTheme] = useState<(typeof THEMES)[number]>("system");
   const [density, setDensity] = useState<(typeof DENSITIES)[number]>("standard");
+  const tokens = useStoredTokens();
 
   useEffect(() => {
     setTheme(stored(THEME_KEY, THEMES, "system"));
@@ -79,6 +81,23 @@ export function Settings() {
     <div className="settings">
       <Choice label="Theme" options={THEMES} value={theme} onChange={changeTheme} />
       <Choice label="Density" options={DENSITIES} value={density} onChange={changeDensity} />
+      {tokens.stored || tokens.notice ? (
+        <p className="settings-tokens" role="status">
+          {tokens.notice ? <span>{tokens.notice} </span> : null}
+          {tokens.stored ? (
+            <a
+              href={RESET_TOKENS}
+              title={
+                tokens.stored.scope === "site"
+                  ? "Token overrides apply to the whole site"
+                  : "Token overrides apply to previews"
+              }
+            >
+              Reset tokens
+            </a>
+          ) : null}
+        </p>
+      ) : null}
     </div>
   );
 }

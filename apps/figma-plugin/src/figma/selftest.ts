@@ -186,9 +186,11 @@ function engineIds(plan: SyncPlan): Set<string> {
  * their own place, renames edit objects in place, and overrides on nested instances survive
  * updates to the parent and the child. The revisions include a block, the Empty State under a
  * fixture id, whose placed instance must follow its revision in place with its overrides and its
- * Button's focus ring bound. Removes the page and the scratch collections afterwards. Writes no
- * Engine variables, styles or component sets: they must already be synced, and the fixtures
- * contain the Engine's components.
+ * Button's focus ring bound. Last, a project's token overrides update Engine variables in place and
+ * add the project's primitives, and removing them restores the Engine's values. Removes the page
+ * and the scratch collections afterwards, and puts back the Engine variables it overrode even when
+ * a step fails. Writes no other Engine variables, and no styles or
+ * component sets: they must already be synced, and the fixtures contain the Engine's components.
  */
 export async function runSelfTest(
   revisions: readonly SyncPlan[],
@@ -212,9 +214,9 @@ export async function runSelfTest(
     componentSets: revision.componentSets.filter((set) => !engineSets.includes(set.id)),
   });
   const [full] = revisions;
-  const [plan, second, third] = revisions.map(fixturesOf);
-  if (!full || !plan || !second || !third) {
-    throw new Error("The self-test needs three fixture revisions.");
+  const [plan, second, third, overriddenTokens] = revisions.map(fixturesOf);
+  if (!full || !plan || !second || !third || !overriddenTokens) {
+    throw new Error("The self-test needs three fixture revisions and one with token overrides.");
   }
   const identify = createIconIdentifier(keys);
   const read = () => readDocument(identify);
@@ -290,6 +292,7 @@ export async function runSelfTest(
   page.name = PAGE_NAME;
   page.setSharedPluginData(NAMESPACE, "role", PAGE_ROLE);
   await figma.setCurrentPageAsync(page);
+  let restoreEngine = () => {};
 
   try {
     const wanted = new Map(
@@ -297,6 +300,127 @@ export async function runSelfTest(
     );
     const icons = await prepareIcons([...wanted.values()], keys, svgs, page);
     step("Every icon is available", icons.errors.length === 0, icons.errors.join("\n"));
+
+    // Icon-only Buttons (ADR 0040): square through the label's presence, as in code.
+    const buttonPlan = engine.componentSets.find((set) => set.id === "engine.button");
+    const mainOf = (values: Record<string, string>) => {
+      const found = buttonPlan?.variants.find((candidate) =>
+        Object.entries(values).every(([name, value]) => candidate.values[name] === value),
+      );
+      const node = found && start.handles.nodes.get(found.root.id);
+      return node?.type === "COMPONENT" ? node : undefined;
+    };
+    const iconOnly = (buttonPlan?.variants ?? []).filter(
+      (variant) => variant.values.hasLabel === "false",
+    );
+    const notSquare = iconOnly.flatMap((variant) => {
+      const node = start.handles.nodes.get(variant.root.id);
+      const height = start.handles.variables.get(`control.height.${variant.values.size}`);
+      if (node?.type !== "COMPONENT") return [`${variant.name}: missing`];
+      const square = Math.abs(node.width - node.height) < 0.01;
+      const bound = node.boundVariables?.width?.id === height?.id;
+      const iconPlan = flattenNodes(variant.root).find(
+        (part) => part.props.name === "leading-icon",
+      );
+      const icon = iconPlan && start.handles.nodes.get(iconPlan.id);
+      const iconShown =
+        iconPlan?.props.visible !== true ||
+        (icon?.visible === true && icon.componentPropertyReferences?.visible === undefined);
+      return square && bound && iconShown && node.paddingLeft === 0
+        ? []
+        : [
+            `${variant.name}: ${node.width}×${node.height}, width bound: ${bound}, leading icon shown: ${iconShown}`,
+          ];
+    });
+    step(
+      `${iconOnly.length} icon-only Button variants are square, as wide as control.height, and show their leading icon`,
+      iconOnly.length > 0 && notSquare.length === 0,
+      notSquare.join("\n"),
+    );
+
+    // Icon-side padding (ADR 0041): a side with an icon or the spinner is inset as far as an
+    // icon-only Button's sides, and a side with the label keeps the label padding.
+    const labelledVariants = (buttonPlan?.variants ?? []).filter(
+      (variant) => variant.values.hasLabel === "true",
+    );
+    const misplaced = labelledVariants.flatMap((variant) => {
+      const { size, hasLeadingIcon, hasTrailingIcon, loading } = variant.values;
+      const node = start.handles.nodes.get(variant.root.id);
+      if (node?.type !== "COMPONENT") return [`${variant.name}: missing`];
+      const token = (inset: boolean) => (inset ? "control.padding-icon" : "control.padding-x");
+      const expected = {
+        paddingLeft: `${token(hasLeadingIcon === "true" || loading === "true")}.${size}`,
+        paddingRight: `${token(hasTrailingIcon === "true")}.${size}`,
+      };
+      return Object.entries(expected).flatMap(([field, path]) => {
+        const actual = node.boundVariables?.[field as "paddingLeft" | "paddingRight"]?.id;
+        return actual === start.handles.variables.get(path)?.id
+          ? []
+          : [`${variant.name}: ${field} bound to ${actual ?? "nothing"}, expected ${path}`];
+      });
+    });
+    step(
+      `${labelledVariants.length} labelled Button variants pad a side with an icon by control.padding-icon and a side with the label by control.padding-x`,
+      labelledVariants.length > 0 && misplaced.length === 0,
+      misplaced.join("\n"),
+    );
+
+    const labelled = {
+      variant: "secondary",
+      size: "md",
+      hasLabel: "true",
+      hasLeadingIcon: "false",
+      hasTrailingIcon: "false",
+      pointer: "rest",
+      disabled: "false",
+      loading: "false",
+    };
+    const withLabel = mainOf(labelled);
+    const withIcon = mainOf({ ...labelled, hasLeadingIcon: "true" });
+    const withoutLabel = mainOf({ ...labelled, hasLabel: "false", hasLeadingIcon: "true" });
+    if (!withLabel || !withIcon || !withoutLabel) {
+      throw new Error("The Engine Button has no md variants.");
+    }
+    const leadingIconShown = async (instance: InstanceNode) => {
+      const main = await instance.getMainComponentAsync();
+      return (
+        main?.children.some((child) => child.name === "leading-icon" && child.visible) === true
+      );
+    };
+
+    const iconButton = withLabel.createInstance();
+    page.appendChild(iconButton);
+    iconButton.setProperties({ hasLeadingIcon: "true" });
+    const withIconMain = await iconButton.getMainComponentAsync();
+    const iconShown = await leadingIconShown(iconButton);
+    step(
+      "A placed Button switched to hasLeadingIcon=true stays linked and shows its leading icon",
+      withIconMain?.id === withIcon.id && iconShown,
+      `main: ${withIconMain?.name ?? "none"}, leading icon: ${iconShown}`,
+    );
+    iconButton.remove();
+
+    // No label and no icon isn't planned, as a Button needs one, and the API refuses it.
+    const placedButton = withLabel.createInstance();
+    page.appendChild(placedButton);
+    let refused = false;
+    try {
+      placedButton.setProperties({ hasLabel: "false" });
+    } catch {
+      refused = true;
+    }
+    placedButton.setProperties({ hasLabel: "false", hasLeadingIcon: "true" });
+    const switched = await placedButton.getMainComponentAsync();
+    const keepsIcon = await leadingIconShown(placedButton);
+    step(
+      "A placed Button can't drop its label alone, and switched to hasLabel=false with hasLeadingIcon=true it stays linked, square with its leading icon",
+      refused &&
+        switched?.id === withoutLabel.id &&
+        keepsIcon &&
+        Math.abs(placedButton.width - placedButton.height) < 0.01,
+      `label alone refused: ${refused}, main: ${switched?.name ?? "none"}, leading icon: ${keepsIcon}, ${placedButton.width}×${placedButton.height}`,
+    );
+    placedButton.remove();
 
     const sync = async (
       target: SyncPlan,
@@ -806,8 +930,8 @@ export async function runSelfTest(
     };
     const nestedPlacements = [
       await placeNested("fixture.card", "action"),
-      await placeNested("fixture.list", "items-1"),
-      await placeNested(block, "action-1"),
+      await placeNested("fixture.list", "ListItem"),
+      await placeNested(block, "Button"),
     ];
     const placedBlock = nestedPlacements[2]?.placed;
     const blockMain = await placedBlock?.getMainComponentAsync();
@@ -982,7 +1106,8 @@ export async function runSelfTest(
       listItemRoot?.kind === "frame" && "variable" in listItemRoot.paddingY
         ? renamed.after.handles.variables.get(listItemRoot.paddingY.variable)?.id
         : undefined;
-    const nestedItem = nestedPlacements[1] && nestedInstance(nestedPlacements[1].placed, "items-1");
+    const nestedItem =
+      nestedPlacements[1] && nestedInstance(nestedPlacements[1].placed, "ListItem");
     step(
       "Nested overrides survive the next revision's changes to the card and the list item",
       nestedOverrides().length === 0 &&
@@ -1025,7 +1150,7 @@ export async function runSelfTest(
         `unbound text colors: ${unboundTexts.join(", ") || "none"}`,
       ].join("\n"),
     );
-    const blockButton = nestedInstance(placedBlock, "action-1");
+    const blockButton = nestedInstance(placedBlock, "Button");
     const focus =
       blockButton &&
       Object.keys(blockButton.componentProperties).find(
@@ -1106,6 +1231,71 @@ export async function runSelfTest(
       (await instance.getMainComponentAsync())?.id === main.id && overridden() !== undefined,
       `overridden: ${overridden() ?? "none"}`,
     );
+
+    // Token overrides (ADR 0039): Engine variables change in place and come back.
+    const valuesOf = (target: SyncPlan) =>
+      new Map(
+        target.collections.flatMap((collection) =>
+          collection.variables.map((variable) => [variable.path, stableStringify(variable.values)]),
+        ),
+      );
+    const defaults = valuesOf(third);
+    const changedPaths = [...valuesOf(overriddenTokens)]
+      .filter(([path, values]) => defaults.has(path) && defaults.get(path) !== values)
+      .map(([path]) => path);
+    const variableIds = (handles: Awaited<ReturnType<typeof read>>["handles"]) =>
+      changedPaths.map((path) => `${path}=${handles.variables.get(path)?.id ?? "missing"}`);
+    const variablesBefore = variableIds(direct.after.handles);
+    const saved = changedPaths.flatMap((path) => {
+      const variable = direct.after.handles.variables.get(path);
+      if (!variable) return [];
+      const applied = variable.getSharedPluginData(NAMESPACE, "applied");
+      return [{ variable, values: { ...variable.valuesByMode }, applied }];
+    });
+    restoreEngine = () => {
+      for (const { variable, values, applied } of saved) {
+        for (const [mode, value] of Object.entries(values)) variable.setValueForMode(mode, value);
+        variable.setSharedPluginData(NAMESPACE, "applied", applied);
+      }
+    };
+    const tokens = await sync(overriddenTokens, { overwriteConflicts: false });
+    const unexpected = pending(tokens.changes).filter((change) =>
+      change.status === "update"
+        ? change.kind !== "variable" || !changedPaths.includes(change.id)
+        : change.status !== "create" || !(isScratch(change.id) || scratchVariables.has(change.id)),
+    );
+    step(
+      "Token overrides update only the overridden variables and add the project's primitives",
+      changedPaths.length > 0 &&
+        unexpected.length === 0 &&
+        tokens.result.errors.length === 0 &&
+        tokens.unverified.length === 0,
+      describe([...unexpected, ...tokens.unverified], tokens.result.errors),
+    );
+    step(
+      "Overridden variables keep their Figma ids, and a re-check reports nothing to do",
+      stableStringify(variableIds(tokens.after.handles)) === stableStringify(variablesBefore) &&
+        pending(tokens.afterChanges).length === 0,
+      [...variableIds(tokens.after.handles), describe(pending(tokens.afterChanges))].join("\n"),
+    );
+    const projectPrimitives = overriddenTokens.collections
+      .filter(({ id }) => isScratch(id) && !third.collections.some((other) => other.id === id))
+      .flatMap(({ variables }) => variables.map(({ path }) => path));
+    const restored = await sync(third, { overwriteConflicts: false, removeObsolete: true });
+    const engineLeft = pending(diffSync(engine, restored.after.snapshot));
+    step(
+      "Removing the overrides restores the Engine's values and removes the project's primitives",
+      restored.result.errors.length === 0 &&
+        restored.removal.errors.length === 0 &&
+        pending(restored.afterChanges).length === 0 &&
+        engineLeft.length === 0 &&
+        projectPrimitives.length > 0 &&
+        projectPrimitives.every((path) => !restored.after.handles.variables.has(path)),
+      describe(
+        [...pending(restored.afterChanges), ...engineLeft],
+        [...restored.result.errors, ...restored.removal.errors],
+      ),
+    );
   } catch (error) {
     if (!(error instanceof StepFailed)) {
       steps.push({
@@ -1115,6 +1305,7 @@ export async function runSelfTest(
       });
     }
   } finally {
+    restoreEngine();
     if (!page.removed) {
       await figma.setCurrentPageAsync(previousPage);
       page.remove();

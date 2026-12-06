@@ -27,6 +27,7 @@ export {
   fixtureRevisions,
   SCRATCH_COLLECTION,
 } from "./revisions.ts";
+export { fixtureOverriddenPaths, fixtureTokenFile } from "./tokens.ts";
 
 /**
  * Test-only definitions, written against public entry points only, the way another package would

@@ -140,14 +140,15 @@ function asElements(entry: Entry, props: AnyProps): AnyProps {
   const result = { ...props };
   for (const [name, def] of Object.entries(entry.contract.slots ?? {})) {
     if (def.kind !== "content" || props[name] === undefined) continue;
-    result[name] = slotItems(props[name]).map((item, index) => {
+    const elements = slotItems(props[name]).map((item, index) => {
       if (!isContentItem(item)) return item;
       const child = entryById().get(item.component);
       if (!child) throw new Error(`No component "${item.component}"`);
       const { component: Child, fixed } = child;
       // biome-ignore lint/suspicious/noArrayIndexKey: placeholder items are static
-      return <Child key={index} {...item.props} {...fixed} />;
+      return <Child key={index} {...asElements(child, item.props ?? {})} {...fixed} />;
     });
+    result[name] = def.multiple ? elements : elements[0];
   }
   return result;
 }
@@ -236,7 +237,7 @@ function fillGap(
 
 /** What the browser computes for a declaration, for comparing literal values with tokens. */
 function computed(
-  property: "boxShadow" | "fontFamily" | "outlineWidth" | "outlineOffset",
+  property: "boxShadow" | "fontFamily" | "outlineWidth" | "outlineOffset" | "paddingInlineStart",
   value: string,
   within: Element,
 ): string {
@@ -479,6 +480,16 @@ describe.each(entries)("$contract.id in React", (entry) => {
             if (node.style.fill) {
               expect(style.backgroundColor, `${label} fill`).toBe(
                 colorOf(cssVar(node.style.fill.token), root),
+              );
+            }
+            const { padding } = node.layout;
+            for (const [side, value] of [
+              ["Start", padding?.start ?? padding?.x],
+              ["End", padding?.end ?? padding?.x],
+            ] as const) {
+              if (value === undefined) continue;
+              expect(style[`paddingInline${side}`], `${label} padding ${side}`).toBe(
+                computed("paddingInlineStart", cssLength(value), root),
               );
             }
             const { ring } = node.style;

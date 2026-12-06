@@ -21,7 +21,6 @@ export const inputDesign = defineDesign({
       padding: { x: token("control.padding-x.md") },
       width: "fill",
       minWidth: 160,
-      maxWidth: 320,
       height: { fixed: token("control.height.md") },
     },
     style: {

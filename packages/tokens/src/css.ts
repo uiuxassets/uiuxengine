@@ -44,8 +44,23 @@ export function cssValue(token: Token): string {
   }
 }
 
-function block(selector: string, declarations: string[]): string {
+export function block(selector: string, declarations: string[]): string {
   return `${selector} {\n${declarations.map((line) => `  ${line}`).join("\n")}\n}`;
+}
+
+/** The selector of a mode block. The default mode also applies on `:root`, with no specificity. */
+export function modeSelector(collection: TokenCollection, mode: string): string {
+  const attribute = collection.modeAttribute;
+  if (!attribute) return ":root";
+  return mode === collection.defaultMode
+    ? `:where(:root), [${attribute}="${mode}"]`
+    : `[${attribute}="${mode}"]`;
+}
+
+/** The dark theme for a root element with no `data-theme`, when the system prefers it. */
+export function systemDarkBlock(collection: TokenCollection, declarations: string[]): string {
+  const dark = block(`:root:not([${collection.modeAttribute}])`, declarations);
+  return `@media (prefers-color-scheme: dark) {\n${indent(dark)}\n}`;
 }
 
 function modeDeclarations(
@@ -120,15 +135,10 @@ export function emitTokensCSS(
     const scheme = (mode: string) =>
       collection.id === "theme" ? [`color-scheme: ${mode === "dark" ? "dark" : "light"};`] : [];
     for (const mode of collection.modes) {
-      const selector =
-        mode === collection.defaultMode
-          ? `:where(:root), [${attribute}="${mode}"]`
-          : `[${attribute}="${mode}"]`;
-      blocks.push(block(selector, declarations(mode, scheme(mode))));
+      blocks.push(block(modeSelector(collection, mode), declarations(mode, scheme(mode))));
     }
     if (collection.id === "theme" && collection.modes.includes("dark")) {
-      const dark = block(`:root:not([${attribute}])`, declarations("dark", scheme("dark")));
-      blocks.push(`@media (prefers-color-scheme: dark) {\n${indent(dark)}\n}`);
+      blocks.push(systemDarkBlock(collection, declarations("dark", scheme("dark"))));
     }
   }
   return `${blocks.join("\n\n")}\n`;

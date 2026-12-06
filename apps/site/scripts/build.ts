@@ -64,11 +64,11 @@ async function readRegistry(folder: string): Promise<SiteData["registry"]> {
   return { index, items, agents };
 }
 
-/** The schema folders, such as `v2`, each with its JSON Schemas. */
+/** The schema folders, such as `v2` and `tokens-v1`, each with its JSON Schemas. */
 export function schemaFiles(folder = schemaFolder): string[] {
   if (!existsSync(folder)) return [];
   return readdirSync(folder)
-    .filter((name) => /^v\d+$/.test(name))
+    .filter((name) => /^(tokens-)?v\d+$/.test(name))
     .flatMap((version) =>
       readdirSync(join(folder, version))
         .filter((file) => file.endsWith(".json"))
@@ -114,6 +114,7 @@ ${guides.join("\n")}
 - [Agent index](${SITE_URL}/r/agents.json): every definition's JSON Schema and example spec
 - Snapshots of each release: ${SITE_URL}/r/v/<version>/
 - [Registry format](${SITE_URL}/docs/registry/), with the JSON Schemas at ${SITE_URL}/schema/v<itemFormat>/
+- Token override files: ${SITE_URL}/schema/tokens-v<format>/engine-tokens.json
 `;
 }
 

@@ -44,7 +44,7 @@ export const dialogDesign = defineDesign({
             content: { prop: "title" },
             placeholder: "Title",
             layout: { wrap: "words", width: "fill" },
-            style: { typography: token("text.control.lg") },
+            style: { typography: token("text.heading.md") },
           },
           {
             id: "close",
@@ -79,10 +79,14 @@ export const dialogDesign = defineDesign({
             kind: "slot",
             source: { slot: "content" },
             layout: { direction: "vertical", gap: 16, width: "fill" },
+            items: { width: "fill" },
             placeholder: [
               {
-                component: "engine.input",
-                props: { accessibleLabel: "Name", placeholder: "Placeholder" },
+                component: "engine.field",
+                props: {
+                  label: "Name",
+                  control: { component: "engine.input", props: { placeholder: "Placeholder" } },
+                },
               },
             ],
           },

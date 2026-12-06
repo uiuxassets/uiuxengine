@@ -108,7 +108,7 @@ describe("get_definition", () => {
       id: "engine.empty-state",
       status: "installed",
       className: "ue-empty-state",
-      installedVersion: "0.1.0",
+      installedVersion: "0.1.1",
       editedFiles: [],
     });
     const file = join(installed, "src/blocks/empty-state/empty-state.tsx");
@@ -159,7 +159,7 @@ describe("registry items", () => {
       expect.objectContaining({
         name: "empty-state",
         status: "installed",
-        installedVersion: "0.1.0",
+        installedVersion: "0.1.1",
         upgradeAvailable: false,
       }),
     ]);

@@ -3,7 +3,7 @@ import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 export const inputContract = defineContract({
   id: "engine.input",
   name: "input",
-  version: "0.1.0",
+  version: "0.1.1",
   description:
     "A single line of text that a person types. Takes part in forms like a native input.",
   guidelines: [
@@ -58,11 +58,13 @@ export const inputContract = defineContract({
     valueChange: event({
       description:
         "A person edited the text, once per edit and once for a whole composition, or a form reset the input.",
-      payload: { value: prop.text({ nullable: true }) },
+      payload: {
+        value: prop.text({ nullable: true, description: "The text after the edit or reset." }),
+      },
     }),
     valueCommit: event({
       description: "A person left the field after an edit, or pressed Enter.",
-      payload: { value: prop.text() },
+      payload: { value: prop.text({ description: "The text the person left in the field." }) },
     }),
   },
   semantics: {

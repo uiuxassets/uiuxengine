@@ -1,6 +1,6 @@
 # Distribution
 
-Status: **Implemented**, and published as 0.4.0. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
+Status: **Implemented**, and published as 0.5.0. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
 
 ## Two channels
 
@@ -77,10 +77,11 @@ export default defineConfig({
   output: "src/engine", // where generate writes
   registry: "http://localhost:4400/r", // instead of uiuxengine.com, for add and upgrade
   sets: [acme], // the project's own definitions, in their own namespace
+  tokens: "engine.tokens.json", // the project's theme and density overrides
 });
 ```
 
-Every field is optional. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
+Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `engine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v1/engine-tokens.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
 
 ### `engine.lock.json`
 
@@ -92,8 +93,8 @@ Every field is optional. Installed blocks come from the lockfile, not the config
       "name": "empty-state",
       "version": "0.1.0",
       "hash": "501888…",
-      "source": "https://uiuxengine.com/r/v/0.4.0/empty-state.json",
-      "engine": "0.4.0",
+      "source": "https://uiuxengine.com/r/v/0.5.0/empty-state.json",
+      "engine": "0.5.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": { "src/blocks/empty-state/empty-state.tsx": "3f0c…" }
@@ -123,7 +124,8 @@ It lists the project's definitions as `installed` and the registry's other items
 - two runs of `engine generate` write the same bytes, `--check` passes, and the project's own component is in the manifest and CSS;
 - the installed block, the project's component and an app typecheck, bundle and render, directly and from specs by full id, and an unknown id renders nothing;
 - the MCP server reports what is installed, and `engine figma` writes a bundle with the project's components and icons;
-- an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote.
+- an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote;
+- from 0.5.0, a token override file with a project primitive generates the same bytes twice, the manifest resolves every overridden token to what the site's token editor shows, the CSS covers every mode including the system dark theme, a Figma plan against a file synced with the Engine updates only the overridden variables and adds only the project's collection, with nothing left after an apply, and the editor exports the file it imports unchanged.
 
 ## Versioning
 

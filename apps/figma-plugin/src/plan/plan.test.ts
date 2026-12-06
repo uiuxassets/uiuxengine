@@ -31,7 +31,14 @@ if (!button) throw new Error("Expected a Button component set.");
 
 /** A Button variant by axis values, at rest unless `states` says otherwise. */
 function variant(axes: string, states = "") {
-  const rest = { pointer: "rest", disabled: "false", loading: "false" };
+  const rest = {
+    hasLabel: "true",
+    hasLeadingIcon: "false",
+    hasTrailingIcon: "false",
+    pointer: "rest",
+    disabled: "false",
+    loading: "false",
+  };
   const values = Object.fromEntries(
     [...axes.split(", "), ...(states ? states.split(", ") : [])].map((pair) => pair.split("=")),
   );
@@ -101,15 +108,146 @@ describe("variables", () => {
 });
 
 describe("component set", () => {
-  it("has one variant per variant, size and allowed state combination", () => {
-    // Per variant and size: 3 enabled (by pointer), 1 loading (loading suppresses the pointer)
-    // and 2 disabled (with and without loading). Focus only shows the ring, so it's a property.
-    expect(button.variants).toHaveLength(4 * 3 * 6);
+  it("has one variant per variant, size, planned content and allowed state combination", () => {
+    // Per variant and size: the label alone, with a leading icon, a trailing icon or both, and
+    // icon-only (ADR 0041). Per content: 3 enabled (by pointer), 1 loading (loading suppresses the
+    // pointer) and 2 disabled (with and without loading). Focus only shows the ring, so it's a
+    // property.
+    expect(button.variants).toHaveLength(4 * 3 * 5 * 6);
     expect(button.variants[0]?.name).toBe(
-      "variant=primary, size=sm, pointer=rest, disabled=false, loading=false",
+      "variant=primary, size=sm, hasLabel=true, hasLeadingIcon=false, hasTrailingIcon=false, pointer=rest, disabled=false, loading=false",
     );
-    expect(new Set(button.variants.map((v) => v.root.id)).size).toBe(72);
+    expect(new Set(button.variants.map((v) => v.root.id)).size).toBe(360);
     expect(button.toggles).toEqual(["focus"]);
+  });
+
+  it("plans icon-only Buttons with the leading icon only, since the contract needs a label or an icon", () => {
+    const content = new Set(
+      button.variants.map(({ values }) =>
+        [values.hasLabel, values.hasLeadingIcon, values.hasTrailingIcon].join(),
+      ),
+    );
+    expect([...content]).toEqual([
+      "true,false,false",
+      "true,false,true",
+      "true,true,false",
+      "true,true,true",
+      "false,true,false",
+    ]);
+  });
+
+  it("names variants by the content away from its default, so existing Buttons keep their ids", () => {
+    const labelled = variant("variant=primary, size=md");
+    expect(labelled.root.id).toBe(
+      "engine.button/variant=primary,size=md,pointer=rest,disabled=false,loading=false",
+    );
+    expect(variant("variant=primary, size=md", "hasLeadingIcon=true").root.id).toBe(
+      labelled.root.id.replace(",pointer", ",hasLeadingIcon=true,pointer"),
+    );
+    // Its leading icon follows from the missing label, so the icon-only id is the one ADR 0040 gave.
+    expect(variant("variant=primary, size=md", "hasLabel=false, hasLeadingIcon=true").root.id).toBe(
+      labelled.root.id.replace(",pointer", ",hasLabel=false,pointer"),
+    );
+    const ids = button.variants.map((planned) => planned.root.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("makes the label's presence a variant, square without it as in code (ADR 0040)", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      const iconOnly = variant(
+        `variant=primary, size=${size}`,
+        "hasLabel=false, hasLeadingIcon=true",
+      );
+      expect(iconOnly.root.props).toMatchObject({
+        width: { fixed: { variable: `control.height.${size}` } },
+        height: { fixed: { variable: `control.height.${size}` } },
+        paddingLeft: { value: 0 },
+        paddingRight: { value: 0 },
+      });
+    }
+  });
+
+  it("insets a side with an icon or the spinner as far as an icon-only Button's sides (ADR 0041)", () => {
+    const padding = (states: string) => {
+      const { props } = variant("variant=primary, size=sm", states).root;
+      if (props.kind !== "frame") throw new Error("The root isn't a frame");
+      return [props.paddingLeft, props.paddingRight];
+    };
+    const label = { variable: "control.padding-x.sm" };
+    const inset = { variable: "control.padding-icon.sm" };
+    expect(padding("")).toEqual([label, label]);
+    expect(padding("hasLeadingIcon=true")).toEqual([inset, label]);
+    expect(padding("hasTrailingIcon=true")).toEqual([label, inset]);
+    expect(padding("hasLeadingIcon=true, hasTrailingIcon=true")).toEqual([inset, inset]);
+    expect(padding("loading=true")).toEqual([inset, label]);
+  });
+
+  it("shows the icons from the content properties, and the spinner in place of the leading icon", () => {
+    const md = "variant=primary, size=md";
+    const iconOnly = variant(md, "hasLabel=false, hasLeadingIcon=true").root;
+    expect(part(iconOnly, "leading-icon").visible).toBe(true);
+    expect(part(iconOnly, "trailing-icon").visible).toBe(false);
+    const loading = variant(md, "hasLabel=false, hasLeadingIcon=true, loading=true").root;
+    expect(part(loading, "leading-icon").visible).toBe(false);
+    expect(part(variant(md).root, "leading-icon").visible).toBe(false);
+    expect(part(variant(md, "hasTrailingIcon=true").root, "trailing-icon").visible).toBe(true);
+  });
+
+  it("uses the square variant for a Button part without a label, such as Dialog's close", () => {
+    const root = plan.componentSets.find((set) => set.id === "engine.dialog")?.variants[0]?.root;
+    if (!root) throw new Error("Expected a Dialog variant.");
+    const close = flattenNodes(root).find((node) => node.props.name === "close");
+    const component = close?.props.kind === "instance" ? close.props.component : undefined;
+    const target = button.variants.find((candidate) => candidate.root.id === component);
+    expect(target?.values).toMatchObject({
+      variant: "ghost",
+      size: "sm",
+      hasLabel: "false",
+      hasLeadingIcon: "true",
+      hasTrailingIcon: "false",
+    });
+  });
+
+  it("uses the icon-only variant for an owned Button with only a trailing icon", () => {
+    const owner = defineContract({
+      id: "test.toolbar",
+      name: "toolbar",
+      version: "0.1.0",
+      props: {},
+      semantics: { role: "toolbar" },
+    });
+    const design = defineDesign({
+      component: "test.toolbar",
+      axes: [],
+      states: {},
+      root: {
+        id: "root",
+        kind: "frame",
+        layout: { direction: "horizontal" },
+        children: [
+          {
+            id: "more",
+            kind: "instance",
+            component: "engine.button",
+            props: { accessibleLabel: "More", trailingIcon: { type: "icon", id: "chevron-down" } },
+          },
+        ],
+      },
+      rules: [],
+    });
+    const planned = planSync(
+      buildManifest({ sets: [{ namespace: "test", components: [{ contract: owner, design }] }] }),
+    );
+    const root = planned.componentSets.find((set) => set.id === "test.toolbar")?.variants[0]?.root;
+    const more = root && flattenNodes(root).find((node) => node.props.name === "more");
+    const component = more?.props.kind === "instance" ? more.props.component : undefined;
+    expect(
+      planned.componentSets[0]?.variants.find((v) => v.root.id === component)?.values,
+    ).toMatchObject({
+      hasLabel: "false",
+      hasLeadingIcon: "true",
+      hasTrailingIcon: "false",
+    });
   });
 
   it("lays out one column per state combination", () => {
@@ -129,6 +267,9 @@ describe("component set", () => {
         default: "secondary",
       },
       { name: "size", type: "VARIANT", values: ["sm", "md", "lg"], default: "md" },
+      { name: "hasLabel", type: "VARIANT", values: ["true", "false"], default: "true" },
+      { name: "hasLeadingIcon", type: "VARIANT", values: ["false", "true"], default: "false" },
+      { name: "hasTrailingIcon", type: "VARIANT", values: ["false", "true"], default: "false" },
       { name: "pointer", type: "VARIANT", values: ["rest", "hover", "pressed"], default: "rest" },
       { name: "disabled", type: "VARIANT", values: ["false", "true"], default: "false" },
       { name: "loading", type: "VARIANT", values: ["false", "true"], default: "false" },
@@ -136,9 +277,6 @@ describe("component set", () => {
       { name: "leadingIcon", type: "INSTANCE_SWAP", default: { icon: "plus" } },
       { name: "label", type: "TEXT", default: "Button" },
       { name: "trailingIcon", type: "INSTANCE_SWAP", default: { icon: "chevron-down" } },
-      { name: "showLeadingIcon", type: "BOOLEAN", default: false },
-      { name: "showLabel", type: "BOOLEAN", default: true },
-      { name: "showTrailingIcon", type: "BOOLEAN", default: false },
     ]);
   });
 
@@ -150,7 +288,8 @@ describe("component set", () => {
       primaryAlign: "CENTER",
       counterAlign: "CENTER",
       gap: { variable: "control.gap.sm" },
-      paddingX: { variable: "control.padding-x.sm" },
+      paddingLeft: { variable: "control.padding-x.sm" },
+      paddingRight: { variable: "control.padding-x.sm" },
       height: { fixed: { variable: "control.height.sm" } },
       width: "hug",
       fill: "color.action.primary.bg-hover",
@@ -163,18 +302,22 @@ describe("component set", () => {
     });
   });
 
-  it("shows optional parts through boolean properties and states statically", () => {
+  it("shows optional parts from variant properties and states statically", () => {
     const normal = variant("variant=primary, size=md").root;
     expect(part(normal, "spinner").visible).toBe(false);
-    expect(part(normal, "leading-icon").visible).toEqual({ property: "showLeadingIcon" });
-    expect(part(normal, "label").visible).toEqual({ property: "showLabel" });
+    expect(part(normal, "leading-icon").visible).toBe(false);
+    expect(part(normal, "label").visible).toBe(true);
+    expect(
+      part(variant("variant=primary, size=md", "hasLabel=false, hasLeadingIcon=true").root, "label")
+        .visible,
+    ).toBe(false);
     const loading = variant("variant=primary, size=md", "loading=true").root;
     expect(part(loading, "spinner").visible).toBe(true);
     expect(part(loading, "leading-icon").visible).toBe(false);
   });
 
   it("uses UI/UX Icons line regular for icons and swaps them through slots", () => {
-    const { root } = variant("variant=ghost, size=lg");
+    const { root } = variant("variant=ghost, size=lg", "hasLeadingIcon=true");
     expect(part(root, "leading-icon")).toMatchObject({
       icon: { id: "plus", style: "line", weight: "regular" },
       swap: "leadingIcon",
@@ -195,7 +338,7 @@ describe("component set", () => {
       expect(part(variant(`variant=danger, size=${size}`).root, "label")).toEqual({
         kind: "text",
         name: "label",
-        visible: { property: "showLabel" },
+        visible: true,
         characters: { property: "label", default: "Button" },
         textStyle: `text.control.${size}`,
         fill: "color.action.danger.fg",
@@ -222,20 +365,15 @@ describe("component set", () => {
     expect(focused.root.children.at(-1)).toBe(ringOf(focused));
     expect(ringOf(variant("variant=primary, size=md", "loading=true"))).toBeDefined();
     const disabled = button.variants.filter((v) => v.values.disabled === "true");
-    expect(disabled).toHaveLength(4 * 3 * 2);
+    expect(disabled).toHaveLength(4 * 3 * 5 * 2);
     expect(disabled.every((v) => v.values.pointer === "rest" && !ringOf(v))).toBe(true);
   });
 
   it("reports what Figma can't express apart from what the definition could change", () => {
     expect(button.limitations).toEqual([
       '"accessibleLabel" has no visual part, so it isn\'t a Figma property.',
-      expect.stringContaining('Rule "icon-only-sm" applies when "label" is absent.'),
-      expect.stringContaining('Rule "icon-only-md"'),
-      expect.stringContaining('Rule "icon-only-lg"'),
     ]);
-    expect(button.warnings).toEqual([
-      "72 variants, more than the 64 a component set stays quick with in Figma.",
-    ]);
+    expect(button.warnings).toEqual([]);
   });
 
   it("is deterministic and changes its hash when the design changes", () => {
@@ -327,7 +465,7 @@ describe("Menu in Figma", () => {
     expect(part("trigger")).toMatchObject({
       kind: "instance",
       component: secondary?.root.id,
-      overrides: { label: "Actions", showLeadingIcon: false },
+      overrides: { label: "Actions" },
     });
     expect(part("list")).toMatchObject({
       maxHeight: { value: 320 },
@@ -387,6 +525,15 @@ describe("layouts beyond the Button", () => {
     );
   });
 
+  it("hugs a root that fills without a warning when every slot that takes it makes it fill", () => {
+    const engine = planSync(manifest);
+    for (const id of ["engine.option", "engine.menu-item"]) {
+      const set = setOf(id, engine);
+      expect(set.variants[0]?.root.props).toMatchObject({ width: "hug" });
+      expect(set.warnings).toEqual([]);
+    }
+  });
+
   it("maps a boolean prop that shows a part to a BOOLEAN property with its default", () => {
     const card = setOf("fixture.card");
     expect(card.properties).toContainEqual({ name: "divided", type: "BOOLEAN", default: false });
@@ -401,7 +548,7 @@ describe("layouts beyond the Button", () => {
       id: "text.body.md",
       type: "TEXT",
       name: "text/body/md",
-      description: "",
+      description: "Text that reads as prose and may wrap, such as a description.",
       fontFamily: "font.family.ui",
       fontSize: "control.font-size.md",
       lineHeight: "control.line-height.md",
@@ -540,19 +687,6 @@ describe("layouts beyond the Button", () => {
     expect(card.limitations).toEqual([]);
     expect(card.warnings).toEqual([]);
   });
-
-  it("warns when a component set has many variants", () => {
-    const changed = structuredClone(fixtureManifest);
-    const item = changed.components.find((component) => component.id === "fixture.list-item");
-    const size = item?.contract.props.size;
-    if (size?.kind === "enum") {
-      size.values = Array.from({ length: 20 }, (_, index) => `s${index}`);
-      size.default = "s0";
-    }
-    const set = setOf("fixture.list-item", planSync(changed));
-    expect(set.variants).toHaveLength(280);
-    expect(set.warnings).toContainEqual(expect.stringContaining("280 variants"));
-  });
 });
 
 describe("composition in Figma", () => {
@@ -613,13 +747,7 @@ describe("composition in Figma", () => {
       name: "action",
       visible: { property: "showActionLabel" },
       component: button.root.id,
-      overrides: {
-        focus: false,
-        label: "Open",
-        showLabel: true,
-        showLeadingIcon: false,
-        showTrailingIcon: false,
-      },
+      overrides: { focus: false, label: "Open" },
       width: "hug",
       height: "hug",
       swap: null,
@@ -654,7 +782,7 @@ describe("composition in Figma", () => {
         id: `${content.id}/0`,
         props: expect.objectContaining({
           kind: "instance",
-          name: "content-1",
+          name: "List",
           component: list.root.id,
           width: "fill",
           swap: null,
@@ -662,6 +790,16 @@ describe("composition in Figma", () => {
         children: [],
       },
     ]);
+  });
+
+  it("shows an optional slot with placeholder content by default, as previews do", () => {
+    expect(setOf("fixture.card").properties).toContainEqual(
+      expect.objectContaining({ name: "showContent", type: "BOOLEAN", default: true }),
+    );
+    const dialog = plan.componentSets.find((set) => set.id === "engine.dialog");
+    expect(dialog?.properties).toContainEqual(
+      expect.objectContaining({ name: "showActions", type: "BOOLEAN", default: true }),
+    );
   });
 
   it("makes a multiple slot a SLOT property whose default content is its placeholders", () => {
@@ -711,8 +849,8 @@ describe("diffSync", () => {
       1 + node.children.reduce((sum, child) => sum + count(child), 0);
     const nodesOf = (set: ComponentSetPlan) =>
       set.variants.reduce((sum, variant) => sum + count(variant.root), 0);
-    const focusableVariants = 48;
-    expect(nodesOf(button)).toBe(72 * 5 + focusableVariants);
+    const focusableVariants = 240;
+    expect(nodesOf(button)).toBe(360 * 5 + focusableVariants);
     const nodes = plan.componentSets.reduce((sum, set) => sum + nodesOf(set), 0);
     const variables = plan.collections.reduce((sum, c) => sum + c.variables.length, 0);
     expect(summary).toEqual({
@@ -738,7 +876,7 @@ describe("diffSync", () => {
     const updates = diffSync(changed, appliedSnapshot(plan)).filter(
       (c) => c.status !== "unchanged",
     );
-    expect(updates).toHaveLength(4 * 6);
+    expect(updates).toHaveLength(4 * 5 * 6);
     expect(updates.every((u) => u.status === "update" && u.id.includes("size=lg"))).toBe(true);
     expect(updates[0]?.fields).toEqual(["gap"]);
   });
@@ -846,7 +984,7 @@ describe("icon keys", () => {
 describe("parseManifest", () => {
   it("accepts the generated manifest and rejects other versions", () => {
     expect(parseManifest(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
-    for (const manifestVersion of [1, 3]) {
+    for (const manifestVersion of [2, 4]) {
       expect(() => parseManifest({ ...manifest, manifestVersion })).toThrow(
         /Unsupported manifest version/,
       );

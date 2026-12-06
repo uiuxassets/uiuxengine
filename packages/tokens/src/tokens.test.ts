@@ -1,18 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
-  type ColorValue,
   collections,
+  contrastPairs,
+  contrastProblems,
+  contrastRatio,
   createTokenResolver,
+  type DimensionValue,
   emitTokensCSS,
   flattenTokens,
   iconDefaults,
   isAlias,
+  MIN_CONTROL_HEIGHT,
   parseHex,
   primitives,
   type ShadowLayer,
   shadow,
   styles,
   type TokenGroup,
+  tokenRecords,
   typography,
 } from "./index.ts";
 
@@ -178,55 +183,112 @@ describe("icon defaults", () => {
 });
 
 describe("contrast", () => {
-  const luminance = ({ components }: ColorValue) => {
-    const [r, g, b] = components.map((channel) =>
-      channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-    ) as [number, number, number];
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const ratio = (a: ColorValue, b: ColorValue) => {
-    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-    return (high + 0.05) / (low + 0.05);
-  };
-  const colorAt = (path: string, mode: string) =>
-    resolver.resolve(path, { theme: mode }).value as ColorValue;
+  it("meets WCAG AA for every pair in every theme", () => {
+    expect(contrastProblems(collections)).toEqual([]);
+  });
 
-  const pairs: [foreground: string, background: string][] = [
-    ["color.fg.default", "color.bg.canvas"],
-    ["color.fg.default", "color.bg.surface"],
-    ["color.fg.muted", "color.bg.surface"],
-    ["color.fg.default", "color.item.bg-active"],
-    ["color.invalid.fg", "color.bg.canvas"],
-    ["color.invalid.fg", "color.bg.surface"],
-  ];
-  for (const variant of ["primary", "secondary", "ghost", "danger"]) {
-    for (const state of ["bg", "bg-hover", "bg-pressed"]) {
-      const background =
-        variant === "ghost" && state === "bg"
-          ? "color.bg.surface"
-          : `color.action.${variant}.${state}`;
-      pairs.push([`color.action.${variant}.fg`, background]);
+  it("tests every pair the components draw, text at 4.5 and indicators at 3", () => {
+    for (const { foreground, background } of contrastPairs) {
+      expect(resolver.collectionOf(foreground)?.id).toBe("theme");
+      expect(resolver.collectionOf(background)?.id).toBe("theme");
     }
-  }
+    expect(new Set(contrastPairs.map(({ minimum }) => minimum))).toEqual(new Set([4.5, 3]));
+  });
 
-  it.each(["light", "dark"])("meets WCAG AA for text in the %s theme", (mode) => {
-    for (const [foreground, background] of pairs) {
-      const value = ratio(colorAt(foreground, mode), colorAt(background, mode));
-      expect(value, `${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5);
+  it("computes the WCAG ratio", () => {
+    expect(contrastRatio(parseHex("#000000"), parseHex("#ffffff"))).toBeCloseTo(21, 5);
+    expect(contrastRatio(parseHex("#777777"), parseHex("#ffffff"))).toBeCloseTo(4.48, 2);
+    expect(contrastRatio(parseHex("#123456"), parseHex("#123456"))).toBe(1);
+  });
+});
+
+describe("density", () => {
+  it(`keeps every control at least ${MIN_CONTROL_HEIGHT} px high, the WCAG 2.2 target size`, () => {
+    const density = collections.find(({ id }) => id === "density");
+    for (const mode of density?.modes ?? []) {
+      const heights = flattenTokens(density?.tokens[mode] ?? {}).filter(({ path }) =>
+        path.startsWith("control.height."),
+      );
+      expect(heights.length).toBeGreaterThan(0);
+      for (const { path } of heights) {
+        const { value } = resolver.resolve(path, { density: mode }).value as DimensionValue;
+        expect(value, `${path} in ${mode}`).toBeGreaterThanOrEqual(MIN_CONTROL_HEIGHT);
+      }
     }
   });
 
-  const indicators: [indicator: string, background: string][] = [
-    ["color.border.strong", "color.bg.surface"],
-    ["color.invalid.border", "color.bg.surface"],
-    ["color.item.indicator", "color.bg.surface"],
-    ["color.item.indicator", "color.item.bg-active"],
-  ];
+  it("puts an icon as far from a control's edge as an icon-only control centers it", () => {
+    for (const mode of collections.find(({ id }) => id === "density")?.modes ?? []) {
+      for (const size of ["sm", "md", "lg"]) {
+        const px = (path: string) =>
+          (resolver.resolve(path, { density: mode }).value as DimensionValue).value;
+        expect(
+          2 * px(`control.padding-icon.${size}`) + px(`icon.size.${size}`),
+          `${size} in ${mode}`,
+        ).toBe(px(`control.height.${size}`));
+      }
+    }
+  });
+});
 
-  it.each(["light", "dark"])("meets WCAG AA for strokes and indicators in the %s theme", (mode) => {
-    for (const [indicator, background] of indicators) {
-      const value = ratio(colorAt(indicator, mode), colorAt(background, mode));
-      expect(value, `${indicator} on ${background}`).toBeGreaterThanOrEqual(3);
+describe("type ramp", () => {
+  const steps = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"];
+  const px = (path: string, density: string) =>
+    (resolver.resolve(path, { density }).value as DimensionValue).value;
+  const ramp = (density: string) =>
+    steps.map((step) => [
+      px(`font.size.${step}`, density),
+      px(`font.line-height.${step}`, density),
+    ]);
+
+  it("is one ramp that each density shifts by a step", () => {
+    const standard = ramp("standard");
+    expect(ramp("compact").slice(1)).toEqual(standard.slice(0, -1));
+    expect(ramp("comfortable").slice(0, -1)).toEqual(standard.slice(1));
+    expect(standard).toEqual([
+      [12, 16],
+      [13, 18],
+      [14, 20],
+      [16, 24],
+      [18, 24],
+      [20, 28],
+      [24, 32],
+    ]);
+  });
+
+  it("grows from xs to 3xl in every density, never with less line height than text", () => {
+    for (const density of ["compact", "standard", "comfortable"]) {
+      const pairs = ramp(density);
+      for (const [index, [size, lineHeight]] of pairs.entries()) {
+        expect(lineHeight, `${steps[index]} in ${density}`).toBeGreaterThan(size ?? 0);
+        const previous = pairs[index - 1];
+        if (previous)
+          expect(size, `${steps[index]} in ${density}`).toBeGreaterThan(previous[0] ?? 0);
+      }
+    }
+  });
+
+  it("makes a heading larger and heavier than body text in every mode", () => {
+    for (const modes of allModeSelections()) {
+      const heading = resolver.resolveComposite("text.heading.md", modes).value;
+      const body = resolver.resolveComposite("text.body.md", modes).value;
+      if (!("fontSize" in heading) || !("fontSize" in body)) throw new Error("Not typography");
+      expect(heading.fontSize).toBeGreaterThan(body.fontSize);
+      expect(heading.fontWeight).toBeGreaterThan(body.fontWeight);
+    }
+  });
+
+  it("keeps the identity of the control font tokens it renamed", () => {
+    for (const size of ["sm", "md", "lg"]) {
+      for (const [path, old] of [
+        [`font.size.${size}`, `control.font-size.${size}`],
+        [`font.line-height.${size}`, `control.line-height.${size}`],
+      ] as const) {
+        expect(resolver.get(path)?.$extensions?.uiuxengine?.key).toBe(old);
+        expect(emitTokensCSS(collections, { records: tokenRecords })).toContain(
+          `--ue-${old.replaceAll(".", "-")}: var(--ue-${path.replaceAll(".", "-")});`,
+        );
+      }
     }
   });
 });

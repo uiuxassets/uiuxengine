@@ -28,6 +28,20 @@
         "$value": "{size.20}"
       }
     },
+    "padding-icon": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.8}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.10}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.14}"
+      }
+    },
     "gap": {
       "sm": {
         "$type": "dimension",
@@ -41,33 +55,97 @@
         "$type": "dimension",
         "$value": "{size.8}"
       }
-    },
-    "font-size": {
+    }
+  },
+  "font": {
+    "size": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "{size.13}"
+      },
       "sm": {
         "$type": "dimension",
-        "$value": "{size.14}"
+        "$value": "{size.14}",
+        "$extensions": {
+          "uiuxengine": {
+            "key": "control.font-size.sm"
+          }
+        }
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.16}"
+        "$value": "{size.16}",
+        "$extensions": {
+          "uiuxengine": {
+            "key": "control.font-size.md"
+          }
+        }
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.16}"
-      }
-    },
-    "line-height": {
-      "sm": {
+        "$value": "{size.18}",
+        "$extensions": {
+          "uiuxengine": {
+            "key": "control.font-size.lg"
+          }
+        }
+      },
+      "xl": {
         "$type": "dimension",
         "$value": "{size.20}"
       },
-      "md": {
+      "2xl": {
         "$type": "dimension",
         "$value": "{size.24}"
       },
+      "3xl": {
+        "$type": "dimension",
+        "$value": "{size.28}"
+      }
+    },
+    "line-height": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "{size.18}"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.20}",
+        "$extensions": {
+          "uiuxengine": {
+            "key": "control.line-height.sm"
+          }
+        }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.24}",
+        "$extensions": {
+          "uiuxengine": {
+            "key": "control.line-height.md"
+          }
+        }
+      },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.24}"
+        "$value": "{size.24}",
+        "$extensions": {
+          "uiuxengine": {
+            "key": "control.line-height.lg"
+          }
+        }
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{size.28}"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": "{size.32}"
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": "{size.36}"
       }
     }
   },

@@ -41,5 +41,12 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0035](0035-reactive-runtime.md)                             | Reactive runtime boundaries (boundaries only, nothing built)      | Proposed |
 | [0036](0036-spec-eligibility.md)                             | Spec eligibility is declared on the contract                      | Accepted |
 | [0037](0037-native-figma-slots.md)                           | Content slots are native Figma slots                              | Accepted |
+| [0038](0038-reference-application.md)                        | The documentation site is the reference application               | Accepted |
+| [0039](0039-project-token-overrides.md)                      | Project token overrides                                           | Accepted |
+| [0040](0040-absence-in-figma.md)                             | Absent props in Figma are a `has…` variant property               | Accepted |
+| [0041](0041-icon-side-padding.md)                            | Icon-side padding, rules on present props, padding per side       | Accepted |
+| [0042](0042-type-ramp.md)                                    | One type ramp, shifted by density, and text styles by role        | Accepted |
+| [0043](0043-control-widths.md)                               | Controls take their container's width                             | Accepted |
+| [0044](0044-application-shell.md)                            | The reference application's shell: panels, tiers and state        | Proposed |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

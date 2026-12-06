@@ -1,11 +1,21 @@
 import type { AgentDefinition, RegistryItem } from "@uiuxengine/cli";
-import type { ComponentContract, PropDef, SlotDef } from "@uiuxengine/core";
+import {
+  type ComponentContract,
+  inSpecs,
+  kebab,
+  type PropDef,
+  type SlotDef,
+  toJSONSchema,
+} from "@uiuxengine/core";
 import { reactComponents } from "@uiuxengine/react";
 import { Fragment } from "react";
-import { siteComponents } from "../definitions.ts";
+import { designs, siteComponents } from "../definitions.ts";
 import { Island } from "../island.tsx";
+import type { WorkbenchProps } from "../islands/workbench.tsx";
 import { CodeBlock, Section } from "../parts.tsx";
 import { href, type Page, type SiteData } from "../site.ts";
+import { reactExample } from "../workbench/code.ts";
+import { nodeSpec, type SpecNode, startNode } from "../workbench/node.ts";
 
 const pascal = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 const words = (name: string) =>
@@ -31,58 +41,7 @@ function slotType(slot: SlotDef): string {
   return `${slot.multiple ? "list of " : ""}${slot.accepts.join(", ")}`;
 }
 
-interface SpecNode {
-  component: string;
-  props?: Record<string, unknown>;
-  slots?: Record<string, unknown>;
-}
-
-/** The React component name of a definition id: `engine.empty-state` is `EmptyState`. */
-const componentName = (id: string) => (id.split(".").pop() ?? "").split("-").map(pascal).join("");
-
 const npmComponents = new Set(reactComponents.map(({ contract }) => contract.id));
-
-/** React for an example spec, with per-icon imports, as a developer would write it. */
-function reactExample(example: SpecNode, folder: string) {
-  const imports = new Map<string, string>();
-  const jsx = (node: SpecNode, indent: string): string => {
-    const name = componentName(node.component);
-    imports.set(
-      name,
-      npmComponents.has(node.component) ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`,
-    );
-    const attributes: string[] = [];
-    for (const [key, value] of Object.entries(node.props ?? {})) {
-      attributes.push(
-        typeof value === "string" ? `${key}="${value}"` : `${key}={${JSON.stringify(value)}}`,
-      );
-    }
-    for (const [key, value] of Object.entries(node.slots ?? {})) {
-      const icon = value as { type?: string; id?: string };
-      if (icon.type === "icon" && icon.id) {
-        const component = `Icon${icon.id.split("-").map(pascal).join("")}`;
-        imports.set(component, `@uiuxicons/react/icons/${icon.id}`);
-        attributes.push(`${key}={${component}}`);
-      } else if (value && typeof value === "object" && "component" in value) {
-        attributes.push(`${key}={${jsx(value as SpecNode, `${indent}  `).trim()}}`);
-      }
-    }
-    const inline = `<${name} ${attributes.join(" ")} />`;
-    if (inline.length + indent.length <= 90) return `${indent}${inline}`;
-    return `${indent}<${name}\n${attributes.map((attribute) => `${indent}  ${attribute}`).join("\n")}\n${indent}/>`;
-  };
-  const body = jsx(example, "    ");
-  const lines = [...imports]
-    .sort(([, a], [, b]) => a.localeCompare(b))
-    .reduce<Map<string, string[]>>((groups, [name, from]) => {
-      groups.set(from, [...(groups.get(from) ?? []), name]);
-      return groups;
-    }, new Map());
-  const header = [...lines].map(
-    ([from, names]) => `import { ${names.join(", ")} } from "${from}";`,
-  );
-  return `${header.join("\n")}\n\nexport function Example() {\n  return (\n${body}\n  );\n}`;
-}
 
 function Reference({ contract }: { contract: ComponentContract }) {
   const props = Object.entries(contract.props);
@@ -218,7 +177,7 @@ function Reference({ contract }: { contract: ComponentContract }) {
 function containerOf(
   definition: AgentDefinition,
   definitions: readonly AgentDefinition[],
-): { example: unknown; title: string } | undefined {
+): { id: string; example: SpecNode; title: string } | undefined {
   const contractOf = (id: string) =>
     siteComponents.find((entry) => entry.contract.id === id)?.contract;
   if (contractOf(definition.id)?.item === undefined) return undefined;
@@ -227,15 +186,53 @@ function containerOf(
     const accepts = Object.values(contract?.slots ?? {}).some(
       (slot) => slot.kind === "content" && slot.accepts.includes(definition.id),
     );
-    if (contract && accepts) return { example: candidate.example, title: words(contract.name) };
+    if (contract && accepts) {
+      return {
+        id: candidate.id,
+        example: candidate.example as SpecNode,
+        title: words(contract.name),
+      };
+    }
   }
   return undefined;
+}
+
+/** The workbench's props: the examples it switches between, and where installed blocks live. */
+function workbenchProps(
+  definition: AgentDefinition,
+  contract: ComponentContract,
+  container: { id: string; example: SpecNode } | undefined,
+  data: SiteData,
+  path: string,
+): WorkbenchProps {
+  const examples: Record<string, SpecNode> = {};
+  for (const slot of Object.values(contract.slots ?? {})) {
+    if (slot.kind !== "content" || slot.multiple) continue;
+    for (const accepted of slot.accepts) {
+      const found = data.registry.agents.definitions.find(({ id }) => id === accepted);
+      if (found) examples[accepted] = found.example as SpecNode;
+    }
+  }
+  const blocks = Object.fromEntries(
+    data.registry.items
+      .filter(({ id }) => !npmComponents.has(id))
+      .map(({ id, name }) => [id, name]),
+  );
+  return {
+    id: definition.id,
+    example: definition.example as SpecNode,
+    ...(container ? { container: { id: container.id, example: container.example } } : {}),
+    examples,
+    blocks,
+    tokensPage: href(path, "/tokens/"),
+  };
 }
 
 function definitionPage(
   definition: AgentDefinition,
   item: RegistryItem | undefined,
-  container: { example: unknown; title: string } | undefined,
+  container: { id: string; example: SpecNode; title: string } | undefined,
+  data: SiteData,
 ): Page {
   const registered = siteComponents.find(({ contract }) => contract.id === definition.id);
   if (!registered) throw new Error(`The site doesn't render ${definition.id}.`);
@@ -247,128 +244,152 @@ function definitionPage(
   const title = item?.title ?? words(contract.name);
   const example = definition.example as SpecNode;
   const folder = item?.name ?? contract.name;
+  const importOf = (id: string) =>
+    npmComponents.has(id) ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
 
   return {
     path,
     title,
+    section: isBlock ? "blocks" : "components",
+    inspector: true,
     description:
       contract.description ?? `${title}, a UI/UX Engine ${isBlock ? "block" : "component"}.`,
     body: (
-      <article className="definition">
-        <p className="eyebrow">
-          <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
-            {isBlock ? "Blocks" : "Components"}
-          </a>{" "}
-          · <code>{definition.id}</code> · version {definition.version}
-        </p>
-        <h1>{title}</h1>
-        <p className="lead">{contract.description}</p>
-
-        <Section title="Preview" id="preview">
-          <p>
-            Every variant in every state, drawn by the same definition that the Figma sync and the
-            tests use.
+      <>
+        <header className="intro">
+          <p className="eyebrow">
+            <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
+              {isBlock ? "Blocks" : "Components"}
+            </a>{" "}
+            · <code>{definition.id}</code> · version {definition.version}
           </p>
-          <Island name="matrix" props={{ id: definition.id }} />
-        </Section>
+          <h1>{title}</h1>
+          <p className="lead">{contract.description}</p>
+        </header>
 
-        <Section title="Install" id="install">
-          {definition.install ? <CodeBlock code={definition.install} language="bash" /> : null}
-          {isBlock ? (
+        <Island
+          name="workbench"
+          className="workbench-island"
+          props={workbenchProps(definition, contract, container, data, path)}
+        />
+
+        <div className="reference">
+          <Section title="Every variant and state" id="preview">
             <p>
-              The CLI copies the block's files into <code>src/blocks/{folder}/</code> and records
-              them in <code>engine.lock.json</code>. The files are yours to edit;{" "}
-              <code>upgrade</code> keeps your edits. See{" "}
-              <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
+              Every variant in every state, drawn by the same definition that the Figma sync and the
+              tests use.
             </p>
-          ) : (
-            <p>
-              Components come from npm and stay identical to their definition and their Figma
-              component. See <a href={href(path, "/docs/installation/")}>Installation</a>.
-            </p>
-          )}
-        </Section>
-
-        <Section title="Usage" id="usage">
-          <CodeBlock code={reactExample(example, folder)} language="tsx" />
-        </Section>
-
-        {contract.guidelines?.length ? (
-          <Section title="Guidelines" id="guidelines">
-            <ul>
-              {contract.guidelines.map((guideline) => (
-                <li key={guideline}>{guideline}</li>
-              ))}
-            </ul>
+            <Island name="matrix" props={{ id: definition.id }} />
           </Section>
-        ) : null}
 
-        <Reference contract={contract} />
-
-        <Section title="As a spec" id="spec">
-          <p>
-            Agents describe interfaces as JSON specs. A spec renders only after it validates against
-            the installed contracts, the approved icons and the host's actions. Edit it to see.
-            {container
-              ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
-              : null}
-          </p>
-          <Island
-            name="spec"
-            props={
-              container
-                ? { spec: container.example, label: `${title}s in a spec` }
-                : { spec: example, label: `${title} spec` }
-            }
-          />
-          <details>
-            <summary>JSON Schema of the props</summary>
-            <CodeBlock code={JSON.stringify(definition.schema, null, 2)} language="json" />
-          </details>
-        </Section>
-
-        {item ? (
-          <Section title="Registry item" id="item">
-            <dl className="terms">
-              <div>
-                <dt>Files</dt>
-                <dd>
-                  {item.files.map((file) => (
-                    <code key={file.path} className="block">
-                      {`src/blocks/${item.name}/${file.path}`}
-                    </code>
-                  ))}
-                </dd>
-              </div>
-              <div>
-                <dt>Packages it imports</dt>
-                <dd>
-                  {item.dependencies.map((dependency) => (
-                    <code key={dependency}>{dependency} </code>
-                  ))}
-                </dd>
-              </div>
-              <div>
-                <dt>Engine</dt>
-                <dd>
-                  <code>{item.engine}</code>
-                </dd>
-              </div>
-              <div>
-                <dt>License</dt>
-                <dd>{item.license}, free</dd>
-              </div>
-              <div>
-                <dt>Item</dt>
-                <dd>
-                  <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>, in{" "}
-                  <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
-                </dd>
-              </div>
-            </dl>
+          <Section title="Install" id="install">
+            {definition.install ? <CodeBlock code={definition.install} language="bash" /> : null}
+            {isBlock ? (
+              <p>
+                The CLI copies the block's files into <code>src/blocks/{folder}/</code> and records
+                them in <code>engine.lock.json</code>. The files are yours to edit;{" "}
+                <code>upgrade</code> keeps your edits. See{" "}
+                <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
+              </p>
+            ) : (
+              <p>
+                Components come from npm and stay identical to their definition and their Figma
+                component. See <a href={href(path, "/docs/installation/")}>Installation</a>.
+              </p>
+            )}
           </Section>
-        ) : null}
-      </article>
+
+          <Section title="Usage" id="usage">
+            <CodeBlock code={reactExample(example, importOf)} language="tsx" />
+          </Section>
+
+          {contract.guidelines?.length ? (
+            <Section title="Guidelines" id="guidelines">
+              <ul>
+                {contract.guidelines.map((guideline) => (
+                  <li key={guideline}>{guideline}</li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+
+          <Reference contract={contract} />
+
+          <Section title="As a spec" id="spec">
+            {inSpecs(contract) ? (
+              <>
+                <p>
+                  Agents describe interfaces as JSON specs. A spec renders only after it validates
+                  against the installed contracts, the approved icons and the host's actions. Edit
+                  it to see.
+                  {container
+                    ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
+                    : null}
+                </p>
+                <Island
+                  name="spec"
+                  props={
+                    container
+                      ? { spec: container.example, label: `${title}s in a spec` }
+                      : { spec: example, label: `${title} spec` }
+                  }
+                />
+              </>
+            ) : (
+              <p>
+                Specs can't use {title}: its contract sets <code>specs: false</code>, so spec
+                validation rejects it and the agent index leaves it out. Render it from React.
+              </p>
+            )}
+            <details>
+              <summary>JSON Schema of the props</summary>
+              <CodeBlock code={JSON.stringify(definition.schema, null, 2)} language="json" />
+            </details>
+          </Section>
+
+          {item ? (
+            <Section title="Registry item" id="item">
+              <dl className="terms">
+                <div>
+                  <dt>Files</dt>
+                  <dd>
+                    {item.files.map((file) => (
+                      <code key={file.path} className="block">
+                        {`src/blocks/${item.name}/${file.path}`}
+                      </code>
+                    ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Packages it imports</dt>
+                  <dd>
+                    {item.dependencies.map((dependency) => (
+                      <code key={dependency}>{dependency} </code>
+                    ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Engine</dt>
+                  <dd>
+                    <code>{item.engine}</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>License</dt>
+                  <dd>{item.license}, free</dd>
+                </div>
+                <div>
+                  <dt>Item</dt>
+                  <dd>
+                    <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>, in{" "}
+                    <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
+                  </dd>
+                </div>
+              </dl>
+            </Section>
+          ) : null}
+        </div>
+      </>
     ),
   };
 }
@@ -381,6 +402,8 @@ function indexPage(
   const isBlocks = kind === "blocks";
   return {
     path,
+    section: kind,
+    sectionIndex: true,
     title: isBlocks ? "Blocks" : "Components",
     description: isBlocks
       ? "Blocks are compositions you own: a definition plus React source, installed and upgraded with the Engine CLI."
@@ -417,15 +440,48 @@ function indexPage(
   };
 }
 
+/**
+ * The Engine's components that specs can't use, described as the agent index describes the others,
+ * with an example from the design's placeholders. The site documents them all.
+ */
+function outsideSpecs(described: readonly AgentDefinition[]): AgentDefinition[] {
+  const ids = new Set(described.map(({ id }) => id));
+  const install = described.find(({ source }) => source === "npm")?.install;
+  const contracts = new Map(siteComponents.map(({ contract }) => [contract.id, contract]));
+  return reactComponents.flatMap(({ contract }) => {
+    const design = designs.get(contract.id);
+    if (ids.has(contract.id) || inSpecs(contract) || !design) return [];
+    return [
+      {
+        id: contract.id,
+        alias: contract.name,
+        name: contract.name,
+        version: contract.version,
+        source: "npm" as const,
+        description: contract.description ?? "",
+        guidelines: [...(contract.guidelines ?? [])],
+        className: `ue-${kebab(contract.name)}`,
+        schema: toJSONSchema(contract),
+        example: nodeSpec(startNode(contract, design), contracts) as AgentDefinition["example"],
+        ...(install ? { install } : {}),
+      },
+    ];
+  });
+}
+
 export function definitionPages(data: SiteData): Page[] {
   const items = new Map(data.registry.items.map((item) => [item.id, item]));
-  const { definitions } = data.registry.agents;
+  const definitions = [
+    ...data.registry.agents.definitions,
+    ...outsideSpecs(data.registry.agents.definitions),
+  ];
   const built = definitions.map((definition) => ({
     definition,
     page: definitionPage(
       definition,
       items.get(definition.id),
       containerOf(definition, definitions),
+      data,
     ),
   }));
   const components = built.filter(({ definition }) => definition.source === "npm");

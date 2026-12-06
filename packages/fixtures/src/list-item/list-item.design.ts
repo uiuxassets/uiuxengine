@@ -14,14 +14,14 @@ const sizeRule = (size: "sm" | "md") => ({
     },
     label: {
       style: {
-        fontSize: token(`control.font-size.${size}`),
-        lineHeight: token(`control.line-height.${size}`),
+        fontSize: token(`font.size.${size}`),
+        lineHeight: token(`font.line-height.${size}`),
       },
     },
     detail: {
       style: {
-        fontSize: token(`control.font-size.${size}`),
-        lineHeight: token(`control.line-height.${size}`),
+        fontSize: token(`font.size.${size}`),
+        lineHeight: token(`font.line-height.${size}`),
       },
     },
     "leading-icon": { style: { size: token(`icon.size.${size}`) } },
@@ -73,8 +73,8 @@ export const listItemDesign = defineDesign({
             layout: { truncate: "end", width: "fill" },
             style: {
               fontFamily: token("font.family.ui"),
-              fontSize: token("control.font-size.md"),
-              lineHeight: token("control.line-height.md"),
+              fontSize: token("font.size.md"),
+              lineHeight: token("font.line-height.md"),
               fontWeight: token("font.weight.control"),
             },
           },
@@ -86,8 +86,8 @@ export const listItemDesign = defineDesign({
             visibleWhen: [{ prop: "detail", present: true }],
             style: {
               fontFamily: token("font.family.ui"),
-              fontSize: token("control.font-size.md"),
-              lineHeight: token("control.line-height.md"),
+              fontSize: token("font.size.md"),
+              lineHeight: token("font.line-height.md"),
               color: token("color.fg.muted"),
             },
           },

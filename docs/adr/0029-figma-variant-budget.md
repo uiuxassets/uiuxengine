@@ -4,6 +4,9 @@
 
 Accepted, with [ADR 0023](0023-interaction-architecture.md). Button's set has 72 variants with a focus toggle, and the migration and the self-test passed in Figma.
 
+- **Amended for 0.5.0: Button has 360 variants.** Its icons' presence is a `hasLeadingIcon` and a `hasTrailingIcon` VARIANT property, so a side with an icon is inset as in code ([ADR 0041](0041-icon-side-padding.md)). The five planned label and icon combinations replace the two below.
+- **Amended for 0.5.0: Button has 144 variants.** Its label's presence is a `hasLabel` VARIANT property, so icon-only Buttons are square as in code ([ADR 0040](0040-absence-in-figma.md)). The 72 variants this ADR planned are the `hasLabel=true` half, with the same ids.
+- **Amended for 0.5.0: the variant warning is removed.** It warned on every sync about Button, the one set over 64, which this ADR accepts, and nobody syncing a file can act on it. The threshold was a judgement, not a Figma limit, and the self-test still records each Engine set's count in a real file.
 - **Amended for 0.4.0: the migration is removed.** It ran once, on the only file that held a 0.2.0 Button set, and nothing published depends on it. Keeping it meant a second sync path, a legacy fixture and a self-test scenario for a state no file is in. A file still synced by 0.2.0 is synced once with a 0.3.0 plugin first, or rebuilt from the manifest. [The audit before 0.4.0](../reviews/pre-0.4.0.md) records the decision.
 
 ## Context
@@ -34,7 +37,7 @@ This is a projection decision. A design's `states` don't change, and neither do 
 
 | Set           | Dimensions                                        | Before | After |
 | ------------- | ------------------------------------------------- | ------ | ----- |
-| Button        | 12 axis values; pointer, focus, disabled, loading | 120    | 72    |
+| Button        | 12 axis values; pointer, focus, disabled, loading | 120    | 144   |
 | Empty State   | 2 sizes                                           | 2      | 2     |
 | Badge fixture | 3 tones; selected                                 | 6      | 6     |
 | Card fixture  | pointer (2), focus, selected                      | 8      | 4     |
@@ -44,7 +47,8 @@ This is a projection decision. A design's `states` don't change, and neither do 
 | Option        | active, selected, disabled                        | 6      | 6     |
 
 - The planner's tests confirm every count in the After column. The self-test records each Engine set's count in a real file when it runs.
-- Button still has more than 64 variants, so the planner still warns for it. The rest of its size comes from 4 variants times 3 sizes, which are real visual differences. The warning stays at 64: it is advice about how a set feels in Figma, not a limit.
+- Button's After count is 72 under this ADR. 0.5.0 doubles it to 144 with the `hasLabel` property of [ADR 0040](0040-absence-in-figma.md).
+- Button still has more than 64 variants, so the planner still warns for it. The rest of its size comes from 4 variants times 3 sizes, which are real visual differences. The warning stays at 64: it is advice about how a set feels in Figma, not a limit. 0.5.0 removes the warning (see Status).
 
 ### Migrating published sets
 

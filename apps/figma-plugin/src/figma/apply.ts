@@ -28,14 +28,17 @@ import {
 } from "../plan/index.ts";
 import { isCurrentPaint, resolvePaint } from "./paint.ts";
 import {
+  engineId,
   type Handles,
   markApplied,
+  markId,
   NAMESPACE,
   overlayBox,
   propertyBaseName,
   propertyKeyOf,
   type References,
   referencesOf,
+  separatedPositions,
   slotFields,
   slotSettingsOf,
   writePropertyKeys,
@@ -335,10 +338,10 @@ class Applier {
     this.bind(node, "itemSpacing", props.gap, (n) => {
       node.itemSpacing = n;
     });
-    this.bind(node, "paddingLeft", props.paddingX, (n) => {
+    this.bind(node, "paddingLeft", props.paddingLeft, (n) => {
       node.paddingLeft = n;
     });
-    this.bind(node, "paddingRight", props.paddingX, (n) => {
+    this.bind(node, "paddingRight", props.paddingRight, (n) => {
       node.paddingRight = n;
     });
     this.bind(node, "paddingTop", props.paddingY, (n) => {
@@ -361,6 +364,8 @@ class Applier {
       }
     }
     this.paint(node, "fills", props.fill);
+    // A stroke takes no space, as the inset box-shadow it is in CSS, so a wider one moves nothing.
+    if (node.strokesIncludedInLayout) node.strokesIncludedInLayout = false;
     if (props.stroke) {
       this.paint(node, "strokes", props.stroke.color);
       node.strokeAlign = "INSIDE";
@@ -591,7 +596,11 @@ class Applier {
     if (!inSlot && !node.isExposedInstance) node.isExposedInstance = true;
   }
 
-  /** `hug` keeps the child's own size: its sizing if it hugs, else its fixed size. */
+  /**
+   * `hug` keeps the child's own size: its sizing if it hugs, else its fixed size, bound to the same
+   * variable as the child's so it follows every mode. A resize to the child's number would freeze
+   * the instance at the size of the mode it was synced in.
+   */
   private instanceSizing(
     node: InstanceNode,
     component: ComponentNode,
@@ -603,13 +612,23 @@ class Applier {
     if (sizing === "fill") {
       node[key] = "FILL";
     } else if (sizing === "hug") {
-      if (node.boundVariables?.[field]) node.setBoundVariable(field, null);
+      const own = component.boundVariables?.[field];
+      const path = own && this.handles.pathOfVariable.get(own.id);
       if (component[key] === "HUG") {
+        if (node.boundVariables?.[field]) node.setBoundVariable(field, null);
         node[key] = "HUG";
-      } else {
+      } else if (path) {
         node[key] = "FIXED";
-        if (axis === "horizontal") node.resize(component.width, node.height);
-        else node.resize(node.width, component.height);
+        if (node.boundVariables?.[field]?.id !== own?.id) {
+          node.setBoundVariable(field, this.variable(path));
+        }
+      } else {
+        if (node.boundVariables?.[field]) node.setBoundVariable(field, null);
+        node[key] = "FIXED";
+        if (Math.abs(node[field] - component[field]) >= 0.01) {
+          if (axis === "horizontal") node.resize(component.width, node.height);
+          else node.resize(node.width, component.height);
+        }
       }
     } else {
       node[key] = "FIXED";
@@ -707,6 +726,7 @@ class Applier {
       }
       if (!child) {
         child = this.create(childPlan, owner);
+        markId(child, childPlan.id);
         this.handles.nodes.set(childPlan.id, child);
         this.status.set(childPlan.id, "create");
       }
@@ -718,10 +738,13 @@ class Applier {
         plan.props.kind === "frame" && !!plan.props.slot,
       );
     }
+    // An overlay follows its anchor, which can move or resize when the overlay itself is unchanged.
     for (const childPlan of plan.children) {
       const child = this.handles.nodes.get(childPlan.id);
       if (child && childPlan.props.kind === "frame" && childPlan.props.overlay) {
-        if (this.shouldWrite(childPlan.id)) this.placeOverlay(child, childPlan.props);
+        const kept =
+          this.status.get(childPlan.id) === "conflict" && !this.options.overwriteConflicts;
+        if (!kept) this.placeOverlay(child, childPlan.props);
       }
     }
   }
@@ -881,15 +904,40 @@ class Applier {
     );
   }
 
+  /**
+   * An earlier plugin that failed partway through a set left the variants it had created without an
+   * Engine id.
+   * One named like a missing variant becomes it. An empty one named like a variant that exists
+   * would duplicate its name, which Figma refuses, so it's removed.
+   */
+  private reclaimVariants(set: ComponentSetNode, plan: ComponentSetPlan): boolean {
+    const byName = new Map(plan.variants.map((variant) => [variant.name, variant]));
+    let reclaimed = false;
+    for (const child of [...set.children]) {
+      const variant = byName.get(child.name);
+      if (child.type !== "COMPONENT" || engineId(child) || !variant) continue;
+      if (!this.handles.nodes.has(variant.root.id)) {
+        markId(child, variant.root.id);
+        this.handles.nodes.set(variant.root.id, child);
+        this.status.set(variant.root.id, "create");
+        reclaimed = true;
+      } else if (child.children.length === 0) {
+        child.remove();
+      }
+    }
+    return reclaimed;
+  }
+
   async applyComponentSet(plan: ComponentSetPlan): Promise<void> {
     let set = this.handles.componentSets.get(plan.id);
     const components: ComponentNode[] = [];
-    let addedVariants = false;
+    let addedVariants = set ? this.reclaimVariants(set, plan) : false;
     for (const variant of plan.variants) {
       let component = this.handles.nodes.get(variant.root.id);
       if (!component) {
         component = figma.createComponent();
         component.fills = [];
+        markId(component, variant.root.id);
         this.handles.nodes.set(variant.root.id, component);
         this.status.set(variant.root.id, "create");
         if (set) set.appendChild(component);
@@ -920,11 +968,54 @@ class Applier {
       const component = components[index];
       if (component) await this.syncTree(component, variant.root, component);
     }
-    if (created || addedVariants) {
+    if (created || addedVariants || !variantsFit(set, components)) {
       layoutVariants(set, plan, components);
     }
     markApplied(set, plan.id, componentSetState(plan));
   }
+}
+
+/** A variant's height, down to the bottom of an open overlay that hangs below it. */
+function variantBottom(component: ComponentNode): number {
+  return Math.max(
+    component.height,
+    ...component.children
+      .filter((child) => child.visible && "layoutPositioning" in child)
+      .map((child) => child.y + child.height),
+  );
+}
+
+/**
+ * Whether variants sit apart inside their set, overlays included. A design or token change that
+ * makes them larger leaves them overlapping in the grid they were laid out in.
+ */
+export function variantsFit(set: ComponentSetNode, components: readonly ComponentNode[]): boolean {
+  const tolerance = 0.01;
+  const boxes = components.map((component) => ({
+    left: component.x,
+    top: component.y,
+    right: component.x + component.width,
+    bottom: component.y + variantBottom(component),
+  }));
+  const inside = boxes.every(
+    (box) =>
+      box.left >= -tolerance &&
+      box.top >= -tolerance &&
+      box.right <= set.width + tolerance &&
+      box.bottom <= set.height + tolerance,
+  );
+  if (!inside) return false;
+  return boxes.every((a, index) =>
+    boxes
+      .slice(index + 1)
+      .every(
+        (b) =>
+          a.left >= b.right - tolerance ||
+          b.left >= a.right - tolerance ||
+          a.top >= b.bottom - tolerance ||
+          b.top >= a.bottom - tolerance,
+      ),
+  );
 }
 
 /**
@@ -951,15 +1042,7 @@ function layoutVariants(
   const rows = [...new Set(plan.variants.map((variant) => rowKey(variant.values)))];
   const columnCount = Math.max(columns.length, 1);
   const columnWidth = Math.max(...components.map((component) => component.width)) + gap * 2;
-  // An open overlay hangs below its variant, so rows make room for it.
-  const bottom = (component: ComponentNode) =>
-    Math.max(
-      component.height,
-      ...component.children
-        .filter((child) => child.visible && "layoutPositioning" in child)
-        .map((child) => child.y + child.height),
-    );
-  const rowHeight = Math.max(...components.map(bottom)) + gap;
+  const rowHeight = Math.max(...components.map(variantBottom)) + gap;
   plan.variants.forEach((variant, index) => {
     const component = components[index];
     if (!component) return;
@@ -984,6 +1067,10 @@ export async function loadInstanceFonts(instance: InstanceNode): Promise<void> {
     for (const font of names) fonts.set(`${font.family}/${font.style}`, font);
   }
   for (const font of fonts.values()) await figma.loadFontAsync(font);
+}
+
+export function separateComponentSets(parent: ChildrenMixin): void {
+  for (const [set, y] of separatedPositions(parent)) set.y = y;
 }
 
 /** Moves a new component set below everything else on its page, so sets never overlap. */
@@ -1095,6 +1182,12 @@ export async function applySync(
       applier.errors.push(`${set.name}: ${reason(error)}`);
     }
   }
+  const parents = new Set<ChildrenMixin>();
+  for (const set of plan.componentSets) {
+    const parent = handles.componentSets.get(set.id)?.parent;
+    if (parent && "children" in parent) parents.add(parent);
+  }
+  for (const parent of parents) separateComponentSets(parent);
   return {
     applied: applier.applied,
     skippedConflicts: applier.skippedConflicts,

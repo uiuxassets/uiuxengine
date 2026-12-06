@@ -79,6 +79,12 @@ function layoutDeclarations(layout: Partial<Layout>, parent: Container | undefin
   if (layout.justify) out.push(["justify-content", JUSTIFY[layout.justify]]);
   if (layout.gap !== undefined) out.push(["gap", length(layout.gap)]);
   if (layout.padding?.x !== undefined) out.push(["padding-inline", length(layout.padding.x)]);
+  if (layout.padding?.start !== undefined) {
+    out.push(["padding-inline-start", length(layout.padding.start)]);
+  }
+  if (layout.padding?.end !== undefined) {
+    out.push(["padding-inline-end", length(layout.padding.end)]);
+  }
   if (layout.padding?.y !== undefined) out.push(["padding-block", length(layout.padding.y)]);
   if (layout.width) out.push(...sizing("width", layout.width, parent));
   if (layout.height) out.push(...sizing("height", layout.height, parent));
@@ -487,6 +493,7 @@ export function emitCSS(
     for (const [name, value] of Object.entries(when.states ?? {})) {
       selector += stateSelector(design, name, value, partChain);
     }
+    for (const name of when.present ?? []) selector += `[data-has-${kebab(name)}]`;
     for (const name of when.absent ?? []) selector += `:not([data-has-${kebab(name)}])`;
     return selector;
   };

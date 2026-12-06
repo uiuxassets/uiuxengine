@@ -12,6 +12,10 @@ export type Sizing = "hug" | "fill" | { fixed: Dimension };
 export interface Padding {
   x?: Dimension;
   y?: Dimension;
+  /** The leading side, before the first child in reading order. Overrides `x` there. */
+  start?: Dimension;
+  /** The trailing side. Overrides `x` there. */
+  end?: Dimension;
 }
 
 export interface Layout {
@@ -247,6 +251,8 @@ export interface RuleCondition {
   props?: Readonly<Record<string, string>>;
   /** Values of state dimensions that must match. Unnamed dimensions match any value. */
   states?: StateValues;
+  /** Props or slots that must be present. */
+  present?: readonly string[];
   /** Props or slots that must be absent. */
   absent?: readonly string[];
 }

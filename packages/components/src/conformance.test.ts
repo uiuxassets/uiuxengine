@@ -55,6 +55,15 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
     ).toEqual([]);
   });
 
+  it.runIf(shipped)("describes every event and every field of its payloads", () => {
+    for (const [name, event] of Object.entries(contract.events ?? {})) {
+      expect(event.description, name).toBeTruthy();
+      for (const [field, def] of Object.entries(event.payload ?? {})) {
+        expect(def.description, `${name}.${field}`).toBeTruthy();
+      }
+    }
+  });
+
   it("is plain data", () => {
     expect(JSON.parse(JSON.stringify(contract))).toStrictEqual(contract);
     expect(JSON.parse(JSON.stringify(design))).toStrictEqual(design);

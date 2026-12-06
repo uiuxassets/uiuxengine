@@ -23,6 +23,8 @@ export const lightTheme = {
       muted: c("palette.neutral.600"),
       disabled: c("palette.neutral.500"),
       "on-accent": c("palette.neutral.0"),
+      link: c("palette.blue.600"),
+      "link-hover": c("palette.blue.800"),
     },
     border: {
       default: c("palette.neutral.200"),
@@ -91,10 +93,12 @@ export const lightTheme = {
   font: {
     family: {
       ui: alias("fontFamily", "font.family.sans"),
+      code: alias("fontFamily", "font.family.mono"),
     },
     weight: {
       control: alias("fontWeight", "font.weight.medium"),
       body: alias("fontWeight", "font.weight.regular"),
+      heading: alias("fontWeight", "font.weight.semibold"),
     },
   },
   icon: {
@@ -114,6 +118,8 @@ export const darkTheme = {
       muted: c("palette.neutral.400"),
       disabled: c("palette.neutral.500"),
       "on-accent": c("palette.neutral.0"),
+      link: c("palette.blue.300"),
+      "link-hover": c("palette.blue.400"),
     },
     border: {
       default: c("palette.neutral.800"),
@@ -182,10 +188,12 @@ export const darkTheme = {
   font: {
     family: {
       ui: alias("fontFamily", "font.family.sans"),
+      code: alias("fontFamily", "font.family.mono"),
     },
     weight: {
       control: alias("fontWeight", "font.weight.medium"),
       body: alias("fontWeight", "font.weight.regular"),
+      heading: alias("fontWeight", "font.weight.semibold"),
     },
   },
   icon: {

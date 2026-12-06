@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ENGINE_VERSION } from "@uiuxengine/components";
 import { type DefinitionSet, defineContract, defineDesign, prop } from "@uiuxengine/core";
-import { token } from "@uiuxengine/tokens";
+import { parseHex, token } from "@uiuxengine/tokens";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadConfig, type ResolvedConfig } from "./config.ts";
 import { generate, projectArtifacts } from "./generate.ts";
@@ -119,6 +120,82 @@ describe("generate", () => {
     ]);
   });
 
+  describe("with token overrides", () => {
+    const overrides = {
+      format: 1,
+      engine: ENGINE_VERSION,
+      namespace: "acme",
+      primitives: {
+        acme: { brand: { "600": { $type: "color", $value: parseHex("#5b3df5") } } },
+      },
+      overrides: {
+        theme: {
+          light: {
+            color: { action: { primary: { bg: { $type: "color", $value: "{acme.brand.600}" } } } },
+          },
+        },
+      },
+    };
+    const write = (value: unknown) =>
+      writeFileSync(join(root, "engine.tokens.json"), JSON.stringify(value));
+    const withTokens = () => ({ ...config, tokens: "engine.tokens.json" });
+
+    it("merges them into the manifest, recording the defaults", async () => {
+      write(overrides);
+      const { manifest, warnings } = await projectArtifacts(root, withTokens());
+      expect(warnings).toEqual([]);
+      const theme = manifest.tokens.collections.find(({ id }) => id === "theme");
+      const bg = theme?.tokens.find(({ path }) => path === "color.action.primary.bg");
+      expect(bg?.values.light).toEqual({ alias: "acme.brand.600" });
+      expect(bg?.values.dark).toEqual({ alias: "palette.blue.600" });
+      expect(bg?.defaults).toEqual({ light: { alias: "palette.blue.600" } });
+      const fg = theme?.tokens.find(({ path }) => path === "color.action.primary.fg");
+      expect(fg).not.toHaveProperty("defaults");
+      const ids = manifest.tokens.collections.map(({ id }) => id);
+      expect(ids.at(-1)).toBe("acme.primitives");
+      const { manifest: plain } = await projectArtifacts(root, config);
+      expect(manifest.tokens.hash).not.toBe(plain.tokens.hash);
+    });
+
+    it("puts their CSS first, and leaves a project without them as it was", async () => {
+      write(overrides);
+      const css = (await projectArtifacts(root, withTokens())).files.get("src/engine/engine.css");
+      const plain = (await projectArtifacts(root, config)).files.get("src/engine/engine.css");
+      const block =
+        ':where(:root), [data-theme="light"] {\n  --ue-color-action-primary-bg: var(--ue-acme-brand-600);\n}';
+      expect(css).toContain(":root {\n  --ue-acme-brand-600: #5b3df5;\n}");
+      expect(css?.indexOf(block)).toBeLessThan(css?.indexOf(".ue-empty-state") ?? 0);
+      expect(plain).not.toContain("--ue-acme-brand-600");
+      expect(css?.endsWith(plain?.slice(plain.indexOf("\n\n")) ?? "")).toBe(true);
+    });
+
+    it("fails closed on an invalid file, listing every issue", async () => {
+      write({ ...overrides, namespace: "palette", overrides: { styles: {} } });
+      await expect(projectArtifacts(root, withTokens())).rejects.toThrow(
+        [
+          "Invalid token overrides:",
+          '  engine.tokens.json namespace: "palette" is an Engine token root. Use the project\'s own namespace.',
+          '  engine.tokens.json primitives.acme: Project primitives go in one group named after the namespace, "palette".',
+          "  engine.tokens.json overrides.styles: Only theme and density can be overridden.",
+        ].join("\n"),
+      );
+      writeFileSync(join(root, "engine.tokens.json"), "{");
+      await expect(projectArtifacts(root, withTokens())).rejects.toThrow(
+        "engine.tokens.json can't be read",
+      );
+    });
+
+    it("returns warnings, such as contrast below AA", async () => {
+      const pale = structuredClone(overrides);
+      pale.primitives.acme.brand["600"].$value = parseHex("#c9c2ff");
+      write(pale);
+      const { warnings } = await generate(root, withTokens(), { check: true });
+      expect(warnings[0]).toMatch(
+        /^engine\.tokens\.json overrides\.theme\.light: color\.action\.primary\.fg on color\.action\.primary\.bg is 1\.\d\d:1/,
+      );
+    });
+  });
+
   it("rejects a project set that redefines an installed block's id", async () => {
     const clash: DefinitionSet = {
       namespace: "engine",
@@ -146,6 +223,7 @@ describe("loadConfig", () => {
         output: "src/engine",
         registry: undefined,
         sets: [],
+        tokens: undefined,
       });
     } finally {
       rmSync(project, { recursive: true, force: true });
@@ -156,7 +234,8 @@ describe("loadConfig", () => {
     ["blocks", '"../shared"', 'blocks "../shared" is outside the project.'],
     ["output", '"/tmp/engine"', 'output "/tmp/engine" is outside the project.'],
     ["output", '"."', 'output "." is outside the project.'],
-  ])("refuses a %s folder of %s", async (key, value, message) => {
+    ["tokens", '"../engine.tokens.json"', 'tokens "../engine.tokens.json" is outside the project.'],
+  ])("refuses a %s path of %s", async (key, value, message) => {
     const project = mkdtempSync(join(here, "../node_modules/.cache/config-"));
     try {
       writeFileSync(join(project, "engine.config.ts"), `export default { ${key}: ${value} };\n`);

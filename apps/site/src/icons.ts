@@ -1,0 +1,26 @@
+import type { IconComponent } from "@uiuxengine/react";
+import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
+import { IconEnvelope } from "@uiuxicons/react/icons/envelope";
+import { IconFilter } from "@uiuxicons/react/icons/filter";
+import { IconGear } from "@uiuxicons/react/icons/gear";
+import { IconInbox } from "@uiuxicons/react/icons/inbox";
+import { IconPlay } from "@uiuxicons/react/icons/play";
+import { IconPlus } from "@uiuxicons/react/icons/plus";
+import { IconSearch } from "@uiuxicons/react/icons/search";
+import { IconX } from "@uiuxicons/react/icons/x";
+
+/**
+ * The icons specs, previews and the workbench may use: the host's approved catalog. The workbench
+ * offers them for every icon slot.
+ */
+export const icons: Readonly<Record<string, IconComponent>> = {
+  "chevron-down": IconChevronDown,
+  envelope: IconEnvelope,
+  filter: IconFilter,
+  gear: IconGear,
+  inbox: IconInbox,
+  play: IconPlay,
+  plus: IconPlus,
+  search: IconSearch,
+  x: IconX,
+};

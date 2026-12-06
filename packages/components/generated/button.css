@@ -45,8 +45,8 @@
 .ue-button > [data-part="label"] {
   white-space: nowrap;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-control);
 }
 
@@ -73,8 +73,8 @@
 /* size-sm */
 .ue-button:where([data-size="sm"]) > [data-part="label"] {
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-sm);
-  line-height: var(--ue-control-line-height-sm);
+  font-size: var(--ue-font-size-sm);
+  line-height: var(--ue-font-line-height-sm);
   font-weight: var(--ue-font-weight-control);
 }
 
@@ -106,8 +106,8 @@
 /* size-lg */
 .ue-button:where([data-size="lg"]) > [data-part="label"] {
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-lg);
-  line-height: var(--ue-control-line-height-lg);
+  font-size: var(--ue-font-size-lg);
+  line-height: var(--ue-font-line-height-lg);
   font-weight: var(--ue-font-weight-control);
 }
 
@@ -127,6 +127,51 @@
 .ue-button:where([data-size="lg"]) > [data-part="trailing-icon"] {
   width: var(--ue-icon-size-lg);
   height: var(--ue-icon-size-lg);
+}
+
+/* leading-icon-sm */
+.ue-button:where([data-size="sm"][data-has-leading-icon]) {
+  padding-inline-start: var(--ue-control-padding-icon-sm);
+}
+
+/* loading-sm */
+.ue-button:where([data-size="sm"][data-loading]) {
+  padding-inline-start: var(--ue-control-padding-icon-sm);
+}
+
+/* trailing-icon-sm */
+.ue-button:where([data-size="sm"][data-has-trailing-icon]) {
+  padding-inline-end: var(--ue-control-padding-icon-sm);
+}
+
+/* leading-icon-md */
+.ue-button:where([data-size="md"][data-has-leading-icon]) {
+  padding-inline-start: var(--ue-control-padding-icon-md);
+}
+
+/* loading-md */
+.ue-button:where([data-size="md"][data-loading]) {
+  padding-inline-start: var(--ue-control-padding-icon-md);
+}
+
+/* trailing-icon-md */
+.ue-button:where([data-size="md"][data-has-trailing-icon]) {
+  padding-inline-end: var(--ue-control-padding-icon-md);
+}
+
+/* leading-icon-lg */
+.ue-button:where([data-size="lg"][data-has-leading-icon]) {
+  padding-inline-start: var(--ue-control-padding-icon-lg);
+}
+
+/* loading-lg */
+.ue-button:where([data-size="lg"][data-loading]) {
+  padding-inline-start: var(--ue-control-padding-icon-lg);
+}
+
+/* trailing-icon-lg */
+.ue-button:where([data-size="lg"][data-has-trailing-icon]) {
+  padding-inline-end: var(--ue-control-padding-icon-lg);
 }
 
 /* icon-only-sm */

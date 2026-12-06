@@ -21,7 +21,14 @@ import {
 import { checkIdentity, type IdentityEntry, identityEntries } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
 import { blockSets, blocks } from "@uiuxengine/registry";
-import { collections, emitDtcgFiles, emitTokensCSS, tokenRecords } from "@uiuxengine/tokens";
+import {
+  collections,
+  emitDtcgFiles,
+  emitTokensCSS,
+  TOKEN_OVERRIDES_FORMAT,
+  tokenOverridesSchema,
+  tokenRecords,
+} from "@uiuxengine/tokens";
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -32,8 +39,9 @@ export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const identityBaseline = join(repoRoot, "packages/components/identity.baseline.json");
 
 /**
- * The published JSON Schemas, one folder per item format, served at `/schema/`. A released
- * schema never changes (ADR 0022); `pnpm generate` writes only the current format's.
+ * The published JSON Schemas, served at `/schema/`: one folder per item format (`v2`), and one
+ * per token override format (`tokens-v1`, ADR 0039). A released schema never changes (ADR 0022);
+ * `pnpm generate` writes only the current formats'.
  */
 export const schemaFolder = join(repoRoot, "registry/schema");
 
@@ -77,6 +85,10 @@ export function generateArtifacts(): Map<string, string> {
   const schemas = join(schemaFolder, `v${ITEM_FORMAT}`);
   files.set(join(schemas, "registry-item.json"), json(registryItemSchema));
   files.set(join(schemas, "registry.json"), json(registryIndexSchema));
+  files.set(
+    join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`, "engine-tokens.json"),
+    json(tokenOverridesSchema),
+  );
   return files;
 }
 

@@ -3,15 +3,15 @@
   "items": {
     "engine.empty-state": {
       "name": "empty-state",
-      "version": "0.1.0",
-      "hash": "501888c0dab0fb60d2024ea7c119cb819f592305ba415a9cf3c12fd22be8b02f",
+      "version": "0.1.1",
+      "hash": "aa482b7b1406cd8192858129c2bf9e8e590db055ef17351d7289ce16e222fc24",
       "source": "../../registry/generated/empty-state.json",
-      "engine": "0.4.0",
+      "engine": "0.5.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": {
-        "src/blocks/empty-state/empty-state.contract.ts": "a57e5a0f1870d658f563e57a27cce33400ae9fe306234ad57bcd4d479816db17",
-        "src/blocks/empty-state/empty-state.design.ts": "e17f9d5eeaa91f26d993c7bd1e7adeb2ce4bb5dc5fd1b33f4bfa5f184c92f354",
+        "src/blocks/empty-state/empty-state.contract.ts": "f13d238357aa4126ea760def47f2a5e272eb18c498ace8bcf6e145a021f7344d",
+        "src/blocks/empty-state/empty-state.design.ts": "6da1e65e3df9c94314c6dbf55692626105fd36fd204a57e34bc029b6ea4a5b8c",
         "src/blocks/empty-state/empty-state.tsx": "db5ac0fc930cec2e05d450dbf75453627b46e28696b6989dc5cb53571693864a"
       }
     }

@@ -20,6 +20,7 @@ import {
   flattenNodes,
   type NodePlan,
   planSync,
+  presenceProperty,
 } from "./index.ts";
 import { appliedSnapshot } from "./testing.ts";
 
@@ -53,8 +54,10 @@ function parity(resolved: ResolvedNode, planned: NodePlan | undefined, path: str
     const { layout, style } = resolved;
     same("fill", props.fill, bound(style.fill));
     if (layout.gap !== undefined) same("gap", props.gap, asValue(layout.gap));
-    if (layout.padding?.x !== undefined)
-      same("paddingX", props.paddingX, asValue(layout.padding.x));
+    const left = layout.padding?.start ?? layout.padding?.x;
+    const right = layout.padding?.end ?? layout.padding?.x;
+    if (left !== undefined) same("paddingLeft", props.paddingLeft, asValue(left));
+    if (right !== undefined) same("paddingRight", props.paddingRight, asValue(right));
     if (layout.padding?.y !== undefined)
       same("paddingY", props.paddingY, asValue(layout.padding.y));
     if (style.radius !== undefined) same("radius", props.radius, asValue(style.radius));
@@ -84,16 +87,39 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
     expect(set?.name).toBeTruthy();
   });
 
-  it("has one variant per axis combination and allowed state combination", () => {
+  it("has one variant per axis combination, planned presence of the props rules depend on, and allowed state combination", () => {
     const axisCombinations = design.axes.reduce((count, axis) => {
       const def = contract.props[axis];
       return count * (def?.kind === "enum" ? def.values.length : 1);
     }, 1);
+    const presences = [
+      ...new Set(
+        design.rules.flatMap((rule) => [...(rule.when.present ?? []), ...(rule.when.absent ?? [])]),
+      ),
+    ];
+    const combinations = new Set(
+      (set?.variants ?? []).map((variant) =>
+        presences.map((prop) => variant.values[presenceProperty(prop)]).join(),
+      ),
+    );
+    for (const combination of combinations) {
+      const present = new Set(
+        presences.filter((_, index) => combination.split(",")[index] === "true"),
+      );
+      for (const constraint of contract.constraints ?? []) {
+        if (constraint.kind !== "requireOneOf") continue;
+        if (!constraint.props.every((prop) => presences.includes(prop))) continue;
+        expect(
+          constraint.props.some((prop) => present.has(prop)),
+          combination,
+        ).toBe(true);
+      }
+    }
     const toggles = set?.toggles ?? [];
     const states = stateCombinations(design).filter((combination) =>
       toggles.every((name) => combination[name] === false),
     );
-    expect(set?.variants).toHaveLength(axisCombinations * states.length);
+    expect(set?.variants).toHaveLength(axisCombinations * combinations.size * states.length);
   });
 
   it("toggles rings with a property rather than variants, when focus only shows rings", () => {
@@ -169,7 +195,10 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
       const resolved = resolveDesign(design, {
         props,
         states,
-        present: (name) => presence.has(name),
+        present: (name) => {
+          const value = variant.values[presenceProperty(name)];
+          return value === undefined ? presence.has(name) : value === "true";
+        },
       });
       return parity(resolved, variant.root, variant.name);
     });
@@ -187,6 +216,10 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
 });
 
 describe("sync plan for every definition", () => {
+  it("has no warnings", () => {
+    expect(plan.warnings).toEqual([]);
+  });
+
   it("uses each node id once", () => {
     const ids = plan.componentSets.flatMap((set) =>
       set.variants.flatMap((variant) => flattenNodes(variant.root).map((node) => node.id)),

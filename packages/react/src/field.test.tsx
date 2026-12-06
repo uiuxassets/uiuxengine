@@ -25,6 +25,35 @@ const sizes = ["S", "M", "L"].map((label) => (
 ));
 
 describe("Field", () => {
+  it("takes its container's width, down to its min width", async () => {
+    const screen = await render(
+      <div data-theme="light">
+        <div style={{ width: 600 }}>
+          <Field label="Email">
+            <Input type="email" />
+          </Field>
+        </div>
+        <div style={{ width: 600 }}>
+          <Field label="Size">
+            <Select>{sizes}</Select>
+          </Field>
+        </div>
+        <div style={{ width: 100 }}>
+          <Field label="Code">
+            <Input />
+          </Field>
+        </div>
+      </div>,
+    );
+    const widths = (selector: string) =>
+      [...screen.container.querySelectorAll(selector)].map(
+        (element) => element.getBoundingClientRect().width,
+      );
+    expect(widths(".ue-field")).toEqual([600, 600, 160]);
+    expect(widths(".ue-input")).toEqual([600, 160]);
+    expect(widths(".ue-select")).toEqual([600]);
+  });
+
   it("names its input with a label element, which focuses it, and has no axe violations", async () => {
     const screen = await render(
       <div data-theme="light">

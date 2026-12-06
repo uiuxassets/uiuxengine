@@ -88,10 +88,11 @@ export default defineConfig({
   blocks: "src/blocks", // where add puts blocks
   output: "src/engine", // where generate writes
   registry: "https://example.com/r", // another registry, for add and upgrade
+  tokens: "engine.tokens.json", // your theme and density overrides
 });
 ```
 
-`--registry <dir|url>` on a command overrides the config, and `--cwd <dir>` runs it on another project.
+`tokens` is described in [Theming and density](/docs/theming/#your-own-theme-and-density). `--registry <dir|url>` on a command overrides the config, and `--cwd <dir>` runs it on another project.
 
 ## Registries
 

@@ -14,6 +14,8 @@ export interface EngineConfig {
   registry?: string;
   /** The project's own definition sets, each in its own namespace. */
   sets?: readonly DefinitionSet[];
+  /** The project's token override file, inside the project, such as `engine.tokens.json` (ADR 0039). */
+  tokens?: string;
 }
 
 export interface ResolvedConfig {
@@ -21,6 +23,7 @@ export interface ResolvedConfig {
   output: string;
   registry: string | undefined;
   sets: readonly DefinitionSet[];
+  tokens: string | undefined;
 }
 
 export const CONFIG_FILE = "engine.config.ts";
@@ -32,7 +35,7 @@ export function defineConfig(config: EngineConfig): EngineConfig {
 
 /**
  * Reads `engine.config.ts` from the project root, or the defaults when there is none. Throws when
- * `blocks` or `output` leaves the project.
+ * `blocks`, `output` or `tokens` leaves the project.
  */
 export async function loadConfig(root: string): Promise<ResolvedConfig> {
   const file = join(root, CONFIG_FILE);
@@ -46,10 +49,12 @@ export async function loadConfig(root: string): Promise<ResolvedConfig> {
   const output = config.output ?? "src/engine";
   projectPath(root, blocks, "blocks");
   projectPath(root, output, "output");
+  if (config.tokens !== undefined) projectPath(root, config.tokens, "tokens");
   return {
     blocks,
     output,
     registry: config.registry,
     sets: config.sets ?? [],
+    tokens: config.tokens,
   };
 }

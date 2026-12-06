@@ -7,7 +7,7 @@
   align-items: flex-start;
   gap: var(--ue-control-gap-sm);
   width: 100%;
-  max-width: 320px;
+  min-width: 160px;
   color: var(--ue-color-fg-default);
 }
 
@@ -16,8 +16,8 @@
   overflow-wrap: anywhere;
   align-self: stretch;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-control);
 }
 
@@ -38,8 +38,8 @@
   overflow-wrap: anywhere;
   align-self: stretch;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-body);
   color: var(--ue-color-fg-muted);
 }
@@ -49,8 +49,8 @@
   overflow-wrap: anywhere;
   align-self: stretch;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-body);
   color: var(--ue-color-invalid-fg);
 }

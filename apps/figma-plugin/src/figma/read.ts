@@ -40,6 +40,78 @@ export function readApplied<T>(target: PluginDataMixin): T | undefined {
   }
 }
 
+/**
+ * A node's applied state in the current format, beside what was read. Syncs before 0.5.0 stored
+ * one `paddingX` for both sides. The plugin names every variant on each sync, conflict or not,
+ * because the name holds its variant values, so a variant's name is never an edit made in Figma.
+ */
+export function upgradeAppliedNode(
+  applied: NodeProps,
+  actual: NodeProps,
+  variant: boolean,
+): NodeProps {
+  let upgraded = applied;
+  if (upgraded.kind === "frame" && "paddingX" in upgraded) {
+    const { paddingX, ...rest } = upgraded as FrameProps & { paddingX: Value };
+    upgraded = { ...rest, paddingLeft: paddingX, paddingRight: paddingX };
+  }
+  return variant ? { ...upgraded, name: actual.name } : upgraded;
+}
+
+/**
+ * A set's applied state beside what was read. Figma derives VARIANT properties from the variant
+ * names the plugin writes on every sync, so they are never an edit made in Figma.
+ */
+export function upgradeAppliedSet(
+  applied: DocumentSnapshot["componentSets"][string]["actual"],
+  actual: DocumentSnapshot["componentSets"][string]["actual"],
+): DocumentSnapshot["componentSets"][string]["actual"] {
+  const variants = actual.properties.filter((property) => property.type === "VARIANT");
+  const others = applied.properties.filter((property) => property.type !== "VARIANT");
+  return { ...applied, properties: normalizeProperties([...variants, ...others]) };
+}
+
+const SET_GAP = 120;
+
+/**
+ * Where Engine component sets go so that none overlaps another component or set beside it: each,
+ * from the top, moves down below what it overlaps, so a set that grew pushes the ones below it
+ * instead of covering them. Sets that overlap nothing aren't listed, and only Engine sets move.
+ */
+export function separatedPositions(parent: ChildrenMixin): Map<SceneNode, number> {
+  const box = (node: SceneNode, y = node.y) => ({
+    x: node.x,
+    y,
+    width: node.width,
+    height: node.height,
+  });
+  type Box = ReturnType<typeof box>;
+  const overlaps = (a: Box, b: Box) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const components = parent.children.filter(
+    (child) => child.type === "COMPONENT_SET" || child.type === "COMPONENT",
+  );
+  const isEngine = (node: SceneNode) => node.type === "COMPONENT_SET" && engineId(node) !== "";
+  const settled = components.filter((node) => !isEngine(node)).map((node) => box(node));
+  const sets = components.filter(isEngine).sort((a, b) => a.y - b.y || a.x - b.x);
+  const moves = new Map<SceneNode, number>();
+  for (const set of sets) {
+    const placed = box(set);
+    for (let below = settled.find((other) => overlaps(placed, other)); below; ) {
+      placed.y = below.y + below.height + SET_GAP;
+      below = settled.find((other) => overlaps(placed, other));
+    }
+    if (placed.y !== set.y) moves.set(set, placed.y);
+    settled.push(placed);
+  }
+  return moves;
+}
+
+/** Claims a node as soon as it's created, so a sync that fails partway leaves nothing unknown. */
+export function markId(target: PluginDataMixin, id: string): void {
+  target.setSharedPluginData(NAMESPACE, "id", id);
+}
+
 export function markApplied(target: PluginDataMixin, id: string, state: unknown): void {
   target.setSharedPluginData(NAMESPACE, "id", id);
   target.setSharedPluginData(NAMESPACE, "applied", JSON.stringify(state));
@@ -319,10 +391,8 @@ function readFrame(
     primaryAlign: node.primaryAxisAlignItems as FrameProps["primaryAlign"],
     counterAlign: node.counterAxisAlignItems as FrameProps["counterAlign"],
     gap: value("itemSpacing", node.itemSpacing),
-    paddingX:
-      node.paddingLeft === node.paddingRight
-        ? value("paddingLeft", node.paddingLeft)
-        : { value: Number.NaN },
+    paddingLeft: value("paddingLeft", node.paddingLeft),
+    paddingRight: value("paddingRight", node.paddingRight),
     paddingY:
       node.paddingTop === node.paddingBottom
         ? value("paddingTop", node.paddingTop)
@@ -478,7 +548,7 @@ function engineSetOf(component: BaseNode | null): ComponentSetNode | undefined {
   return parent?.type === "COMPONENT_SET" && engineId(parent) ? parent : undefined;
 }
 
-/** `hug` when an instance keeps its main component's size. */
+/** `hug` when an instance keeps its main component's size, or is bound to the same variable. */
 function readInstanceSizing(
   node: InstanceNode,
   main: ComponentNode,
@@ -490,8 +560,21 @@ function readInstanceSizing(
   if (mode === "HUG") return "hug";
   const field = axis === "horizontal" ? "width" : "height";
   const size = readValue(node, field, node[field]);
+  const own = readValue(main, field, main[field]);
+  if ("variable" in size && "variable" in own && size.variable === own.variable) return "hug";
   if ("value" in size && Math.abs(size.value - main[field]) < 0.01) return "hug";
   return { fixed: resolveValue(size, handles) };
+}
+
+/**
+ * The sizes of a hugging instance that are a number where its main component binds a variable, as
+ * a sync before 0.5.0 left them: they keep the size of the mode they were synced in.
+ */
+function frozenSizes(node: InstanceNode, main: ComponentNode, props: InstanceProps): string[] {
+  return (["width", "height"] as const).filter((field) => {
+    const own = main.boundVariables?.[field];
+    return props[field] === "hug" && own && node.boundVariables?.[field]?.id !== own.id;
+  });
 }
 
 function readInstance(
@@ -691,6 +774,14 @@ function staleFields(node: SceneNode, props: NodeProps, handles: Handles): strin
   if (props.kind === "frame" && isStale(node, "strokes")) fields.push("stroke");
   if (
     props.kind === "frame" &&
+    "strokesIncludedInLayout" in node &&
+    node.layoutMode !== "NONE" &&
+    node.strokesIncludedInLayout
+  ) {
+    fields.push("stroke: included in layout");
+  }
+  if (
+    props.kind === "frame" &&
     "effects" in node &&
     !node.effectStyleId &&
     node.effects.length > 0
@@ -826,15 +917,26 @@ export async function readDocument(
   for (const [id, node] of handles.componentSets) {
     const applied = readApplied<DocumentSnapshot["componentSets"][string]["actual"]>(node);
     const fill = readPaint(node.fills, handles);
-    snapshot.componentSets[id] = {
-      actual: {
-        name: node.name,
-        description: node.description,
-        ...(fill ? { fill } : {}),
-        properties: normalizeProperties(await readProperties(node, identify, handles)),
-      },
-      ...(applied ? { applied } : {}),
+    const actual = {
+      name: node.name,
+      description: node.description,
+      ...(fill ? { fill } : {}),
+      properties: normalizeProperties(await readProperties(node, identify, handles)),
     };
+    snapshot.componentSets[id] = {
+      actual,
+      ...(applied ? { applied: upgradeAppliedSet(applied, actual) } : {}),
+    };
+  }
+  const parents = new Set<ChildrenMixin>();
+  for (const set of handles.componentSets.values()) {
+    if (set.parent && "children" in set.parent) parents.add(set.parent);
+  }
+  for (const parent of parents) {
+    for (const set of separatedPositions(parent).keys()) {
+      const observed = snapshot.componentSets[engineId(set)];
+      if (observed) observed.stale = ["position"];
+    }
   }
   const keysBySet = new Map<string, PropertyKeyOf>();
   for (const node of managed) {
@@ -850,8 +952,14 @@ export async function readDocument(
     const actual = await readNode(node, handles, identify, keyOf);
     if (!actual) continue;
     handles.nodes.set(id, node);
-    const applied = readApplied<NodeProps>(node);
+    const stored = readApplied<NodeProps>(node);
+    const variant = node.type === "COMPONENT" && node.parent?.type === "COMPONENT_SET";
+    const applied = stored && upgradeAppliedNode(stored, actual, variant);
     const stale = staleFields(node, actual, handles);
+    if (node.type === "INSTANCE" && actual.kind === "instance") {
+      const main = await node.getMainComponentAsync();
+      if (main) stale.push(...frozenSizes(node, main, actual));
+    }
     snapshot.nodes[id] = {
       actual,
       ...(applied ? { applied } : {}),

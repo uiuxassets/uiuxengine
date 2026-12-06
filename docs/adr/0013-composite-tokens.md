@@ -4,6 +4,8 @@
 
 Accepted. The Figma self-test passes with the styled card fixture.
 
+- **Amended for 0.5.0 by [ADR 0042](0042-type-ramp.md).** The text styles are caption, body, control, heading and code, read from one type ramp in the `density` collection. `control.font-size.*` and `control.line-height.*` are renamed `font.size.*` and `font.line-height.*`.
+
 ## Context
 
 `TokenType` in `packages/tokens/src/types.ts` held only values that a Figma variable can hold. Composite types, such as typography and shadows, were left out on purpose. As a result:

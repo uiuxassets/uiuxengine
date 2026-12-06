@@ -7,7 +7,6 @@
   align-items: flex-start;
   width: 100%;
   min-width: 160px;
-  max-width: 240px;
 }
 
 .ue-select > [data-part="trigger"] {
@@ -33,8 +32,8 @@
   flex: 1 1 0;
   min-width: 0;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-control);
 }
 

@@ -43,9 +43,9 @@
   overflow-wrap: anywhere;
   align-self: stretch;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-lg);
-  line-height: var(--ue-control-line-height-lg);
-  font-weight: var(--ue-font-weight-control);
+  font-size: var(--ue-font-size-lg);
+  line-height: var(--ue-font-line-height-lg);
+  font-weight: var(--ue-font-weight-heading);
 }
 
 .ue-empty-state > [data-part="text"] > [data-part="description"] {
@@ -53,8 +53,8 @@
   overflow-wrap: anywhere;
   align-self: stretch;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-body);
   color: var(--ue-color-fg-muted);
 }
@@ -82,7 +82,7 @@
 /* sm */
 .ue-empty-state:where([data-size="sm"]) > [data-part="text"] > [data-part="title"] {
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
-  font-weight: var(--ue-font-weight-control);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
+  font-weight: var(--ue-font-weight-heading);
 }

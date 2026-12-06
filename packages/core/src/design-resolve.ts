@@ -67,7 +67,10 @@ export function ruleMatches(rule: Rule, context: DesignContext, states: StateVal
     if (states[name] !== value) return false;
   }
   const present = presence(context);
-  return (when.absent ?? []).every((name) => !present(name));
+  return (
+    (when.present ?? []).every((name) => present(name)) &&
+    (when.absent ?? []).every((name) => !present(name))
+  );
 }
 
 export function conditionHolds(condition: VisibilityCondition, context: DesignContext): boolean {
@@ -97,7 +100,12 @@ export function isPartVisible(design: DesignDefinition, partId: string, context:
 function mergeLayout(base: Layout, override: Partial<Layout> | undefined): Layout {
   if (!override) return base;
   const merged = { ...base, ...override };
-  if (base.padding || override.padding) merged.padding = { ...base.padding, ...override.padding };
+  if (base.padding || override.padding) {
+    // Like the CSS padding-inline shorthand, an override's x resets both sides.
+    const { start, end, ...rest } = base.padding ?? {};
+    const kept = override.padding?.x === undefined ? base.padding : rest;
+    merged.padding = { ...kept, ...override.padding };
+  }
   return merged;
 }
 
@@ -188,7 +196,11 @@ export function pickTextLayout(layout: Partial<Layout> & TextLayout): TextLayout
 
 /** Props whose presence a design's rules depend on, for example `label` for icon-only buttons. */
 export function presenceProps(design: DesignDefinition): string[] {
-  return [...new Set(design.rules.flatMap((rule) => rule.when.absent ?? []))];
+  return [
+    ...new Set(
+      design.rules.flatMap((rule) => [...(rule.when.present ?? []), ...(rule.when.absent ?? [])]),
+    ),
+  ];
 }
 
 /**

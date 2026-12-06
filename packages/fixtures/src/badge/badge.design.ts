@@ -46,8 +46,8 @@ export const badgeDesign = defineDesign({
         placeholder: "Badge",
         style: {
           fontFamily: token("font.family.ui"),
-          fontSize: token("control.font-size.sm"),
-          lineHeight: token("control.line-height.sm"),
+          fontSize: token("font.size.sm"),
+          lineHeight: token("font.line-height.sm"),
           fontWeight: token("font.weight.control"),
         },
       },

@@ -6,12 +6,12 @@ Tokens are authored in TypeScript in the shape of the [Design Tokens Community G
 
 Tokens are organized in four collections:
 
-| Collection   | Modes                                | Contents                                                                                      |
-| ------------ | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `primitives` | one                                  | Raw palette, size scale, font families, font weights                                          |
-| `theme`      | `light`, `dark`                      | Semantic colors, radius, typography family and weight, icon style and weight                  |
-| `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, font sizes, line heights, icon sizes                          |
-| `styles`     | none of its own                      | Composite typography (`text.control.*`, `text.body.md`), `shadow.raised` and `shadow.overlay` |
+| Collection   | Modes                                | Contents                                                                  |
+| ------------ | ------------------------------------ | ------------------------------------------------------------------------- |
+| `primitives` | one                                  | Raw palette, size scale, font families, font weights                      |
+| `theme`      | `light`, `dark`                      | Semantic colors, radius, font families and weights, icon style and weight |
+| `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, the type ramp, icon sizes                 |
+| `styles`     | none of its own                      | [Text styles](#text-styles), `shadow.raised` and `shadow.overlay`         |
 
 Rules:
 
@@ -19,7 +19,7 @@ Rules:
 - Composite tokens are `typography` (font family, size, line height and weight) and `shadow` (a list of layers with color, offsets, blur and spread). Every field is an alias, so a composite follows the theme and density of the tokens it refers to; it can't refer to different tokens in different modes. They become Figma text and effect styles with every field bound to its variable. See [ADR 0013](adr/0013-composite-tokens.md).
 - Semantic color and dimension tokens must alias primitives.
 - Every mode of a collection defines exactly the same tokens. Tests enforce this.
-- Components bind to semantic tokens. Component-level tokens will be added only when a real customization need appears.
+- Components bind to semantic tokens. Component-level tokens will be added only when a real customization need appears. The theme and component workbench is that need, and how a project customizes one component is decided in its own ADR before Milestone 9 ([ROADMAP.md](ROADMAP.md#milestone-10-the-theme-and-component-workbench)).
 
 Interaction tokens, which Select, Input, Field and Dialog use:
 
@@ -32,6 +32,8 @@ Interaction tokens, which Select, Input, Field and Dialog use:
 | `color.item.indicator` | The mark on a selected option                                 |
 | `color.backdrop`       | The translucent layer behind a modal dialog, over the page    |
 | `shadow.overlay`       | A layer above everything, such as a select's list or a dialog |
+
+`color.fg.link` and `color.fg.link-hover` color text links. No component uses them yet: they're for an application's own text, as on uiuxengine.com.
 
 ## CSS variables
 
@@ -49,6 +51,24 @@ Density is a property of the application context, never a per-component prop. It
 
 Compact controls are at least 24 px high, which meets the WCAG 2.2 target size minimum.
 
+Type follows one ramp of font size and line height pairs: 11/16, 12/16, 13/18, 14/20, 16/24, 18/24, 20/28, 24/32 and 28/36. Each density names seven steps in a row, `font.size.{xs,sm,md,lg,xl,2xl,3xl}` with matching `font.line-height.*`, starting one step further up the ramp than the density below it. `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable ([ADR 0042](adr/0042-type-ramp.md)).
+
+`control.padding-icon.*` is the padding on a side of a control that starts or ends with an icon: `(control.height - icon.size) / 2`, the same distance an icon-only control centers its icon at. It is 6, 8 and 10 px for `sm`, `md` and `lg` in standard, 5, 6 and 8 px in compact, and 8, 10 and 14 px in comfortable. A side with a label keeps `control.padding-x.*`. Button uses both ([ADR 0041](adr/0041-icon-side-padding.md)).
+
+## Text styles
+
+Text styles are typography composites grouped by role, with a size suffix where a role has more than one. Components bind to a style rather than to font sizes.
+
+| Style                        | Ramp steps               | Weight   | Use                                       |
+| ---------------------------- | ------------------------ | -------- | ----------------------------------------- |
+| `text.caption`               | `xs`                     | regular  | Meta and helper text                      |
+| `text.body.{sm,md,lg}`       | `sm`, `md`, `lg`         | regular  | Text that may wrap, such as a description |
+| `text.control.{sm,md,lg}`    | `sm`, `md`, `lg`         | medium   | Text in a control, a label or a value     |
+| `text.heading.{sm,md,lg,xl}` | `md`, `lg`, `2xl`, `3xl` | semibold | Titles of dialogs, panels and sections    |
+| `text.code`                  | `sm`, in the mono family | regular  | Code and values a person may copy         |
+
+Weights and families are theme tokens: `font.weight.body`, `font.weight.control`, `font.weight.heading`, `font.family.ui` and `font.family.code`.
+
 ## Layout vocabulary
 
 Direction, align, justify, gap, padding, sizing (`hug`, `fill`, fixed), and min and max dimensions. Each concept maps to flexbox and to Figma auto layout. Arbitrary CSS layout is intentionally not part of the shared model.
@@ -59,12 +79,23 @@ A typography token expands to the variables of its fields. A shadow becomes one 
 
 ## Customization
 
-- **Synchronized customization:** override semantic tokens or add themes. This changes React and Figma together.
+- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors and dimensions. `engine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred.
 - **Platform customization:** add CSS for `.ue-button` or `[data-part]`. Generated variant and state conditions are wrapped in `:where()`. Root rules therefore have the specificity of one class, and part rules one class plus one attribute, whatever the variant or state. Customer CSS with the same specificity, loaded later, overrides them. Platform customization doesn't reach Figma.
 
 ## Color contrast
 
-Tests check WCAG AA in both themes: 4.5:1 for text on every button variant, on surfaces and on the active option, and for error text on the canvas and on surfaces, and 3:1 for what identifies a control or its state, such as a control's boundary, the invalid stroke and the selected indicator.
+Tests check WCAG AA in both themes: 4.5:1 for text on every button variant, on surfaces and on the active option, and for error and link text on the canvas and on surfaces, and 3:1 for what identifies a control or its state, such as a control's boundary, the invalid stroke and the selected indicator.
+
+The pairs are public data in `@uiuxengine/tokens`, as `contrastPairs`, with `contrastRatio` and `contrastProblems`. `engine generate` uses them to warn when a project's overrides break a pair, and the site's token editor uses them, with the site's own pairs, to decide whether overrides may apply to the whole site.
+
+## Project token overrides
+
+A project overrides tokens in one JSON file, named by `tokens` in `engine.config.ts` ([ADR 0039](adr/0039-project-token-overrides.md)):
+
+- `format`, the Engine version the file was written for, the project's `namespace`, its `primitives` and its `overrides`, keyed by collection and mode. Each section is a DTCG group, and a published JSON Schema describes the file.
+- Overrides alias primitives of the same type and never hold literals. Project primitives are colors and pixel dimensions under the namespace, which can't be an Engine token root, and their paths can't exist in another collection. A rename keeps a primitive's `$extensions.uiuxengine.key`.
+- `checkTokenOverrides` checks a file against the installed Engine's collections and rename records, and returns its canonical form, issues and warnings. Unknown or removed paths are issues, so generation fails closed. Every `control.height.*` must stay at least 24 px. Overrides that change `control.height.*` or `icon.size.*` without `control.padding-icon.*` get a warning, because icons next to a label would stop lining up with icon-only controls.
+- `applyTokenOverrides` returns the collections with the overrides and the project's single-mode `<namespace>.primitives` collection, and `emitTokenOverridesCSS` writes the CSS that follows the Engine's, in every mode the file names. The manifest records each overridden token's Engine values in `defaults`.
 
 ## System preferences
 

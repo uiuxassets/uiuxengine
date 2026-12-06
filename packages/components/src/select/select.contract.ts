@@ -3,7 +3,7 @@ import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/cor
 export const selectContract = defineContract({
   id: "engine.select",
   name: "select",
-  version: "0.4.0",
+  version: "0.4.1",
   description:
     "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
   guidelines: [
@@ -42,11 +42,16 @@ export const selectContract = defineContract({
   events: {
     valueChange: event({
       description: "A person or an authorized agent chose an option, or a form reset the select.",
-      payload: { value: prop.text({ nullable: true }) },
+      payload: {
+        value: prop.text({
+          nullable: true,
+          description: "The chosen option's value, or null when a reset leaves none chosen.",
+        }),
+      },
     }),
     openChange: event({
       description: "The list was opened or closed.",
-      payload: { open: prop.boolean() },
+      payload: { open: prop.boolean({ description: "Whether the list is now shown." }) },
     }),
   },
   constraints: [keyOf("value", "options", "The value must be the value of one of the options.")],

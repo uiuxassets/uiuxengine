@@ -784,7 +784,12 @@ describe("describeRuntime", () => {
     expect(select?.events.map((e) => e.name)).toEqual(["valueChange", "openChange"]);
     expect(select?.events[0]?.payload).toEqual({
       type: "object",
-      properties: { value: { type: ["string", "null"] } },
+      properties: {
+        value: {
+          type: ["string", "null"],
+          description: "The chosen option's value, or null when a reset leaves none chosen.",
+        },
+      },
       required: ["value"],
       additionalProperties: false,
     });

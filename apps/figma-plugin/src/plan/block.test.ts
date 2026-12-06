@@ -1,5 +1,6 @@
 import { figmaBundle } from "@uiuxengine/cli";
 import { buildManifest } from "@uiuxengine/components";
+import { fixtureOverriddenPaths } from "@uiuxengine/fixtures";
 import { blockSets } from "@uiuxengine/registry";
 import { describe, expect, it } from "vitest";
 import { BLOCK_TITLE, SELF_TEST_BLOCK, selfTestManifests } from "../../scripts/revisions.ts";
@@ -9,8 +10,24 @@ import { diffSync, flattenNodes, planSync } from "./index.ts";
 import { appliedSnapshot } from "./testing.ts";
 
 const manifests = selfTestManifests();
-const [first, second, third] = manifests.revisions.map(planSync);
-if (!first || !second || !third) throw new Error("Expected three self-test revisions.");
+const [first, second, third, overridden] = manifests.revisions.map(planSync);
+if (!first || !second || !third || !overridden) {
+  throw new Error("Expected three self-test revisions and one with token overrides.");
+}
+
+describe("the self-test's token overrides", () => {
+  it("change the third revision's overridden variables and add a scratch collection", () => {
+    const changes = diffSync(overridden, appliedSnapshot(third)).filter(
+      ({ status }) => status !== "unchanged",
+    );
+    expect(changes.map(({ id, status }) => `${status} ${id}`)).toEqual([
+      ...fixtureOverriddenPaths.map((path) => `update ${path}`),
+      "create fixture.primitives",
+      "create fixture.brand.600",
+    ]);
+    expect(manifests.scratchCollections).toContain("fixture.primitives");
+  });
+});
 
 const blockOf = (plan: typeof first) => {
   const set = plan.componentSets.find(({ id }) => id === SELF_TEST_BLOCK);
@@ -61,7 +78,7 @@ describe("the self-test's block", () => {
     ).find(({ id }) => id.endsWith("/action"));
     expect(action?.props).toMatchObject({ kind: "frame", slot: "action" });
     expect(action?.children.map(({ props }) => [props.kind, props.name])).toEqual([
-      ["instance", "action-1"],
+      ["instance", "Button"],
     ]);
     expect(blockOf(first).properties).toContainEqual(
       expect.objectContaining({ name: "action", type: "SLOT", preferred: ["engine.button"] }),

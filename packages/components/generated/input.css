@@ -10,7 +10,6 @@
   width: 100%;
   height: var(--ue-control-height-md);
   min-width: 160px;
-  max-width: 320px;
   background-color: var(--ue-color-bg-surface);
   box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-strong);
   border-radius: var(--ue-radius-control);
@@ -38,8 +37,8 @@
   flex: 1 1 0;
   min-width: 0;
   font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-control-font-size-md);
-  line-height: var(--ue-control-line-height-md);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
   font-weight: var(--ue-font-weight-body);
 }
 

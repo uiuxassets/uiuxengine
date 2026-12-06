@@ -1,6 +1,6 @@
 {
   "agentIndexVersion": 1,
-  "engineVersion": "0.4.0",
+  "engineVersion": "0.5.0",
   "definitions": [
     {
       "id": "engine.button",
@@ -170,7 +170,7 @@
       "id": "engine.input",
       "alias": "input",
       "name": "input",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "npm",
       "description": "A single line of text that a person types. Takes part in forms like a native input.",
       "guidelines": [
@@ -182,7 +182,7 @@
       "className": "ue-input",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.input@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.input@0.1.1",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
@@ -291,6 +291,7 @@
             "type": "object",
             "properties": {
               "value": {
+                "description": "The text after the edit or reset.",
                 "type": [
                   "string",
                   "null"
@@ -310,6 +311,7 @@
             "type": "object",
             "properties": {
               "value": {
+                "description": "The text the person left in the field.",
                 "type": "string"
               }
             },
@@ -433,7 +435,7 @@
       "id": "engine.menu",
       "alias": "menu",
       "name": "menu",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "npm",
       "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
       "guidelines": [
@@ -445,7 +447,7 @@
       "className": "ue-menu",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.menu@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.menu@0.1.1",
         "title": "menu",
         "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
         "type": "object",
@@ -584,6 +586,7 @@
             "type": "object",
             "properties": {
               "value": {
+                "description": "The pressed item's value.",
                 "type": "string"
               }
             },
@@ -600,6 +603,7 @@
             "type": "object",
             "properties": {
               "open": {
+                "description": "Whether the list is now shown.",
                 "type": "boolean"
               }
             },
@@ -737,7 +741,7 @@
       "id": "engine.select",
       "alias": "select",
       "name": "select",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "source": "npm",
       "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
       "guidelines": [
@@ -750,7 +754,7 @@
       "className": "ue-select",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.select@0.4.0",
+        "$id": "urn:uiuxengine:component:engine.select@0.4.1",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
@@ -849,6 +853,7 @@
             "type": "object",
             "properties": {
               "value": {
+                "description": "The chosen option's value, or null when a reset leaves none chosen.",
                 "type": [
                   "string",
                   "null"
@@ -868,6 +873,7 @@
             "type": "object",
             "properties": {
               "open": {
+                "description": "Whether the list is now shown.",
                 "type": "boolean"
               }
             },
@@ -1046,7 +1052,7 @@
       "id": "engine.empty-state",
       "alias": "empty-state",
       "name": "emptyState",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "registry",
       "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
       "guidelines": [
@@ -1058,7 +1064,7 @@
       "className": "ue-empty-state",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.empty-state@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.empty-state@0.1.1",
         "title": "emptyState",
         "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
         "type": "object",

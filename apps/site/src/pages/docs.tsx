@@ -29,41 +29,26 @@ export function guidePages(data: SiteData): Page[] {
       path: guide.path,
       title: guide.title,
       description: guide.description,
+      section: "guides" as const,
       body: (
-        <div className="docs">
-          <nav className="docs-nav" aria-label="Guides">
-            <ul>
-              {guides.map((other) => (
-                <li key={other.path}>
-                  <a
-                    href={href(guide.path, other.path)}
-                    aria-current={other.path === guide.path ? "page" : undefined}
-                  >
-                    {other.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
+        <article className="docs-article">
+          <h1>{guide.title}</h1>
+          <Prose html={guide.html} />
+          <nav className="pager" aria-label="Previous and next guide">
+            {previous ? (
+              <a href={href(guide.path, previous.path)} rel="prev">
+                ← {previous.title}
+              </a>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <a href={href(guide.path, next.path)} rel="next">
+                {next.title} →
+              </a>
+            ) : null}
           </nav>
-          <article className="docs-article">
-            <h1>{guide.title}</h1>
-            <Prose html={guide.html} />
-            <nav className="pager" aria-label="Previous and next guide">
-              {previous ? (
-                <a href={href(guide.path, previous.path)} rel="prev">
-                  ← {previous.title}
-                </a>
-              ) : (
-                <span />
-              )}
-              {next ? (
-                <a href={href(guide.path, next.path)} rel="next">
-                  {next.title} →
-                </a>
-              ) : null}
-            </nav>
-          </article>
-        </div>
+        </article>
       ),
     };
   });

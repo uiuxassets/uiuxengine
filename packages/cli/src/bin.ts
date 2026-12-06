@@ -84,7 +84,10 @@ async function main(): Promise<number> {
       return 0;
     }
     case "generate": {
-      const { written, stale } = await generate(root, config, { check: values.check ?? false });
+      const { written, stale, warnings } = await generate(root, config, {
+        check: values.check ?? false,
+      });
+      for (const warning of warnings) console.warn(`Warning: ${warning}`);
       if (stale.length > 0) {
         console.error(
           `Generated files are out of date. Run engine generate.\n  ${stale.join("\n  ")}`,

@@ -19,7 +19,6 @@ export const selectDesign = defineDesign({
       direction: "vertical",
       width: "fill",
       minWidth: 160,
-      maxWidth: 240,
     },
     children: [
       {

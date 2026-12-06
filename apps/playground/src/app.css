@@ -99,6 +99,10 @@ main {
   gap: 12px;
 }
 
+.row > :is(.ue-field, .ue-input, .ue-select) {
+  width: 240px;
+}
+
 .spec {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

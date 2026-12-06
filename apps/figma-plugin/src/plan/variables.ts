@@ -56,12 +56,17 @@ export function figmaValue(type: SingleType, value: Literal): Rgba | number | st
   }
 }
 
+/** The Engine's primitives, or a project's (`acme.primitives`, ADR 0039). */
+export function isPrimitives(collection: string): boolean {
+  return collection === "primitives" || collection.endsWith(".primitives");
+}
+
 /**
  * Where the variable appears in Figma's pickers. Primitives are hidden so designers bind semantic
  * tokens, which carry the theme and density modes.
  */
 export function variableScopes(collection: string, token: ManifestToken): string[] {
-  if (collection === "primitives") return [];
+  if (isPrimitives(collection)) return [];
   const path = token.path;
   switch (token.type) {
     case "color":
@@ -116,7 +121,7 @@ function collectionPlan(
         scopes: variableScopes(collection.id, token).sort(),
         codeSyntax: `var(${token.cssVar})`,
         description: token.description ?? "",
-        hiddenFromPublishing: collection.id === "primitives",
+        hiddenFromPublishing: isPrimitives(collection.id),
       };
     }),
   };

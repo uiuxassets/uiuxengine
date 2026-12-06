@@ -91,6 +91,11 @@ const design = defineDesign({
       set: { root: { style: { fill: t("muted"), foreground: t("fg-muted") } } },
     },
     {
+      id: "with-icon",
+      when: { present: ["icon"] },
+      set: { root: { layout: { padding: { start: t("pad-icon") } } } },
+    },
+    {
       id: "icon-only",
       when: { absent: ["label"] },
       set: { root: { layout: { padding: { x: 0 } } }, icon: { style: { size: 20 } } },
@@ -123,6 +128,14 @@ describe("validateDesign", () => {
       'Unknown part "nope".',
       'Duplicate rule id "x".',
       '"fill" doesn\'t apply to text nodes.',
+    ]);
+    const presence = {
+      ...design,
+      rules: [{ id: "p", when: { present: ["icon", "nope"], absent: ["icon"] }, set: {} }],
+    };
+    expect(validateDesign(presence, contract, standalone).map((issue) => issue.message)).toEqual([
+      '"nope" is not a prop or slot.',
+      '"icon" can\'t be both present and absent, so the rule never applies.',
     ]);
     expect(
       validateDesign(design, contract, { ...standalone, hasToken: (path) => path !== "accent" }),
@@ -158,15 +171,37 @@ describe("resolveDesign", () => {
   it("merges padding overrides with the base padding", () => {
     expect(resolve({ label: undefined }).layout.padding).toEqual({ x: 0, y: 0 });
   });
+
+  it("applies a rule on a present prop, and sets one side of the padding", () => {
+    expect(resolve({ icon: icon("plus") }).layout.padding).toEqual({
+      x: t("pad"),
+      y: 0,
+      start: t("pad-icon"),
+    });
+  });
+
+  it("resets both sides when a later rule sets x, as padding-inline does", () => {
+    expect(resolve({ icon: icon("plus"), label: undefined }).layout.padding).toEqual({
+      x: 0,
+      y: 0,
+    });
+  });
 });
 
 describe("renderer helpers", () => {
   it("computes the data attributes the CSS expects", () => {
     expect(
-      dataAttributes(design, { tone: "accent", label: "Tag", disabled: true, busy: false }),
+      dataAttributes(design, {
+        tone: "accent",
+        label: "Tag",
+        icon: icon("plus"),
+        disabled: true,
+        busy: false,
+      }),
     ).toEqual({
       "data-tone": "accent",
       "data-disabled": "",
+      "data-has-icon": "",
       "data-has-label": "",
     });
   });
@@ -191,6 +226,9 @@ describe("emitCSS", () => {
     );
     expect(css).toContain(".ue-test_tag:where([data-disabled]) {");
     expect(css).toContain('.ue-test_tag:where(:not([data-has-label])) > [data-part="icon"] {');
+    expect(css).toContain(
+      ".ue-test_tag:where([data-has-icon]) {\n  padding-inline-start: var(--ue-pad-icon);\n}",
+    );
   });
 
   it("emits strokes as inset shadows and tokens as variables", () => {
@@ -237,8 +275,8 @@ describe("composite tokens", () => {
     expect(css).toContain(
       [
         "  font-family: var(--ue-font-family-ui);",
-        "  font-size: var(--ue-control-font-size-md);",
-        "  line-height: var(--ue-control-line-height-md);",
+        "  font-size: var(--ue-font-size-md);",
+        "  line-height: var(--ue-font-line-height-md);",
         "  font-weight: var(--ue-font-weight-body);",
       ].join("\n"),
     );

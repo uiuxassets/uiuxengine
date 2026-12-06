@@ -65,7 +65,7 @@ export function SpecDemo({ spec, label }: { spec: unknown; label: string }) {
   );
 }
 
-function Issues({
+export function Issues({
   issues,
 }: {
   issues: readonly { code: string; path: string; message: string }[];

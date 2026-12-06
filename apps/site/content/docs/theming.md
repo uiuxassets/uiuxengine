@@ -29,6 +29,8 @@ Density is a property of the application, not of a component. It changes control
 
 Without `data-density`, density is `standard`. Like themes, it applies to the subtree of the element that sets it, so a dense table can sit in a standard page.
 
+Text sizes come from one type ramp that each density shifts by a step: body and control text at `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable. Components use text styles by role, such as `text.body.md`, `text.control.md` and `text.heading.md`, rather than font sizes.
+
 A component's `size` (`sm`, `md`, `lg`) stays local and combines with density: a medium Button is 24 px high in compact, 32 px in standard and 40 px in comfortable. Compact controls are at least 24 px high, the WCAG 2.2 target size minimum.
 
 ## Tokens
@@ -57,9 +59,71 @@ Use the variables in your own CSS to match the Engine:
 
 The tokens are also published without components: `@uiuxengine/tokens/tokens.css` for CSS, and DTCG files in `@uiuxengine/tokens/dtcg/` for other tools.
 
-## Changing tokens
+## Your own theme and density
 
-Override a semantic variable after the Engine's stylesheet. This selector applies the value in every theme, including the system one:
+A token override file changes theme and density tokens for your whole project: its CSS, its manifest, and the Figma variables the plugin syncs. Make one in the [token editor](/tokens/), which previews every change on sample components and on each component's page, and exports `engine.tokens.json`:
+
+```json
+{
+  "$schema": "https://uiuxengine.com/schema/tokens-v1/engine-tokens.json",
+  "format": 1,
+  "engine": "0.5.0",
+  "namespace": "acme",
+  "primitives": {
+    "acme": {
+      "brand": {
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.2392, 0.9608],
+            "alpha": 1,
+            "hex": "#5b3df5"
+          }
+        }
+      }
+    }
+  },
+  "overrides": {
+    "density": {
+      "compact": {
+        "control": { "height": { "md": { "$type": "dimension", "$value": "{size.32}" } } }
+      }
+    },
+    "theme": {
+      "light": {
+        "color": {
+          "action": { "primary": { "bg": { "$type": "color", "$value": "{acme.brand.600}" } } }
+        }
+      }
+    }
+  }
+}
+```
+
+Name it in `engine.config.ts` and generate:
+
+```ts
+export default defineConfig({ tokens: "engine.tokens.json" });
+```
+
+```sh
+npx @uiuxengine/cli generate
+```
+
+What the file can say:
+
+- **Overrides** point a `theme` or `density` token, in one mode, at a primitive of the same type: one of the Engine's, such as `palette.blue.700` or `size.32`, or one of yours. They never hold a value of their own, so every value has a name designers can find in Figma.
+- **Your primitives** are colors (`#rrggbb` or `#rrggbbaa`) and pixel dimensions, under your namespace. The Engine's primitives can't be changed, because every Engine token that points at one would change with it.
+- **Checks.** `generate` refuses a token or primitive that doesn't exist, a value of the wrong type, and a control height below 24 px, the WCAG 2.2 target size. It follows a token the Engine renamed and says so. It warns when text or an indicator drops below AA contrast.
+
+Your primitives become the variables `--ue-acme-brand-600` and so on, and the overrides follow the Engine's CSS in the generated file, in every mode they name, including the system dark theme. In Figma, the plugin updates the Engine's variables in place and adds your primitives as an "Acme primitives" collection, hidden from publishing like the Engine's. Remove an override and the next sync puts the Engine's value back.
+
+New themes and densities, as extra modes, aren't supported yet.
+
+## Changing tokens in CSS
+
+For a change in your app only, override a semantic variable after the Engine's stylesheet. This selector applies the value in every theme, including the system one:
 
 ```css
 :root:not([data-theme]),
@@ -72,7 +136,7 @@ Override a semantic variable after the Engine's stylesheet. This selector applie
 
 To set a value for one theme only, use `[data-theme="dark"]`, and for the system dark theme, `:root:not([data-theme])` inside `@media (prefers-color-scheme: dark)`.
 
-CSS overrides change your app, not your Figma file, which keeps the Engine's tokens. Custom themes that sync to Figma as variable modes are planned.
+CSS overrides change your app, not your Figma file, which keeps the Engine's tokens. To change both, use a token override file.
 
 ## Changing a component's CSS
 

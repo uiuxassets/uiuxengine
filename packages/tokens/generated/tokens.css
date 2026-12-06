@@ -35,9 +35,11 @@
   --ue-size-1: 1px;
   --ue-size-2: 2px;
   --ue-size-4: 4px;
+  --ue-size-5: 5px;
   --ue-size-6: 6px;
   --ue-size-8: 8px;
   --ue-size-10: 10px;
+  --ue-size-11: 11px;
   --ue-size-12: 12px;
   --ue-size-13: 13px;
   --ue-size-14: 14px;
@@ -67,6 +69,8 @@
   --ue-color-fg-muted: var(--ue-palette-neutral-600);
   --ue-color-fg-disabled: var(--ue-palette-neutral-500);
   --ue-color-fg-on-accent: var(--ue-palette-neutral-0);
+  --ue-color-fg-link: var(--ue-palette-blue-600);
+  --ue-color-fg-link-hover: var(--ue-palette-blue-800);
   --ue-color-border-default: var(--ue-palette-neutral-200);
   --ue-color-border-strong: var(--ue-palette-neutral-500);
   --ue-color-focus-ring: var(--ue-palette-blue-500);
@@ -103,8 +107,10 @@
   --ue-stroke-focus: var(--ue-size-2);
   --ue-stroke-focus-offset: var(--ue-size-2);
   --ue-font-family-ui: var(--ue-font-family-sans);
+  --ue-font-family-code: var(--ue-font-family-mono);
   --ue-font-weight-control: var(--ue-font-weight-medium);
   --ue-font-weight-body: var(--ue-font-weight-regular);
+  --ue-font-weight-heading: var(--ue-font-weight-semibold);
   --ue-icon-style: line;
   --ue-icon-weight: regular;
 }
@@ -117,6 +123,8 @@
   --ue-color-fg-muted: var(--ue-palette-neutral-400);
   --ue-color-fg-disabled: var(--ue-palette-neutral-500);
   --ue-color-fg-on-accent: var(--ue-palette-neutral-0);
+  --ue-color-fg-link: var(--ue-palette-blue-300);
+  --ue-color-fg-link-hover: var(--ue-palette-blue-400);
   --ue-color-border-default: var(--ue-palette-neutral-800);
   --ue-color-border-strong: var(--ue-palette-neutral-500);
   --ue-color-focus-ring: var(--ue-palette-blue-400);
@@ -153,8 +161,10 @@
   --ue-stroke-focus: var(--ue-size-2);
   --ue-stroke-focus-offset: var(--ue-size-2);
   --ue-font-family-ui: var(--ue-font-family-sans);
+  --ue-font-family-code: var(--ue-font-family-mono);
   --ue-font-weight-control: var(--ue-font-weight-medium);
   --ue-font-weight-body: var(--ue-font-weight-regular);
+  --ue-font-weight-heading: var(--ue-font-weight-semibold);
   --ue-icon-style: line;
   --ue-icon-weight: regular;
 }
@@ -168,6 +178,8 @@
     --ue-color-fg-muted: var(--ue-palette-neutral-400);
     --ue-color-fg-disabled: var(--ue-palette-neutral-500);
     --ue-color-fg-on-accent: var(--ue-palette-neutral-0);
+    --ue-color-fg-link: var(--ue-palette-blue-300);
+    --ue-color-fg-link-hover: var(--ue-palette-blue-400);
     --ue-color-border-default: var(--ue-palette-neutral-800);
     --ue-color-border-strong: var(--ue-palette-neutral-500);
     --ue-color-focus-ring: var(--ue-palette-blue-400);
@@ -204,8 +216,10 @@
     --ue-stroke-focus: var(--ue-size-2);
     --ue-stroke-focus-offset: var(--ue-size-2);
     --ue-font-family-ui: var(--ue-font-family-sans);
+    --ue-font-family-code: var(--ue-font-family-mono);
     --ue-font-weight-control: var(--ue-font-weight-medium);
     --ue-font-weight-body: var(--ue-font-weight-regular);
+    --ue-font-weight-heading: var(--ue-font-weight-semibold);
     --ue-icon-style: line;
     --ue-icon-weight: regular;
   }
@@ -218,18 +232,35 @@
   --ue-control-padding-x-sm: var(--ue-size-6);
   --ue-control-padding-x-md: var(--ue-size-8);
   --ue-control-padding-x-lg: var(--ue-size-10);
+  --ue-control-padding-icon-sm: var(--ue-size-5);
+  --ue-control-padding-icon-md: var(--ue-size-6);
+  --ue-control-padding-icon-lg: var(--ue-size-8);
   --ue-control-gap-sm: var(--ue-size-4);
   --ue-control-gap-md: var(--ue-size-4);
   --ue-control-gap-lg: var(--ue-size-6);
-  --ue-control-font-size-sm: var(--ue-size-12);
-  --ue-control-font-size-md: var(--ue-size-13);
-  --ue-control-font-size-lg: var(--ue-size-13);
-  --ue-control-line-height-sm: var(--ue-size-16);
-  --ue-control-line-height-md: var(--ue-size-18);
-  --ue-control-line-height-lg: var(--ue-size-18);
+  --ue-font-size-xs: var(--ue-size-11);
+  --ue-font-size-sm: var(--ue-size-12);
+  --ue-font-size-md: var(--ue-size-13);
+  --ue-font-size-lg: var(--ue-size-14);
+  --ue-font-size-xl: var(--ue-size-16);
+  --ue-font-size-2xl: var(--ue-size-18);
+  --ue-font-size-3xl: var(--ue-size-20);
+  --ue-font-line-height-xs: var(--ue-size-16);
+  --ue-font-line-height-sm: var(--ue-size-16);
+  --ue-font-line-height-md: var(--ue-size-18);
+  --ue-font-line-height-lg: var(--ue-size-20);
+  --ue-font-line-height-xl: var(--ue-size-24);
+  --ue-font-line-height-2xl: var(--ue-size-24);
+  --ue-font-line-height-3xl: var(--ue-size-28);
   --ue-icon-size-sm: var(--ue-size-14);
   --ue-icon-size-md: var(--ue-size-16);
   --ue-icon-size-lg: var(--ue-size-16);
+  --ue-control-font-size-sm: var(--ue-font-size-sm); /* Deprecated: use font.size.sm. */
+  --ue-control-line-height-sm: var(--ue-font-line-height-sm); /* Deprecated: use font.line-height.sm. */
+  --ue-control-font-size-md: var(--ue-font-size-md); /* Deprecated: use font.size.md. */
+  --ue-control-line-height-md: var(--ue-font-line-height-md); /* Deprecated: use font.line-height.md. */
+  --ue-control-font-size-lg: var(--ue-font-size-lg); /* Deprecated: use font.size.lg. */
+  --ue-control-line-height-lg: var(--ue-font-line-height-lg); /* Deprecated: use font.line-height.lg. */
 }
 
 :where(:root), [data-density="standard"] {
@@ -239,18 +270,35 @@
   --ue-control-padding-x-sm: var(--ue-size-10);
   --ue-control-padding-x-md: var(--ue-size-12);
   --ue-control-padding-x-lg: var(--ue-size-16);
+  --ue-control-padding-icon-sm: var(--ue-size-6);
+  --ue-control-padding-icon-md: var(--ue-size-8);
+  --ue-control-padding-icon-lg: var(--ue-size-10);
   --ue-control-gap-sm: var(--ue-size-6);
   --ue-control-gap-md: var(--ue-size-6);
   --ue-control-gap-lg: var(--ue-size-8);
-  --ue-control-font-size-sm: var(--ue-size-13);
-  --ue-control-font-size-md: var(--ue-size-14);
-  --ue-control-font-size-lg: var(--ue-size-16);
-  --ue-control-line-height-sm: var(--ue-size-18);
-  --ue-control-line-height-md: var(--ue-size-20);
-  --ue-control-line-height-lg: var(--ue-size-24);
+  --ue-font-size-xs: var(--ue-size-12);
+  --ue-font-size-sm: var(--ue-size-13);
+  --ue-font-size-md: var(--ue-size-14);
+  --ue-font-size-lg: var(--ue-size-16);
+  --ue-font-size-xl: var(--ue-size-18);
+  --ue-font-size-2xl: var(--ue-size-20);
+  --ue-font-size-3xl: var(--ue-size-24);
+  --ue-font-line-height-xs: var(--ue-size-16);
+  --ue-font-line-height-sm: var(--ue-size-18);
+  --ue-font-line-height-md: var(--ue-size-20);
+  --ue-font-line-height-lg: var(--ue-size-24);
+  --ue-font-line-height-xl: var(--ue-size-24);
+  --ue-font-line-height-2xl: var(--ue-size-28);
+  --ue-font-line-height-3xl: var(--ue-size-32);
   --ue-icon-size-sm: var(--ue-size-16);
   --ue-icon-size-md: var(--ue-size-16);
   --ue-icon-size-lg: var(--ue-size-20);
+  --ue-control-font-size-sm: var(--ue-font-size-sm); /* Deprecated: use font.size.sm. */
+  --ue-control-line-height-sm: var(--ue-font-line-height-sm); /* Deprecated: use font.line-height.sm. */
+  --ue-control-font-size-md: var(--ue-font-size-md); /* Deprecated: use font.size.md. */
+  --ue-control-line-height-md: var(--ue-font-line-height-md); /* Deprecated: use font.line-height.md. */
+  --ue-control-font-size-lg: var(--ue-font-size-lg); /* Deprecated: use font.size.lg. */
+  --ue-control-line-height-lg: var(--ue-font-line-height-lg); /* Deprecated: use font.line-height.lg. */
 }
 
 [data-density="comfortable"] {
@@ -260,16 +308,33 @@
   --ue-control-padding-x-sm: var(--ue-size-12);
   --ue-control-padding-x-md: var(--ue-size-16);
   --ue-control-padding-x-lg: var(--ue-size-20);
+  --ue-control-padding-icon-sm: var(--ue-size-8);
+  --ue-control-padding-icon-md: var(--ue-size-10);
+  --ue-control-padding-icon-lg: var(--ue-size-14);
   --ue-control-gap-sm: var(--ue-size-6);
   --ue-control-gap-md: var(--ue-size-8);
   --ue-control-gap-lg: var(--ue-size-8);
-  --ue-control-font-size-sm: var(--ue-size-14);
-  --ue-control-font-size-md: var(--ue-size-16);
-  --ue-control-font-size-lg: var(--ue-size-16);
-  --ue-control-line-height-sm: var(--ue-size-20);
-  --ue-control-line-height-md: var(--ue-size-24);
-  --ue-control-line-height-lg: var(--ue-size-24);
+  --ue-font-size-xs: var(--ue-size-13);
+  --ue-font-size-sm: var(--ue-size-14);
+  --ue-font-size-md: var(--ue-size-16);
+  --ue-font-size-lg: var(--ue-size-18);
+  --ue-font-size-xl: var(--ue-size-20);
+  --ue-font-size-2xl: var(--ue-size-24);
+  --ue-font-size-3xl: var(--ue-size-28);
+  --ue-font-line-height-xs: var(--ue-size-18);
+  --ue-font-line-height-sm: var(--ue-size-20);
+  --ue-font-line-height-md: var(--ue-size-24);
+  --ue-font-line-height-lg: var(--ue-size-24);
+  --ue-font-line-height-xl: var(--ue-size-28);
+  --ue-font-line-height-2xl: var(--ue-size-32);
+  --ue-font-line-height-3xl: var(--ue-size-36);
   --ue-icon-size-sm: var(--ue-size-16);
   --ue-icon-size-md: var(--ue-size-20);
   --ue-icon-size-lg: var(--ue-size-20);
+  --ue-control-font-size-sm: var(--ue-font-size-sm); /* Deprecated: use font.size.sm. */
+  --ue-control-line-height-sm: var(--ue-font-line-height-sm); /* Deprecated: use font.line-height.sm. */
+  --ue-control-font-size-md: var(--ue-font-size-md); /* Deprecated: use font.size.md. */
+  --ue-control-line-height-md: var(--ue-font-line-height-md); /* Deprecated: use font.line-height.md. */
+  --ue-control-font-size-lg: var(--ue-font-size-lg); /* Deprecated: use font.size.lg. */
+  --ue-control-line-height-lg: var(--ue-font-line-height-lg); /* Deprecated: use font.line-height.lg. */
 }

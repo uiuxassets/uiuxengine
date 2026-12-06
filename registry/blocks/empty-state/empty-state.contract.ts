@@ -3,7 +3,7 @@ import { defineContract, prop, slot } from "@uiuxengine/core";
 export const emptyStateContract = defineContract({
   id: "engine.empty-state",
   name: "emptyState",
-  version: "0.1.0",
+  version: "0.1.1",
   description: "Says that a view has nothing to show yet, and offers the action that fills it.",
   guidelines: [
     "Use it in place of a list, table or result that is empty, not for errors or loading.",

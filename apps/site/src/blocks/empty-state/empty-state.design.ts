@@ -36,7 +36,7 @@ export const emptyStateDesign = defineDesign({
             content: { prop: "title" },
             placeholder: "No items yet",
             layout: { wrap: "words", width: "fill" },
-            style: { typography: token("text.control.lg") },
+            style: { typography: token("text.heading.md") },
           },
           {
             id: "description",
@@ -73,7 +73,7 @@ export const emptyStateDesign = defineDesign({
           },
         },
         icon: { style: { size: token("icon.size.md") } },
-        title: { style: { typography: token("text.control.md") } },
+        title: { style: { typography: token("text.heading.sm") } },
       },
     },
   ],

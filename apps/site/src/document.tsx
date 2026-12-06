@@ -1,7 +1,8 @@
 import { REPOSITORY_URL, SITE_URL } from "./config.ts";
 import { Island } from "./island.tsx";
 import { APPLY_SETTINGS } from "./islands/settings.tsx";
-import { href, type Page, type SiteData } from "./site.ts";
+import { APPLY_TOKENS } from "./islands/token-store.ts";
+import { href, type NavGroup, type Page, type SiteData } from "./site.ts";
 
 /** The client bundle's files, as paths from the site's root. */
 export interface Assets {
@@ -13,12 +14,64 @@ const NAVIGATION = [
   { path: "/docs/", label: "Docs" },
   { path: "/components/", label: "Components" },
   { path: "/blocks/", label: "Blocks" },
+  { path: "/tokens/", label: "Tokens" },
   { path: "/changelog/", label: "Changelog" },
   { path: "/pro/", label: "Pro" },
 ] as const;
 
+/** The workspace's sidebar: the guides, every component and block, and the tokens. */
+function Sidebar({
+  nav,
+  page,
+  link,
+}: {
+  nav: NavGroup[];
+  page: Page;
+  link: (to: string) => string;
+}) {
+  const current = (path: string) => (path === page.path ? "page" : undefined);
+  return (
+    <nav className="sidebar" aria-label="Documentation">
+      {nav.map((group) => (
+        <div key={group.section} className="sidebar-group">
+          <p className="sidebar-heading" id={`nav-${group.section}`}>
+            {group.path ? (
+              <a href={link(group.path)} aria-current={current(group.path)}>
+                {group.title}
+              </a>
+            ) : (
+              group.title
+            )}
+          </p>
+          {group.entries.length > 0 ? (
+            <ul aria-labelledby={`nav-${group.section}`}>
+              {group.entries.map((entry) => (
+                <li key={entry.path}>
+                  <a href={link(entry.path)} aria-current={current(entry.path)}>
+                    {entry.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 /** A full HTML page: metadata, the header with the theme and density switches, and the footer. */
-export function Document({ page, data, assets }: { page: Page; data: SiteData; assets: Assets }) {
+export function Document({
+  page,
+  data,
+  assets,
+  nav,
+}: {
+  page: Page;
+  data: SiteData;
+  assets: Assets;
+  nav: NavGroup[];
+}) {
   const isHome = page.path === "/";
   const title = isHome ? page.title : `${page.title} · UI/UX Engine`;
   const url = `${SITE_URL}${page.path}`;
@@ -55,6 +108,8 @@ export function Document({ page, data, assets }: { page: Page; data: SiteData; a
         {assets.styles.map((style) => (
           <link key={style} rel="stylesheet" href={link(style)} />
         ))}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that applies saved token overrides before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: APPLY_TOKENS }} />
         {assets.scripts.map((script) => (
           <script key={script} type="module" src={link(script)} />
         ))}
@@ -91,9 +146,18 @@ export function Document({ page, data, assets }: { page: Page; data: SiteData; a
           minor version before 1.0.
           {data.preview ? " This build is from unreleased definitions." : ""}
         </aside>
-        <main id="main" tabIndex={-1}>
-          {page.body}
-        </main>
+        {page.section ? (
+          <div className="workspace">
+            <Sidebar nav={nav} page={page} link={link} />
+            <main id="main" tabIndex={-1} className={page.inspector ? "with-inspector" : undefined}>
+              {page.body}
+            </main>
+          </div>
+        ) : (
+          <main id="main" tabIndex={-1}>
+            {page.body}
+          </main>
+        )}
         <footer className="site-footer">
           <p>
             UI/UX Engine is open source under the{" "}

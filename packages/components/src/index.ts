@@ -7,7 +7,13 @@ import {
   mergeDefinitionSets,
 } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
-import { collections, iconDefaults, tokenRecords } from "@uiuxengine/tokens";
+import {
+  applyTokenOverrides,
+  collections,
+  iconDefaults,
+  type TokenOverrides,
+  tokenRecords,
+} from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
 import { dialogContract } from "./dialog/dialog.contract.ts";
@@ -80,14 +86,22 @@ export interface BuildManifestOptions {
   engine?: DefinitionSet;
   /** Defaults to the version in `package.json`. */
   engineVersion?: string;
+  /** A project's token overrides, checked by `checkTokenOverrides` (ADR 0039). */
+  tokens?: TokenOverrides;
 }
 
-/** The manifest of the Engine set and any added sets (ADR 0015). */
+/** The manifest of the Engine set and any added sets (ADR 0015), with a project's overrides. */
 export function buildManifest(options: BuildManifestOptions = {}): EngineManifest {
+  const merged = mergeDefinitionSets([options.engine ?? engineSet, ...(options.sets ?? [])]);
+  const overridden = options.tokens && {
+    collections: applyTokenOverrides(merged.collections, options.tokens),
+    defaults: merged.collections,
+  };
   return createManifest({
     engineVersion: options.engineVersion ?? ENGINE_VERSION,
     iconDefaults: iconDefaults(),
-    ...mergeDefinitionSets([options.engine ?? engineSet, ...(options.sets ?? [])]),
+    ...merged,
+    ...overridden,
   });
 }
 

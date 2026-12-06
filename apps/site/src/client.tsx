@@ -4,6 +4,9 @@ import "./site.css";
 import { createElement } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { type IslandName, IslandRoot, islands } from "./islands/index.tsx";
+import { initTokens } from "./islands/token-store.ts";
+
+initTokens();
 
 const elements = [...document.querySelectorAll<HTMLElement>("[data-island]")];
 let pending = elements.length;
