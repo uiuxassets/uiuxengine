@@ -47,7 +47,7 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0041](0041-icon-side-padding.md)                            | Icon-side padding, rules on present props, padding per side       | Accepted |
 | [0042](0042-type-ramp.md)                                    | One type ramp, shifted by density, and text styles by role        | Accepted |
 | [0043](0043-control-widths.md)                               | Controls take their container's width                             | Accepted |
-| [0044](0044-application-shell.md)                            | The reference application's shell: panels, tiers and state        | Proposed |
+| [0044](0044-application-shell.md)                            | The reference application's shell: panels, tiers and state        | Accepted |
 | [0045](0045-component-customization.md)                      | Component customization: entries in the token override file       | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

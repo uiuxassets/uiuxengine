@@ -1,6 +1,6 @@
 # Distribution
 
-Status: **Implemented**, and published as 0.5.0. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
+Status: **Implemented**, and published as 0.5.2. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
 
 ## Two channels
 

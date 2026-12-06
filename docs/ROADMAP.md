@@ -56,7 +56,7 @@ Menu and MenuItem, Input and Field, and Dialog, with trustworthy runtime state, 
 
 The Figma self-test passed in Figma on 1 December 2026, with the Engine's sets synced, and the browser tests pass in all three engines. 0.4.0 shipped without the screen reader passes below, and its changelog says so.
 
-## Milestone 7: the reference workbench and the token loop (0.5.0, released)
+## Milestone 7: the reference workbench and the token loop (0.5.2, released)
 
 uiuxengine.com becomes the Engine's reference application ([ADR 0038](adr/0038-reference-application.md)), and a project can change its theme and density in a file the Engine reads ([ADR 0039](adr/0039-project-token-overrides.md)). In two stages, with a gate between them:
 
@@ -67,9 +67,9 @@ If stage 2 meets an architecture problem it can't settle well, it becomes its ow
 
 Both stages are implemented, so they ship together. Every check passes, including `pnpm block:check` with the token loop in a clean project, and the gap log is triaged: the link token and the payload field descriptions it asked for are in. The Figma self-test, with its token override scenario, passed in Figma on 2 December 2026. Its first run found that nested instances kept a fixed size instead of their child's size variable, which 0.5.0 fixes.
 
-## Milestone 8: the reference application shell
+## Milestone 8: the reference application shell (done, deployed with 0.5.2)
 
-uiuxengine.com becomes a panelled application ([ADR 0044](adr/0044-application-shell.md), proposed). It has a top bar, a rail, a sidebar, a center with the stage and a bottom panel, an inspector and a status bar. Each region scrolls on its own, and the layout adapts from a phone to a wide desktop. It's the site's own CSS on the Engine's tokens, with no Engine change, so it can deploy between releases (ADR 0038).
+uiuxengine.com becomes a panelled application ([ADR 0044](adr/0044-application-shell.md)). It has a top bar, a rail, a sidebar, a center with the stage and a bottom panel, an inspector and a status bar. Each region scrolls on its own, and the layout adapts from a phone to a wide desktop. It's the site's own CSS on the Engine's tokens, with no Engine change, so it can deploy between releases (ADR 0038).
 
 - **In scope:**
   - the regions and the adaptive tiers, with panels that collapse;
@@ -84,7 +84,7 @@ uiuxengine.com becomes a panelled application ([ADR 0044](adr/0044-application-s
   - Manual screen reader passes cover the landmarks, the scroll regions and the parts placed with `display: contents`.
   - Every stand-in is in the gap log.
 
-The shell is implemented, and every acceptance criterion but the screen reader pass has a browser test that passes in Chromium, Firefox and WebKit, with axe on every page. The gap log has the stand-ins: the bottom panel's switch and the narrow tier's stacking wait for Tabs, the rail's labels for Tooltip, and the fixed panel sizes for a Splitter. The milestone is done, and ADR 0044 accepted, once the [screen reader pass](adr/0044-application-shell.md#screen-reader-pass) with VoiceOver and NVDA is recorded.
+The shell is implemented, and every acceptance criterion but the screen reader pass has a browser test that passes in Chromium, Firefox and WebKit, with axe on every page. The gap log has the stand-ins: the bottom panel's switch and the narrow tier's stacking wait for Tabs, the rail's labels for Tooltip, and the fixed panel sizes for a Splitter. The maintainer accepted ADR 0044 and called the milestone done with the [screen reader pass](adr/0044-application-shell.md#screen-reader-pass) with VoiceOver and NVDA still owed, listed below.
 
 ## Milestone 9: application shell primitives
 
@@ -193,7 +193,7 @@ The work after 0.3.0 is organized by what it lets people and agents do, not by c
 | Composite navigation with real focus | Menu and MenuItem ([ADR 0032](adr/0032-menu.md)), then Tabs, Toolbar and submenus                                                                                                            | Menu released in 0.4.0, in specs. Tabs and Toolbar in Milestone 9. Submenus deferred                                                |
 | Editable values and labelled fields  | Input and Field ([ADR 0033](adr/0033-input-and-field.md))                                                                                                                                    | Released in 0.4.0, in specs                                                                                                         |
 | Modal interaction                    | Dialog ([ADR 0034](adr/0034-dialog.md))                                                                                                                                                      | Released in 0.4.0. Out of specs by its contract ([ADR 0036](adr/0036-spec-eligibility.md))                                          |
-| Project themes                       | A token override file that changes theme and density for a project's CSS, manifest and Figma ([ADR 0039](adr/0039-project-token-overrides.md)), edited on uiuxengine.com                     | Released in 0.5.0. New modes deferred                                                                                               |
+| Project themes                       | A token override file that changes theme and density for a project's CSS, manifest and Figma ([ADR 0039](adr/0039-project-token-overrides.md)), edited on uiuxengine.com                     | Released in 0.5.2. New modes deferred                                                                                               |
 | Component customization              | Customizing a component and the theme visually, with provenance, reset and export as Engine configuration that reaches React, Figma and agents                                               | Milestone 10, after its ADR                                                                                                         |
 | Reactive runtime                     | State shared between nodes, authoritative state, outcomes, catalog data, incremental updates, then protocol adapters (AG-UI, A2UI) where they fit ([ADR 0035](adr/0035-reactive-runtime.md)) | Boundaries proposed and reviewed at Checkpoint D. State shared between nodes and a layout container in Milestone 11, in its own ADR |
 | Shell components                     | Checkbox or Switch, a toggle Button, a segmented control, Tabs, Toolbar, Splitter, Tooltip and Link, then Combobox                                                                           | Milestone 9, in four groups. Combobox with the command palette in Milestone 12                                                      |
@@ -201,13 +201,12 @@ The work after 0.3.0 is organized by what it lets people and agents do, not by c
 | Agent operation                      | Agents reading and operating mounted components through their contracts' state and events, under the same authorization as actions                                                           | Not started. Considered after Milestone 12                                                                                          |
 | Engine Pro                           | A small number of high-value blocks with Figma counterparts, in the same format with `access: "pro"`, from a separate registry ([COMMERCIAL.md](COMMERCIAL.md))                              | Not started. Engine Cloud comes only when there is demand                                                                           |
 
-Screen reader passes still owed: Select has passed with VoiceOver and Safari, but not NVDA. Menu, Input, Field and Dialog have automated accessibility checks in three engines, but no pass with VoiceOver or NVDA yet. Each has a script and a results table in its ADR: [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass) and [Dialog](adr/0034-dialog.md#screen-reader-pass), as does [the site's shell](adr/0044-application-shell.md#screen-reader-pass). No component has been tested with a mobile screen reader.
+Screen reader passes still owed: Select has passed with VoiceOver and Safari, but not NVDA. Menu, Input, Field, Dialog and the site's shell have automated accessibility checks in three engines, but no pass with VoiceOver or NVDA yet. Each has a script and a results table in its ADR: [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass) and [Dialog](adr/0034-dialog.md#screen-reader-pass), as does [the site's shell](adr/0044-application-shell.md#screen-reader-pass). No component has been tested with a mobile screen reader.
 
 ## Next
 
-1. **Milestone 8**, the application shell, is implemented and passes its browser tests in three engines. It is done once its screen reader pass is recorded.
-2. **The screen reader passes** listed above, for Menu, Input, Field and Dialog with VoiceOver and NVDA, before Milestone 9 adds components. Component customization is decided: entries in the token override file, built in Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
-3. **Milestone 9**, one group at a time, then **Milestones 10 to 12**.
+1. **The screen reader passes** listed above, for Menu, Input, Field, Dialog and the shell with VoiceOver and NVDA, before Milestone 9 adds components. Component customization is decided: entries in the token override file, built in Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
+2. **Milestone 9**, one group at a time, then **Milestones 10 to 12**.
 
 New components come from the gap log, not to fill out the catalogue ([ADR 0038](adr/0038-reference-application.md)).
 
