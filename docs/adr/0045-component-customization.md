@@ -91,7 +91,7 @@ The Figma plan rebinds the variables of the nodes in the variants that match the
 
 ### 7. Discovery by agents
 
-The project manifest records each customized binding with the Engine's default beside it, as it records overridden tokens with `defaults`. It's a new optional field, so `manifestVersion` stays 2. The MCP server reads the project manifest, so its answers show the customized bindings without a change to its tools.
+The project manifest records each customized binding with the Engine's default beside it, as it records overridden tokens with `defaults`. It's a new optional field, so `manifestVersion` stays 3. The MCP server reads the project manifest, so its answers show the customized bindings without a change to its tools.
 
 ### 8. Definition sets from third parties
 
