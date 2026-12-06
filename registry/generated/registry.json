@@ -11,7 +11,7 @@
       "version": "0.1.1",
       "title": "Empty State",
       "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
-      "engine": "^0.5.1",
+      "engine": "^0.5.2",
       "license": "MIT",
       "access": "free",
       "hash": "aa482b7b1406cd8192858129c2bf9e8e590db055ef17351d7289ce16e222fc24",

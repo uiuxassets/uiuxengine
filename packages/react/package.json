@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/react",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "React components for UI/UX Engine, with UI/UX Icons as the default icon library",
   "keywords": [
     "uiuxengine",

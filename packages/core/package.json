@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/core",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Framework-independent component contracts, design definitions and runtime validation for UI/UX Engine",
   "keywords": [
     "uiuxengine",

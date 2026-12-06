@@ -2,7 +2,7 @@
 
 > Framework-independent interface components. One serializable definition per component drives React, Figma and declarative specs.
 
-Engine 0.5.1. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
+Engine 0.5.2. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
 
 ## Components
 

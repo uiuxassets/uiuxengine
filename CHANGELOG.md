@@ -2,11 +2,15 @@
 
 The six published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.5.2
+
+The first published release of everything under 0.5.0. Versions 0.5.0 and 0.5.1 were tagged, but their releases stopped before publishing, when tests failed on the release runner, so neither is on npm. The packages are those of 0.5.0 apart from their version. The 0.5.0 and 0.5.1 registry snapshots stay at `https://uiuxengine.com/r/v/<version>/`, and their items work with 0.5.2.
+
+- uiuxengine.com is an application shell: a top bar with panel toggles, a rail of sections, a sidebar for the current one and a status bar, with the inspector and the React, Spec and Events panel docked beside each preview ([ADR 0044](docs/adr/0044-application-shell.md)). In a window under 48em tall, such as 1280 by 720, the panel follows the preview instead of docking.
+
 ## 0.5.1
 
-The first published release of everything under 0.5.0. Version 0.5.0 was tagged, but its release stopped before publishing, when a slow test timed out, so it isn't on npm. The packages are those of 0.5.0 apart from their version. The 0.5.0 registry snapshot stays at `https://uiuxengine.com/r/v/0.5.0/`, and its items work with 0.5.1.
-
-- uiuxengine.com is an application shell: a top bar with panel toggles, a rail of sections, a sidebar for the current one and a status bar, with the inspector and the React, Spec and Events panel docked beside each preview ([ADR 0044](docs/adr/0044-application-shell.md)).
+Tagged, but not published. Its changes are in 0.5.2.
 
 ## 0.5.0
 
