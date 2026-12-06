@@ -171,6 +171,25 @@ The build follows the decision, with these findings:
 - **Payloads.** `openChange` declares `{ open }`, so bindings validate statically.
 - **Authorization.** ADR 0031 must decide whether an agent may author a modal surface at all. This ADR proposes that `dismissible: false` is never available to agent-authored specs.
 
+## Screen reader pass
+
+The browser tests check modality, focus on open and close, dismissal and axe, in Chromium, Firefox and WebKit. What a screen reader announces needs a person. The pass uses the playground's "Dialog in use" section (`pnpm dev`), and checks that:
+
+- "Delete Report.pdf" opens a dialog that announces its name, "Delete Report.pdf?", its description, and the focused "Close" button.
+- Reading on with the virtual cursor or the VoiceOver cursor stays inside the dialog: the title is a heading, then the description and the actions. Nothing behind the dialog can be reached.
+- Escape closes it, and "Delete Report.pdf" is announced again.
+- "Delete" removes the file, and focus goes to the next file's button, which is announced, because the button that opened the dialog is gone.
+- "Edit note" announces the dialog and then the "Note" field, which has focus. After changing the text, Escape keeps the dialog open. Whether the warning that appears in the description is announced is recorded as found: it is reachable by reading the dialog either way.
+- "Review terms" has no close button. It announces its name and description, Escape does nothing, and focus is on "Decline".
+
+| Screen reader | Version | Browser | Version | Result     |
+| ------------- | ------- | ------- | ------- | ---------- |
+| VoiceOver     |         | Safari  |         | Not tested |
+| NVDA          |         | Firefox |         | Not tested |
+| NVDA          |         | Chrome  |         | Not tested |
+
+A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Dialog is called accessible in a release.
+
 ## Alternatives considered
 
 - **A scripted focus trap.** It would duplicate what inertness does, and would keep people from reaching the browser's own interface with Tab.

@@ -144,6 +144,25 @@ An Input has no overlay and no keyboard contract of its own. It handles no keys,
 - **Data references.** A later "submit with the value of that Input" needs ADR 0035's references to another node's state. Until then, a spec's Input is useful only through its own `valueCommit`.
 - **Outcomes.** An action bound to `valueCommit` reports outcomes like any other ([ADR 0030](0030-runtime-state-lifecycle.md)).
 
+## Screen reader pass
+
+The browser tests check roles, names, the label, description and error relationships, and axe, in Chromium, Firefox and WebKit. What a screen reader announces needs a person. The pass uses the playground's "Input and Field in use" section (`pnpm dev`), and checks that:
+
+- Tabbing to "Email" announces the label, a text field for email, "required", the placeholder and the description "We send the receipt here." The envelope icon isn't announced.
+- Typing an address that isn't one and tabbing away, then back, announces "invalid" and the error "Enter an email address, like name@example.com." as part of the description. Fixing it removes both.
+- Submitting the empty form, then moving back to each field, announces "Email" and "Size" as invalid with their errors. The form doesn't move focus, as its host decided, so nothing is announced on submit: a host that shows errors without moving focus announces them itself, as decided above.
+- The Select inside the "Size" Field is named "Size" by the Field's label, with no `accessibleLabel`.
+- Activating the label "Email" moves focus to its field.
+- In "Coupon code", typed letters are echoed, and reading the field gives the uppercased value the host wrote. Reset clears both fields, and reading them gives their empty values.
+
+| Screen reader | Version | Browser | Version | Result     |
+| ------------- | ------- | ------- | ------- | ---------- |
+| VoiceOver     |         | Safari  |         | Not tested |
+| NVDA          |         | Firefox |         | Not tested |
+| NVDA          |         | Chrome  |         | Not tested |
+
+A row is filled in with the versions used and either "Passes" or the defects found, each fixed before Input and Field are called accessible in a release.
+
 ## Alternatives considered
 
 - **An Input that draws its own label, description and error.** Select would need them too, and ADR 0026 rejected it for that reason. A Field relates once, for every control.

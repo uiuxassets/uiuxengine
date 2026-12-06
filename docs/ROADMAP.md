@@ -204,12 +204,12 @@ The work after 0.3.0 is organized by what it lets people and agents do, not by c
 | Agent operation                      | Agents reading and operating mounted components through their contracts' state and events, under the same authorization as actions                                                           | Not started. Considered after Milestone 12                                                                                          |
 | Engine Pro                           | A small number of high-value blocks with Figma counterparts, in the same format with `access: "pro"`, from a separate registry ([COMMERCIAL.md](COMMERCIAL.md))                              | Not started. Engine Cloud comes only when there is demand                                                                           |
 
-Screen reader passes still owed: Select has passed with VoiceOver and Safari, but not NVDA. Menu, Input, Field and Dialog have automated accessibility checks in three engines, but no pass with VoiceOver or NVDA yet. No component has been tested with a mobile screen reader.
+Screen reader passes still owed: Select has passed with VoiceOver and Safari, but not NVDA. Menu, Input, Field and Dialog have automated accessibility checks in three engines, but no pass with VoiceOver or NVDA yet. Each has a script and a results table in its ADR: [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass) and [Dialog](adr/0034-dialog.md#screen-reader-pass), as does [the site's shell](adr/0044-application-shell.md#screen-reader-pass). No component has been tested with a mobile screen reader.
 
 ## Next
 
-1. **Milestone 8**, the application shell, in the site only. It needs no Engine change, so it can start now.
-2. **The component customization ADR**, and **the screen reader passes** listed above, for Menu, Input, Field and Dialog with VoiceOver and NVDA. Both come before Milestone 9 adds components.
+1. **Milestone 8**, the application shell, is implemented and passes its browser tests in three engines. It is done once its screen reader pass is recorded.
+2. **The component customization decision** in [ADR 0045](adr/0045-component-customization.md), proposed, and **the screen reader passes** listed above, for Menu, Input, Field and Dialog with VoiceOver and NVDA. Both come before Milestone 9 adds components.
 3. **Milestone 9**, one group at a time, then **Milestones 10 to 12**.
 
 New components come from the gap log, not to fill out the catalogue ([ADR 0038](adr/0038-reference-application.md)).
