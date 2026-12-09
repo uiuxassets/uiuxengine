@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/components",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Framework-independent component definitions and generated CSS for UI/UX Engine",
   "keywords": [
     "uiuxengine",

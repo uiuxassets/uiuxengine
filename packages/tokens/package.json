@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/tokens",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Design tokens, themes and density modes for UI/UX Engine",
   "keywords": [
     "uiuxengine",
