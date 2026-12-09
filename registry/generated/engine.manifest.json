@@ -2,7 +2,7 @@
   "manifestVersion": 3,
   "engineVersion": "0.5.2",
   "tokens": {
-    "hash": "04c93572491d5f",
+    "hash": "0d311bf908bf23",
     "collections": [
       {
         "id": "primitives",
@@ -1357,6 +1357,19 @@
             }
           },
           {
+            "path": "radius.control-inner",
+            "type": "dimension",
+            "cssVar": "--ue-radius-control-inner",
+            "values": {
+              "light": {
+                "alias": "size.4"
+              },
+              "dark": {
+                "alias": "size.4"
+              }
+            }
+          },
+          {
             "path": "stroke.control",
             "type": "dimension",
             "cssVar": "--ue-stroke-control",
@@ -2336,6 +2349,8 @@
       "weight": "regular"
     },
     "referenced": [
+      "arrow-right",
+      "check",
       "chevron-down",
       "envelope",
       "inbox",
@@ -5332,19 +5347,1544 @@
       }
     },
     {
+      "id": "engine.checkbox",
+      "namespace": "engine",
+      "name": "checkbox",
+      "version": "0.1.0",
+      "hash": "017db31510153a",
+      "className": "ue-checkbox",
+      "contract": {
+        "id": "engine.checkbox",
+        "name": "checkbox",
+        "version": "0.1.0",
+        "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
+        "guidelines": [
+          "Use a checkbox for a choice a person composes and then submits or applies, such as a filter or a setting in a form.",
+          "The label says what checking it does, for example 'Email me the changelog'. Avoid negatives such as 'Don't email me'.",
+          "In a field, the field's label names it and its own label describes it.",
+          "Set invalid while the host shows why the choice is wrong, as for any field."
+        ],
+        "props": {
+          "label": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "What checking it chooses, shown next to it."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no label, field or label element names it."
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "The field name the value is submitted as."
+          },
+          "value": {
+            "kind": "text",
+            "default": "on",
+            "maxLength": 120,
+            "description": "What a checked box submits. Nothing is submitted while it's unchecked."
+          },
+          "required": {
+            "kind": "boolean",
+            "default": false,
+            "description": "A form can't be submitted until it's checked."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Prevents interaction."
+          },
+          "invalid": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Marks the choice as invalid, while the host shows why."
+          }
+        },
+        "state": {
+          "checked": {
+            "kind": "boolean",
+            "event": "checkedChange",
+            "description": "Whether it's checked."
+          }
+        },
+        "events": {
+          "checkedChange": {
+            "description": "A person checked or unchecked it, or a form reset it.",
+            "payload": {
+              "checked": {
+                "kind": "boolean",
+                "description": "Whether it's now checked."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "label",
+          "parts": {
+            "input": {
+              "role": "checkbox",
+              "nativeElement": "input",
+              "nativeType": "checkbox",
+              "covers": "box",
+              "label": "accessibleLabel",
+              "states": {
+                "checked": "aria-checked",
+                "invalid": "aria-invalid"
+              }
+            }
+          },
+          "labelable": "input"
+        }
+      },
+      "design": {
+        "component": "engine.checkbox",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ]
+          },
+          "focus": {
+            "kind": "focus",
+            "part": "input"
+          },
+          "checked": {
+            "kind": "state",
+            "state": "checked"
+          },
+          "invalid": {
+            "kind": "prop",
+            "prop": "invalid"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "pointer",
+              "focus"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.md"
+            }
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "box",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "justify": "center",
+                "width": {
+                  "fixed": {
+                    "token": "icon.size.md"
+                  }
+                },
+                "height": {
+                  "fixed": {
+                    "token": "icon.size.md"
+                  }
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                },
+                "fill": {
+                  "token": "color.bg.surface"
+                },
+                "stroke": {
+                  "color": {
+                    "token": "color.border.strong"
+                  },
+                  "width": {
+                    "token": "stroke.control"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "id": "check",
+                  "kind": "icon",
+                  "source": {
+                    "icon": {
+                      "type": "icon",
+                      "id": "check"
+                    }
+                  },
+                  "style": {
+                    "size": {
+                      "token": "icon.size.sm"
+                    },
+                    "color": {
+                      "token": "color.bg.surface"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Label",
+              "visibleWhen": [
+                {
+                  "prop": "label",
+                  "present": true
+                }
+              ],
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "box": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.secondary.bg-hover"
+                  }
+                }
+              },
+              "check": {
+                "style": {
+                  "color": {
+                    "token": "color.action.secondary.bg-hover"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "checked",
+            "when": {
+              "states": {
+                "checked": true
+              }
+            },
+            "set": {
+              "box": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.primary.bg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.primary.bg"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              },
+              "check": {
+                "style": {
+                  "color": {
+                    "token": "color.action.primary.fg"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "checked-hover",
+            "when": {
+              "states": {
+                "checked": true,
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "box": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.primary.bg-hover"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.primary.bg-hover"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "invalid",
+            "when": {
+              "states": {
+                "invalid": true
+              }
+            },
+            "set": {
+              "box": {
+                "style": {
+                  "stroke": {
+                    "color": {
+                      "token": "color.invalid.border"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "box": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.action.disabled.fg"
+                  }
+                }
+              },
+              "box": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.disabled.bg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.disabled.border"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              },
+              "check": {
+                "style": {
+                  "color": {
+                    "token": "color.action.disabled.bg"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled-checked",
+            "when": {
+              "states": {
+                "disabled": true,
+                "checked": true
+              }
+            },
+            "set": {
+              "check": {
+                "style": {
+                  "color": {
+                    "token": "color.action.disabled.fg"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.checkbox@0.1.0",
+        "title": "checkbox",
+        "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "What checking it chooses, shown next to it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "accessibleLabel": {
+            "description": "Accessible name, when no label, field or label element names it.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "value": {
+            "description": "What a checked box submits. Nothing is submitted while it's unchecked.",
+            "type": "string",
+            "maxLength": 120,
+            "default": "on"
+          },
+          "required": {
+            "description": "A form can't be submitted until it's checked.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the choice as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.segment",
+      "namespace": "engine",
+      "name": "segment",
+      "version": "0.1.0",
+      "hash": "07dbb21ed9ab6d",
+      "className": "ue-segment",
+      "contract": {
+        "id": "engine.segment",
+        "name": "segment",
+        "version": "0.1.0",
+        "description": "One choice in a segmented control.",
+        "guidelines": [
+          "Use only inside a segmented control.",
+          "Labels are one or two words, for example 'Light' or 'Dark'. Values stay the same when labels change.",
+          "Disable a choice that can't be made now rather than removing it, so the control keeps its shape."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "Identifies the choice. The control's value is the checked segment's value."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 40,
+            "description": "The text people read."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Shown, but can't be chosen."
+          }
+        },
+        "item": {
+          "key": "value",
+          "text": "label",
+          "disabled": "disabled"
+        },
+        "state": {
+          "checked": {
+            "kind": "boolean",
+            "description": "The segment the control's value names."
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "label",
+          "parts": {
+            "input": {
+              "role": "radio",
+              "nativeElement": "input",
+              "nativeType": "radio",
+              "covers": "root",
+              "states": {
+                "checked": "aria-checked"
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "engine.segment",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ]
+          },
+          "focus": {
+            "kind": "focus",
+            "part": "input"
+          },
+          "checked": {
+            "kind": "state",
+            "state": "checked"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "pointer",
+              "focus"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "justify": "center",
+            "padding": {
+              "x": {
+                "token": "control.padding-x.sm"
+              },
+              "y": 0
+            },
+            "width": "hug",
+            "height": {
+              "fixed": {
+                "token": "control.height.sm"
+              }
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control-inner"
+            },
+            "fill": {
+              "token": "color.action.ghost.bg"
+            },
+            "foreground": {
+              "token": "color.fg.muted"
+            }
+          },
+          "children": [
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Segment",
+              "style": {
+                "typography": {
+                  "token": "text.control.sm"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "checked",
+            "when": {
+              "states": {
+                "checked": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.secondary.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.secondary.fg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.secondary.border"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.disabled"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.segment@0.1.0",
+        "title": "segment",
+        "description": "One choice in a segmented control.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the choice. The control's value is the checked segment's value.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "disabled": {
+            "description": "Shown, but can't be chosen.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.segmented-control",
+      "namespace": "engine",
+      "name": "segmentedControl",
+      "version": "0.1.0",
+      "hash": "1260cdb159aa35",
+      "className": "ue-segmented-control",
+      "contract": {
+        "id": "engine.segmented-control",
+        "name": "segmentedControl",
+        "version": "0.1.0",
+        "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
+        "guidelines": [
+          "Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.",
+          "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.",
+          "The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.",
+          "Don't put one in a toolbar: both use the arrow keys."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the control."
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "The field name the value is submitted as."
+          },
+          "required": {
+            "kind": "boolean",
+            "default": false,
+            "description": "A form can't be submitted until one is chosen."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Prevents interaction."
+          }
+        },
+        "slots": {
+          "segments": {
+            "kind": "content",
+            "accepts": [
+              "engine.segment"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The choices, in order."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "text",
+            "event": "valueChange",
+            "description": "The checked segment's value."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person or an authorized agent chose a segment, or a form reset the control.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "nullable": true,
+                "description": "The chosen segment's value, or null when a reset leaves none chosen."
+              }
+            }
+          }
+        },
+        "constraints": [
+          {
+            "kind": "keyOf",
+            "state": "value",
+            "slot": "segments",
+            "message": "The value must be the value of one of the segments."
+          }
+        ],
+        "semantics": {
+          "role": "radiogroup",
+          "nativeElement": "div",
+          "label": "accessibleLabel",
+          "states": {
+            "required": "aria-required"
+          }
+        }
+      },
+      "design": {
+        "component": "engine.segmented-control",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "padding": {
+              "x": 2,
+              "y": 2
+            },
+            "width": "hug"
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.bg.canvas"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.default"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            }
+          },
+          "children": [
+            {
+              "id": "segments",
+              "kind": "slot",
+              "source": {
+                "slot": "segments"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "gap": 1
+              },
+              "indicator": {
+                "state": "checked",
+                "part": "root"
+              },
+              "placeholder": [
+                {
+                  "component": "engine.segment",
+                  "props": {
+                    "value": "system",
+                    "label": "System"
+                  }
+                },
+                {
+                  "component": "engine.segment",
+                  "props": {
+                    "value": "light",
+                    "label": "Light"
+                  }
+                },
+                {
+                  "component": "engine.segment",
+                  "props": {
+                    "value": "dark",
+                    "label": "Dark"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.segmented-control@0.1.0",
+        "title": "segmentedControl",
+        "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the control.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted until one is chosen.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "segments": {
+            "description": "The choices, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.segment"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "segments"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.tab",
+      "namespace": "engine",
+      "name": "tab",
+      "version": "0.1.0",
+      "hash": "138e444036a836",
+      "className": "ue-tab",
+      "contract": {
+        "id": "engine.tab",
+        "name": "tab",
+        "version": "0.1.0",
+        "description": "One tab in a tab list, which shows the panel with the same value.",
+        "guidelines": [
+          "Use only inside a tab list.",
+          "Labels are one or two words, for example 'Events'. Values match the panel the tab shows and stay the same when labels change.",
+          "Disable a tab whose panel has nothing to show yet, rather than removing it."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "Identifies the tab and the panel it shows."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 40,
+            "description": "The text people read."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Shown, but can't be selected or focused."
+          }
+        },
+        "item": {
+          "key": "value",
+          "text": "label",
+          "disabled": "disabled"
+        },
+        "state": {
+          "selected": {
+            "kind": "boolean",
+            "description": "The tab whose panel is shown."
+          }
+        },
+        "semantics": {
+          "role": "tab",
+          "nativeElement": "button",
+          "host": [
+            "controls"
+          ],
+          "states": {
+            "selected": "aria-selected"
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "engine.tab",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          },
+          "selected": {
+            "kind": "state",
+            "state": "selected"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "pointer",
+              "focus"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "vertical",
+            "align": "center",
+            "justify": "space-between",
+            "padding": {
+              "x": {
+                "token": "control.padding-x.sm"
+              },
+              "y": 0
+            },
+            "width": "hug",
+            "height": {
+              "fixed": {
+                "token": "control.height.md"
+              }
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.muted"
+            }
+          },
+          "children": [
+            {
+              "id": "spacer",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "width": "fill",
+                "height": {
+                  "fixed": 2
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Tab",
+              "style": {
+                "typography": {
+                  "token": "text.control.sm"
+                }
+              }
+            },
+            {
+              "id": "indicator",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "width": "fill",
+                "height": {
+                  "fixed": 2
+                }
+              },
+              "style": {
+                "radius": 1,
+                "fill": {
+                  "token": "color.action.ghost.bg"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "selected",
+            "when": {
+              "states": {
+                "selected": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              },
+              "indicator": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.indicator"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.disabled"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.tab@0.1.0",
+        "title": "tab",
+        "description": "One tab in a tab list, which shows the panel with the same value.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the tab and the panel it shows.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "disabled": {
+            "description": "Shown, but can't be selected or focused.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.tab-list",
+      "namespace": "engine",
+      "name": "tabList",
+      "version": "0.1.0",
+      "hash": "033cf36a8b9dee",
+      "className": "ue-tab-list",
+      "contract": {
+        "id": "engine.tab-list",
+        "name": "tabList",
+        "version": "0.1.0",
+        "description": "The tabs that switch between panels. Arrow keys move between tabs and show each one's panel.",
+        "guidelines": [
+          "Use tabs to switch between views of the same thing, such as the code and the events of a preview. For a choice that changes a setting, use a segmented control.",
+          "Put it and its panels in a Tabs root, which holds the selected value. The panels can be anywhere inside it.",
+          "Name it with accessibleLabel, or an element its aria-labelledby points at, when the tabs alone don't say what they switch.",
+          "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the tab list."
+          }
+        },
+        "slots": {
+          "tabs": {
+            "kind": "content",
+            "accepts": [
+              "engine.tab"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The tabs, in order."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "text",
+            "event": "valueChange",
+            "description": "The selected tab's value."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person selected a tab, by pointer or by moving to it with the arrow keys.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "nullable": true,
+                "description": "The selected tab's value."
+              }
+            }
+          }
+        },
+        "constraints": [
+          {
+            "kind": "keyOf",
+            "state": "value",
+            "slot": "tabs",
+            "message": "The value must be the value of one of the tabs."
+          }
+        ],
+        "semantics": {
+          "role": "tablist",
+          "nativeElement": "div",
+          "label": "accessibleLabel"
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "engine.tab-list",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "width": "hug"
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "tabs",
+              "kind": "slot",
+              "source": {
+                "slot": "tabs"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "gap": {
+                  "token": "control.gap.md"
+                }
+              },
+              "indicator": {
+                "state": "selected",
+                "part": "indicator"
+              },
+              "placeholder": [
+                {
+                  "component": "engine.tab",
+                  "props": {
+                    "value": "react",
+                    "label": "React"
+                  }
+                },
+                {
+                  "component": "engine.tab",
+                  "props": {
+                    "value": "spec",
+                    "label": "Spec"
+                  }
+                },
+                {
+                  "component": "engine.tab",
+                  "props": {
+                    "value": "events",
+                    "label": "Events"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.tab-list@0.1.0",
+        "title": "tabList",
+        "description": "The tabs that switch between panels. Arrow keys move between tabs and show each one's panel.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the tab list.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "tabs": {
+            "description": "The tabs, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.tab"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "tabs"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
       "id": "engine.field",
       "namespace": "engine",
       "name": "field",
-      "version": "0.1.0",
-      "hash": "1f3431da1d1ef9",
+      "version": "0.1.1",
+      "hash": "119b6f66a88522",
       "className": "ue-field",
       "contract": {
         "id": "engine.field",
         "name": "field",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
         "guidelines": [
-          "Use a field for every input or select that has a visible label.",
+          "Use a field for every input or select that has a visible label, and for a checkbox that needs a description or an error.",
           "Keep the label short. Put instructions and formats in the description.",
           "Set invalid and error together while the host shows why the value is wrong. Say how to fix it."
         ],
@@ -5376,7 +6916,8 @@
             "kind": "content",
             "accepts": [
               "engine.input",
-              "engine.select"
+              "engine.select",
+              "engine.checkbox"
             ],
             "required": true,
             "description": "The control the field names."
@@ -5532,7 +7073,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.field@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.field@0.1.1",
         "title": "field",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
         "type": "object",
@@ -5564,7 +7105,8 @@
               "component": {
                 "enum": [
                   "engine.input",
-                  "engine.select"
+                  "engine.select",
+                  "engine.checkbox"
                 ]
               },
               "props": {
@@ -5580,6 +7122,387 @@
         "required": [
           "label",
           "control"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.toolbar",
+      "namespace": "engine",
+      "name": "toolbar",
+      "version": "0.1.0",
+      "hash": "1ea2ec4e3eb9d9",
+      "className": "ue-toolbar",
+      "contract": {
+        "id": "engine.toolbar",
+        "name": "toolbar",
+        "version": "0.1.0",
+        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
+        "guidelines": [
+          "Use for three or more controls that act on the same thing, such as a preview's theme, density and reset.",
+          "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
+          "It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
+          "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the toolbar."
+          }
+        },
+        "slots": {
+          "items": {
+            "kind": "content",
+            "accepts": [
+              "engine.button",
+              "engine.select",
+              "engine.menu",
+              "engine.field"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The controls, in order."
+          }
+        },
+        "semantics": {
+          "role": "toolbar",
+          "nativeElement": "div",
+          "label": "accessibleLabel"
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "engine.toolbar",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "end",
+            "width": "fill"
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "items",
+              "kind": "slot",
+              "source": {
+                "slot": "items"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "align": "end",
+                "gap": {
+                  "token": "control.gap.lg"
+                }
+              },
+              "placeholder": [
+                {
+                  "component": "engine.button",
+                  "props": {
+                    "variant": "secondary",
+                    "label": "Run"
+                  }
+                },
+                {
+                  "component": "engine.button",
+                  "props": {
+                    "variant": "ghost",
+                    "label": "Reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.toolbar@0.1.0",
+        "title": "toolbar",
+        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the toolbar.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "items": {
+            "description": "The controls, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.button",
+                    "engine.select",
+                    "engine.menu",
+                    "engine.field"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.tab-panel",
+      "namespace": "engine",
+      "name": "tabPanel",
+      "version": "0.1.0",
+      "hash": "0246f098fb7a90",
+      "className": "ue-tab-panel",
+      "contract": {
+        "id": "engine.tab-panel",
+        "name": "tabPanel",
+        "version": "0.1.0",
+        "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
+        "guidelines": [
+          "Put it inside the same Tabs root as its tab list, anywhere the layout needs it.",
+          "Its value is the value of the tab that shows it.",
+          "A panel stays mounted while hidden, so it keeps what it holds, such as a log, between visits."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "The value of the tab that shows this panel."
+          }
+        },
+        "slots": {
+          "content": {
+            "kind": "content",
+            "accepts": [
+              "engine.field",
+              "engine.input",
+              "engine.select",
+              "engine.checkbox",
+              "engine.segmented-control",
+              "engine.menu",
+              "engine.button",
+              "engine.toolbar"
+            ],
+            "multiple": true,
+            "description": "What the panel holds."
+          }
+        },
+        "semantics": {
+          "role": "tabpanel",
+          "nativeElement": "div",
+          "host": [
+            "labelledBy"
+          ]
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "engine.tab-panel",
+        "axes": [],
+        "states": {
+          "focus": {
+            "kind": "focus"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "gap": 16,
+            "width": "fill",
+            "minWidth": 240
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "content",
+              "kind": "slot",
+              "source": {
+                "slot": "content"
+              },
+              "layout": {
+                "direction": "vertical",
+                "gap": 16,
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "engine.field",
+                  "props": {
+                    "label": "Name",
+                    "control": {
+                      "component": "engine.input",
+                      "props": {
+                        "placeholder": "Placeholder"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.tab-panel@0.1.0",
+        "title": "tabPanel",
+        "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "The value of the tab that shows this panel.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "content": {
+            "description": "What the panel holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.field",
+                    "engine.input",
+                    "engine.select",
+                    "engine.checkbox",
+                    "engine.segmented-control",
+                    "engine.menu",
+                    "engine.button",
+                    "engine.toolbar"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "value"
         ],
         "additionalProperties": false,
         "$defs": {
@@ -6050,6 +7973,1560 @@
           "title"
         ],
         "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.splitter",
+      "namespace": "engine",
+      "name": "splitter",
+      "version": "0.1.0",
+      "hash": "0fcdd89b9e1c2c",
+      "className": "ue-splitter",
+      "contract": {
+        "id": "engine.splitter",
+        "name": "splitter",
+        "version": "0.1.0",
+        "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
+        "guidelines": [
+          "Place it over the edge the two panes share. It's only the separator: the host lays out the panes and sizes the primary one from the value.",
+          "Name it after what it resizes, for example 'Resize sidebar', with accessibleLabel or an element its aria-labelledby points at.",
+          "The value is the primary pane's size. A drag changes it by the pointer's distance in CSS pixels, so keep it in pixels.",
+          "Dragging isn't enough on its own (WCAG 2.5.7). Give people a way to resize with single presses, such as a menu of sizes.",
+          "Set valueText when the number alone doesn't say what it is, for example '320 pixels'."
+        ],
+        "props": {
+          "orientation": {
+            "kind": "enum",
+            "values": [
+              "vertical",
+              "horizontal"
+            ],
+            "default": "vertical",
+            "description": "The separator's own direction. A vertical one stands between panes side by side."
+          },
+          "primary": {
+            "kind": "enum",
+            "values": [
+              "start",
+              "end"
+            ],
+            "default": "start",
+            "description": "The pane the value sizes: the one before the separator in reading order, or the one after."
+          },
+          "min": {
+            "kind": "number",
+            "default": 0,
+            "description": "The primary pane's smallest size."
+          },
+          "max": {
+            "kind": "number",
+            "default": 100,
+            "description": "The primary pane's largest size."
+          },
+          "step": {
+            "kind": "number",
+            "default": 1,
+            "min": 0,
+            "description": "How far an arrow key moves it. Drags round to whole steps from the minimum."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the separator."
+          },
+          "valueText": {
+            "kind": "text",
+            "maxLength": 80,
+            "description": "The value in words, for assistive technology, such as '320 pixels'."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "number",
+            "event": "valueChange",
+            "description": "The primary pane's size. Shown clamped to min and max, and never rewritten."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person moved the separator, by keys or by dragging.",
+            "payload": {
+              "value": {
+                "kind": "number",
+                "required": true,
+                "description": "The size requested."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "separator",
+          "nativeElement": "div",
+          "label": "accessibleLabel",
+          "orientation": "orientation",
+          "host": [
+            "controls"
+          ],
+          "range": {
+            "value": "value",
+            "min": "min",
+            "max": "max",
+            "text": "valueText"
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "engine.splitter",
+        "axes": [
+          "orientation"
+        ],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover",
+              "pressed"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "justify": "center",
+            "width": {
+              "fixed": {
+                "token": "control.height.sm"
+              }
+            },
+            "height": "fill",
+            "minHeight": 96
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            }
+          },
+          "children": [
+            {
+              "id": "line",
+              "kind": "frame",
+              "layout": {
+                "direction": "vertical",
+                "width": {
+                  "fixed": {
+                    "token": "stroke.control"
+                  }
+                },
+                "height": "fill"
+              },
+              "style": {
+                "fill": {
+                  "token": "color.border.default"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "horizontal",
+            "when": {
+              "props": {
+                "orientation": "horizontal"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": "fill",
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  },
+                  "minWidth": 96,
+                  "minHeight": {
+                    "token": "control.height.sm"
+                  }
+                }
+              },
+              "line": {
+                "layout": {
+                  "width": "fill",
+                  "height": {
+                    "fixed": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "line": {
+                "style": {
+                  "fill": {
+                    "token": "color.border.strong"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "pressed",
+            "when": {
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "line": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.indicator"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.splitter@0.1.0",
+        "title": "splitter",
+        "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
+        "type": "object",
+        "properties": {
+          "orientation": {
+            "description": "The separator's own direction. A vertical one stands between panes side by side.",
+            "type": "string",
+            "enum": [
+              "vertical",
+              "horizontal"
+            ],
+            "default": "vertical"
+          },
+          "primary": {
+            "description": "The pane the value sizes: the one before the separator in reading order, or the one after.",
+            "type": "string",
+            "enum": [
+              "start",
+              "end"
+            ],
+            "default": "start"
+          },
+          "min": {
+            "description": "The primary pane's smallest size.",
+            "type": "number",
+            "default": 0
+          },
+          "max": {
+            "description": "The primary pane's largest size.",
+            "type": "number",
+            "default": 100
+          },
+          "step": {
+            "description": "How far an arrow key moves it. Drags round to whole steps from the minimum.",
+            "type": "number",
+            "minimum": 0,
+            "default": 1
+          },
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the separator.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "valueText": {
+            "description": "The value in words, for assistive technology, such as '320 pixels'.",
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.link",
+      "namespace": "engine",
+      "name": "link",
+      "version": "0.1.0",
+      "hash": "0872d57f0b57b8",
+      "className": "ue-link",
+      "contract": {
+        "id": "engine.link",
+        "name": "link",
+        "version": "0.1.0",
+        "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+        "guidelines": [
+          "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
+          "Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.",
+          "A call to action that looks like a button is a LinkButton.",
+          "Labels say where the link goes, for example 'Read the installation guide'.",
+          "In a spec, href names a destination the host registers. An unknown destination is rejected."
+        ],
+        "props": {
+          "href": {
+            "kind": "destination",
+            "required": true,
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "Visible text. Also the accessible name."
+          },
+          "inline": {
+            "kind": "boolean",
+            "default": false,
+            "description": "In a sentence or paragraph: always underlined, and without an icon."
+          }
+        },
+        "slots": {
+          "trailingIcon": {
+            "kind": "icon",
+            "description": "Icon after the label, for a link on its own. An inline link doesn't show it."
+          }
+        },
+        "semantics": {
+          "role": "link",
+          "nativeElement": "a"
+        }
+      },
+      "design": {
+        "component": "engine.link",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover",
+              "pressed"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          },
+          "inline": {
+            "kind": "prop",
+            "prop": "inline"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.sm"
+            },
+            "padding": {
+              "x": 0,
+              "y": 0
+            },
+            "width": "hug",
+            "height": "hug",
+            "minHeight": {
+              "token": "control.height.sm"
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.link"
+            }
+          },
+          "children": [
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Link",
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                }
+              }
+            },
+            {
+              "id": "trailing-icon",
+              "kind": "icon",
+              "source": {
+                "slot": "trailingIcon"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "arrow-right"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "trailingIcon",
+                  "present": true
+                },
+                {
+                  "prop": "inline",
+                  "equals": false
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.sm"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "inline",
+            "when": {
+              "states": {
+                "inline": true
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "minHeight": 0
+                }
+              },
+              "label": {
+                "style": {
+                  "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.link-hover"
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "pressed",
+            "when": {
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.link-hover"
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.link@0.1.0",
+        "title": "link",
+        "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "inline": {
+            "description": "In a sentence or paragraph: always underlined, and without an icon.",
+            "type": "boolean",
+            "default": false
+          },
+          "trailingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the label, for a link on its own. An inline link doesn't show it."
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "engine.link-button",
+      "namespace": "engine",
+      "name": "linkButton",
+      "version": "0.1.0",
+      "hash": "1deef30343de69",
+      "className": "ue-link-button",
+      "contract": {
+        "id": "engine.link-button",
+        "name": "linkButton",
+        "version": "0.1.0",
+        "description": "A link that looks like a Button. Renders a native link.",
+        "guidelines": [
+          "Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.",
+          "It has a Button's variants and sizes. Pick its emphasis as for a Button.",
+          "A link in or beside text is a Link.",
+          "Labels say where the link goes, for example 'Read the installation guide'.",
+          "In a spec, href names a destination the host registers. An unknown destination is rejected."
+        ],
+        "props": {
+          "href": {
+            "kind": "destination",
+            "required": true,
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers."
+          },
+          "variant": {
+            "kind": "enum",
+            "values": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary",
+            "description": "Visual emphasis, as a Button's."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "Size within the current density."
+          },
+          "label": {
+            "kind": "text",
+            "maxLength": 80,
+            "description": "Visible text. Also the accessible name."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name when there is no visible label, or to make the visible label more specific."
+          }
+        },
+        "slots": {
+          "leadingIcon": {
+            "kind": "icon",
+            "description": "Icon before the label."
+          },
+          "trailingIcon": {
+            "kind": "icon",
+            "description": "Icon after the label."
+          }
+        },
+        "semantics": {
+          "role": "link",
+          "nativeElement": "a"
+        },
+        "constraints": [
+          {
+            "kind": "requireOneOf",
+            "props": [
+              "label",
+              "accessibleLabel"
+            ],
+            "message": "A link needs a label or an accessibleLabel."
+          },
+          {
+            "kind": "requireOneOf",
+            "props": [
+              "label",
+              "leadingIcon",
+              "trailingIcon"
+            ],
+            "message": "A link needs a label or an icon."
+          }
+        ]
+      },
+      "design": {
+        "component": "engine.link-button",
+        "axes": [
+          "variant",
+          "size"
+        ],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover",
+              "pressed"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "justify": "center",
+            "gap": {
+              "token": "control.gap.md"
+            },
+            "padding": {
+              "x": {
+                "token": "control.padding-x.md"
+              },
+              "y": 0
+            },
+            "width": "hug",
+            "height": {
+              "fixed": {
+                "token": "control.height.md"
+              }
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.action.secondary.bg"
+            },
+            "foreground": {
+              "token": "color.action.secondary.fg"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.action.secondary.border"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            }
+          },
+          "children": [
+            {
+              "id": "leading-icon",
+              "kind": "icon",
+              "source": {
+                "slot": "leadingIcon"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "plus"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "leadingIcon",
+                  "present": true
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.md"
+                }
+              }
+            },
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Link",
+              "visibleWhen": [
+                {
+                  "prop": "label",
+                  "present": true
+                }
+              ],
+              "style": {
+                "typography": {
+                  "token": "text.control.md"
+                }
+              }
+            },
+            {
+              "id": "trailing-icon",
+              "kind": "icon",
+              "source": {
+                "slot": "trailingIcon"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "chevron-down"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "trailingIcon",
+                  "present": true
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  },
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.sm"
+                    }
+                  },
+                  "gap": {
+                    "token": "control.gap.sm"
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "typography": {
+                    "token": "text.control.sm"
+                  }
+                }
+              },
+              "leading-icon": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.sm"
+                  }
+                }
+              },
+              "trailing-icon": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.lg"
+                    }
+                  },
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.lg"
+                    }
+                  },
+                  "gap": {
+                    "token": "control.gap.lg"
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "typography": {
+                    "token": "text.control.lg"
+                  }
+                }
+              },
+              "leading-icon": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.lg"
+                  }
+                }
+              },
+              "trailing-icon": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.lg"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leading-icon-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "present": [
+                "leadingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "trailing-icon-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "present": [
+                "trailingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "end": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leading-icon-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "present": [
+                "leadingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.md"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "trailing-icon-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "present": [
+                "trailingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "end": {
+                      "token": "control.padding-icon.md"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leading-icon-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "present": [
+                "leadingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.lg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "trailing-icon-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "present": [
+                "trailingIcon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "end": {
+                      "token": "control.padding-icon.lg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "icon-only-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "absent": [
+                "label"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  },
+                  "padding": {
+                    "x": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "icon-only-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "absent": [
+                "label"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": {
+                      "token": "control.height.md"
+                    }
+                  },
+                  "padding": {
+                    "x": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "icon-only-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "absent": [
+                "label"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": {
+                      "token": "control.height.lg"
+                    }
+                  },
+                  "padding": {
+                    "x": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "primary",
+            "when": {
+              "props": {
+                "variant": "primary"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.primary.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.primary.fg"
+                  },
+                  "stroke": "none"
+                }
+              }
+            }
+          },
+          {
+            "id": "primary-hover",
+            "when": {
+              "props": {
+                "variant": "primary"
+              },
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.primary.bg-hover"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "primary-pressed",
+            "when": {
+              "props": {
+                "variant": "primary"
+              },
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.primary.bg-pressed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "secondary",
+            "when": {
+              "props": {
+                "variant": "secondary"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.secondary.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.secondary.fg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.secondary.border"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "secondary-hover",
+            "when": {
+              "props": {
+                "variant": "secondary"
+              },
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.secondary.bg-hover"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "secondary-pressed",
+            "when": {
+              "props": {
+                "variant": "secondary"
+              },
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.secondary.bg-pressed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "ghost",
+            "when": {
+              "props": {
+                "variant": "ghost"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.ghost.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.ghost.fg"
+                  },
+                  "stroke": "none"
+                }
+              }
+            }
+          },
+          {
+            "id": "ghost-hover",
+            "when": {
+              "props": {
+                "variant": "ghost"
+              },
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.ghost.bg-hover"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "ghost-pressed",
+            "when": {
+              "props": {
+                "variant": "ghost"
+              },
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.ghost.bg-pressed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "danger",
+            "when": {
+              "props": {
+                "variant": "danger"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.danger.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.danger.fg"
+                  },
+                  "stroke": "none"
+                }
+              }
+            }
+          },
+          {
+            "id": "danger-hover",
+            "when": {
+              "props": {
+                "variant": "danger"
+              },
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.danger.bg-hover"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "danger-pressed",
+            "when": {
+              "props": {
+                "variant": "danger"
+              },
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.danger.bg-pressed"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.link-button@0.1.0",
+        "title": "linkButton",
+        "description": "A link that looks like a Button. Renders a native link.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "description": "Visual emphasis, as a Button's.",
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary"
+          },
+          "size": {
+            "description": "Size within the current density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "accessibleLabel": {
+            "description": "Accessible name when there is no visible label, or to make the visible label more specific.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "leadingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the label."
+          },
+          "trailingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the label."
+          }
+        },
+        "required": [
+          "href"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "accessibleLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "leadingIcon"
+                ]
+              },
+              {
+                "required": [
+                  "trailingIcon"
+                ]
+              }
+            ]
+          }
+        ],
         "$defs": {
           "iconRef": {
             "type": "object",

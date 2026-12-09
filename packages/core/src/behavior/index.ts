@@ -1,4 +1,12 @@
 export {
+  type Bounds,
+  clampValue,
+  type PrimaryPane,
+  snapValue,
+  splitterDelta,
+  stepValue,
+} from "./bounds.ts";
+export {
   type Collection,
   type CollectionItem,
   createCollection,
@@ -6,6 +14,15 @@ export {
   isEnabled,
   itemText,
 } from "./collection.ts";
+export {
+  type ActivationPolicy,
+  type CompositePolicy,
+  type FocusPolicy,
+  type SelectionPolicy,
+  TABS_POLICY,
+  TOOLBAR_POLICY,
+  tabStop,
+} from "./composite.ts";
 export {
   type KeyInput,
   type ListboxKeyAction,
@@ -15,15 +32,24 @@ export {
   menuKeyAction,
   menuTriggerKeyAction,
   type SelectKeyAction,
+  type SplitterKeyAction,
   selectKeyAction,
+  splitterKeyAction,
+  type TabsKeyAction,
+  type ToolbarKeyAction,
+  tabsKeyAction,
+  toolbarKeyAction,
 } from "./keyboard.ts";
 export {
+  arrowMove,
+  type Direction,
   isReachable,
   LISTBOX_NAVIGATION,
   MENU_NAVIGATION,
   type Move,
   moveActive,
   type NavigationPolicy,
+  type Orientation,
   PAGE_SIZE,
   repairActive,
 } from "./navigation.ts";

@@ -1,4 +1,5 @@
 import { buttonContract } from "@uiuxengine/components";
+import { LinkButton } from "@uiuxengine/react";
 import { Island } from "../island.tsx";
 import { CodeBlock } from "../parts.tsx";
 import { href, type Page, type SiteData } from "../site.ts";
@@ -44,12 +45,18 @@ export function homePage(data: SiteData): Page {
             keeps the library, the design file and the agent in step.
           </p>
           <p className="actions">
-            <a className="cta cta-primary" href={link("/docs/installation/")}>
-              Get started
-            </a>
-            <a className="cta" href={link("/components/")}>
-              Browse components
-            </a>
+            <LinkButton
+              variant="primary"
+              size="lg"
+              href={link("/docs/installation/")}
+              label="Get started"
+            />
+            <LinkButton
+              variant="secondary"
+              size="lg"
+              href={link("/components/")}
+              label="Browse components"
+            />
           </p>
           <CodeBlock code="npm install @uiuxengine/react @uiuxicons/react" language="bash" />
         </section>
@@ -68,14 +75,18 @@ export function homePage(data: SiteData): Page {
             </figure>
             <figure className="channel">
               <figcaption>In React</figcaption>
-              <Island name="showcase" props={{}} />
               <p className="muted">
                 Live. The theme and density switches at the top of the page change it, as they would
                 in your app.
               </p>
+              <Island name="showcase" props={{}} />
             </figure>
             <figure className="channel">
               <figcaption>In Figma</figcaption>
+              <p className="muted">
+                The same Button, synced by the plugin as a native component set with variables,
+                variants and properties.
+              </p>
               <img
                 src={link("/images/figma-button.png")}
                 alt="The Button component set in Figma: rows of primary, secondary, ghost and danger buttons in three sizes, in every pointer, focus, disabled and loading state."
@@ -83,10 +94,6 @@ export function homePage(data: SiteData): Page {
                 height="880"
                 loading="lazy"
               />
-              <p className="muted">
-                The same Button, synced by the plugin as a native component set with variables,
-                variants and properties.
-              </p>
             </figure>
           </div>
         </section>
@@ -108,7 +115,11 @@ export function homePage(data: SiteData): Page {
               Light and dark themes and three densities are tokens, set with an attribute on any
               element. Size stays local to a component; density comes from where it sits.
             </p>
-            <a href={link("/docs/theming/")}>Theming and density</a>
+            <LinkButton
+              className="feature-link"
+              href={link("/docs/theming/")}
+              label="Theming and density"
+            />
           </section>
           <section className="feature" aria-labelledby="own">
             <h2 id="own">Your own components</h2>
@@ -116,7 +127,11 @@ export function homePage(data: SiteData): Page {
               Define components in your own namespace with the same contracts and designs. The CLI
               generates their CSS and manifest, and the plugin syncs them to Figma.
             </p>
-            <a href={link("/docs/own-components/")}>Your own components</a>
+            <LinkButton
+              className="feature-link"
+              href={link("/docs/own-components/")}
+              label="Your own components"
+            />
           </section>
           <section className="feature" aria-labelledby="blocks">
             <h2 id="blocks">Blocks you own</h2>
@@ -124,7 +139,7 @@ export function homePage(data: SiteData): Page {
               Compositions such as the Empty State come as source. The CLI copies them into your
               project and upgrades them without overwriting your edits.
             </p>
-            <a href={link("/blocks/")}>Blocks</a>
+            <LinkButton className="feature-link" href={link("/blocks/")} label="Blocks" />
           </section>
           <section className="feature" aria-labelledby="agents">
             <h2 id="agents">Agent access</h2>
@@ -132,7 +147,11 @@ export function homePage(data: SiteData): Page {
               Coding agents read every definition's schema and example from <code>llms.txt</code>{" "}
               and a read-only MCP server, and validate specs before they render.
             </p>
-            <a href={link("/docs/agents/")}>Agents and MCP</a>
+            <LinkButton
+              className="feature-link"
+              href={link("/docs/agents/")}
+              label="Agents and MCP"
+            />
           </section>
         </div>
 

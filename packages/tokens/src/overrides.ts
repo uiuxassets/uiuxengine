@@ -34,6 +34,12 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 /** The smallest control height in any density: the WCAG 2.2 target size minimum. */
 export const MIN_CONTROL_HEIGHT = 24;
 
+/**
+ * How far a track, such as a segmented control's, insets the controls it holds. Their corners
+ * are concentric with the track's when `radius.control-inner` is `radius.control` minus this.
+ */
+export const CONTROL_TRACK_INSET = 2;
+
 /** A token override file in canonical form: checked, with renames followed and every group sorted. */
 export interface TokenOverrides {
   $schema: string;
@@ -393,6 +399,22 @@ export function checkTokenOverrides(
         message: `"control.padding-icon.${size}" is ${padding} px in ${mode}, but an icon-only control centers its icon ${(value - icon) / 2} px in, half of "${path}" (${value} px) minus "icon.size.${size}" (${icon} px). Icons next to a label won't line up with icon-only controls.`,
       });
     }
+  }
+  const theme = applied.find(({ id }) => id === "theme");
+  for (const mode of theme?.modes ?? []) {
+    const px = (token: string) =>
+      resolver.get(token, { theme: mode })
+        ? (resolver.resolve(token, { theme: mode }).value as DimensionValue).value
+        : undefined;
+    const outer = px("radius.control");
+    const inner = px("radius.control-inner");
+    if (outer === undefined || inner === undefined) continue;
+    const concentric = Math.max(0, outer - CONTROL_TRACK_INSET);
+    if (inner === concentric) continue;
+    warnings.push({
+      path: `overrides.theme.${mode}.radius.control-inner`,
+      message: `"radius.control-inner" is ${inner} px in ${mode}, but a control ${CONTROL_TRACK_INSET} px inside a track follows its corners at ${concentric} px, "radius.control" (${outer} px) minus the inset. A segmented control's segments won't follow its corners.`,
+    });
   }
   for (const problem of contrastProblems(applied)) {
     warnings.push({

@@ -57,6 +57,7 @@ export { type IconDefaults, iconDefaults } from "./icons.ts";
 export {
   applyTokenOverrides,
   type CheckTokenOverridesOptions,
+  CONTROL_TRACK_INSET,
   checkTokenOverrides,
   emitTokenOverridesCSS,
   MIN_CONTROL_HEIGHT,

@@ -9,6 +9,12 @@ export {
 } from "./actions.ts";
 export { describeRuntime, type EventDescription, type RuntimeDescription } from "./describe.ts";
 export {
+  createDestinationRegistry,
+  type DestinationDefinition,
+  type DestinationDescription,
+  type DestinationRegistry,
+} from "./destinations.ts";
+export {
   type ActionOutcome,
   SpecRenderer,
   type SpecRendererProps,

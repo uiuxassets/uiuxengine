@@ -9,9 +9,22 @@
 
 /* Text colors the Engine has no tokens for yet, readable on the canvas and surfaces of each theme */
 
+/* The page's own density sets the spacing, not a stage's or a preview's */
 :root {
-  /* The space between a region's edge and its content */
-  --site-gutter: var(--ue-size-24);
+  /* Between a region's edge and its content, and between the blocks in a region */
+  --site-gutter: var(--ue-size-16);
+  /* Between the items of one group, such as an inspector group's fields */
+  --site-gap: var(--ue-size-12);
+}
+
+:root[data-density="compact"] {
+  --site-gutter: var(--ue-size-12);
+  --site-gap: var(--ue-size-8);
+}
+
+:root[data-density="comfortable"] {
+  --site-gutter: var(--ue-size-20);
+  --site-gap: var(--ue-size-16);
 }
 
 :root,
@@ -19,12 +32,15 @@
   --site-string: var(--ue-palette-blue-600);
   --site-number: var(--ue-palette-red-700);
   --site-keyword: var(--ue-palette-violet-500);
+  /* The current page's link stands out from the surface: darker in light, lighter in dark */
+  --site-current-bg: var(--ue-color-bg-canvas);
 }
 
 [data-theme="dark"] {
   --site-string: var(--ue-palette-blue-300);
   --site-number: var(--ue-palette-red-400);
   --site-keyword: var(--ue-palette-violet-400);
+  --site-current-bg: var(--ue-color-item-bg-active);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +48,7 @@
     --site-string: var(--ue-palette-blue-300);
     --site-number: var(--ue-palette-red-400);
     --site-keyword: var(--ue-palette-violet-400);
+    --site-current-bg: var(--ue-color-item-bg-active);
   }
 }
 
@@ -53,7 +70,7 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
+a:where(:hover) {
   color: var(--ue-color-fg-link-hover);
 }
 
@@ -137,6 +154,45 @@ img {
   max-width: 46rem;
 }
 
+/* Panel sizes (ADR 0049). A person's preferred size, from the root element's custom properties,
+   is clamped to the panel's minimum and to what leaves the stage its room. The bounds are
+   registered, so they compute to pixels the panels' Splitters read. */
+@property --sidebar-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 220px;
+}
+
+@property --sidebar-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --inspector-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 300px;
+}
+
+@property --inspector-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --bottom-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 160px;
+}
+
+@property --bottom-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* The application shell (ADR 0044): the top bar, the rail and the sidebar, main, the outline and
    the status bar. On wide and medium screens the shell fills the window and each region scrolls
    on its own; on narrow ones it is one column and the document scrolls. */
@@ -157,8 +213,8 @@ img {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ue-size-4) var(--ue-size-16);
-  padding: var(--ue-size-6) var(--ue-size-16);
+  gap: var(--ue-size-6) var(--ue-size-16);
+  padding: var(--ue-size-6) var(--ue-size-6) var(--ue-size-6) var(--site-gutter);
   background: var(--ue-color-bg-surface);
   border-bottom: 1px solid var(--ue-color-border-default);
 }
@@ -267,14 +323,14 @@ img {
 
 .rail a:where([aria-current]) {
   color: var(--ue-color-fg-default);
-  background: var(--ue-color-bg-canvas);
+  background: var(--site-current-bg);
   font-weight: var(--ue-font-weight-semibold);
 }
 
 .sidebar {
   width: 15rem;
   overflow-y: auto;
-  padding: var(--ue-size-16) var(--ue-size-12) var(--ue-size-24);
+  padding: var(--site-gutter) calc(var(--site-gutter) - var(--ue-size-8));
   border-inline-start: 1px solid var(--ue-color-border-default);
   font-size: 0.92rem;
 }
@@ -283,8 +339,9 @@ img {
   grid-area: outline;
   width: 15rem;
   overflow-y: auto;
-  padding: var(--ue-size-32) var(--ue-size-16);
+  padding: var(--site-gutter);
   border-inline-start: 1px solid var(--ue-color-border-default);
+  background: var(--ue-color-bg-surface);
   font-size: 0.88rem;
 }
 
@@ -321,7 +378,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: var(--ue-size-2) var(--ue-size-16);
-  padding: var(--ue-size-4) var(--ue-size-16);
+  padding: var(--ue-size-4) var(--site-gutter);
   border-top: 1px solid var(--ue-color-border-default);
   color: var(--ue-color-fg-muted);
   background: var(--ue-color-bg-surface);
@@ -349,10 +406,12 @@ img {
   color: var(--ue-color-fg-default);
 }
 
+/* The controls keep the bar's own block padding between them */
 .settings {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ue-size-4) var(--ue-size-16);
+  align-items: center;
+  gap: var(--ue-size-6);
 }
 
 .choice {
@@ -366,11 +425,8 @@ img {
   border: 0;
 }
 
-.choice legend {
-  float: left;
-  margin-inline-end: var(--ue-size-6);
-  color: var(--ue-color-fg-muted);
-  font-size: 0.85rem;
+.panel-toggles {
+  gap: var(--ue-size-6);
 }
 
 .settings-tokens {
@@ -384,7 +440,8 @@ main {
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: var(--ue-size-32) var(--site-gutter) var(--ue-size-48);
+  padding: var(--site-gutter);
+  background: var(--ue-color-bg-surface);
 }
 
 /* An anchor's target stops short of main's edge */
@@ -410,52 +467,23 @@ main [id] {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ue-size-12);
+  gap: var(--site-gap);
   margin: var(--ue-size-24) 0;
-}
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--ue-control-height-lg);
-  padding: 0 var(--ue-control-padding-x-lg);
-  border-radius: var(--ue-radius-control);
-  font-weight: var(--ue-font-weight-control);
-  text-decoration: none;
-  color: var(--ue-color-action-secondary-fg);
-  background: var(--ue-color-action-secondary-bg);
-  box-shadow: inset 0 0 0 1px var(--ue-color-action-secondary-border);
-}
-
-.cta:hover {
-  color: var(--ue-color-action-secondary-fg);
-  background: var(--ue-color-action-secondary-bg-hover);
-}
-
-.cta-primary {
-  color: var(--ue-color-action-primary-fg);
-  background: var(--ue-color-action-primary-bg);
-  box-shadow: none;
-}
-
-.cta-primary:hover {
-  color: var(--ue-color-action-primary-fg);
-  background: var(--ue-color-action-primary-bg-hover);
 }
 
 .channels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: var(--ue-size-16);
-  margin-top: var(--ue-size-16);
+  gap: var(--site-gutter);
+  margin-top: var(--site-gutter);
 }
 
 .channel {
   display: flex;
   flex-direction: column;
-  gap: var(--ue-size-12);
+  gap: var(--site-gap);
   margin: 0;
-  padding: var(--ue-size-16);
+  padding: var(--site-gutter);
   border-radius: 12px;
   background: var(--ue-color-bg-surface);
   box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
@@ -464,6 +492,10 @@ main [id] {
 
 .channel figcaption {
   font-weight: var(--ue-font-weight-semibold);
+}
+
+.channel > * {
+  margin: 0;
 }
 
 .channel img {
@@ -482,14 +514,22 @@ main [id] {
 .features {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--ue-size-16);
+  gap: var(--site-gutter);
   margin: var(--ue-size-32) 0;
 }
 
 .feature {
-  padding: var(--ue-size-16);
+  display: flex;
+  flex-direction: column;
+  padding: var(--site-gutter);
   border-radius: 12px;
   box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
+}
+
+/* Each card's link is a button on its bottom edge, so the links of a row line up */
+.feature-link {
+  width: 100%;
+  margin-top: auto;
 }
 
 .feature h2 {
@@ -500,7 +540,7 @@ main [id] {
 /* The sidebar's groups of links */
 
 .sidebar-group + .sidebar-group {
-  margin-top: var(--ue-size-16);
+  margin-top: var(--site-gutter);
 }
 
 .sidebar-heading {
@@ -538,7 +578,7 @@ main [id] {
 
 .sidebar :where(li) a:where([aria-current="page"]) {
   color: var(--ue-color-fg-default);
-  background: var(--ue-color-bg-canvas);
+  background: var(--site-current-bg);
   font-weight: var(--ue-font-weight-semibold);
 }
 
@@ -548,7 +588,7 @@ main [id] {
 main.with-inspector {
   container-type: size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 22rem);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "intro inspector"
     "stage inspector"
@@ -572,13 +612,13 @@ main.with-inspector {
 
 .with-inspector > .intro {
   grid-area: intro;
-  padding-top: var(--ue-size-32);
+  padding-top: var(--site-gutter);
 }
 
 .with-inspector > .reference {
   grid-area: reference;
   min-width: 0;
-  padding-bottom: var(--ue-size-48);
+  padding-bottom: var(--site-gutter);
 }
 
 .docs-article,
@@ -609,7 +649,7 @@ main.with-inspector {
   margin: 0 0 var(--ue-size-12);
   padding: var(--ue-size-8) var(--ue-size-16);
   border-radius: 8px;
-  background: var(--ue-color-bg-surface);
+  background: var(--ue-color-bg-canvas);
   box-shadow: inset 3px 0 0 var(--ue-color-action-primary-bg);
 }
 
@@ -683,12 +723,16 @@ thead th {
 
 .code pre {
   margin: 0;
-  padding: var(--ue-size-12) var(--ue-size-16);
-  padding-inline-end: 6.5rem;
+  padding: var(--site-gutter);
+  padding-inline-end: calc(var(--ue-control-height-sm) + var(--ue-size-6) + var(--site-gap));
   overflow: auto;
   font-size: 0.88rem;
   line-height: 1.55;
   border-radius: 8px;
+}
+
+.channel .code {
+  margin: 0;
 }
 
 .channel .code pre {
@@ -704,9 +748,11 @@ thead th {
   gap: var(--ue-size-6);
 }
 
+/* The status sits over the code, so it has the block's surface */
 .copy-status {
   font-size: 0.8rem;
   color: var(--ue-color-fg-muted);
+  background: var(--ue-color-bg-surface);
 }
 
 .hljs-keyword,
@@ -805,13 +851,15 @@ summary {
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--ue-size-16);
+  gap: var(--site-gutter);
   padding: 0;
   list-style: none;
 }
 
 .card {
-  padding: var(--ue-size-16);
+  display: flex;
+  flex-direction: column;
+  padding: var(--site-gutter);
   border-radius: 12px;
   background: var(--ue-color-bg-surface);
   box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
@@ -822,23 +870,17 @@ summary {
   font-size: 1.15rem;
 }
 
+/* On the card's bottom edge, so the ids of a row line up */
+.card-meta {
+  margin: auto 0 0;
+}
+
 /* Spec demo */
 
 .spec {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: var(--ue-size-16);
-}
-
-.spec-input {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ue-size-6);
-}
-
-.spec-input label {
-  color: var(--ue-color-fg-muted);
-  font-size: 0.9rem;
+  gap: var(--site-gutter);
 }
 
 .spec textarea {
@@ -859,8 +901,8 @@ summary {
 .spec-output {
   display: flex;
   flex-direction: column;
-  gap: var(--ue-size-12);
-  padding: var(--ue-size-16);
+  gap: var(--site-gap);
+  padding: var(--site-gutter);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
 }
@@ -890,8 +932,8 @@ summary {
 .stage-area {
   display: flex;
   flex-direction: column;
-  gap: var(--ue-size-12);
-  margin-top: var(--ue-size-16);
+  gap: var(--site-gap);
+  margin-top: var(--site-gutter);
 }
 
 .with-inspector .stage-area {
@@ -899,18 +941,16 @@ summary {
   min-width: 0;
 }
 
-.stage-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
+.stage-bar > [data-part="items"] {
+  flex: 1;
   gap: var(--ue-size-8) var(--ue-size-12);
 }
 
-.stage-bar > .ue-field {
+.stage-bar > :where([data-part="items"]) > .ue-field {
   flex: 0 1 11rem;
 }
 
-.stage-bar > :last-child {
+.stage-bar > :where([data-part="items"]) > :last-child {
   margin-inline-start: auto;
 }
 
@@ -950,7 +990,7 @@ summary {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  margin-top: var(--ue-size-16);
+  margin-top: var(--site-gutter);
   border: 1px solid var(--ue-color-border-default);
   border-radius: 12px;
   background: var(--ue-color-bg-surface);
@@ -961,37 +1001,49 @@ summary {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ue-size-4) var(--ue-size-16);
-  padding: var(--ue-size-4) var(--ue-size-12);
+  padding: 0 calc(var(--site-gutter) - var(--ue-control-padding-x-sm));
   border-bottom: 1px solid var(--ue-color-border-default);
 }
 
-.bottom-bar h2 {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: var(--ue-font-weight-semibold);
-}
-
-.code-switch {
-  display: flex;
-  gap: var(--ue-size-4);
+/* The inspector and the output take turns on the narrow tier, and are plain content elsewhere */
+.narrow-panel:not([hidden]) {
+  display: block;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.bottom-panel > .code {
+.bottom-panel > .narrow-panel:not([hidden]),
+.output-panel:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A tab panel's content part, which fills the panel without the Tab Panel's own gap */
+:is(.narrow-panel, .output-panel) > [data-part="content"] {
+  gap: 0;
+}
+
+:is(.bottom-panel > .narrow-panel, .output-panel) > [data-part="content"] {
   flex: 1;
   min-height: 0;
-  margin: 0;
-  border-radius: 0 0 12px 12px;
-  box-shadow: none;
 }
 
-.bottom-panel > .code pre {
+.narrow-tabs {
+  margin-top: var(--site-gutter);
+}
+
+.output-panel > :where([data-part="content"]) > .code {
+  flex: 1;
+  min-height: 0;
+  margin: var(--site-gutter);
+}
+
+.output-panel > :where([data-part="content"]) > .code pre {
   height: 100%;
   max-height: 24rem;
-  box-sizing: border-box;
 }
 
 .events {
@@ -1002,24 +1054,35 @@ summary {
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   align-content: start;
   gap: var(--ue-size-12) var(--ue-size-32);
-  padding: var(--ue-size-12);
+  padding: var(--site-gutter);
 }
 
 .inspector {
-  margin-top: var(--ue-size-16);
-  padding: var(--ue-size-16);
+  margin-top: var(--site-gutter);
+  padding: var(--site-gutter);
   border: 1px solid var(--ue-color-border-default);
   border-radius: 12px;
   background: var(--ue-color-bg-surface);
 }
 
-/* On wide and medium screens the panels are flush with main's edges, and stick to them */
+.inspector:has(> .narrow-panel[hidden]),
+.bottom-panel:has(> .narrow-panel[hidden]) {
+  display: none;
+}
+
+/* On wide and medium screens the panels are flush with main's edges, and stick to them. The
+   workbench's inspector scrolls its content inside it, so its Splitter can stand over its edge.
+   The stage keeps
+   480px beside the inspector, and 16rem above the bottom panel. */
 @media (min-width: 56.0625em) {
   .with-inspector .inspector {
+    --inspector-max: calc(100cqw - 480px - var(--site-gutter));
     grid-area: inspector;
     position: sticky;
     top: 0;
+    z-index: 2;
     align-self: stretch;
+    width: clamp(var(--inspector-min), var(--inspector-size, 22rem), var(--inspector-max));
     height: 100cqh;
     box-sizing: border-box;
     margin: 0;
@@ -1029,24 +1092,39 @@ summary {
     border-radius: 0;
   }
 
+  .with-inspector .inspector:has(> .narrow-panel) {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .with-inspector .inspector > .narrow-panel {
+    flex: 1;
+    min-height: 0;
+    padding: var(--site-gutter);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .with-inspector .bottom-panel {
+    --bottom-max: calc(100cqh - 16rem);
     position: sticky;
     bottom: 0;
     z-index: 1;
-    height: clamp(10rem, 36cqh, 24rem);
+    height: clamp(
+      var(--bottom-min),
+      var(--bottom-size, clamp(10rem, 36cqh, 24rem)),
+      var(--bottom-max)
+    );
     box-sizing: border-box;
     margin: 0 calc(-1 * var(--site-gutter));
     border-width: 1px 0 0;
     border-radius: 0;
   }
 
-  .with-inspector .bottom-panel > .code {
-    border-radius: 0;
-  }
-
-  .with-inspector .bottom-panel > .code pre {
+  .with-inspector .output-panel > :where([data-part="content"]) > .code pre {
     max-height: none;
-    border-radius: 0;
   }
 }
 
@@ -1064,17 +1142,17 @@ summary {
   .with-inspector .bottom-panel {
     position: static;
     height: auto;
-    margin: var(--ue-size-16) 0 0;
+    margin: var(--site-gutter) 0 0;
     border-width: 1px;
     border-radius: 12px;
   }
 
-  .with-inspector .bottom-panel > .code pre {
+  .with-inspector .output-panel > :where([data-part="content"]) > .code pre {
     max-height: 20rem;
   }
 }
 
-.inspector > h2 {
+.inspector h2 {
   margin: 0 0 var(--ue-size-8);
   font-size: 1.05rem;
 }
@@ -1082,10 +1160,10 @@ summary {
 .inspector-group {
   display: flex;
   flex-direction: column;
-  gap: var(--ue-size-12);
+  gap: var(--site-gap);
   min-width: 0;
   margin: 0;
-  padding: var(--ue-size-12) 0;
+  padding: var(--site-gap) 0;
   border: 0;
   box-shadow: inset 0 1px 0 var(--ue-color-border-default);
 }
@@ -1104,20 +1182,6 @@ summary {
 
 .inspector-group > legend + * {
   clear: both;
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: var(--ue-size-8);
-  font-size: 0.92rem;
-}
-
-.check input {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-  accent-color: var(--ue-color-action-primary-bg);
 }
 
 .number {
@@ -1231,7 +1295,7 @@ summary {
 }
 
 .token-table tr:target {
-  background: var(--ue-color-bg-surface);
+  background: var(--ue-color-bg-canvas);
 }
 
 /* The token editor */
@@ -1287,8 +1351,68 @@ summary {
    where their toggles show. Wide is the default above. */
 
 @media (min-width: 72.0625em) {
+  .navigation {
+    position: relative;
+  }
+
+  .sidebar {
+    --sidebar-max: min(40rem, 100vw - 5.5rem - 52rem);
+    width: clamp(var(--sidebar-min), var(--sidebar-size, 15rem), var(--sidebar-max));
+  }
+
   [data-sidebar-closed] .sidebar {
     display: none;
+  }
+}
+
+/* Each panel's Splitter stands over the edge it shares with the stage, half over each side, and
+   shows only where the panel is docked and its island has hydrated. */
+.sidebar-splitter {
+  display: contents;
+}
+
+.shell .panel-splitter {
+  display: none;
+  position: absolute;
+  z-index: 3;
+}
+
+/* A panel's border lies beside its edge, not centred on it, so the Splitter's centred line moves
+   by half its width to cover the border */
+.shell .panel-splitter-sidebar {
+  inset-block: 0;
+  inset-inline-end: calc((var(--ue-control-height-sm) + var(--ue-stroke-control)) / -2);
+}
+
+.shell .panel-splitter-inspector {
+  inset-block: 0;
+  inset-inline-start: calc((var(--ue-control-height-sm) + var(--ue-stroke-control)) / -2);
+}
+
+.shell .panel-splitter-bottom {
+  inset-inline: 0;
+  top: calc((var(--ue-control-height-sm) + var(--ue-stroke-control)) / -2);
+}
+
+@media (min-width: 72.0625em) {
+  [data-ready] .panel-splitter-sidebar {
+    display: flex;
+  }
+
+  [data-sidebar-closed] .panel-splitter-sidebar {
+    display: none;
+  }
+}
+
+@media (min-width: 56.0625em) {
+  [data-ready] .panel-splitter-inspector {
+    display: flex;
+  }
+}
+
+@media (min-width: 56.0625em) and (min-height: 48.0625em) {
+  [data-ready] .panel-splitter-bottom {
+    display: flex;
   }
 }
 
@@ -1346,13 +1470,13 @@ summary {
 
   .navigation:not(:popover-open),
   .panel-toggles,
+  .panel-sizes,
   .outline {
     display: none;
   }
 
   main {
     overflow: visible;
-    padding: var(--ue-size-24) var(--ue-size-16) var(--ue-size-40);
   }
 
   main.with-inspector {
@@ -1360,11 +1484,7 @@ summary {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 0 var(--ue-size-16) var(--ue-size-40);
-  }
-
-  .with-inspector > .intro {
-    padding-top: var(--ue-size-24);
+    padding: 0 var(--site-gutter);
   }
 }
 

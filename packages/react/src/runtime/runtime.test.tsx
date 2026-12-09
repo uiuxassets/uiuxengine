@@ -7,7 +7,13 @@ import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { IconCatalogProvider } from "../icons.tsx";
 import { componentsById, defineReactComponent } from "../registry.ts";
-import { createActionRegistry, describeRuntime, SpecRenderer } from "./index.ts";
+import {
+  createActionRegistry,
+  createDestinationRegistry,
+  type DestinationRegistry,
+  describeRuntime,
+  SpecRenderer,
+} from "./index.ts";
 
 const noticeContract = defineContract({
   id: "acme.notice",
@@ -523,6 +529,118 @@ describe("who wrote a spec (ADR 0031)", () => {
   });
 });
 
+describe("links in specs (ADR 0050)", () => {
+  const destinations = createDestinationRegistry({
+    "docs.installation": {
+      href: "/docs/installation/",
+      description: "How to install the Engine.",
+      allowAgent: true,
+    },
+    "account.billing": { href: "/account/billing/" },
+  });
+  const noActions = createActionRegistry({});
+  describe.each(["link", "link-button"])("%s", (component) => {
+    const linkTo = (href: string) => ({ component, props: { href, label: "Go" } });
+
+    it("turns a destination's name into its URL", async () => {
+      const screen = await render(
+        <SpecRenderer
+          spec={linkTo("docs.installation")}
+          actions={noActions}
+          destinations={destinations}
+        />,
+      );
+      await expect
+        .element(screen.getByRole("link", { name: "Go" }))
+        .toHaveAttribute("href", "/docs/installation/");
+      await screen.unmount();
+    });
+
+    it("renders nothing for a URL, or a destination the agent may not use", async () => {
+      const issues = vi.fn();
+      for (const href of ["https://example.com/", "javascript:alert(1)", "account.billing"]) {
+        const screen = await render(
+          <SpecRenderer
+            spec={linkTo(href)}
+            actions={noActions}
+            destinations={destinations}
+            onIssues={issues}
+          />,
+        );
+        expect(screen.container.querySelector("a")).toBeNull();
+        await screen.unmount();
+      }
+      expect(issues.mock.calls.map(([found]) => found[0].code)).toEqual([
+        "unknown_destination",
+        "unknown_destination",
+        "unknown_destination",
+      ]);
+    });
+
+    it("lets a host's spec name any registered destination", async () => {
+      const screen = await render(
+        <SpecRenderer
+          spec={linkTo("account.billing")}
+          actions={noActions}
+          destinations={destinations}
+          author="host"
+        />,
+      );
+      await expect
+        .element(screen.getByRole("link", { name: "Go" }))
+        .toHaveAttribute("href", "/account/billing/");
+      await screen.unmount();
+    });
+
+    it("checks the destination again at render, and leaves out an href that no longer resolves", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const changing: DestinationRegistry = {
+        ...destinations,
+        resolve: () => undefined,
+      };
+      const screen = await render(
+        <SpecRenderer
+          spec={linkTo("docs.installation")}
+          actions={noActions}
+          destinations={changing}
+        />,
+      );
+      const link = screen.container.querySelector("a");
+      expect(link?.textContent).toBe("Go");
+      expect(link?.hasAttribute("href")).toBe(false);
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining(`names "docs.installation", which isn't a destination`),
+      );
+      error.mockRestore();
+      await screen.unmount();
+    });
+  });
+
+  it("refuses bad names and script URLs at registration", () => {
+    expect(() => createDestinationRegistry({ "Docs Home": { href: "/" } })).toThrow(
+      'Invalid destination name "Docs Home".',
+    );
+    for (const href of ["javascript:alert(1)", " JavaScript:void(0)", "data:text/html,hi"]) {
+      expect(() => createDestinationRegistry({ "docs.home": { href } })).toThrow("script URL");
+    }
+  });
+
+  it("tells an agent the names and descriptions it may use, never the URLs", () => {
+    const agent = describeRuntime({ actions: noActions, destinations, icons: [] });
+    expect(agent.destinations).toEqual([
+      { name: "docs.installation", description: "How to install the Engine.", allowAgent: true },
+    ]);
+    expect(JSON.stringify(agent)).not.toContain("/docs/installation/");
+    expect(JSON.stringify(agent.specSchema)).toContain('"enum":["docs.installation"]');
+    const host = describeRuntime({ actions: noActions, destinations, icons: [], author: "host" });
+    expect(host.destinations.map(({ name }) => name)).toEqual([
+      "docs.installation",
+      "account.billing",
+    ]);
+    expect(describeRuntime({ actions: noActions, icons: [] }).destinations).toEqual([]);
+  });
+});
+
 describe("Menu and Input in specs", () => {
   it("runs the action a menu's itemPress is bound to with the pressed item's value", async () => {
     const run = vi.fn();
@@ -760,7 +878,12 @@ describe("host components", () => {
       ["engine.menu", "menu"],
       ["engine.option", "option"],
       ["engine.select", "select"],
+      ["engine.checkbox", "checkbox"],
+      ["engine.segment", "segment"],
+      ["engine.segmented-control", "segmented-control"],
       ["engine.field", "field"],
+      ["engine.link", "link"],
+      ["engine.link-button", "link-button"],
       ["acme.notice", undefined],
     ]);
   });
@@ -778,7 +901,12 @@ describe("describeRuntime", () => {
       "menu",
       "option",
       "select",
+      "checkbox",
+      "segment",
+      "segmentedControl",
       "field",
+      "link",
+      "linkButton",
     ]);
     const select = description.components.find((c) => c.name === "select");
     expect(select?.events.map((e) => e.name)).toEqual(["valueChange", "openChange"]);

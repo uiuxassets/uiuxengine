@@ -1,14 +1,26 @@
 import {
   Button,
+  Checkbox,
   Dialog,
   Field,
   IconCatalogProvider,
   Input,
+  Link,
+  LinkButton,
   Menu,
   MenuItem,
   Option,
+  Segment,
+  SegmentedControl,
   Select,
+  Splitter,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  Toolbar,
 } from "@uiuxengine/react";
+import { IconArrowRight } from "@uiuxicons/react/icons/arrow-right";
 import { IconCheck } from "@uiuxicons/react/icons/check";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
 import { IconEllipsisHorizontal } from "@uiuxicons/react/icons/ellipsis-horizontal";
@@ -25,6 +37,7 @@ import { ComponentGallery } from "./gallery.tsx";
 import { Section } from "./section.tsx";
 
 const icons = {
+  "arrow-right": IconArrowRight,
   check: IconCheck,
   "chevron-down": IconChevronDown,
   envelope: IconEnvelope,
@@ -57,20 +70,18 @@ function Segmented<T extends string>(props: {
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset className="segmented">
-      <legend>{props.label}</legend>
+    <SegmentedControl
+      accessibleLabel={props.label}
+      value={props.value}
+      onValueChange={({ value }) => {
+        const chosen = props.options.find((option) => option === value);
+        if (chosen) props.onChange(chosen);
+      }}
+    >
       {props.options.map((option) => (
-        <Button
-          key={option}
-          size="sm"
-          variant={option === props.value ? "primary" : "ghost"}
-          aria-pressed={option === props.value}
-          onPress={() => props.onChange(option)}
-        >
-          {option}
-        </Button>
+        <Segment key={option} value={option} label={option} />
       ))}
-    </fieldset>
+    </SegmentedControl>
   );
 }
 
@@ -224,6 +235,58 @@ function FieldDemo() {
   );
 }
 
+function CheckboxDemo() {
+  const [updates, setUpdates] = useState(true);
+  const [termsMissing, setTermsMissing] = useState(false);
+  const [submitted, setSubmitted] = useState("");
+  return (
+    <Section
+      title="Checkbox in use"
+      description="A press on the box or its label toggles it, and Space does from the keyboard. A checked box submits its value and an unchecked one submits nothing. In a field, the field's label names it and its own label describes it."
+    >
+      <form
+        className="row"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          setTermsMissing(!data.has("terms"));
+          if (!data.has("terms")) return;
+          setSubmitted(JSON.stringify(Object.fromEntries(data)));
+        }}
+        onReset={() => {
+          setTermsMissing(false);
+          setSubmitted("");
+        }}
+      >
+        <Checkbox label="Email me about new releases" name="releases" defaultChecked />
+        <Field label="Terms" error="Accept the terms to continue." invalid={termsMissing}>
+          <Checkbox
+            label="I accept the terms of service"
+            name="terms"
+            value="accepted"
+            required
+            onCheckedChange={(event) => event.checked && setTermsMissing(false)}
+          />
+        </Field>
+        <Checkbox label="Unavailable" disabled />
+        <Button type="submit" variant="primary" label="Submit" />
+        <Button type="reset" variant="ghost" label="Reset" />
+        <output>{submitted}</output>
+      </form>
+      <div className="row">
+        <Checkbox
+          label="Controlled"
+          checked={updates}
+          onCheckedChange={(event) => setUpdates(event.checked)}
+        />
+        <Button variant="ghost" label="Toggle" onPress={() => setUpdates(!updates)} />
+        <output>{updates ? "Checked" : "Unchecked"}</output>
+      </div>
+    </Section>
+  );
+}
+
 function MenuDemo() {
   const [last, setLast] = useState("Nothing yet");
   const [open, setOpen] = useState(false);
@@ -258,14 +321,11 @@ function MenuDemo() {
           <MenuItem value="share" label="Share" />
           <MenuItem value="export" label="Export" />
         </Menu>
-        <label>
-          <input
-            type="checkbox"
-            checked={keepOpen}
-            onChange={(event) => setKeepOpen(event.currentTarget.checked)}
-          />{" "}
-          Keep the second menu open
-        </label>
+        <Checkbox
+          label="Keep the second menu open"
+          checked={keepOpen}
+          onCheckedChange={(event) => setKeepOpen(event.checked)}
+        />
         <Button variant="ghost" label="Close it" onPress={() => setOpen(false)} />
         <output>Last command: {last}</output>
       </div>
@@ -285,6 +345,205 @@ function MenuDemo() {
           <Input defaultValue="Untitled" />
         </Field>
       </Dialog>
+    </Section>
+  );
+}
+
+function CompositeDemo() {
+  const [submitted, setSubmitted] = useState("");
+  const [view, setView] = useState<string | null>("react");
+  const [locked, setLocked] = useState(false);
+  const [events, setEvents] = useState(true);
+  const [log, setLog] = useState<string[]>([]);
+  return (
+    <Section
+      title="Segmented control, Tabs and Toolbar in use"
+      description="Each is one tab stop that the arrow keys move within. A segmented control is a group of native radios, so it submits and resets with its form. Tabs show one panel at a time and keep the others' state. A toolbar keeps the item focused last, and an open Select or Menu keeps its own keys."
+    >
+      <form
+        className="row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmitted(JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))));
+        }}
+        onReset={() => setSubmitted("")}
+      >
+        <SegmentedControl accessibleLabel="Shipping" name="shipping" required>
+          <Segment value="standard" label="Standard" />
+          <Segment value="express" label="Express" />
+          <Segment value="pickup" label="Pickup" disabled />
+        </SegmentedControl>
+        <SegmentedControl accessibleLabel="Gift wrap" name="wrap" defaultValue="none">
+          <Segment value="none" label="None" />
+          <Segment value="paper" label="Paper" />
+          <Segment value="box" label="Box" />
+        </SegmentedControl>
+        <Button type="submit" variant="primary" label="Submit" />
+        <Button type="reset" variant="ghost" label="Reset" />
+        <output>{submitted}</output>
+      </form>
+      <Tabs
+        value={view}
+        onValueChange={({ value: next }) => {
+          if (!locked) setView(next);
+        }}
+      >
+        <div className="row">
+          <TabList accessibleLabel="Output">
+            <Tab value="react" label="React" />
+            <Tab value="spec" label="Spec" />
+            {events ? <Tab value="events" label="Events" /> : null}
+            <Tab value="tests" label="Tests" disabled />
+          </TabList>
+          <Toolbar accessibleLabel="Output actions">
+            <Button
+              size="sm"
+              variant="ghost"
+              label="Copy"
+              onPress={() => setLog((l) => ["Copied", ...l])}
+            />
+            <Select accessibleLabel="Format" defaultValue="tsx">
+              <Option value="tsx" label="TSX" />
+              <Option value="jsx" label="JSX" />
+            </Select>
+            <Menu
+              size="sm"
+              variant="ghost"
+              label="More"
+              onItemPress={({ value }) => setLog((l) => [value, ...l])}
+            >
+              <MenuItem value="Downloaded" label="Download" />
+              <MenuItem value="Shared" label="Share" />
+            </Menu>
+            <Button
+              size="sm"
+              variant="ghost"
+              label="Clear"
+              disabled={log.length === 0}
+              onPress={() => setLog([])}
+            />
+          </Toolbar>
+        </div>
+        <TabPanel value="react">
+          <p>React output.</p>
+        </TabPanel>
+        <TabPanel value="spec">
+          <p>The spec, as JSON.</p>
+        </TabPanel>
+        {events ? (
+          <TabPanel value="events" tabIndex={-1}>
+            <Field label="Filter events">
+              <Input placeholder="Type to keep it while you switch tabs" />
+            </Field>
+          </TabPanel>
+        ) : null}
+        <TabPanel value="tests">
+          <p>No tests yet.</p>
+        </TabPanel>
+      </Tabs>
+      <div className="row">
+        <Checkbox
+          label="Keep the current tab"
+          checked={locked}
+          onCheckedChange={(event) => setLocked(event.checked)}
+        />
+        <Checkbox
+          label="Show the Events tab"
+          checked={events}
+          onCheckedChange={(event) => setEvents(event.checked)}
+        />
+        <output>
+          {view ?? "No tab"} · {log[0] ?? "No action yet"}
+        </output>
+      </div>
+    </Section>
+  );
+}
+
+function LinkDemo() {
+  return (
+    <Section
+      title="Link and LinkButton in use"
+      description="Both are anchors that go somewhere, so the browser's own link behaviors, such as opening in a new tab, still work. An inline Link sits in a sentence, underlined, in the sentence's font. A Link on its own is underlined on hover. A LinkButton looks exactly like a Button."
+    >
+      <p className="measure">
+        Before you upgrade, read the{" "}
+        <Link href="#links" inline label="release notes for this version" /> and check what changed
+        in your components.
+      </p>
+      <p>
+        <Link href="#links" label="View all" trailingIcon="arrow-right" />
+      </p>
+      <div className="row">
+        <LinkButton
+          variant="primary"
+          href="#links"
+          label="Get started"
+          trailingIcon="arrow-right"
+        />
+        <LinkButton href="#links" label="Browse components" />
+        <LinkButton variant="ghost" size="sm" href="#links" label="Changelog" />
+        <LinkButton variant="danger" href="#links" label="Delete account" />
+      </div>
+    </Section>
+  );
+}
+
+function SplitterDemo() {
+  const [side, setSide] = useState(200);
+  const [bottom, setBottom] = useState(96);
+  const [fixed, setFixed] = useState(false);
+  return (
+    <Section
+      title="Splitter in use"
+      description="A separator a person drags, or moves with the arrow keys, to resize the pane it controls. Home and End go to its bounds, and Escape during a drag puts it back. It's only the separator: the host sizes the panes, and here can refuse every change."
+    >
+      <div className="split">
+        <div id="split-side" className="split-pane" style={{ width: side }}>
+          Side, {side} px
+        </div>
+        <Splitter
+          className="split-handle"
+          accessibleLabel="Resize side pane"
+          aria-controls="split-side"
+          min={120}
+          max={360}
+          step={8}
+          value={side}
+          valueText={`${side} pixels`}
+          onValueChange={({ value }) => {
+            if (!fixed) setSide(value);
+          }}
+        />
+        <div className="split-main">
+          <div className="split-pane split-fill">Main</div>
+          <Splitter
+            className="split-handle-horizontal"
+            orientation="horizontal"
+            primary="end"
+            accessibleLabel="Resize bottom pane"
+            aria-controls="split-bottom"
+            min={48}
+            max={200}
+            step={8}
+            value={bottom}
+            valueText={`${bottom} pixels`}
+            onValueChange={({ value }) => {
+              if (!fixed) setBottom(value);
+            }}
+          />
+          <div id="split-bottom" className="split-pane" style={{ height: bottom }}>
+            Bottom, {bottom} px
+          </div>
+        </div>
+      </div>
+      <div className="row">
+        <Checkbox
+          label="Refuse changes"
+          checked={fixed}
+          onCheckedChange={(event) => setFixed(event.checked)}
+        />
+      </div>
     </Section>
   );
 }
@@ -465,7 +724,14 @@ export function App() {
 
         <FieldDemo />
 
+        <CheckboxDemo />
+
+        <LinkDemo />
+
         <MenuDemo />
+
+        <CompositeDemo />
+        <SplitterDemo />
 
         <DialogDemo />
 

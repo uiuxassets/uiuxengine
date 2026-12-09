@@ -222,6 +222,7 @@ class Applier {
     style.setBoundVariable("fontWeight", this.variable(plan.fontWeight));
     style.setBoundVariable("fontSize", this.variable(plan.fontSize));
     style.setBoundVariable("lineHeight", this.variable(plan.lineHeight));
+    style.textDecoration = plan.underline ? "UNDERLINE" : "NONE";
   }
 
   private writeEffectStyle(style: EffectStyle, plan: EffectStylePlan): void {
@@ -484,6 +485,12 @@ class Applier {
     this.paint(node, "fills", props.fill);
     const name = this.propertyNames.get(props.characters.property);
     if (!name) throw new Error(`Component property "${props.characters.property}" doesn't exist.`);
+    // A styled text takes its decoration from its style. Setting one on a text bound to a component
+    // property sets it on every text bound to that property.
+    if (!props.textStyle) {
+      const decoration = props.underline ? "UNDERLINE" : "NONE";
+      if (node.textDecoration !== decoration) node.textDecoration = decoration;
+    }
     setReferences(node, { ...referencesOf(node), characters: name });
     this.visibility(node, props.visible);
   }

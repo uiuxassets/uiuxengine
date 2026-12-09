@@ -12,7 +12,7 @@ describe("React registry", () => {
     }
   });
 
-  it("is what the spec runtime renders, and specs use all but Dialog", () => {
+  it("is what the spec runtime renders, and specs use all but Tabs, Toolbar and Dialog", () => {
     expect([...componentsById().values()]).toEqual(reactComponents);
     expect(specComponents.map((contract) => contract.id)).toEqual([
       "engine.button",
@@ -21,7 +21,12 @@ describe("React registry", () => {
       "engine.menu",
       "engine.option",
       "engine.select",
+      "engine.checkbox",
+      "engine.segment",
+      "engine.segmented-control",
       "engine.field",
+      "engine.link",
+      "engine.link-button",
     ]);
   });
 

@@ -119,16 +119,49 @@ export const density = choice("uiuxengine.density", DENSITIES, "standard");
 export const PANELS = ["sidebar", "inspector", "bottom"] as const;
 export type Panel = (typeof PANELS)[number];
 
-/** Which panels are open. A tier may hide an open panel without changing this. */
+/** What the workbench's bottom panel shows. */
+export const OUTPUT_VIEWS = ["react", "spec", "events"] as const;
+export type OutputView = (typeof OUTPUT_VIEWS)[number];
+
+/** What the narrow tier shows below the stage, where the inspector and the output take turns. */
+export const NARROW_VIEWS = ["inspector", "output"] as const;
+export type NarrowView = (typeof NARROW_VIEWS)[number];
+
+/**
+ * Which panels are open, the tabs chosen in them, and each panel's preferred size in CSS pixels,
+ * or `null` for the default. A tier may hide an open panel, and CSS clamps a size to what fits,
+ * without changing this.
+ */
 export interface Layout {
   panels: Readonly<Record<Panel, boolean>>;
+  tabs: Readonly<{ output: OutputView; narrow: NarrowView }>;
+  sizes: Readonly<Record<Panel, number | null>>;
 }
 
-export const LAYOUT_VERSION = 1;
+/**
+ * Version 2 adds the tabs and version 3 the sizes. An older layout keeps what it has, and gets
+ * the default for the rest.
+ */
+export const LAYOUT_VERSION = 3;
+const LAYOUT_VERSIONS: readonly unknown[] = [1, 2, LAYOUT_VERSION];
+
+const DEFAULT_TABS: Layout["tabs"] = { output: "react", narrow: "inspector" };
+export const DEFAULT_SIZES: Layout["sizes"] = { sidebar: null, inspector: null, bottom: null };
+
+/** A stored size: a whole number of CSS pixels, and not more than any screen is wide. */
+const isSize = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 10000;
+
+const oneOf = <T extends string>(options: readonly T[], value: unknown, fallback: T): T =>
+  options.find((option) => option === value) ?? fallback;
 
 export const layout: Setting<Layout> = {
   key: "uiuxengine.layout",
-  fallback: { panels: { sidebar: true, inspector: true, bottom: true } },
+  fallback: {
+    panels: { sidebar: true, inspector: true, bottom: true },
+    tabs: DEFAULT_TABS,
+    sizes: DEFAULT_SIZES,
+  },
   parse(raw) {
     let parsed: unknown;
     try {
@@ -136,28 +169,56 @@ export const layout: Setting<Layout> = {
     } catch {
       return undefined;
     }
-    const record = parsed as { version?: unknown; panels?: Record<string, unknown> } | null;
-    if (record?.version !== LAYOUT_VERSION || typeof record.panels !== "object") return undefined;
+    const record = parsed as {
+      version?: unknown;
+      panels?: Record<string, unknown>;
+      tabs?: Record<string, unknown>;
+      sizes?: Record<string, unknown>;
+    } | null;
+    if (!LAYOUT_VERSIONS.includes(record?.version) || typeof record?.panels !== "object") {
+      return undefined;
+    }
     const panels = record.panels ?? {};
     if (!PANELS.every((panel) => typeof panels[panel] === "boolean")) return undefined;
+    const tabs = (record.version === 1 ? undefined : record.tabs) ?? {};
+    const sizes = (record.version === LAYOUT_VERSION ? record.sizes : undefined) ?? {};
     return {
       panels: Object.fromEntries(PANELS.map((panel) => [panel, panels[panel]])) as Record<
         Panel,
         boolean
       >,
+      tabs: {
+        output: oneOf(OUTPUT_VIEWS, tabs.output, DEFAULT_TABS.output),
+        narrow: oneOf(NARROW_VIEWS, tabs.narrow, DEFAULT_TABS.narrow),
+      },
+      sizes: Object.fromEntries(
+        PANELS.map((panel) => {
+          const size = sizes[panel];
+          return [panel, isSize(size) ? size : null];
+        }),
+      ) as Record<Panel, number | null>,
     };
   },
-  serialize: (value) => JSON.stringify({ version: LAYOUT_VERSION, panels: value.panels }),
+  serialize: (value) =>
+    JSON.stringify({
+      version: LAYOUT_VERSION,
+      panels: value.panels,
+      tabs: value.tabs,
+      sizes: value.sizes,
+    }),
 };
 
 /** The attribute on the root element that says a panel is closed, as CSS reads it. */
 export const panelAttribute = (panel: Panel) => `data-${panel}-closed`;
 
+/** The custom property on the root element with a panel's preferred size, as CSS reads it. */
+export const sizeProperty = (panel: Panel) => `--${panel}-size`;
+
 /**
  * Applies the saved theme, density and layout to the root element before the page paints, with
  * the checks `parse` makes. Inlined into every page's head.
  */
-export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${theme.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.theme=t;if(d==="compact"||d==="comfortable")r.dataset.density=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&p.version===${LAYOUT_VERSION}&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","")})}}catch(e){}`;
+export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${theme.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.theme=t;if(d==="compact"||d==="comfortable")r.dataset.density=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
 
 /** Sets the root element's attributes from the store, now and whenever a setting changes. */
 export function applySettings(): void {
@@ -169,8 +230,13 @@ export function applySettings(): void {
     const chosenDensity = store.get(density);
     if (chosenDensity === "standard") delete root.dataset.density;
     else root.dataset.density = chosenDensity;
-    const { panels } = store.get(layout);
-    for (const panel of PANELS) root.toggleAttribute(panelAttribute(panel), !panels[panel]);
+    const { panels, sizes } = store.get(layout);
+    for (const panel of PANELS) {
+      root.toggleAttribute(panelAttribute(panel), !panels[panel]);
+      const size = sizes[panel];
+      if (size === null) root.style.removeProperty(sizeProperty(panel));
+      else root.style.setProperty(sizeProperty(panel), `${size}px`);
+    }
   };
   apply();
   for (const setting of [theme, density, layout] as Setting<unknown>[]) {

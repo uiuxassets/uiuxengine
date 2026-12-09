@@ -1,0 +1,11 @@
+/*
+ * Browser-only segmented control behavior. This file is hand-written and is not synchronized to
+ * Figma. Visual design belongs in segmentedControl.design.ts.
+ */
+
+/* Forced colors remove box shadows, which draw the generated stroke. */
+@media (forced-colors: active) {
+  .ue-segmented-control {
+    border: 1px solid CanvasText;
+  }
+}

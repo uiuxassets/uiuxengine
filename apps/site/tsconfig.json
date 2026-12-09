@@ -8,6 +8,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "scripts", "engine.config.ts", "vite.config.ts", "*.test.ts"],
+  "include": ["src", "scripts", "engine.config.ts", "vite.config.ts", "*.test.ts", "visual"],
   "references": [{ "path": "../../packages/react" }, { "path": "../../packages/cli" }]
 }

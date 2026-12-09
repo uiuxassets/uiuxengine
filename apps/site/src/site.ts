@@ -77,10 +77,15 @@ export function railSection(path: string): (typeof RAIL)[number] | undefined {
  * site's data: contracts get no field that only the documentation reads (ADR 0038).
  */
 export const COMPONENT_GROUPS: readonly { title: string; names: readonly string[] }[] = [
-  { title: "Actions", names: ["button"] },
+  { title: "Actions", names: ["button", "link-button", "link"] },
   { title: "Menus", names: ["menu", "menu-item"] },
-  { title: "Forms", names: ["field", "input", "select", "option"] },
+  {
+    title: "Forms",
+    names: ["field", "input", "select", "option", "checkbox", "segmented-control", "segment"],
+  },
+  { title: "Navigation", names: ["tab-list", "tab", "tab-panel", "toolbar"] },
   { title: "Overlays", names: ["dialog"] },
+  { title: "Layout", names: ["splitter"] },
 ];
 
 /** The group for components that aren't in one yet. A test keeps it empty. */

@@ -34,8 +34,8 @@ Depth over breadth: the Engine is measured by how well its foundation carries so
 | Engine SDK and UI        | Contracts, tokens, components, renderers         | In progress                 |
 | Engine Figma             | Sync of definitions into native Figma components | In progress                 |
 | Engine Runtime and Agent | Declarative rendering, actions, discovery        | In progress                 |
-| Engine Pro               | Premium blocks, workspaces and templates         | Planned                     |
-| Engine Cloud             | Hosted sync, registries, governance              | Only after validated demand |
+| Pro                      | Premium blocks, workspaces and templates         | Planned                     |
+| Cloud                    | Hosted sync, registries, governance              | Only after validated demand |
 | UI/UX Icons              | Default icon library, independent project        | Existing                    |
 
 See [ROADMAP.md](ROADMAP.md) for sequencing and [COMMERCIAL.md](COMMERCIAL.md) for the business model.

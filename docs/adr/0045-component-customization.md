@@ -95,7 +95,7 @@ The project manifest records each customized binding with the Engine's default b
 
 ### 8. Definition sets from third parties
 
-Entries may name any installed component by its full id: the Engine's, a block's, a project's own components and Engine Pro's. The check reads the same definitions `engine generate` already loads. A block's definition is project source, so a project can also edit it directly; an entry is the choice that survives `engine upgrade`.
+Entries may name any installed component by its full id: the Engine's, a block's, a project's own components and Pro's. The check reads the same definitions `engine generate` already loads. A block's definition is project source, so a project can also edit it directly; an entry is the choice that survives `engine upgrade`.
 
 ### 9. No token for every property
 

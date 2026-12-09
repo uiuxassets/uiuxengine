@@ -5,6 +5,7 @@ export type IssueCode =
   | "unknown_slot"
   | "unknown_event"
   | "unknown_action"
+  | "unknown_destination"
   | "unknown_icon"
   | "unknown_state"
   | "unknown_key"

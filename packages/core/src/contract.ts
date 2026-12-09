@@ -39,7 +39,21 @@ export interface NumberPropDef extends PropBase {
   integer?: boolean;
 }
 
-export type PropDef = EnumPropDef | BooleanPropDef | TextPropDef | NumberPropDef;
+/**
+ * Where a link goes (ADR 0050). In a renderer it's a URL. In a spec it's the name of a destination
+ * the host registers, which the spec renderer turns into its URL.
+ */
+export interface DestinationPropDef extends PropBase {
+  kind: "destination";
+  default?: never;
+}
+
+export type PropDef =
+  | EnumPropDef
+  | BooleanPropDef
+  | TextPropDef
+  | NumberPropDef
+  | DestinationPropDef;
 
 export interface IconSlotDef {
   kind: "icon";
@@ -76,7 +90,7 @@ export interface ListFieldDef {
   required?: boolean;
 }
 
-export type PayloadFieldDef = PropDef | ListFieldDef;
+export type PayloadFieldDef = Exclude<PropDef, DestinationPropDef> | ListFieldDef;
 
 /**
  * The data an event reports or an action takes, in the prop vocabulary. Unlike props, a field is
@@ -118,8 +132,18 @@ export interface ListStateDef extends StateBase {
   initial?: readonly string[];
 }
 
+/**
+ * A finite number, such as a size (ADR 0049). It has no bounds or step of its own: a component
+ * that needs them takes them as props. Never a design state dimension.
+ */
+export interface NumberStateDef extends StateBase {
+  kind: "number";
+  /** Defaults to `0`. */
+  initial?: number;
+}
+
 /** A value that changes while the component is used (ADR 0024). */
-export type StateDef = BooleanStateDef | TextStateDef | ListStateDef;
+export type StateDef = BooleanStateDef | TextStateDef | ListStateDef | NumberStateDef;
 
 /** How an item of a collection is identified, named and disabled, by its props (ADR 0025). */
 export interface ItemDescriptor {
@@ -165,6 +189,11 @@ interface ElementSemantics {
   /** The native HTML element renderers should use, when there is one. */
   nativeElement?: string;
   /**
+   * The `type` of a native `input`, such as `checkbox` (ADR 0047). It decides the role the element
+   * already has and the states it reports itself, which renderers set natively instead of as ARIA.
+   */
+  nativeType?: NativeInputType;
+  /**
    * What assistive technology is told about boolean props and states:
    * `{ disabled: "aria-disabled" }`.
    */
@@ -182,12 +211,47 @@ interface ElementSemantics {
   labelledBy?: string;
   /** Design parts whose text describes this element (`aria-describedby`), while they're shown. */
   describedBy?: readonly string[];
+  /**
+   * Relationships to elements the host owns, by ids the host passes renderers (ADR 0048): a tab
+   * `controls` its panel, which is `labelledBy` the tab.
+   */
+  host?: readonly HostRelation[];
+  /** An enum prop of `horizontal` and `vertical` that is the element's `aria-orientation`. */
+  orientation?: string;
+  /** The element's value and its bounds, as ARIA reports them (ADR 0049). */
+  range?: RangeSemantics;
 }
+
+/**
+ * A value between bounds: `aria-valuenow`, clamped to the bounds, `aria-valuemin`, `aria-valuemax`
+ * and, when the text prop is given, `aria-valuetext`.
+ */
+export interface RangeSemantics {
+  /** A number state or prop. */
+  value: string;
+  /** Number props. */
+  min: string;
+  max: string;
+  /** A text prop that says the value in words, such as "240 pixels". */
+  text?: string;
+}
+
+/** The native input types a contract can name. */
+export type NativeInputType = "checkbox" | "radio";
+
+/** A relationship an element takes to an element its host owns. */
+export type HostRelation = "controls" | "labelledBy";
 
 /** An element inside the component, by the name of its design part (ADR 0026). */
 export interface PartSemantics extends ElementSemantics {
   /** A semantic part this one opens or controls (`aria-controls`). */
   controls?: string;
+  /**
+   * A design frame this element sits over instead of being a design part: a native control the
+   * design doesn't draw, such as the input over a checkbox's box (ADR 0047). Renderers put it last
+   * inside the frame, at the frame's size; design tools have no layer for it.
+   */
+  covers?: string;
 }
 
 /**
@@ -270,6 +334,11 @@ export const prop = {
   >(options?: O): NumberPropDef & O {
     return { kind: "number", ...options } as NumberPropDef & O;
   },
+  destination<const O extends Omit<Options<string>, "default"> = NoOptions>(
+    options?: O,
+  ): DestinationPropDef & O {
+    return { kind: "destination", ...options } as DestinationPropDef & O;
+  },
   /** A list of strings, for payloads only. */
   list<const O extends { description?: string; required?: boolean } = NoOptions>(
     options?: O,
@@ -289,6 +358,9 @@ export const state = {
   },
   list<const O extends StateOptions<readonly string[]> = NoOptions>(options?: O): ListStateDef & O {
     return { kind: "list", ...options } as ListStateDef & O;
+  },
+  number<const O extends StateOptions<number> = NoOptions>(options?: O): NumberStateDef & O {
+    return { kind: "number", ...options } as NumberStateDef & O;
   },
 };
 
@@ -332,7 +404,7 @@ type PropValue<P> = P extends { kind: "enum"; values: readonly (infer V)[] }
   ? V
   : P extends { kind: "boolean" }
     ? boolean
-    : P extends { kind: "text" }
+    : P extends { kind: "text" | "destination" }
       ? string
       : P extends { kind: "number" }
         ? number
@@ -406,7 +478,9 @@ type StateValue<S> = S extends { kind: "boolean" }
     ? string | null
     : S extends { kind: "list" }
       ? readonly string[]
-      : never;
+      : S extends { kind: "number" }
+        ? number
+        : never;
 
 /** A contract's state values, typed from the contract. */
 export type InferState<C extends ComponentContract> =

@@ -49,5 +49,11 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0043](0043-control-widths.md)                               | Controls take their container's width                             | Accepted |
 | [0044](0044-application-shell.md)                            | The reference application's shell: panels, tiers and state        | Accepted |
 | [0045](0045-component-customization.md)                      | Component customization: entries in the token override file       | Accepted |
+| [0046](0046-visual-regression.md)                            | Visual regression: Chromium on Linux, references made on CI       | Proposed |
+| [0047](0047-checkbox.md)                                     | Checkbox: a native checkbox that covers the box the design draws  | Proposed |
+| [0048](0048-composite-navigation.md)                         | Composite navigation: a segmented control, Tabs and Toolbar       | Proposed |
+| [0049](0049-splitter.md)                                     | Splitter, and a number state                                      | Proposed |
+| [0050](0050-link.md)                                         | Link, LinkButton, and destinations in specs                       | Proposed |
+| [0051](0051-license-and-commercial-boundaries.md)            | MIT stays, tiers, Figma assets and signed-off contributions       | Proposed |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

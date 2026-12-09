@@ -142,6 +142,7 @@ export function exampleSpec(
   }
   for (const [prop, def] of Object.entries(contract.props)) {
     if (def.kind === "text" && def.required) props[prop] ??= prop;
+    if (def.kind === "destination" && def.required) props[prop] ??= "home";
   }
   return {
     component: contract.id,

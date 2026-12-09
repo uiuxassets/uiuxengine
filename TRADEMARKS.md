@@ -4,7 +4,7 @@ The [MIT License](LICENSE) is a copyright license. It covers the code in this re
 
 ## Names and logos
 
-- The names "UI/UX Engine", "Engine Pro", "UI/UX Icons" and "UI/UX Assets"
+- The names "UI/UX Engine", "UI/UX Icons" and "UI/UX Assets"
 - Their logos
 
 ## What you can do

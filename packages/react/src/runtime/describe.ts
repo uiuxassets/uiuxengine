@@ -12,6 +12,7 @@ import {
 import { iconDefaults } from "@uiuxengine/tokens";
 import { componentsById, type RegisteredComponent } from "../registry.ts";
 import type { ActionDescription, ActionRegistry } from "./actions.ts";
+import type { DestinationDescription, DestinationRegistry } from "./destinations.ts";
 
 /** An event a component reports, and what it reports with it. */
 export interface EventDescription {
@@ -40,6 +41,8 @@ export interface RuntimeDescription {
   }[];
   /** The actions the author may bind: for an agent, only those marked `allowAgent`. */
   actions: ActionDescription[];
+  /** The destinations the author may name: for an agent, only those marked `allowAgent`. */
+  destinations: DestinationDescription[];
   icons: { defaults: { style: string; weight: string }; available: string[] };
   /** JSON Schema for a whole spec, restricted to these components, icons and actions. */
   specSchema: JsonSchema;
@@ -51,6 +54,8 @@ export interface RuntimeDescription {
  */
 export function describeRuntime(options: {
   actions: ActionRegistry;
+  /** As passed to `SpecRenderer`. Without it, there are none. */
+  destinations?: DestinationRegistry;
   icons: readonly string[];
   /** The host's own components, as passed to `SpecRenderer`. */
   components?: readonly RegisteredComponent[];
@@ -61,6 +66,9 @@ export function describeRuntime(options: {
   const actions = options.actions
     .describe()
     .filter((action) => author === "host" || action.allowAgent);
+  const destinations = (options.destinations?.describe() ?? []).filter(
+    (destination) => author === "host" || destination.allowAgent,
+  );
   const icons = [...options.icons].sort();
   const contracts = [...componentsById(options.components).values()]
     .map((entry) => entry.contract)
@@ -86,11 +94,13 @@ export function describeRuntime(options: {
       };
     }),
     actions,
+    destinations,
     icons: { defaults: iconDefaults(), available: icons },
     specSchema: toSpecSchema({
       components: contracts,
       icons,
       actions: actions.map((action) => action.name),
+      destinations: destinations.map((destination) => destination.name),
     }),
   };
 }

@@ -1,0 +1,35 @@
+/*
+ * Browser-only link button behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in linkButton.design.ts.
+ */
+
+.ue-link-button {
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ue-duration-fast) ease-out,
+    color var(--ue-duration-fast) ease-out,
+    box-shadow var(--ue-duration-fast) ease-out;
+}
+
+/* A link whose destination failed has no href, so nothing to follow. */
+.ue-link-button:where(:not([href])) {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-link-button {
+    transition: none;
+  }
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes, and links take LinkText. */
+@media (forced-colors: active) {
+  .ue-link-button {
+    border: 1px solid LinkText;
+    color: LinkText;
+  }
+}

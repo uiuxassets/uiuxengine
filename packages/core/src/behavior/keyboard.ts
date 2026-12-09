@@ -1,4 +1,6 @@
-import type { Move } from "./navigation.ts";
+import { type PrimaryPane, splitterDelta } from "./bounds.ts";
+import type { ActivationPolicy } from "./composite.ts";
+import { arrowMove, type Direction, type Move, type Orientation } from "./navigation.ts";
 
 /** The parts of a keyboard event the keyboard contracts read. */
 export interface KeyInput {
@@ -108,6 +110,83 @@ export function menuKeyAction(state: { typing: boolean }, input: KeyInput): Menu
   const character = printableCharacter(input);
   if (character !== undefined) return { type: "typeahead", character };
   return { type: "none" };
+}
+
+/** Where a key moves in a horizontal or vertical composite: by arrow, or to an end. */
+function compositeMove(
+  orientation: Orientation,
+  direction: Direction,
+  key: string,
+): Move | undefined {
+  if (key === "Home") return "first";
+  if (key === "End") return "last";
+  return arrowMove(orientation, direction, key);
+}
+
+/**
+ * What a key does to the focused tab (ADR 0048). A renderer prevents the default of every action
+ * but `none`. With automatic activation a move also selects; Enter and Space select only when
+ * activation is manual.
+ */
+export type TabsKeyAction = { type: "move"; move: Move } | { type: "select" } | { type: "none" };
+
+/** The tabs keyboard contract, from the WAI-ARIA tabs pattern. */
+export function tabsKeyAction(
+  state: { orientation: Orientation; direction: Direction; activation: ActivationPolicy },
+  input: KeyInput,
+): TabsKeyAction {
+  const { key } = input;
+  if (input.altKey || input.ctrlKey || input.metaKey) return { type: "none" };
+  const move = compositeMove(state.orientation, state.direction, key);
+  if (move) return { type: "move", move };
+  if ((key === "Enter" || key === " ") && state.activation === "manual") return { type: "select" };
+  return { type: "none" };
+}
+
+/**
+ * What a key does in a toolbar (ADR 0048). A renderer prevents the default of a `move`, and acts
+ * only on a key the focused item didn't handle, so a closed Select keeps the arrows that open it.
+ */
+export type ToolbarKeyAction = { type: "move"; move: Move } | { type: "none" };
+
+/** The toolbar keyboard contract, from the WAI-ARIA toolbar pattern. */
+export function toolbarKeyAction(
+  state: { orientation: Orientation; direction: Direction },
+  input: KeyInput,
+): ToolbarKeyAction {
+  if (input.altKey || input.ctrlKey || input.metaKey) return { type: "none" };
+  const move = compositeMove(state.orientation, state.direction, input.key);
+  return move ? { type: "move", move } : { type: "none" };
+}
+
+/**
+ * What a key does to a focused splitter (ADR 0049): move by whole steps, or go to a bound. A
+ * renderer prevents the default of every action but `none`.
+ */
+export type SplitterKeyAction =
+  | { type: "step"; steps: number }
+  | { type: "bound"; bound: "min" | "max" }
+  | { type: "none" };
+
+/**
+ * The window splitter keyboard contract, from the WAI-ARIA pattern. A vertical separator takes
+ * ArrowLeft and ArrowRight, a horizontal one ArrowUp and ArrowDown. Enter doesn't collapse.
+ */
+export function splitterKeyAction(
+  state: { orientation: Orientation; direction: Direction; primary: PrimaryPane },
+  input: KeyInput,
+): SplitterKeyAction {
+  const { key } = input;
+  if (input.altKey || input.ctrlKey || input.metaKey) return { type: "none" };
+  if (key === "Home") return { type: "bound", bound: "min" };
+  if (key === "End") return { type: "bound", bound: "max" };
+  const vertical = state.orientation === "vertical";
+  const moves: Readonly<Record<string, readonly [number, number]>> = vertical
+    ? { ArrowLeft: [-1, 0], ArrowRight: [1, 0] }
+    : { ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const move = moves[key];
+  if (!move) return { type: "none" };
+  return { type: "step", steps: splitterDelta(state, move[0], move[1]) };
 }
 
 /** What a key does to a listbox with multiple selection. */

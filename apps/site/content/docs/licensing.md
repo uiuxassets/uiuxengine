@@ -4,19 +4,27 @@ UI/UX Engine is open source under the MIT license: the packages, the CLI, the MC
 
 ## What MIT covers
 
-The [MIT license](https://github.com/uiuxassets/uiuxengine/blob/main/LICENSE) lets you use, copy, change and distribute the code, including in closed-source products, as long as the license notice stays with copies of the code. Blocks you install become your source, under the same license, and you can change them freely.
+The [MIT license](https://github.com/uiuxassets/uiuxengine/blob/main/LICENSE) lets you use, copy, change and distribute the code, including in closed-source products, as long as the license notice stays with copies of the code. Blocks you install become your source, under the same license, and you can change them freely. A free block stays MIT in every release that published it.
+
+## Figma
+
+The [Figma plugin](/docs/figma/) is MIT code. The variables, styles and component sets it generates from the open-source definitions, and from free blocks, are licensed under MIT too, like the code. What you design with them is your own work, and the Engine's license makes no claim on it.
+
+There is no official UI/UX Engine Figma library yet: you generate the components in your own file. If one is published, such as a Figma Community file, it will be free and MIT, and it will cover every open-source component.
+
+Icons that a sync places come from UI/UX Icons, under its license.
 
 ## UI/UX Icons
 
 [UI/UX Icons](https://uiuxicons.com) is a separate open-source project with its own MIT license. The Engine uses its published packages.
 
-## Engine Pro
+## Pro
 
-[Engine Pro](/pro/) is planned: complete application experiences, built as blocks with the same public APIs and installed with the same CLI. Pro blocks will be commercially licensed and served from their own registry. Nothing in the open-source Engine depends on them, and the free packages and blocks stay MIT.
+[Pro](/pro/) is planned: complete application experiences, built as blocks with the same public APIs and installed with the same CLI. Pro blocks will be commercially licensed and distributed separately from this site. So will Pro's Figma assets: components generated from Pro definitions, application design files and templates. Their terms aren't written yet. Nothing in the open-source Engine depends on them, and the free packages and blocks stay MIT.
 
 ## Trademarks
 
-"UI/UX Engine", "Engine Pro", "UI/UX Icons" and "UI/UX Assets" are trademarks of UI/UX Assets. The MIT license covers the code, not the names or logos.
+"UI/UX Engine", "UI/UX Icons" and "UI/UX Assets" are trademarks of UI/UX Assets. The MIT license covers the code, not the names or logos.
 
 - You can say your project is built with UI/UX Engine, and publish your own components and blocks under your own name and namespace.
 - A fork, or a product built from the code, needs its own name and logo, and can't present itself as official or use the `engine` namespace.

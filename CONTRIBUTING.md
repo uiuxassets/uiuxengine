@@ -31,3 +31,9 @@ Maintainers release with the steps in [docs/RELEASING.md](docs/RELEASING.md). A 
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE). The UI/UX Engine name and logo are not covered by that license; see [TRADEMARKS.md](TRADEMARKS.md).
+
+- **Sign off your commits** with `git commit -s`. The `Signed-off-by` line certifies the [Developer Certificate of Origin 1.1](https://developercertificate.org/): that you wrote the contribution, or have the right to submit it under the project's license. There is no contributor license agreement, and CI doesn't check the sign-off for now.
+- **Code from another project.** Name its source and its license in the pull request. The license must be one the release check allows, `ALLOWED_LICENSES` in [scripts/pack-check.ts](scripts/pack-check.ts), and that alone isn't enough: meet the license's conditions too, such as keeping copyright notices, giving attribution and whatever else it asks of redistributed copies.
+- **AI-assisted contributions** get the same review and the same provenance rules as any other. You are responsible for what you submit.
+
+The reasons are in [ADR 0051](docs/adr/0051-license-and-commercial-boundaries.md), which is proposed.

@@ -45,6 +45,8 @@ export function propSchema(def: PropDef): JsonSchema {
         ...(def.max === undefined ? {} : { maximum: def.max }),
         ...withDefault(def.default),
       };
+    case "destination":
+      return { ...base, type: "string", minLength: 1 };
   }
 }
 
@@ -87,6 +89,8 @@ export function stateValueSchema(def: StateDef): JsonSchema {
       return { ...description, type: ["string", "null"] };
     case "list":
       return { ...description, type: "array", items: { type: "string" } };
+    case "number":
+      return { ...description, type: "number" };
   }
 }
 

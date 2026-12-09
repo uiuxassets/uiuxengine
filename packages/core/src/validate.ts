@@ -1,7 +1,9 @@
 import { ARIA_STATES, ariaStateProblem, multiselectableProblem } from "./aria.ts";
 import type {
   ComponentContract,
+  HostRelation,
   InferProps,
+  NativeInputType,
   PayloadDef,
   PayloadFieldDef,
   PropDef,
@@ -15,6 +17,26 @@ import { type Issue, joinPath, type Result } from "./issues.ts";
 
 const NAME = /^[a-z][a-zA-Z0-9]*$/;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const NATIVE_INPUT_TYPES: readonly string[] = ["checkbox", "radio"] satisfies NativeInputType[];
+const HOST_RELATIONS: readonly string[] = ["controls", "labelledBy"] satisfies HostRelation[];
+const ORIENTATIONS: readonly string[] = ["horizontal", "vertical"];
+/** The roles `aria-orientation` is allowed on, from WAI-ARIA 1.2. */
+const ORIENTED_ROLES: readonly string[] = [
+  "listbox",
+  "menu",
+  "menubar",
+  "radiogroup",
+  "scrollbar",
+  "select",
+  "separator",
+  "slider",
+  "tablist",
+  "toolbar",
+  "tree",
+  "treegrid",
+];
+/** The roles with a value between bounds (`aria-valuenow`), from WAI-ARIA 1.2. */
+const RANGE_ROLES: readonly string[] = ["scrollbar", "separator", "slider", "spinbutton"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -82,6 +104,9 @@ export function validateContract(contract: ComponentContract): Issue[] {
       if (!NAME.test(field)) problem(`${path}.payload.${field}`, `"${field}" must be camelCase.`);
       if (fieldDef.kind === "enum" && fieldDef.values.length === 0) {
         problem(`${path}.payload.${field}`, "An enum needs at least one value.");
+      }
+      if ((fieldDef.kind as string) === "destination") {
+        problem(`${path}.payload.${field}`, "A payload can't carry a destination.");
       }
     }
   }
@@ -175,6 +200,12 @@ export function validateContract(contract: ComponentContract): Issue[] {
         problem(`${path}.${key}`, `"${target}" must be another semantic part.`);
       }
     }
+    if (semantics.controls !== undefined && semantics.host?.includes("controls")) {
+      problem(`${path}.host`, "An element controls its own part or the host's, not both.");
+    }
+    if (semantics.covers !== undefined && Object.hasOwn(parts, semantics.covers)) {
+      problem(`${path}.covers`, `"${semantics.covers}" is a semantic part, which covers nothing.`);
+    }
     // A combobox or listbox named by reference gives its chosen value, not its label.
     const labeller = semantics.labelledBy && parts[semantics.labelledBy]?.role;
     if (labeller === "combobox" || labeller === "listbox") {
@@ -205,9 +236,67 @@ function checkSemantics(
     if (attributes.has(attribute)) problem(at, `"${attribute}" is set by more than one prop.`);
     attributes.add(attribute);
   }
+  if (semantics.nativeType !== undefined) {
+    if (semantics.nativeElement !== "input") {
+      problem(`${path}.nativeType`, "Only a native input has a type.");
+    } else if (!NATIVE_INPUT_TYPES.includes(semantics.nativeType)) {
+      problem(
+        `${path}.nativeType`,
+        `"${semantics.nativeType}" isn't one of ${NATIVE_INPUT_TYPES.join(", ")}.`,
+      );
+    }
+  }
   const { label } = semantics;
   if (label !== undefined && contract.props[label]?.kind !== "text") {
     problem(`${path}.label`, `"${label}" must be a text prop.`);
+  }
+  const relations = semantics.host ?? [];
+  for (const [index, relation] of relations.entries()) {
+    if (!HOST_RELATIONS.includes(relation)) {
+      problem(`${path}.host.${index}`, `"${relation}" isn't one of ${HOST_RELATIONS.join(", ")}.`);
+    } else if (relations.indexOf(relation) !== index) {
+      problem(`${path}.host.${index}`, `"${relation}" is listed more than once.`);
+    }
+  }
+  if (relations.includes("labelledBy") && semantics.labelledBy !== undefined) {
+    problem(`${path}.host`, "An element is labelled by its own part or by the host's, not both.");
+  }
+  if (semantics.orientation !== undefined) {
+    const def = contract.props[semantics.orientation];
+    const values = def?.kind === "enum" ? def.values : [];
+    if (values.length === 0 || values.some((value) => !ORIENTATIONS.includes(value))) {
+      problem(
+        `${path}.orientation`,
+        `"${semantics.orientation}" must be an enum prop of ${ORIENTATIONS.join(" and ")}.`,
+      );
+    }
+    if (!ORIENTED_ROLES.includes(semantics.role)) {
+      problem(
+        `${path}.orientation`,
+        `"aria-orientation" isn't allowed on role "${semantics.role}".`,
+      );
+    }
+  }
+  if (semantics.range !== undefined) {
+    const { value, min, max, text } = semantics.range;
+    const at = `${path}.range`;
+    const numeric =
+      contract.props[value]?.kind === "number" || contract.state?.[value]?.kind === "number";
+    if (!numeric) problem(`${at}.value`, `"${value}" must be a number prop or state.`);
+    for (const [field, name] of [
+      ["min", min],
+      ["max", max],
+    ] as const) {
+      if (contract.props[name]?.kind !== "number") {
+        problem(`${at}.${field}`, `"${name}" must be a number prop.`);
+      }
+    }
+    if (text !== undefined && contract.props[text]?.kind !== "text") {
+      problem(`${at}.text`, `"${text}" must be a text prop.`);
+    }
+    if (!RANGE_ROLES.includes(semantics.role)) {
+      problem(at, `"aria-valuenow" isn't allowed on role "${semantics.role}".`);
+    }
   }
   if (semantics.multiselectable) {
     const roleProblem = multiselectableProblem(semantics.role);
@@ -232,16 +321,31 @@ export function stateValueProblem(def: StateDef, value: unknown): string | undef
       return Array.isArray(value) && value.every((item) => typeof item === "string")
         ? undefined
         : "must be a list of strings.";
+    case "number":
+      return typeof value === "number" && Number.isFinite(value)
+        ? undefined
+        : "must be a finite number.";
   }
 }
 
-/** A state's empty value: `false`, `null` or `[]`. */
-export function emptyStateValue(def: StateDef): boolean | null | readonly string[] {
-  return def.kind === "boolean" ? false : def.kind === "text" ? null : [];
+/** A state's empty value: `false`, `null`, `[]` or `0`. */
+export function emptyStateValue(def: StateDef): boolean | null | readonly string[] | number {
+  switch (def.kind) {
+    case "boolean":
+      return false;
+    case "text":
+      return null;
+    case "list":
+      return [];
+    case "number":
+      return 0;
+  }
 }
 
 /** A state's initial value when nothing else sets it: the contract's `initial`, or empty. */
-export function initialStateValue(def: StateDef): boolean | string | null | readonly string[] {
+export function initialStateValue(
+  def: StateDef,
+): boolean | string | null | readonly string[] | number {
   return def.initial ?? emptyStateValue(def);
 }
 
@@ -409,6 +513,11 @@ function checkProp(
           path: at,
           message: `Expected at most ${def.maxLength} characters.`,
         };
+      }
+      return undefined;
+    case "destination":
+      if (typeof value !== "string" || value === "") {
+        return { code: "invalid_type", path: at, message: "Expected a non-empty string." };
       }
       return undefined;
     case "number":

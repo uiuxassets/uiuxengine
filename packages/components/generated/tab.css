@@ -1,0 +1,68 @@
+/* Generated from the engine.tab design definition. Do not edit. */
+
+.ue-tab {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--ue-control-padding-x-sm);
+  padding-block: 0;
+  height: var(--ue-control-height-md);
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-muted);
+}
+
+.ue-tab > [data-part="spacer"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  align-self: stretch;
+  height: 2px;
+}
+
+.ue-tab > [data-part="label"] {
+  white-space: nowrap;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-font-size-sm);
+  line-height: var(--ue-font-line-height-sm);
+  font-weight: var(--ue-font-weight-control);
+}
+
+.ue-tab > [data-part="indicator"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  align-self: stretch;
+  height: 2px;
+  background-color: var(--ue-color-action-ghost-bg);
+  border-radius: 1px;
+}
+
+/* hover */
+.ue-tab:where(:is(:hover, [data-pointer="hover"]):not([data-disabled])) {
+  color: var(--ue-color-fg-default);
+}
+
+/* selected */
+.ue-tab:where([data-selected]) {
+  color: var(--ue-color-fg-default);
+}
+
+/* selected */
+.ue-tab:where([data-selected]) > [data-part="indicator"] {
+  background-color: var(--ue-color-item-indicator);
+}
+
+/* focus */
+.ue-tab:where(:is(:focus-visible, [data-focus]):not([data-disabled])) {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
+}
+
+/* disabled */
+.ue-tab:where([data-disabled]) {
+  color: var(--ue-color-fg-disabled);
+}

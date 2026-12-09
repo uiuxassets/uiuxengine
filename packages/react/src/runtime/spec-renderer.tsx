@@ -19,6 +19,7 @@ import {
   reactComponents,
 } from "../registry.ts";
 import type { ActionRegistry, DispatchResult } from "./actions.ts";
+import type { DestinationRegistry } from "./destinations.ts";
 
 /** Contracts of the Engine components a spec can use without host components. */
 export const specComponents = reactComponents.map((entry) => entry.contract).filter(inSpecs);
@@ -40,6 +41,8 @@ export interface SpecRendererProps {
   /** An untrusted spec: one node or an array of nodes. */
   spec: unknown;
   actions: ActionRegistry;
+  /** The places a spec's links may go. Without it, a spec can't name a destination. */
+  destinations?: DestinationRegistry;
   /**
    * The host's own components, rendered next to the Engine's: blocks, other packages and the
    * project's components. Pass a stable array; a new one validates the spec again.
@@ -140,6 +143,8 @@ type Dispatch = (
 
 interface RenderContext {
   actions: ActionRegistry;
+  destinations: DestinationRegistry | undefined;
+  author: SpecAuthor;
   dispatch: Dispatch;
   byId: ComponentsById;
   held: HeldState;
@@ -155,6 +160,7 @@ interface RenderContext {
 export function SpecRenderer({
   spec,
   actions,
+  destinations,
   components,
   author = "agent",
   onActionOutcome,
@@ -173,10 +179,11 @@ export function SpecRenderer({
           components: [...byId.values()].map((entry) => entry.contract),
           icons: isApprovedIcon,
           actions: (name) => actions.get(name),
+          destinations: (name) => destinations?.get(name),
           author,
         }),
       ),
-    [spec, actions, isApprovedIcon, byId, author],
+    [spec, actions, destinations, isApprovedIcon, byId, author],
   );
 
   const observer = useRef(onActionOutcome);
@@ -233,7 +240,7 @@ export function SpecRenderer({
   }, [issues, onIssues]);
 
   if (!nodes) return fallback ? fallback(result.issues) : null;
-  const context: RenderContext = { actions, dispatch, byId, held, commit };
+  const context: RenderContext = { actions, destinations, author, dispatch, byId, held, commit };
   return nodes.map((node, index) => renderNode(node, identity("", "", node, index), context));
 }
 
@@ -245,6 +252,7 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
   const { actions, dispatch, byId, held, commit } = context;
   const Component = byId.get(node.component)?.component;
   if (!Component) return null;
+  const props = withDestinations(node, context);
 
   const statesByEvent = new Map<string, [string, StateDef][]>();
   for (const [name, def] of controllableState(node)) {
@@ -290,5 +298,29 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
         ? renderNode(value, identity(id, name, value, 0), context)
         : value;
   }
-  return <Component key={id} {...node.props} {...held.get(id)?.values} {...slots} {...handlers} />;
+  return <Component key={id} {...props} {...held.get(id)?.values} {...slots} {...handlers} />;
+}
+
+/**
+ * A node's props with each destination's URL in place of its name. A destination that no longer
+ * resolves for the spec's author leaves the prop out, so the link has nowhere to go (ADR 0050).
+ */
+function withDestinations(node: ValidatedSpecNode, context: RenderContext) {
+  const props: Record<string, unknown> = { ...node.props };
+  for (const [name, def] of Object.entries(node.contract.props)) {
+    const value = props[name];
+    if (def.kind !== "destination" || typeof value !== "string") continue;
+    const href = context.destinations?.resolve(value, context.author);
+    if (href !== undefined) {
+      props[name] = href;
+      continue;
+    }
+    delete props[name];
+    if (isDev) {
+      console.error(
+        `[uiuxengine] ${node.component}'s ${name} names "${value}", which isn't a destination this spec may use any more. It renders without one.`,
+      );
+    }
+  }
+  return props;
 }

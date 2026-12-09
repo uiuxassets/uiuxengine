@@ -1,0 +1,32 @@
+/* Generated from the engine.tab-panel design definition. Do not edit. */
+
+.ue-tab-panel {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  min-width: 240px;
+  border-radius: var(--ue-radius-control);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-tab-panel > [data-part="content"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  align-self: stretch;
+}
+
+.ue-tab-panel > [data-part="content"] > * {
+  align-self: stretch;
+}
+
+/* focus */
+.ue-tab-panel:where(:is(:focus-visible, [data-focus])) {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
+}

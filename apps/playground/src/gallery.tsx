@@ -6,7 +6,7 @@ import {
   previewCases,
   slotItems,
 } from "@uiuxengine/core";
-import { reactComponents } from "@uiuxengine/react";
+import { reactComponents, Tabs } from "@uiuxengine/react";
 import type { ReactNode } from "react";
 import { Section } from "./section.tsx";
 
@@ -50,7 +50,8 @@ function withElements(
 /**
  * Every registered component in every axis combination and state, from the same matrix the
  * conformance tests and the Figma sync use. Pointer and focus states are forced with attributes.
- * An option or a menu item is shown inside the listbox or menu its role needs.
+ * An option, a menu item or a tab is shown inside the listbox, menu or tab list its role needs, and
+ * a tab panel inside a Tabs root.
  */
 export function ComponentGallery() {
   return reactComponents.map(({ contract, component: Component }) => {
@@ -98,6 +99,12 @@ export function ComponentGallery() {
                           <div role="menu" aria-label={`${axes}, ${preview.state}`}>
                             {rendered}
                           </div>
+                        ) : role === "tab" ? (
+                          <div role="tablist" aria-label={`${axes}, ${preview.state}`}>
+                            {rendered}
+                          </div>
+                        ) : role === "tabpanel" ? (
+                          <Tabs value={String(preview.props.value ?? "")}>{rendered}</Tabs>
                         ) : (
                           rendered
                         )}

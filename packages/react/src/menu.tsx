@@ -152,11 +152,12 @@ export function Menu({
 
   const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (forced) return;
+    // An open menu keeps every key from a composite around it, such as a toolbar (ADR 0048).
+    if (open) event.stopPropagation();
     const action = menuTriggerKeyAction({ open }, event);
     if (action.type === "none") return;
     event.preventDefault();
     if (action.type === "close") {
-      event.stopPropagation();
       requestOpen(false);
       return;
     }
@@ -176,6 +177,7 @@ export function Menu({
 
   const onListKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (forced) return;
+    event.stopPropagation();
     const action = menuKeyAction({ typing: typeahead.typing(event.timeStamp) }, event);
     if (action.type === "none") return;
     if (!(action.type === "close" && action.by === "tab")) event.preventDefault();
@@ -188,7 +190,6 @@ export function Menu({
         break;
       case "close":
         if (action.by === "escape") {
-          event.stopPropagation();
           setActive(null);
           trigger.current?.focus({ preventScroll: true });
         }

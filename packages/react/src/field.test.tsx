@@ -138,7 +138,7 @@ describe("Field", () => {
       </Field>,
     );
     expect(error).toHaveBeenCalledWith(
-      expect.stringContaining("<Field> labels <Input> or <Select>."),
+      expect.stringContaining("<Field> labels <Input>, <Select>, or <Checkbox>."),
     );
   });
 });

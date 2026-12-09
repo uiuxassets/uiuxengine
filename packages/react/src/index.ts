@@ -1,4 +1,5 @@
 export { Button, type ButtonProps } from "./button.tsx";
+export { Checkbox, type CheckboxProps } from "./checkbox.tsx";
 export { Dialog, type DialogProps } from "./dialog.tsx";
 export { Field, type FieldProps } from "./field.tsx";
 export {
@@ -12,6 +13,8 @@ export {
   useIconRenderer,
 } from "./icons.tsx";
 export { Input, type InputProps } from "./input.tsx";
+export { Link, type LinkProps } from "./link.tsx";
+export { LinkButton, type LinkButtonProps } from "./link-button.tsx";
 export { Menu, type MenuProps } from "./menu.tsx";
 export { MenuItem, type MenuItemProps } from "./menu-item.tsx";
 export { Option, type OptionProps } from "./option.tsx";
@@ -23,5 +26,19 @@ export {
   reactComponents,
   type SpecProps,
 } from "./registry.ts";
+export { Segment, type SegmentProps } from "./segment.tsx";
+export { SegmentedControl, type SegmentedControlProps } from "./segmented-control.tsx";
 export { Select, type SelectProps } from "./select.tsx";
+export { Splitter, type SplitterProps } from "./splitter.tsx";
+export {
+  Tab,
+  TabList,
+  type TabListProps,
+  TabPanel,
+  type TabPanelProps,
+  type TabProps,
+  Tabs,
+  type TabsProps,
+} from "./tabs.tsx";
+export { Toolbar, type ToolbarProps } from "./toolbar.tsx";
 export { type ComponentRoot, useComponent } from "./use-component.ts";

@@ -189,6 +189,10 @@
     "control": {
       "$type": "dimension",
       "$value": "{size.6}"
+    },
+    "control-inner": {
+      "$type": "dimension",
+      "$value": "{size.4}"
     }
   },
   "stroke": {

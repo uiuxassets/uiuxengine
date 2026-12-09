@@ -1,5 +1,5 @@
 import { ENGINE_VERSION } from "@uiuxengine/components";
-import { Button, Field, Input, Option, Select } from "@uiuxengine/react";
+import { Button, Field, Input, Option, Select, Toolbar } from "@uiuxengine/react";
 import {
   aliasTarget,
   collections,
@@ -232,7 +232,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
         <h2 id={`${baseId}stage`} className="sr-only">
           Preview
         </h2>
-        <div className="stage-bar">
+        <Toolbar className="stage-bar" accessibleLabel="Stage">
           <Field label="Stage theme">
             <Select value={theme} onValueChange={({ value }) => setTheme(value ?? "inherit")}>
               {THEMES.map((value) => (
@@ -255,7 +255,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
               ))}
             </Select>
           </Field>
-        </div>
+        </Toolbar>
         <div
           className="stage token-stage"
           data-theme={theme === "inherit" ? undefined : theme}
@@ -368,12 +368,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                         onValueChange={({ value }) => setDraft(key, value)}
                       />
                     </Field>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      label="Use"
-                      onPress={() => applyValue(mode)}
-                    />
+                    <Button variant="secondary" label="Use" onPress={() => applyValue(mode)} />
                   </div>
                 ) : null}
               </div>
@@ -411,7 +406,6 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                           />
                         </Field>
                         <Button
-                          size="sm"
                           variant="secondary"
                           label="Set"
                           onPress={() => {
@@ -435,7 +429,6 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                           />
                         </Field>
                         <Button
-                          size="sm"
                           variant="secondary"
                           label="Rename"
                           onPress={() =>

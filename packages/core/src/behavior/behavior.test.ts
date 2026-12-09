@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { defineContract, prop } from "../contract.ts";
 import { type Collection, createCollection, isEnabled, itemText } from "./collection.ts";
-import { MENU_NAVIGATION, moveActive, repairActive } from "./navigation.ts";
+import { TABS_POLICY, TOOLBAR_POLICY, tabStop } from "./composite.ts";
+import { arrowMove, MENU_NAVIGATION, moveActive, repairActive } from "./navigation.ts";
 import { clearSelection, selectItem, toggleItem } from "./selection.ts";
 import { emptyTypeahead, isTyping, typeahead } from "./typeahead.ts";
 
@@ -144,6 +145,58 @@ describe("navigation", () => {
     const wrap = { disabled: "skip", wrap: true } as const;
     expect(moveActive(ends, "b", "next", wrap)).toBe("b");
     expect(moveActive(fruit, "cherry", "next", wrap)).toBe("apple");
+  });
+});
+
+describe("arrow keys along an orientation", () => {
+  it("follow the reading direction across a horizontal composite", () => {
+    expect(arrowMove("horizontal", "ltr", "ArrowRight")).toBe("next");
+    expect(arrowMove("horizontal", "ltr", "ArrowLeft")).toBe("previous");
+    expect(arrowMove("horizontal", "rtl", "ArrowRight")).toBe("previous");
+    expect(arrowMove("horizontal", "rtl", "ArrowLeft")).toBe("next");
+    expect(arrowMove("horizontal", "ltr", "ArrowDown")).toBeUndefined();
+  });
+
+  it("go down and up a vertical one, whatever the direction", () => {
+    expect(arrowMove("vertical", "rtl", "ArrowDown")).toBe("next");
+    expect(arrowMove("vertical", "rtl", "ArrowUp")).toBe("previous");
+    expect(arrowMove("vertical", "ltr", "ArrowRight")).toBeUndefined();
+  });
+});
+
+describe("the tab stop of a composite", () => {
+  const { navigation: tabs, focus: selected } = TABS_POLICY;
+  const { navigation: toolbar, focus: lastFocused } = TOOLBAR_POLICY;
+
+  it("is the selected tab, or the first enabled one when that can't be reached", () => {
+    expect(tabStop(fruit, { selected: "blueberry" }, selected, tabs)).toBe("blueberry");
+    expect(tabStop(fruit, { selected: "banana" }, selected, tabs)).toBe("apple");
+    expect(tabStop(fruit, { selected: "gone" }, selected, tabs)).toBe("apple");
+    expect(tabStop(fruit, { selected: null, lastFocused: "cherry" }, selected, tabs)).toBe("apple");
+  });
+
+  it("is a toolbar's last focused item, else its first enabled one", () => {
+    expect(tabStop(fruit, { lastFocused: "cherry" }, lastFocused, toolbar)).toBe("cherry");
+    expect(tabStop(fruit, { selected: "cherry" }, lastFocused, toolbar)).toBe("apple");
+    const startsDisabled = collectionOf(["a", "A", true], ["b", "B"]);
+    expect(tabStop(startsDisabled, {}, lastFocused, toolbar)).toBe("b");
+  });
+
+  it("is none in a composite with nothing enabled", () => {
+    const none = collectionOf(["a", "A", true]);
+    expect(tabStop(none, { selected: "a" }, selected, tabs)).toBeNull();
+  });
+
+  it("is combined with the navigation each pattern uses", () => {
+    expect(TABS_POLICY).toEqual({
+      navigation: { disabled: "skip", wrap: true, orientation: "horizontal" },
+      focus: { tabStop: "selected" },
+      selection: { followsFocus: true },
+      activation: "automatic",
+    });
+    expect(TOOLBAR_POLICY.selection).toBeUndefined();
+    expect(moveActive(fruit, "cherry", "next", toolbar)).toBe("apple");
+    expect(moveActive(fruit, "apricot", "next", tabs)).toBe("blueberry");
   });
 });
 

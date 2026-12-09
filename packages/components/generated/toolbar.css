@@ -1,0 +1,18 @@
+/* Generated from the engine.toolbar design definition. Do not edit. */
+
+.ue-toolbar {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-end;
+  width: 100%;
+  color: var(--ue-color-fg-default);
+}
+
+.ue-toolbar > [data-part="items"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: var(--ue-control-gap-lg);
+}

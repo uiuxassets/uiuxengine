@@ -46,21 +46,6 @@ h2 {
   box-shadow: inset 0 -1px 0 var(--ue-color-border-default);
 }
 
-.segmented {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.segmented legend {
-  float: left;
-  margin-inline-end: 8px;
-  color: var(--ue-color-fg-muted);
-}
-
 main {
   display: grid;
   gap: 32px;
@@ -99,8 +84,42 @@ main {
   gap: 12px;
 }
 
+.measure {
+  max-width: 36ch;
+}
+
 .row > :is(.ue-field, .ue-input, .ue-select) {
   width: 240px;
+}
+
+.split {
+  display: flex;
+  height: 320px;
+  border: 1px solid var(--ue-color-border-default);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.split-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.split-pane {
+  flex: none;
+  padding: 12px;
+  overflow: auto;
+  color: var(--ue-color-fg-muted);
+}
+
+.split-fill {
+  flex: 1;
+}
+
+.split-handle {
+  flex: none;
 }
 
 .spec {

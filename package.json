@@ -19,6 +19,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:visual": "vitest run --config vitest.visual.config.ts",
     "site:build": "pnpm --filter @uiuxengine/site site:build",
     "site:preview": "pnpm --filter @uiuxengine/site site:build --preview",
     "site:serve": "pnpm --filter @uiuxengine/site serve",

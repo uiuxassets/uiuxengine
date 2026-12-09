@@ -1,4 +1,6 @@
 import type { IconComponent } from "@uiuxengine/react";
+import { IconArrowRight } from "@uiuxicons/react/icons/arrow-right";
+import { IconCheck } from "@uiuxicons/react/icons/check";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
 import { IconEnvelope } from "@uiuxicons/react/icons/envelope";
 import { IconFilter } from "@uiuxicons/react/icons/filter";
@@ -7,6 +9,7 @@ import { IconInbox } from "@uiuxicons/react/icons/inbox";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 import { IconPlus } from "@uiuxicons/react/icons/plus";
 import { IconSearch } from "@uiuxicons/react/icons/search";
+import { IconSpinner } from "@uiuxicons/react/icons/spinner";
 import { IconX } from "@uiuxicons/react/icons/x";
 
 /**
@@ -14,6 +17,8 @@ import { IconX } from "@uiuxicons/react/icons/x";
  * offers them for every icon slot.
  */
 export const icons: Readonly<Record<string, IconComponent>> = {
+  "arrow-right": IconArrowRight,
+  check: IconCheck,
   "chevron-down": IconChevronDown,
   envelope: IconEnvelope,
   filter: IconFilter,
@@ -22,5 +27,6 @@ export const icons: Readonly<Record<string, IconComponent>> = {
   play: IconPlay,
   plus: IconPlus,
   search: IconSearch,
+  spinner: IconSpinner,
   x: IconX,
 };

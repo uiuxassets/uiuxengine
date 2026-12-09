@@ -1,0 +1,46 @@
+/* Generated from the engine.segment design definition. Do not edit. */
+
+.ue-segment {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--ue-control-padding-x-sm);
+  padding-block: 0;
+  height: var(--ue-control-height-sm);
+  background-color: var(--ue-color-action-ghost-bg);
+  border-radius: var(--ue-radius-control-inner);
+  color: var(--ue-color-fg-muted);
+}
+
+.ue-segment > [data-part="label"] {
+  white-space: nowrap;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-font-size-sm);
+  line-height: var(--ue-font-line-height-sm);
+  font-weight: var(--ue-font-weight-control);
+}
+
+/* hover */
+.ue-segment:where(:is(:hover, [data-pointer="hover"]):not([data-disabled])) {
+  color: var(--ue-color-fg-default);
+}
+
+/* checked */
+.ue-segment:where([data-checked]) {
+  background-color: var(--ue-color-action-secondary-bg);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-secondary-border);
+  color: var(--ue-color-action-secondary-fg);
+}
+
+/* focus */
+.ue-segment:where(:is(:has(> [data-part="input"]:focus-visible), [data-focus]):not([data-disabled])) {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
+}
+
+/* disabled */
+.ue-segment:where([data-disabled]) {
+  color: var(--ue-color-fg-disabled);
+}

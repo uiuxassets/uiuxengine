@@ -5,6 +5,7 @@ import {
   previewCases,
   slotItems,
 } from "@uiuxengine/core";
+import { Tabs } from "@uiuxengine/react";
 import type { ReactNode } from "react";
 import { designs, siteComponents } from "../definitions.ts";
 
@@ -44,7 +45,7 @@ function rows(cases: readonly PreviewCase[]): PreviewCase[][] {
 /**
  * A component in every axis combination and state, from the matrix the conformance tests and the
  * Figma sync use. Pointer and focus states are forced with attributes. An option is shown inside
- * the listbox its role needs.
+ * the listbox its role needs, and a tab panel inside the Tabs root it needs.
  */
 export function Matrix({ id }: { id: string }) {
   const registered = siteComponents.find(({ contract }) => contract.id === id);
@@ -54,6 +55,7 @@ export function Matrix({ id }: { id: string }) {
   const matrix = rows(previewCases(contract, design));
   const states = matrix[0]?.map((preview) => preview.state) ?? [];
   const isItem = contract.semantics.role === "option";
+  const isPanel = contract.semantics.role === "tabpanel";
   return (
     <section
       className="matrix-scroll"
@@ -93,6 +95,8 @@ export function Matrix({ id }: { id: string }) {
                         <div role="listbox" aria-label={`${axes}, ${preview.state}`}>
                           {rendered}
                         </div>
+                      ) : isPanel ? (
+                        <Tabs value={String(preview.props.value ?? "")}>{rendered}</Tabs>
                       ) : (
                         rendered
                       )}

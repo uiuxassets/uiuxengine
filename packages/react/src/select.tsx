@@ -210,6 +210,8 @@ export function Select({
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (forced) return;
+    // An open select keeps every key from a composite around it, such as a toolbar (ADR 0048).
+    if (open) event.stopPropagation();
     const action = selectKeyAction({ open, typing: typeahead.typing(event.timeStamp) }, event);
     if (action.type === "none") return;
     if (!(action.type === "close" && action.by === "tab")) event.preventDefault();
@@ -234,7 +236,6 @@ export function Select({
         else requestOpen(false);
         break;
       case "close":
-        if (action.by === "escape") event.stopPropagation();
         requestOpen(false);
         break;
       case "typeahead": {
