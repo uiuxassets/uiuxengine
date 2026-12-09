@@ -22,7 +22,7 @@ describe("manifest", () => {
   it("lists icon defaults and the icons designs reference", () => {
     expect(manifest.icons).toEqual({
       defaults: { style: "line", weight: "regular" },
-      referenced: ["chevron-down", "envelope", "plus", "spinner"],
+      referenced: ["arrow-right", "check", "chevron-down", "envelope", "plus", "spinner"],
     });
   });
 
@@ -35,8 +35,18 @@ describe("manifest", () => {
       "engine engine.menu",
       "engine engine.option",
       "engine engine.select",
+      "engine engine.checkbox",
+      "engine engine.segment",
+      "engine engine.segmented-control",
+      "engine engine.tab",
+      "engine engine.tab-list",
       "engine engine.field",
+      "engine engine.toolbar",
+      "engine engine.tab-panel",
       "engine engine.dialog",
+      "engine engine.splitter",
+      "engine engine.link",
+      "engine engine.link-button",
       "fixture fixture.badge",
       "fixture fixture.list-item",
       "fixture fixture.list",

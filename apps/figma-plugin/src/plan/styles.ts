@@ -96,6 +96,32 @@ function effectStyle(
   };
 }
 
+/** The id of a typography style's underlined copy, which an underlined text uses. */
+export function underlinedStyleId(id: string): string {
+  return `${id}#underline`;
+}
+
+/** The styles, with the underlined copy of each typography style an underlined text uses. */
+export function withUnderlinedStyles(
+  styles: readonly StylePlan[],
+  used: ReadonlySet<string>,
+): StylePlan[] {
+  const copies = styles.flatMap((style): StylePlan[] =>
+    style.type === "TEXT" && used.has(underlinedStyleId(style.id))
+      ? [
+          {
+            ...style,
+            id: underlinedStyleId(style.id),
+            name: `${style.name} underlined`,
+            description: `${style.description} Underlined.`.trim(),
+            underline: true,
+          },
+        ]
+      : [],
+  );
+  return [...styles, ...copies];
+}
+
 /**
  * Text and effect styles for the composite tokens. Styles have no modes: their fields bind to
  * variables, which follow the modes of the frame they're used in.

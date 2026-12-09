@@ -193,11 +193,81 @@ describe("who wrote a spec (ADR 0031)", () => {
   });
 });
 
+describe("destinations (ADR 0050)", () => {
+  const link = defineContract({
+    id: "test.link",
+    name: "link",
+    version: "1.0.0",
+    props: { href: prop.destination({ required: true }), label: prop.text({ required: true }) },
+    semantics: { role: "link", nativeElement: "a" },
+  });
+  const destinations = { "docs.home": { allowAgent: true }, "account.billing": {} };
+  const check = (href: unknown, author?: "agent" | "host", given = destinations) =>
+    validateSpec(
+      { component: "test.link", props: { href, label: "Docs" } },
+      specRegistry({
+        components: [link],
+        icons: [],
+        actions: {},
+        destinations: given,
+        ...(author ? { author } : {}),
+      }),
+    ).issues;
+
+  it("accepts a destination the author may name, and keeps its name", () => {
+    expect(check("docs.home")).toEqual([]);
+    expect(check("account.billing", "host")).toEqual([]);
+    const result = validateSpec(
+      { component: "test.link", props: { href: "docs.home", label: "Docs" } },
+      specRegistry({ components: [link], icons: [], actions: {}, destinations }),
+    );
+    expect(result.ok && result.value[0]?.props.href).toBe("docs.home");
+  });
+
+  it("rejects a URL, an unknown name and one an agent may not use, all alike", () => {
+    const unknown = (name: string) => [
+      {
+        code: "unknown_destination",
+        path: "props.href",
+        message: `"${name}" is not a registered destination.`,
+      },
+    ];
+    expect(check("https://example.com/")).toEqual(unknown("https://example.com/"));
+    expect(check("javascript:alert(1)", "host")).toEqual(unknown("javascript:alert(1)"));
+    expect(check("docs.missing", "host")).toEqual(unknown("docs.missing"));
+    expect(check("account.billing")).toEqual(unknown("account.billing"));
+    expect(check("toString", "host")).toEqual(unknown("toString"));
+  });
+
+  it("has no destinations unless the host registers them", () => {
+    const issues = validateSpec(
+      { component: "test.link", props: { href: "docs.home", label: "Docs" } },
+      specRegistry({ components: [link], icons: [], actions: {} }),
+    ).issues;
+    expect(issues).toMatchObject([{ code: "unknown_destination" }]);
+    expect(check("")).toMatchObject([{ code: "invalid_type", path: "props.href" }]);
+  });
+
+  it("restricts a destination prop to the names in the schema", () => {
+    const props = (schema: object) =>
+      (schema as { $defs: { node: { oneOf: { properties: { props: object } }[] } } }).$defs.node
+        .oneOf[0]?.properties.props;
+    expect(props(toSpecSchema({ components: [link], destinations: ["docs.home"] }))).toMatchObject({
+      properties: { href: { type: "string", enum: ["docs.home"] } },
+      required: ["href", "label"],
+    });
+    expect(props(toSpecSchema({ components: [link] }))).toMatchObject({
+      properties: { href: { type: "string", minLength: 1 } },
+    });
+  });
+});
+
 describe("specRegistry", () => {
   it("defaults to an agent author, knows only the actions it's given, and refuses duplicate ids", () => {
     const built = specRegistry({ components: [chip], icons: ["play"], actions: {} });
     expect(built.author).toBe("agent");
     expect(built.action("toString")).toBeUndefined();
+    expect(built.destination("toString")).toBeUndefined();
     expect(built.hasIcon("play") && !built.hasIcon("check")).toBe(true);
     expect(() => specRegistry({ components: [chip, { ...chip }], icons: [], actions: {} })).toThrow(
       "test.chip is registered twice.",

@@ -7,6 +7,7 @@ import {
   type DesignNode,
   type FrameStyle,
   type IconStyle,
+  type Indicator,
   type InstanceNode,
   isPropBinding,
   isTokenRef,
@@ -33,6 +34,7 @@ const STYLE_KEYS: Record<DesignNode["kind"], ReadonlySet<string>> = {
     "lineHeight",
     "fontWeight",
     "color",
+    "decoration",
   ]),
   icon: new Set<keyof IconStyle>(["size", "color"]),
   // Owned instances and slot items style themselves.
@@ -74,6 +76,8 @@ export interface ValidateDesignOptions {
    * slot labels are checked against them, and a component it doesn't know is reported.
    */
   component: (id: string) => ComponentContract | undefined;
+  /** The designs of other components, by id. An indicator is checked against its items' designs. */
+  design?: (id: string) => DesignDefinition | undefined;
 }
 
 /** Checks a design definition against its contract. A build-time check for authors. */
@@ -166,6 +170,7 @@ export function validateDesign(
   colored(design.root, false);
 
   const nodes = new Map<string, DesignNode>();
+  let indicators = 0;
   /** Every style a part can get: its base style and each rule's override. */
   const styles = new Map<string, object[]>();
   if (design.root.id !== "root") problem("root.id", 'The root node id must be "root".');
@@ -238,6 +243,18 @@ export function validateDesign(
       } else {
         const items = node.placeholder ?? [];
         if (!slot.multiple && items.length > 1) problem(path, "The slot takes one item.");
+        if (node.indicator) {
+          indicators += 1;
+          if (indicators > 1) problem(path, "A design has at most one indicator.");
+          checkIndicator(
+            node.indicator,
+            slot.multiple === true,
+            slot.accepts,
+            options,
+            path,
+            problem,
+          );
+        }
         items.forEach((item, index) => {
           checkContent(
             item,
@@ -255,9 +272,14 @@ export function validateDesign(
     styles.set(node.id, [style]);
   });
 
+  const covering = new Map(
+    Object.entries(contract.semantics.parts ?? {}).flatMap(([part, { covers }]) =>
+      covers === undefined ? [] : [[part, covers] as const],
+    ),
+  );
   for (const [name, dimension] of states) {
     if ((dimension.kind === "pointer" || dimension.kind === "focus") && dimension.part) {
-      if (!nodes.has(dimension.part))
+      if (!nodes.has(dimension.part) && !covering.has(dimension.part))
         problem(`states.${name}`, `Unknown part "${dimension.part}".`);
     }
   }
@@ -282,8 +304,14 @@ export function validateDesign(
   }
   for (const [part, semantics] of Object.entries(contract.semantics.parts ?? {})) {
     const path = `semantics.parts.${part}`;
-    if (!nodes.has(part))
+    if (semantics.covers !== undefined) {
+      if (nodes.has(part)) problem(path, `"${part}" covers a part, so it can't be one.`);
+      if (nodes.get(semantics.covers)?.kind !== "frame") {
+        problem(path, `covers names "${semantics.covers}", which isn't a frame.`);
+      }
+    } else if (!nodes.has(part)) {
       problem(path, `The contract's semantic part "${part}" has no design part.`);
+    }
     if (semantics.labelledBy !== undefined && !nodes.has(semantics.labelledBy)) {
       problem(path, `labelledBy names "${semantics.labelledBy}", which isn't a part.`);
     }
@@ -536,6 +564,55 @@ function checkInstance(
   }
 }
 
+/**
+ * Checks an indicator against the items its slot accepts: each holds the state, set by its owner,
+ * and draws the part, the same for every value of its props, so one layer can take its look.
+ */
+function checkIndicator(
+  indicator: Indicator,
+  multiple: boolean,
+  accepts: readonly string[],
+  options: ValidateDesignOptions,
+  path: string,
+  problem: (path: string, message: string) => void,
+) {
+  const at = `${path}.indicator`;
+  if (!multiple) problem(at, "An indicator moves between items, so the slot takes several.");
+  if (indicator.duration !== undefined) {
+    const type = isTokenRef(indicator.duration)
+      ? options.tokenType?.(indicator.duration.token)
+      : undefined;
+    if (!isTokenRef(indicator.duration)) problem(at, "duration must be a duration token.");
+    else if (type !== undefined && type !== "duration") {
+      problem(at, `duration must be a duration token; "${indicator.duration.token}" is ${type}.`);
+    }
+  }
+  for (const id of accepts) {
+    const item = options.component(id);
+    if (!item) continue;
+    const state = item.state?.[indicator.state];
+    if (state?.kind !== "boolean" || state.event !== undefined) {
+      problem(at, `"${indicator.state}" must be a boolean state that ${id}'s owner sets.`);
+    }
+    const design = options.design?.(id);
+    if (!design) continue;
+    const follows = Object.values(design.states).some(
+      (dimension) => dimension.kind === "state" && dimension.state === indicator.state,
+    );
+    if (!follows) problem(at, `A state dimension of ${id} must follow "${indicator.state}".`);
+    if (design.axes.length > 0) {
+      problem(at, `${id} has variant axes, so one layer can't draw it.`);
+    }
+    const frames: string[] = [];
+    walkDesign(design.root, (node) => {
+      if (node.kind === "frame") frames.push(node.id);
+    });
+    if (!frames.includes(indicator.part)) {
+      problem(at, `"${indicator.part}" isn't a frame of ${id}.`);
+    }
+  }
+}
+
 /** Checks a content item against the components a slot accepts, and its own content in turn. */
 function checkContent(
   item: ContentItem,
@@ -585,5 +662,9 @@ function checkStyleKeys(
 ) {
   for (const key of Object.keys(style)) {
     if (!STYLE_KEYS[kind].has(key)) problem(path, `"${key}" doesn't apply to ${kind} nodes.`);
+  }
+  const { decoration } = style as TextStyle;
+  if (kind === "text" && decoration !== undefined && !["underline", "none"].includes(decoration)) {
+    problem(`${path}.decoration`, 'A decoration is "underline" or "none".');
   }
 }

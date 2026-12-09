@@ -34,12 +34,13 @@ import {
   token,
 } from "@uiuxengine/tokens";
 import axe from "axe-core";
-import { type ComponentType, useId } from "react";
+import { type ComponentType, type ReactNode, useId } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { IconCatalogProvider, type IconSource, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
 import { eventProp, reactComponents } from "./registry.ts";
+import { Tab, TabList, Tabs } from "./tabs.tsx";
 import { useComponent } from "./use-component.ts";
 
 type AnyProps = Record<string, unknown>;
@@ -315,12 +316,28 @@ describe("composite tokens in React", () => {
 describe.each(entries)("$contract.id in React", (entry) => {
   const { contract, design, component: Component, fixed } = entry;
   const cases = previewCases(contract, design);
-  // Options and menu items only make sense inside a listbox or a menu.
+  // Options, menu items and tabs only make sense inside a listbox, a menu or a tab list.
   const owners: Record<string, Record<string, string>> = {
     option: { role: "listbox", "aria-label": "Options" },
     menuitem: { role: "menu", "aria-label": "Commands" },
+    tab: { role: "tablist", "aria-label": "Views" },
   };
   const container = owners[contract.semantics.role] ?? {};
+  // A tab panel is one only inside Tabs with a tab list, which comes after it in its case. An
+  // inline link is one only inside a sentence, which exempts it from the target size.
+  const within = (props: AnyProps, element: ReactNode): ReactNode =>
+    contract.id === "engine.link" && props.inline === true ? (
+      <>Read the {element} first.</>
+    ) : contract.id === "engine.tab-panel" ? (
+      <Tabs value={String(props.value)}>
+        {element}
+        <TabList accessibleLabel="Views">
+          <Tab value={String(props.value)} label="View" />
+        </TabList>
+      </Tabs>
+    ) : (
+      element
+    );
 
   it("shows forced states without firing events, opening a popover or moving focus", async () => {
     const handlers = Object.fromEntries(
@@ -332,12 +349,15 @@ describe.each(entries)("$contract.id in React", (entry) => {
         {cases.map((preview, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
           <div key={index} {...container}>
-            <Component
-              {...asElements(entry, preview.props)}
-              {...fixed}
-              {...handlers}
-              {...preview.forced}
-            />
+            {within(
+              preview.props,
+              <Component
+                {...asElements(entry, preview.props)}
+                {...fixed}
+                {...handlers}
+                {...preview.forced}
+              />,
+            )}
           </div>
         ))}
       </IconCatalogProvider>,
@@ -361,12 +381,24 @@ describe.each(entries)("$contract.id in React", (entry) => {
           {/* The pointer stays where an earlier test file left it, and mustn't hover a case. */}
           <div
             data-theme={theme}
-            style={{ background: "var(--ue-color-bg-canvas)", padding: 16, pointerEvents: "none" }}
+            style={{
+              background: "var(--ue-color-bg-canvas)",
+              color: "var(--ue-color-fg-default)",
+              padding: 16,
+              pointerEvents: "none",
+            }}
           >
             {cases.map((preview, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
               <div key={index} data-case={index} {...container}>
-                <Component {...asElements(entry, preview.props)} {...fixed} {...preview.forced} />
+                {within(
+                  preview.props,
+                  <Component
+                    {...asElements(entry, preview.props)}
+                    {...fixed}
+                    {...preview.forced}
+                  />,
+                )}
               </div>
             ))}
           </div>
@@ -397,7 +429,20 @@ describe.each(entries)("$contract.id in React", (entry) => {
         }
 
         const expected = visibleParts(design.root.children, props);
-        const rendered = ownParts(root);
+        const covering = new Map(
+          Object.entries(contract.semantics.parts ?? {}).flatMap(([id, { covers }]) =>
+            covers === undefined ? [] : [[id, covers] as const],
+          ),
+        );
+        const all = ownParts(root);
+        const rendered = all.filter((part) => !covering.has(part.dataset.part ?? ""));
+        for (const [id, covers] of covering) {
+          const part = all.find((candidate) => candidate.dataset.part === id);
+          const frame = part?.parentElement;
+          if (covers === "root") expect(frame, `${name} ${id} inside the root`).toBe(root);
+          else expect(frame?.dataset.part, `${name} ${id} inside ${covers}`).toBe(covers);
+          expect(frame?.lastElementChild, `${name} ${id} last in ${covers}`).toBe(part);
+        }
         expect(
           rendered.map((part) => part.dataset.part),
           name,
@@ -428,7 +473,7 @@ describe.each(entries)("$contract.id in React", (entry) => {
             }
           }
         });
-        const partOf = new Map(rendered.map((part) => [part.dataset.part, part]));
+        const partOf = new Map(all.map((part) => [part.dataset.part, part]));
         for (const [id, semantics] of Object.entries(contract.semantics.parts ?? {})) {
           const part = partOf.get(id);
           if (semantics.nativeElement) {
@@ -524,7 +569,13 @@ describe.each(entries)("$contract.id in React", (entry) => {
             if (node.kind === "text") {
               const layout = node.layout ?? {};
               const wraps = layout.wrap === "words";
-              expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
+              // A text in an inline parent flows and wraps with the sentence around it.
+              const flows =
+                element.parentElement !== null &&
+                getComputedStyle(element.parentElement).display === "inline";
+              if (!flows) {
+                expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
+              }
               if (layout.truncate === "end") {
                 // Chromium clips an input's overflow with an important rule of its own.
                 const clips = element instanceof HTMLInputElement ? ["hidden", "clip"] : ["hidden"];

@@ -7,15 +7,41 @@ export const PAGE_SIZE = 10;
 
 /**
  * How a component moves through its collection (ADR 0032). A listbox skips disabled items and
- * stops at the ends; a menu reaches disabled items, so they're announced, and wraps.
+ * stops at the ends; a menu reaches disabled items, so they're announced, and wraps. Tabs and
+ * toolbars are horizontal, so the arrow keys that move depend on the reading direction (ADR 0048).
  */
 export interface NavigationPolicy {
   disabled: "skip" | "focusable";
   wrap: boolean;
+  /** Which arrow keys move: ArrowUp and ArrowDown, or ArrowLeft and ArrowRight. Vertical by default. */
+  orientation?: Orientation;
 }
+
+export type Orientation = "horizontal" | "vertical";
+
+/** The reading direction, which decides whether ArrowRight moves to the next item or the previous. */
+export type Direction = "ltr" | "rtl";
 
 export const LISTBOX_NAVIGATION: NavigationPolicy = { disabled: "skip", wrap: false };
 export const MENU_NAVIGATION: NavigationPolicy = { disabled: "focusable", wrap: true };
+
+/**
+ * The move an arrow key makes along an orientation: ArrowRight is the next item in left-to-right
+ * text and the previous one in right-to-left text. Arrows across the orientation make none.
+ */
+export function arrowMove(
+  orientation: Orientation,
+  direction: Direction,
+  key: string,
+): "next" | "previous" | undefined {
+  if (orientation === "vertical") {
+    if (key === "ArrowDown") return "next";
+    if (key === "ArrowUp") return "previous";
+    return undefined;
+  }
+  if (key !== "ArrowRight" && key !== "ArrowLeft") return undefined;
+  return (key === "ArrowRight") === (direction === "ltr") ? "next" : "previous";
+}
 
 /** Whether navigation can land on a key: any item when disabled ones are focusable. */
 export function isReachable(

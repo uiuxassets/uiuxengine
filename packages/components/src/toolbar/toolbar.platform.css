@@ -1,0 +1,10 @@
+/*
+ * Browser-only toolbar behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in toolbar.design.ts.
+ */
+
+/* Items wrap onto another row in a narrow container, and stay one tab stop. */
+.ue-toolbar > [data-part="items"] {
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}

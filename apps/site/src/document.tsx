@@ -8,10 +8,11 @@ import { IconMenu } from "@uiuxicons/react/icons/menu";
 import { IconPalette } from "@uiuxicons/react/icons/palette";
 import { REPOSITORY_URL, SITE_URL } from "./config.ts";
 import { Island } from "./island.tsx";
-import { PANEL_IDS } from "./islands/settings.tsx";
+import { PANEL_IDS } from "./islands/panel-sizes.tsx";
+import type { PagePanel } from "./islands/settings.tsx";
 import { APPLY_TOKENS } from "./islands/token-store.ts";
 import { href, type NavGroup, type Page, RAIL, railSection, type SiteData } from "./site.ts";
-import { APPLY_SETTINGS, type Panel } from "./store.ts";
+import { APPLY_SETTINGS } from "./store.ts";
 
 /** The client bundle's files, as paths from the site's root. */
 export interface Assets {
@@ -91,9 +92,18 @@ function Sidebar({
           </div>
         );
       })}
+      {/* Positioned by the navigation element, so the sidebar's scrolling doesn't move it. */}
+      <Island name="panelSplitter" props={{ panel: "sidebar" }} className="sidebar-splitter" />
     </nav>
   );
 }
+
+/**
+ * Opts out of cross-document view transitions under an Electron user agent. Cursor's built-in browser
+ * (Electron 43, Chrome 150) stops drawing after one; other Electron apps are untested. It runs after
+ * the stylesheets, since the last `@view-transition` rule wins.
+ */
+export const NO_ELECTRON_TRANSITIONS = `if(/\\bElectron\\//.test(navigator.userAgent)){var v=document.createElement("style");v.textContent="@view-transition{navigation:none}";document.head.appendChild(v)}`;
 
 /**
  * Runs at the end of the shell, once its regions are laid out: restores where the sidebar of this section was
@@ -123,13 +133,14 @@ export const RESTORE_SIDEBAR = `(() => {
   });
 })();`;
 
-/** The panels a page has, for the toggles in the top bar. */
-function panelsOf(page: Page, hasSidebar: boolean): { panel: Panel; label: string }[] {
-  const panels: { panel: Panel; label: string }[] = [];
-  if (hasSidebar) panels.push({ panel: "sidebar", label: "Sidebar" });
-  if (page.inspector) panels.push({ panel: "inspector", label: "Inspector" });
-  else if (page.outline?.length) panels.push({ panel: "inspector", label: "Outline" });
-  if (page.workbench) panels.push({ panel: "bottom", label: "Output" });
+/** The panels a page has, for the toggles in the top bar, and which of them have a Splitter. */
+function panelsOf(page: Page, hasSidebar: boolean): PagePanel[] {
+  const panels: PagePanel[] = [];
+  if (hasSidebar) panels.push({ panel: "sidebar", label: "Sidebar", resizable: true });
+  if (page.inspector) {
+    panels.push({ panel: "inspector", label: "Inspector", resizable: page.workbench === true });
+  } else if (page.outline?.length) panels.push({ panel: "inspector", label: "Outline" });
+  if (page.workbench) panels.push({ panel: "bottom", label: "Output", resizable: true });
   return panels;
 }
 
@@ -189,6 +200,8 @@ export function Document({
         ))}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that applies saved token overrides before paint. */}
         <script dangerouslySetInnerHTML={{ __html: APPLY_TOKENS }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that opts an Electron user agent out of view transitions before the first navigation. */}
+        <script dangerouslySetInnerHTML={{ __html: NO_ELECTRON_TRANSITIONS }} />
         {assets.scripts.map((script) => (
           <script key={script} type="module" src={link(script)} />
         ))}

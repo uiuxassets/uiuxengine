@@ -7,6 +7,7 @@ import {
   type PayloadDef,
   resolveComponentId,
   type SpecAction,
+  type SpecDestination,
   specRegistry,
   validateSpec,
 } from "@uiuxengine/core";
@@ -129,6 +130,23 @@ function actionsArg(value: unknown): Record<string, SpecAction> {
     };
   });
   return actions;
+}
+
+/** The destinations a host registers, by name, from `validate_spec`'s `destinations`. */
+function destinationsArg(value: unknown): Record<string, SpecDestination> {
+  if (value === undefined) return {};
+  if (!Array.isArray(value)) throw new Error("destinations must be an array.");
+  const destinations: Record<string, SpecDestination> = {};
+  value.forEach((entry, index) => {
+    if (!isRecord(entry) || typeof entry.name !== "string" || entry.name === "") {
+      throw new Error(`destinations.${index} must be an object with a name.`);
+    }
+    if (entry.allowAgent !== undefined && typeof entry.allowAgent !== "boolean") {
+      throw new Error(`destinations.${index}.allowAgent must be a boolean.`);
+    }
+    destinations[entry.name] = { allowAgent: entry.allowAgent === true };
+  });
+  return destinations;
 }
 
 function registryStatus(state: ProjectState) {
@@ -273,7 +291,7 @@ export const tools: readonly Tool[] = [
     name: "validate_spec",
     title: "Validate a spec",
     description:
-      "Validates a declarative spec against the project's installed definitions, the UI/UX Icons catalog and the actions the host registers, and returns the normalized component ids or the issues. It is advisory: the host's SpecRenderer validates again with its own actions and author.",
+      "Validates a declarative spec against the project's installed definitions, the UI/UX Icons catalog and the actions and destinations the host registers, and returns the normalized component ids or the issues. It is advisory: the host's SpecRenderer validates again with its own actions, destinations and author.",
     inputSchema: {
       type: "object",
       properties: {
@@ -303,11 +321,31 @@ export const tools: readonly Tool[] = [
           description:
             "The actions the host registers. An event may bind only these; without it, no binding is valid.",
         },
+        destinations: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: {
+                type: "string",
+                description: "The destination's name, such as docs.installation.",
+              },
+              allowAgent: {
+                type: "boolean",
+                description: "Whether an agent's spec may name it. Defaults to false.",
+              },
+            },
+            required: ["name"],
+            additionalProperties: false,
+          },
+          description:
+            "The destinations the host registers. A link's href may name only these, never a URL; without it, no link is valid.",
+        },
         author: {
           type: "string",
           enum: ["agent", "host"],
           description:
-            "Who writes the spec, as the host will render it. An agent's spec may bind only allowAgent actions. Defaults to agent.",
+            "Who writes the spec, as the host will render it. An agent's spec may bind only allowAgent actions and name only allowAgent destinations. Defaults to agent.",
         },
       },
       required: ["spec"],
@@ -325,6 +363,7 @@ export const tools: readonly Tool[] = [
           components: state.manifest.components.map(({ contract }) => contract),
           icons: (id) => icons.get(id)?.has(`${style}-${weight}`) ?? false,
           actions: actionsArg(args.actions),
+          destinations: destinationsArg(args.destinations),
           ...(author ? { author } : {}),
           records: state.manifest.records,
         }),

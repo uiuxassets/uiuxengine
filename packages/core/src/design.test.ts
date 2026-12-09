@@ -240,6 +240,70 @@ describe("emitCSS", () => {
   it("is stable", () => {
     expect(css).toMatchSnapshot();
   });
+
+  it("undoes a fill when a rule sizes the axis another way", () => {
+    const filled = defineDesign({
+      ...design,
+      root: {
+        ...design.root,
+        children: [
+          {
+            id: "bar",
+            kind: "frame",
+            layout: { direction: "horizontal", width: "fill", height: "fill" },
+            style: { fill: t("bg") },
+            children: [],
+          },
+        ],
+      },
+      rules: [
+        {
+          id: "accent",
+          when: { props: { tone: "accent" } },
+          set: { bar: { layout: { width: { fixed: 2 }, height: "hug" } } },
+        },
+      ],
+    } as DesignDefinition);
+    const accent = emitCSS(contract, filled, collections).split("/* accent */")[1];
+    expect(accent).toContain(
+      [
+        "  flex: 0 1 auto;",
+        "  min-width: auto;",
+        "  align-self: auto;",
+        "  width: 2px;",
+        "  flex: none;",
+      ].join("\n"),
+    );
+  });
+
+  it("underlines a text, and refuses another decoration or one on a frame", () => {
+    const text = design.root.children.find((child) => child.kind === "text");
+    if (!text) throw new Error("No text part");
+    const underlined = {
+      ...design,
+      rules: [
+        {
+          id: "linked",
+          when: { props: { tone: "accent" } },
+          set: { [text.id]: { style: { decoration: "underline" } } },
+        },
+      ],
+    } as DesignDefinition;
+    const linked = emitCSS(contract, underlined, collections).split("/* linked */")[1];
+    expect(linked).toContain("text-decoration-line: underline;");
+    expect(validateDesign(underlined, contract, standalone)).toEqual([]);
+    const wrong = {
+      ...design,
+      rules: [
+        { id: "wavy", when: {}, set: { [text.id]: { style: { decoration: "wavy" } } } },
+        { id: "boxed", when: {}, set: { root: { style: { decoration: "underline" } } } },
+      ],
+    } as unknown as DesignDefinition;
+    expect(validateDesign(wrong, contract, standalone).map((issue) => issue.message)).toEqual([
+      'A decoration is "underline" or "none".',
+      '"decoration" doesn\'t apply to frame nodes.',
+    ]);
+  });
 });
 
 describe("composite tokens", () => {

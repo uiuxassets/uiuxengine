@@ -103,6 +103,7 @@
   --ue-color-action-disabled-fg: var(--ue-palette-neutral-500);
   --ue-color-action-disabled-border: var(--ue-palette-neutral-200);
   --ue-radius-control: var(--ue-size-6);
+  --ue-radius-control-inner: var(--ue-size-4);
   --ue-stroke-control: var(--ue-size-1);
   --ue-stroke-focus: var(--ue-size-2);
   --ue-stroke-focus-offset: var(--ue-size-2);
@@ -157,6 +158,7 @@
   --ue-color-action-disabled-fg: var(--ue-palette-neutral-500);
   --ue-color-action-disabled-border: var(--ue-palette-neutral-800);
   --ue-radius-control: var(--ue-size-6);
+  --ue-radius-control-inner: var(--ue-size-4);
   --ue-stroke-control: var(--ue-size-1);
   --ue-stroke-focus: var(--ue-size-2);
   --ue-stroke-focus-offset: var(--ue-size-2);
@@ -212,6 +214,7 @@
     --ue-color-action-disabled-fg: var(--ue-palette-neutral-500);
     --ue-color-action-disabled-border: var(--ue-palette-neutral-800);
     --ue-radius-control: var(--ue-size-6);
+    --ue-radius-control-inner: var(--ue-size-4);
     --ue-stroke-control: var(--ue-size-1);
     --ue-stroke-focus: var(--ue-size-2);
     --ue-stroke-focus-offset: var(--ue-size-2);

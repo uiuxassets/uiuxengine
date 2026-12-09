@@ -1,6 +1,11 @@
-import { createActionRegistry, SpecRenderer } from "@uiuxengine/react/runtime";
-import { useId, useMemo, useState } from "react";
+import {
+  createActionRegistry,
+  createDestinationRegistry,
+  SpecRenderer,
+} from "@uiuxengine/react/runtime";
+import { useMemo, useState } from "react";
 import { blockComponents } from "../definitions.ts";
+import { destinations, destinationURL } from "../destinations.ts";
 
 function parse(text: string): { spec?: unknown; error?: string } {
   try {
@@ -12,13 +17,20 @@ function parse(text: string): { spec?: unknown; error?: string } {
 
 /**
  * A spec, as an agent would write it, and what it renders. Edit the JSON: it renders only when it
- * validates against the components, icons and actions the page approves.
+ * validates against the components, icons, actions and destinations the page approves. `root` is
+ * the site's root from this page.
  */
-export function SpecDemo({ spec, label }: { spec: unknown; label: string }) {
+export function SpecDemo({
+  spec,
+  label,
+  root = "./",
+}: {
+  spec: unknown;
+  label: string;
+  root?: string;
+}) {
   const [text, setText] = useState(() => JSON.stringify(spec, null, 2));
   const [log, setLog] = useState("No actions yet.");
-  const id = useId();
-
   const actions = useMemo(
     () =>
       createActionRegistry({
@@ -30,26 +42,36 @@ export function SpecDemo({ spec, label }: { spec: unknown; label: string }) {
       }),
     [],
   );
+  const registered = useMemo(
+    () =>
+      createDestinationRegistry(
+        Object.fromEntries(
+          Object.entries(destinations).map(([name, { description, allowAgent }]) => [
+            name,
+            { href: destinationURL(root, name) ?? root, description, allowAgent },
+          ]),
+        ),
+      ),
+    [root],
+  );
   const parsed = useMemo(() => parse(text), [text]);
 
   return (
     <div className="spec">
-      <div className="spec-input">
-        <label htmlFor={`${id}-json`}>{label}</label>
-        <textarea
-          id={`${id}-json`}
-          spellCheck={false}
-          value={text}
-          rows={Math.min(24, text.split("\n").length + 1)}
-          onChange={(event) => setText(event.target.value)}
-        />
-      </div>
+      <textarea
+        aria-label={label}
+        spellCheck={false}
+        value={text}
+        rows={Math.min(24, text.split("\n").length + 1)}
+        onChange={(event) => setText(event.target.value)}
+      />
       <div className="spec-output">
         <div className="spec-render" aria-live="polite">
           {parsed.error === undefined ? (
             <SpecRenderer
               spec={parsed.spec}
               actions={actions}
+              destinations={registered}
               components={blockComponents}
               fallback={(issues) => <Issues issues={issues} />}
             />

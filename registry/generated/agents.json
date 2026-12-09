@@ -936,21 +936,392 @@
       "install": "npm install @uiuxengine/react"
     },
     {
+      "id": "engine.checkbox",
+      "alias": "checkbox",
+      "name": "checkbox",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
+      "guidelines": [
+        "Use a checkbox for a choice a person composes and then submits or applies, such as a filter or a setting in a form.",
+        "The label says what checking it does, for example 'Email me the changelog'. Avoid negatives such as 'Don't email me'.",
+        "In a field, the field's label names it and its own label describes it.",
+        "Set invalid while the host shows why the choice is wrong, as for any field."
+      ],
+      "className": "ue-checkbox",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.checkbox@0.1.0",
+        "title": "checkbox",
+        "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "What checking it chooses, shown next to it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "accessibleLabel": {
+            "description": "Accessible name, when no label, field or label element names it.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "value": {
+            "description": "What a checked box submits. Nothing is submitted while it's unchecked.",
+            "type": "string",
+            "maxLength": 120,
+            "default": "on"
+          },
+          "required": {
+            "description": "A form can't be submitted until it's checked.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the choice as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "checkedChange",
+          "description": "A person checked or unchecked it, or a form reset it.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "checked": {
+                "description": "Whether it's now checked.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "checked"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "description": "Whether it's checked.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "engine.checkbox",
+        "props": {
+          "label": "Label",
+          "accessibleLabel": "Checkbox"
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.segment",
+      "alias": "segment",
+      "name": "segment",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "One choice in a segmented control.",
+      "guidelines": [
+        "Use only inside a segmented control.",
+        "Labels are one or two words, for example 'Light' or 'Dark'. Values stay the same when labels change.",
+        "Disable a choice that can't be made now rather than removing it, so the control keeps its shape."
+      ],
+      "className": "ue-segment",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.segment@0.1.0",
+        "title": "segment",
+        "description": "One choice in a segmented control.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the choice. The control's value is the checked segment's value.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "label": {
+            "description": "The text people read.",
+            "type": "string",
+            "maxLength": 40
+          },
+          "disabled": {
+            "description": "Shown, but can't be chosen.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "engine.segment",
+        "props": {
+          "label": "Segment",
+          "value": "value"
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.segmented-control",
+      "alias": "segmented-control",
+      "name": "segmentedControl",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
+      "guidelines": [
+        "Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.",
+        "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.",
+        "The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.",
+        "Don't put one in a toolbar: both use the arrow keys."
+      ],
+      "className": "ue-segmented-control",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.segmented-control@0.1.0",
+        "title": "segmentedControl",
+        "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the control.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted until one is chosen.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "segments": {
+            "description": "The choices, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "engine.segment"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "segments"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "valueChange",
+          "description": "A person or an authorized agent chose a segment, or a form reset the control.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "description": "The chosen segment's value, or null when a reset leaves none chosen.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "The checked segment's value.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "engine.segmented-control",
+        "props": {
+          "accessibleLabel": "SegmentedControl"
+        },
+        "slots": {
+          "segments": [
+            {
+              "component": "engine.segment",
+              "props": {
+                "value": "system",
+                "label": "System"
+              }
+            },
+            {
+              "component": "engine.segment",
+              "props": {
+                "value": "light",
+                "label": "Light"
+              }
+            },
+            {
+              "component": "engine.segment",
+              "props": {
+                "value": "dark",
+                "label": "Dark"
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
       "id": "engine.field",
       "alias": "field",
       "name": "field",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "source": "npm",
       "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
       "guidelines": [
-        "Use a field for every input or select that has a visible label.",
+        "Use a field for every input or select that has a visible label, and for a checkbox that needs a description or an error.",
         "Keep the label short. Put instructions and formats in the description.",
         "Set invalid and error together while the host shows why the value is wrong. Say how to fix it."
       ],
       "className": "ue-field",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.field@0.1.0",
+        "$id": "urn:uiuxengine:component:engine.field@0.1.1",
         "title": "field",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
         "type": "object",
@@ -982,7 +1353,8 @@
               "component": {
                 "enum": [
                   "engine.input",
-                  "engine.select"
+                  "engine.select",
+                  "engine.checkbox"
                 ]
               },
               "props": {
@@ -1043,6 +1415,253 @@
             "props": {
               "placeholder": "Placeholder"
             }
+          }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.link",
+      "alias": "link",
+      "name": "link",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+      "guidelines": [
+        "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
+        "Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.",
+        "A call to action that looks like a button is a LinkButton.",
+        "Labels say where the link goes, for example 'Read the installation guide'.",
+        "In a spec, href names a destination the host registers. An unknown destination is rejected."
+      ],
+      "className": "ue-link",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.link@0.1.0",
+        "title": "link",
+        "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "inline": {
+            "description": "In a sentence or paragraph: always underlined, and without an icon.",
+            "type": "boolean",
+            "default": false
+          },
+          "trailingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the label, for a link on its own. An inline link doesn't show it."
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "engine.link",
+        "props": {
+          "label": "Link",
+          "href": "home"
+        },
+        "slots": {
+          "trailingIcon": {
+            "type": "icon",
+            "id": "arrow-right"
+          }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "engine.link-button",
+      "alias": "link-button",
+      "name": "linkButton",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A link that looks like a Button. Renders a native link.",
+      "guidelines": [
+        "Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.",
+        "It has a Button's variants and sizes. Pick its emphasis as for a Button.",
+        "A link in or beside text is a Link.",
+        "Labels say where the link goes, for example 'Read the installation guide'.",
+        "In a spec, href names a destination the host registers. An unknown destination is rejected."
+      ],
+      "className": "ue-link-button",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:engine.link-button@0.1.0",
+        "title": "linkButton",
+        "description": "A link that looks like a Button. Renders a native link.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "description": "Visual emphasis, as a Button's.",
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary"
+          },
+          "size": {
+            "description": "Size within the current density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "accessibleLabel": {
+            "description": "Accessible name when there is no visible label, or to make the visible label more specific.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "leadingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the label."
+          },
+          "trailingIcon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the label."
+          }
+        },
+        "required": [
+          "href"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "accessibleLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "leadingIcon"
+                ]
+              },
+              {
+                "required": [
+                  "trailingIcon"
+                ]
+              }
+            ]
+          }
+        ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "style": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "engine.link-button",
+        "props": {
+          "label": "Link",
+          "href": "home"
+        },
+        "slots": {
+          "leadingIcon": {
+            "type": "icon",
+            "id": "plus"
+          },
+          "trailingIcon": {
+            "type": "icon",
+            "id": "chevron-down"
           }
         }
       },

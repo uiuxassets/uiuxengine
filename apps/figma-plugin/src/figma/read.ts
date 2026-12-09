@@ -280,6 +280,7 @@ function readStyle(style: TextStyle | EffectStyle, handles: Handles): StyleState
       fontSize: path(bound.fontSize),
       lineHeight: path(bound.lineHeight),
       fontWeight: path(bound.fontWeight),
+      ...(style.textDecoration === "UNDERLINE" ? { underline: true as const } : {}),
     };
   }
   return {
@@ -490,6 +491,7 @@ function readText(node: TextNode, handles: Handles, keyOf: PropertyKeyOf): TextP
       property: keyOf(node.componentPropertyReferences?.characters ?? ""),
       default: node.characters,
     },
+    ...(node.textDecoration === "UNDERLINE" ? { underline: true as const } : {}),
   } as const;
   const textStyle = node.textStyleId === figma.mixed ? "mixed" : styleOf(node.textStyleId, handles);
   if (textStyle) {

@@ -81,6 +81,8 @@
   type BuildManifestOptions
   buttonContract
   buttonDesign
+  checkboxContract
+  checkboxDesign
   componentArtifacts
   componentRecords
   components
@@ -92,6 +94,10 @@
   fieldDesign
   inputContract
   inputDesign
+  linkButtonContract
+  linkButtonDesign
+  linkContract
+  linkDesign
   menuContract
   menuDesign
   menuItemContract
@@ -99,8 +105,22 @@
   optionContract
   optionDesign
   records
+  segmentContract
+  segmentDesign
+  segmentedControlContract
+  segmentedControlDesign
   selectContract
   selectDesign
+  splitterContract
+  splitterDesign
+  tabContract
+  tabDesign
+  tabListContract
+  tabListDesign
+  tabPanelContract
+  tabPanelDesign
+  toolbarContract
+  toolbarDesign
 
 @uiuxengine/core
   applyDefaults
@@ -115,6 +135,7 @@
   componentAlias
   componentClass
   type ComponentContract
+  type ComponentDefinitions
   componentKey
   type ComponentRecord
   conditionHolds
@@ -132,6 +153,7 @@
   type DesignContext
   type DesignDefinition
   type DesignNode
+  type DestinationPropDef
   type Dimension
   dimensionValues
   ENGINE_NAMESPACE
@@ -143,6 +165,7 @@
   type EventPayload
   type FrameNode
   type FrameStyle
+  type HostRelation
   icon
   ICON_ID_PATTERN
   type IconNode
@@ -155,6 +178,10 @@
   type IdentityInput
   type IdentityKind
   type IdentityRecord
+  type Indicator
+  INDICATOR_PROPERTIES
+  indicatorSelectors
+  type IndicatorSelectors
   type InferPayload
   type InferProps
   type InferState
@@ -187,7 +214,9 @@
   type ManifestTokenValue
   mergeDefinitionSets
   namespaceOf
+  type NativeInputType
   type NumberPropDef
+  type NumberStateDef
   type Overlay
   type Padding
   partAriaAttributes
@@ -205,6 +234,7 @@
   type PropBinding
   type PropDef
   propKey
+  type RangeSemantics
   type RelationContext
   requireOneOf
   type RequireOneOfConstraint
@@ -237,6 +267,7 @@
   SPEC_VERSION
   type SpecAction
   type SpecAuthor
+  type SpecDestination
   type SpecNode
   specRegistry
   type SpecRegistry
@@ -276,12 +307,19 @@
   walkDesign
 
 @uiuxengine/core/behavior
+  type ActivationPolicy
+  arrowMove
+  type Bounds
+  clampValue
   clearSelection
   type Collection
   type CollectionItem
+  type CompositePolicy
   createCollection
+  type Direction
   emptyCollection
   emptyTypeahead
+  type FocusPolicy
   isEnabled
   isReachable
   isTyping
@@ -298,17 +336,33 @@
   type Move
   moveActive
   type NavigationPolicy
+  type Orientation
   PAGE_SIZE
+  type PrimaryPane
   repairActive
+  type SelectionPolicy
   selectItem
   selectKeyAction
   type SelectKeyAction
+  snapValue
+  splitterDelta
+  splitterKeyAction
+  type SplitterKeyAction
+  stepValue
+  TABS_POLICY
+  tabsKeyAction
+  type TabsKeyAction
+  tabStop
   toggleItem
+  TOOLBAR_POLICY
+  toolbarKeyAction
+  type ToolbarKeyAction
   typeahead
   TYPEAHEAD_TIMEOUT
   type TypeaheadState
 
 @uiuxengine/core/css
+  type ComponentDefinitions
   emitCSS
 
 @uiuxengine/mcp
@@ -325,6 +379,8 @@
 @uiuxengine/react
   Button
   type ButtonProps
+  Checkbox
+  type CheckboxProps
   type ComponentRoot
   componentsById
   defineReactComponent
@@ -340,6 +396,10 @@
   type IconSource
   Input
   type InputProps
+  Link
+  LinkButton
+  type LinkButtonProps
+  type LinkProps
   Menu
   MenuItem
   type MenuItemProps
@@ -352,10 +412,26 @@
   reactComponents
   type RegisteredComponent
   renderParts
+  Segment
+  SegmentedControl
+  type SegmentedControlProps
+  type SegmentProps
   Select
   type SelectProps
   type SpecProps
+  Splitter
+  type SplitterProps
+  Tab
+  TabList
+  type TabListProps
+  TabPanel
+  type TabPanelProps
+  type TabProps
+  Tabs
+  type TabsProps
   toIconRef
+  Toolbar
+  type ToolbarProps
   useComponent
   useIconRenderer
 
@@ -367,7 +443,11 @@
   type ActionRegistry
   type ActionSource
   createActionRegistry
+  createDestinationRegistry
   describeRuntime
+  type DestinationDefinition
+  type DestinationDescription
+  type DestinationRegistry
   type DispatchResult
   type EventDescription
   type RuntimeDescription
@@ -395,6 +475,7 @@
   type ContrastProblem
   contrastProblems
   contrastRatio
+  CONTROL_TRACK_INSET
   createTokenResolver
   CSS_PREFIX
   cssValue

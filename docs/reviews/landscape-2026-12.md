@@ -23,7 +23,7 @@ Source components and blocks distributed through registries, with a CLI and an M
 
 - **Already equivalent:** the Engine's registry, CLI, lockfile and read-only MCP server ([ADR 0016](../adr/0016-blocks.md), [ADR 0018](../adr/0018-agent-access.md)).
 - **Consider:** search in the MCP server, when the registry is large enough to need it.
-- **Informs:** whether a workspace template becomes a free block or stays Engine Pro, which is decided once the site's shell has settled (Milestone 12).
+- **Informs:** whether a workspace template becomes a free block or stays Pro, which is decided once the site's shell has settled (Milestone 12).
 
 ## json-render and A2UI
 

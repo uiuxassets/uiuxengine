@@ -55,16 +55,26 @@ Private, not published:
 
 `components` in `@uiuxengine/components` is the one list of definitions, and this table is the one inventory of it that other docs point to:
 
-| Component | Id                 | In specs                                                                        |
-| --------- | ------------------ | ------------------------------------------------------------------------------- |
-| Button    | `engine.button`    | Yes                                                                             |
-| Input     | `engine.input`     | Yes                                                                             |
-| MenuItem  | `engine.menu-item` | Yes                                                                             |
-| Menu      | `engine.menu`      | Yes                                                                             |
-| Option    | `engine.option`    | Yes                                                                             |
-| Select    | `engine.select`    | Yes                                                                             |
-| Field     | `engine.field`     | Yes                                                                             |
-| Dialog    | `engine.dialog`    | No: its contract sets `specs: false` ([ADR 0036](adr/0036-spec-eligibility.md)) |
+| Component        | Id                         | In specs                                                                                         |
+| ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------ |
+| Button           | `engine.button`            | Yes                                                                                              |
+| Input            | `engine.input`             | Yes                                                                                              |
+| MenuItem         | `engine.menu-item`         | Yes                                                                                              |
+| Menu             | `engine.menu`              | Yes                                                                                              |
+| Option           | `engine.option`            | Yes                                                                                              |
+| Select           | `engine.select`            | Yes                                                                                              |
+| Checkbox         | `engine.checkbox`          | Yes                                                                                              |
+| Segment          | `engine.segment`           | Yes                                                                                              |
+| SegmentedControl | `engine.segmented-control` | Yes                                                                                              |
+| Tab              | `engine.tab`               | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
+| TabList          | `engine.tab-list`          | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
+| Field            | `engine.field`             | Yes                                                                                              |
+| Toolbar          | `engine.toolbar`           | No, until a spec can hold other components in one ([ADR 0048](adr/0048-composite-navigation.md)) |
+| TabPanel         | `engine.tab-panel`         | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
+| Dialog           | `engine.dialog`            | No: its contract sets `specs: false` ([ADR 0036](adr/0036-spec-eligibility.md))                  |
+| Splitter         | `engine.splitter`          | No: its contract sets `specs: false` ([ADR 0049](adr/0049-splitter.md))                          |
+| Link             | `engine.link`              | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
+| LinkButton       | `engine.link-button`       | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
 
 The registry's one block, the Empty State (`engine.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
 
@@ -75,7 +85,7 @@ A contract with `specs: false` is kept out of specs, and `inSpecs(contract)` in 
 - `core`, `tokens` and `components` are pure TypeScript with no DOM, React, Figma or icon-library dependency. A test enforces this.
 - Contracts, design definitions and tokens are pure data. They must survive `JSON.parse(JSON.stringify(x))` unchanged.
 - Renderers (React today) interpret definitions. They never redefine props, variants or styles.
-- `tokens`, `core`, `components` and `react` depend on neither the CLI nor the MCP server, and no package depends on the registry. Blocks, fixtures and the site import only public entry points, the ones in `scripts/api-surface.txt`, as a third party or Engine Pro would. Tests enforce all three.
+- `tokens`, `core`, `components` and `react` depend on neither the CLI nor the MCP server, and no package depends on the registry. Blocks, fixtures and the site import only public entry points, the ones in `scripts/api-surface.txt`, as a third party or Pro would. Tests enforce all three.
 - Packages are split only when a responsibility is clear. Separate `runtime`, `figma` and `agent` packages are **Planned**, not created.
 
 ## Interaction (Implemented)
@@ -83,6 +93,8 @@ A contract with `specs: false` is kept out of specs, and `inSpecs(contract)` in 
 State has three owners ([ADR 0023](adr/0023-interaction-architecture.md)). Application state, such as a Select's value, belongs to the host, which passes it as props and hears about changes through events. Behavioral state, such as whether the list is open and which option is active, belongs to the component, and `open` is controllable. Visual state, the design's `states`, follows the other two, and forcing it in a preview changes looks only.
 
 The work is split in three layers. Pure behavior logic in core (collections, selection, navigation, typeahead and the keyboard contracts) runs without a DOM. React bindings in `@uiuxengine/react` connect it to elements and stay internal until an independently distributed component or block needs them ([ADR 0032](adr/0032-menu.md)). The browser does the rest: the top layer, light dismissal, Escape and placement through the Popover API and CSS anchor positioning, `:focus-visible`, and button activation. A definition never names a platform feature; each projection chooses how to deliver its intent.
+
+Composites and panels use the same layers ([ADR 0048](adr/0048-composite-navigation.md), [ADR 0049](adr/0049-splitter.md)). In core, a composite policy combines navigation, focus, selection and activation, so Tabs and Toolbar share their keyboard logic. A contract relates an element to one its host owns with `semantics.host`, as a Tab controls its TabPanel, names the prop that is its `aria-orientation`, and gives a `number` state its ARIA values with `semantics.range`. A number state has no bounds of its own: the Splitter clamps and steps its value with core's helpers.
 
 ### Browser support
 
@@ -118,8 +130,9 @@ One-way sync from the manifest to a Figma file, triggered explicitly in a plugin
 - A spec node has an identity: its parent's, its slot, and its `key` or else its position. The runtime holds each node's controllable state, such as a Select's value, from the node's `state`. Held state survives spec replacement while the identity and the component stay the same, is replaced only when a new spec gives a different value, and is disposed when the node goes ([ADR 0028](adr/0028-runtime-state-and-actions.md)). A spec that fails validation changes no held state. Held state lives as long as the mounted renderer, so a host that changes user or workspace remounts it with a new `key` ([ADR 0030](adr/0030-runtime-state-lifecycle.md)).
 - `createActionRegistry` holds the host's actions, each with an optional payload schema. Human interactions and agent dispatches reach the same handler. Authorization is checked first: agents can call only actions marked `allowAgent`, and a valid payload grants nothing. Every payload is then validated against the action's schema, whatever its source, and an action without a schema takes none. `validateSpec` checks that an event's payload fits the action it's bound to. Value bounds, such as a number's `min` and `max` or a text's `maxLength`, are checked only at dispatch. An action receives only the fields its event declares, never fields of a DOM or React event.
 - A spec has an author, `"agent"` unless the host passes `author="host"` to `SpecRenderer` ([ADR 0031](adr/0031-action-provenance-and-binding.md)). An agent's spec can bind only `allowAgent` actions, and a forbidden action is reported as unknown, the same as a missing one. `specRegistry` (core) builds the registry `validateSpec` reads from components, icons, actions and the author, the same way for the renderer, the MCP server and tests.
+- `createDestinationRegistry` holds the places a spec's links may go, by name, each with an `href` and `allowAgent` ([ADR 0050](adr/0050-link.md)). A spec names a destination and never gives a URL; an agent's names only `allowAgent` ones, and a forbidden one is reported as unknown. `SpecRenderer` resolves the name again at render, and leaves out an `href` whose destination is gone. `describeRuntime` lists the author's destinations without their URLs.
 - `onActionOutcome` on `SpecRenderer` hears how every dispatch it makes settles, numbered in dispatch order and with the node that caused it. Without it, a failed dispatch is logged in development ([ADR 0030](adr/0030-runtime-state-lifecycle.md)).
-- `describeRuntime` tells an agent what it may use: components with their schemas, events with their payloads and controllable state, the actions its author may bind with their payloads, icons and the spec schema.
+- `describeRuntime` tells an agent what it may use: components with their schemas, events with their payloads and controllable state, the actions its author may bind with their payloads, the destinations it may name, icons and the spec schema.
 
 ## Blocks and the CLI (Implemented)
 

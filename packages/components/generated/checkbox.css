@@ -1,0 +1,104 @@
+/* Generated from the engine.checkbox design definition. Do not edit. */
+
+.ue-checkbox {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ue-control-gap-md);
+  color: var(--ue-color-fg-default);
+}
+
+.ue-checkbox > [data-part="box"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: var(--ue-icon-size-md);
+  height: var(--ue-icon-size-md);
+  background-color: var(--ue-color-bg-surface);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-strong);
+  border-radius: var(--ue-radius-control);
+}
+
+.ue-checkbox > [data-part="box"] > [data-part="check"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--ue-icon-size-sm);
+  height: var(--ue-icon-size-sm);
+  color: var(--ue-color-bg-surface);
+}
+
+.ue-checkbox > [data-part="box"] > [data-part="check"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ue-checkbox > [data-part="label"] {
+  white-space: nowrap;
+  font-family: var(--ue-font-family-ui);
+  font-size: var(--ue-font-size-md);
+  line-height: var(--ue-font-line-height-md);
+  font-weight: var(--ue-font-weight-body);
+}
+
+/* hover */
+.ue-checkbox:where(:is(:hover, [data-pointer="hover"]):not([data-disabled])) > [data-part="box"] {
+  background-color: var(--ue-color-action-secondary-bg-hover);
+}
+
+/* hover */
+.ue-checkbox:where(:is(:hover, [data-pointer="hover"]):not([data-disabled])) > [data-part="box"] > [data-part="check"] {
+  color: var(--ue-color-action-secondary-bg-hover);
+}
+
+/* checked */
+.ue-checkbox:where([data-checked]) > [data-part="box"] {
+  background-color: var(--ue-color-action-primary-bg);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-primary-bg);
+}
+
+/* checked */
+.ue-checkbox:where([data-checked]) > [data-part="box"] > [data-part="check"] {
+  color: var(--ue-color-action-primary-fg);
+}
+
+/* checked-hover */
+.ue-checkbox:where([data-checked]:is(:hover, [data-pointer="hover"]):not([data-disabled])) > [data-part="box"] {
+  background-color: var(--ue-color-action-primary-bg-hover);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-primary-bg-hover);
+}
+
+/* invalid */
+.ue-checkbox:where([data-invalid]) > [data-part="box"] {
+  box-shadow: inset 0 0 0 var(--ue-stroke-focus) var(--ue-color-invalid-border);
+}
+
+/* focus */
+.ue-checkbox:where(:is(:has(> [data-part="box"] > [data-part="input"]:focus-visible), [data-focus]):not([data-disabled])) > [data-part="box"] {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
+}
+
+/* disabled */
+.ue-checkbox:where([data-disabled]) {
+  color: var(--ue-color-action-disabled-fg);
+}
+
+/* disabled */
+.ue-checkbox:where([data-disabled]) > [data-part="box"] {
+  background-color: var(--ue-color-action-disabled-bg);
+  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-disabled-border);
+}
+
+/* disabled */
+.ue-checkbox:where([data-disabled]) > [data-part="box"] > [data-part="check"] {
+  color: var(--ue-color-action-disabled-bg);
+}
+
+/* disabled-checked */
+.ue-checkbox:where([data-disabled][data-checked]) > [data-part="box"] > [data-part="check"] {
+  color: var(--ue-color-action-disabled-fg);
+}

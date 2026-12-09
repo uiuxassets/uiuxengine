@@ -1,0 +1,42 @@
+/*
+ * Browser-only splitter behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in splitter.design.ts.
+ */
+
+/* A drag on a touch screen moves the separator instead of scrolling the page. */
+.ue-splitter {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: col-resize;
+}
+
+.ue-splitter:where([data-orientation="horizontal"]) {
+  cursor: row-resize;
+}
+
+.ue-splitter > [data-part="line"] {
+  transition: background-color var(--ue-duration-fast) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-splitter > [data-part="line"] {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ue-splitter > [data-part="line"] {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .ue-splitter:where(:hover, :active, :focus-visible) > [data-part="line"] {
+    background-color: Highlight;
+  }
+
+  .ue-splitter:where(:focus-visible) {
+    outline: 2px solid CanvasText;
+  }
+}

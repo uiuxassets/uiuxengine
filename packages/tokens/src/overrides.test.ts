@@ -270,6 +270,32 @@ describe("checkTokenOverrides", () => {
     ]);
   });
 
+  it("warns when an override moves a track's controls off its corners", () => {
+    const radius = (value: string) => ({ $type: "dimension", $value: value });
+    const rounder = file({ "overrides.theme.light.radius.control": radius("{size.10}") });
+    expect(check(rounder).warnings).toEqual([
+      {
+        path: "overrides.theme.light.radius.control-inner",
+        message:
+          '"radius.control-inner" is 4 px in light, but a control 2 px inside a track follows its corners at 8 px, "radius.control" (10 px) minus the inset. A segmented control\'s segments won\'t follow its corners.',
+      },
+    ]);
+    const both = file({
+      "overrides.theme.light.radius": {
+        control: radius("{size.10}"),
+        "control-inner": radius("{size.8}"),
+      },
+    });
+    expect(check(both).warnings).toEqual([]);
+    const square = file({
+      "overrides.theme.dark.radius": {
+        control: radius("{size.0}"),
+        "control-inner": radius("{size.0}"),
+      },
+    });
+    expect(check(square).warnings).toEqual([]);
+  });
+
   it("warns when an override breaks AA contrast", () => {
     const result = check(file({ "primitives.acme.brand.600.$value": parseHex("#c9c2ff") }));
     expect(result.issues).toEqual([]);

@@ -103,6 +103,9 @@ export function previewCases(contract: ComponentContract, design: DesignDefiniti
   }
   for (const [prop, def] of Object.entries(contract.props)) {
     if (def.kind === "text" && def.required && content[prop] === undefined) content[prop] = prop;
+    if (def.kind === "destination" && def.required && content[prop] === undefined) {
+      content[prop] = "#";
+    }
   }
   const axes = design.axes.map((axis): [string, readonly string[]] => {
     const def = contract.props[axis];

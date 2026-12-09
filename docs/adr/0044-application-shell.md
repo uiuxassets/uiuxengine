@@ -80,13 +80,13 @@ Workbench session state ends with the page. Milestone 10 decides whether a workb
 
 - **Without JavaScript,** every page reads and navigates, and panels show their tier's defaults.
 - **Controls that need JavaScript,** such as panel toggles, are shown and enabled only once their handlers are ready: when the island that owns them has hydrated, not when the script in the head runs. None of them is ever visible and dead.
-- **View transitions.** Cross-document view transitions keep the shell still while the center changes, and they run only under `prefers-reduced-motion: no-preference`. Navigation never depends on them. A browser without them navigates normally, and no test relies on them.
+- **View transitions.** Cross-document view transitions keep the shell still while the center changes, and they run only under `prefers-reduced-motion: no-preference`. Navigation never depends on them. A browser without them navigates normally, and no test of navigation relies on them. Cursor's built-in browser (Electron 43, Chrome 150) stops drawing after one, and a reload doesn't recover the tab. So the site opts out under any Electron user agent, with a later `@view-transition { navigation: none; }`. Other Electron apps are untested and lose only the cross-fade. One Chromium test checks that a navigation starts a transition under a plain user agent and none under an Electron one.
 
 ### Ownership
 
 - The shell is application code in `apps/site`, on public entry points only, as ADR 0038 requires. Milestone 8 changes nothing in `packages/`.
 - A stand-in for a missing primitive stays in the site, and goes in the gap log with its triage. It is deleted when the primitive lands, and it never becomes a public API.
-- Foundational primitives, such as Tabs, Toolbar and Splitter, are open source ([COMMERCIAL.md](../COMMERCIAL.md)). Whether a workspace template becomes a free block or stays Engine Pro is decided once the shell has settled.
+- Foundational primitives, such as Tabs, Toolbar and Splitter, are open source ([COMMERCIAL.md](../COMMERCIAL.md)). Whether a workspace template becomes a free block or stays Pro is decided once the shell has settled.
 - Docking, a general workspace abstraction and public behavior hooks wait for a demonstrated need.
 
 ### Acceptance criteria for Milestone 8

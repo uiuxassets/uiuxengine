@@ -9,6 +9,10 @@ import {
   menuTriggerKeyAction,
   type SelectKeyAction,
   selectKeyAction,
+  type TabsKeyAction,
+  type ToolbarKeyAction,
+  tabsKeyAction,
+  toolbarKeyAction,
 } from "./keyboard.ts";
 
 /** The Select keyboard contract from ADR 0026: key, state, and what happens. */
@@ -95,6 +99,78 @@ const menuContract: [key: KeyInput, typing: boolean, action: MenuKeyAction][] = 
   [{ key: "ArrowRight" }, false, { type: "none" }],
   [{ key: "a", metaKey: true }, false, { type: "none" }],
 ];
+
+type CompositeState = { orientation: "horizontal" | "vertical"; direction: "ltr" | "rtl" };
+const ltr: CompositeState = { orientation: "horizontal", direction: "ltr" };
+const rtl: CompositeState = { orientation: "horizontal", direction: "rtl" };
+const vertical: CompositeState = { orientation: "vertical", direction: "ltr" };
+
+/** The tabs keyboard contract from ADR 0048, for focus on a tab. */
+const tabsContract: [
+  key: KeyInput,
+  state: CompositeState & { activation: "automatic" | "manual" },
+  action: TabsKeyAction,
+][] = [
+  [{ key: "ArrowRight" }, { ...ltr, activation: "automatic" }, { type: "move", move: "next" }],
+  [{ key: "ArrowLeft" }, { ...ltr, activation: "automatic" }, { type: "move", move: "previous" }],
+  [{ key: "ArrowRight" }, { ...rtl, activation: "automatic" }, { type: "move", move: "previous" }],
+  [{ key: "ArrowLeft" }, { ...rtl, activation: "automatic" }, { type: "move", move: "next" }],
+  [{ key: "ArrowDown" }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "ArrowUp" }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "ArrowDown" }, { ...vertical, activation: "automatic" }, { type: "move", move: "next" }],
+  [
+    { key: "ArrowUp" },
+    { ...vertical, activation: "automatic" },
+    { type: "move", move: "previous" },
+  ],
+  [{ key: "ArrowRight" }, { ...vertical, activation: "automatic" }, { type: "none" }],
+  [{ key: "Home" }, { ...ltr, activation: "automatic" }, { type: "move", move: "first" }],
+  [{ key: "End" }, { ...rtl, activation: "automatic" }, { type: "move", move: "last" }],
+  [{ key: "Enter" }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: " " }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "Enter" }, { ...ltr, activation: "manual" }, { type: "select" }],
+  [{ key: " " }, { ...ltr, activation: "manual" }, { type: "select" }],
+  [{ key: "ArrowRight" }, { ...ltr, activation: "manual" }, { type: "move", move: "next" }],
+  [{ key: "PageDown" }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "Tab" }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "a" }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "ArrowRight", altKey: true }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "ArrowLeft", metaKey: true }, { ...ltr, activation: "automatic" }, { type: "none" }],
+  [{ key: "Home", ctrlKey: true }, { ...ltr, activation: "automatic" }, { type: "none" }],
+];
+
+/** The toolbar keyboard contract from ADR 0048, for focus on an item. */
+const toolbarContract: [key: KeyInput, state: CompositeState, action: ToolbarKeyAction][] = [
+  [{ key: "ArrowRight" }, ltr, { type: "move", move: "next" }],
+  [{ key: "ArrowLeft" }, ltr, { type: "move", move: "previous" }],
+  [{ key: "ArrowRight" }, rtl, { type: "move", move: "previous" }],
+  [{ key: "ArrowLeft" }, rtl, { type: "move", move: "next" }],
+  [{ key: "ArrowDown" }, ltr, { type: "none" }],
+  [{ key: "ArrowUp" }, ltr, { type: "none" }],
+  [{ key: "ArrowDown" }, vertical, { type: "move", move: "next" }],
+  [{ key: "ArrowLeft" }, vertical, { type: "none" }],
+  [{ key: "Home" }, ltr, { type: "move", move: "first" }],
+  [{ key: "End" }, ltr, { type: "move", move: "last" }],
+  [{ key: "Enter" }, ltr, { type: "none" }],
+  [{ key: " " }, ltr, { type: "none" }],
+  [{ key: "Escape" }, ltr, { type: "none" }],
+  [{ key: "Tab" }, ltr, { type: "none" }],
+  [{ key: "b" }, ltr, { type: "none" }],
+  [{ key: "ArrowRight", ctrlKey: true }, ltr, { type: "none" }],
+  [{ key: "End", metaKey: true }, ltr, { type: "none" }],
+];
+
+describe("the tabs keyboard contract", () => {
+  it.each(tabsContract)("%o while %o", (key, state, action) => {
+    expect(tabsKeyAction(state, key)).toEqual(action);
+  });
+});
+
+describe("the toolbar keyboard contract", () => {
+  it.each(toolbarContract)("%o while %o", (key, state, action) => {
+    expect(toolbarKeyAction(state, key)).toEqual(action);
+  });
+});
 
 describe("the Select keyboard contract", () => {
   it.each(selectContract)("%o while %o", (key, state, action) => {

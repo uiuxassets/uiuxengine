@@ -60,9 +60,9 @@ export function generateArtifacts(): Map<string, string> {
     join(repoRoot, "packages/components/src/generated/version.ts"),
     `// Generated from package.json by pnpm generate. Do not edit.\nexport const ENGINE_VERSION = ${JSON.stringify(version)};\n`,
   );
-  const components = join(repoRoot, "packages/components/generated");
+  const componentFolder = join(repoRoot, "packages/components/generated");
   for (const [name, content] of Object.entries(componentArtifacts(version))) {
-    files.set(join(components, name), content);
+    files.set(join(componentFolder, name), content);
   }
   const registry = join(repoRoot, "registry/generated");
   const items = registryItems(version);
@@ -74,7 +74,9 @@ export function generateArtifacts(): Map<string, string> {
   files.set(
     join(registry, "blocks.css"),
     `/* Generated from the block definitions. Do not edit. */\n\n${blocks
-      .map(({ contract, design }) => emitCSS(contract, design, collections))
+      .map(({ contract, design }) =>
+        emitCSS(contract, design, collections, [...components, ...blocks]),
+      )
       .join("\n")}`,
   );
   const manifest = buildManifest({ engineVersion: version, sets: blockSets });

@@ -5,6 +5,8 @@ coverage/
 .vitest-attachments/
 .vitest/
 __screenshots__/
+!packages/react/visual/__screenshots__/
+!apps/site/visual/__screenshots__/
 .DS_Store
 *.log
 apps/figma-plugin/build/

@@ -1,0 +1,55 @@
+/* Generated from the engine.splitter design definition. Do not edit. */
+
+.ue-splitter {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: var(--ue-control-height-sm);
+  height: 100%;
+  min-height: 96px;
+  border-radius: var(--ue-radius-control);
+}
+
+.ue-splitter > [data-part="line"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  width: var(--ue-stroke-control);
+  align-self: stretch;
+  background-color: var(--ue-color-border-default);
+}
+
+/* horizontal */
+.ue-splitter:where([data-orientation="horizontal"]) {
+  width: 100%;
+  height: var(--ue-control-height-sm);
+  min-width: 96px;
+  min-height: var(--ue-control-height-sm);
+}
+
+/* horizontal */
+.ue-splitter:where([data-orientation="horizontal"]) > [data-part="line"] {
+  align-self: auto;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--ue-stroke-control);
+}
+
+/* hover */
+.ue-splitter:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"])) > [data-part="line"] {
+  background-color: var(--ue-color-border-strong);
+}
+
+/* pressed */
+.ue-splitter:where(:is(:active, [data-pointer="pressed"])) > [data-part="line"] {
+  background-color: var(--ue-color-item-indicator);
+}
+
+/* focus */
+.ue-splitter:where(:is(:focus-visible, [data-focus])) {
+  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
+  outline-offset: var(--ue-stroke-focus-offset);
+}

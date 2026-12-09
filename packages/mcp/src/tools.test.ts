@@ -74,7 +74,20 @@ describe("list_definitions", () => {
       expect.objectContaining({ id: "engine.menu", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "engine.option", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "engine.select", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.checkbox", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.segment", source: "npm", status: "installed" }),
+      expect.objectContaining({
+        id: "engine.segmented-control",
+        source: "npm",
+        status: "installed",
+      }),
       expect.objectContaining({ id: "engine.field", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "engine.link", source: "npm", status: "installed" }),
+      expect.objectContaining({
+        id: "engine.link-button",
+        source: "npm",
+        status: "installed",
+      }),
       expect.objectContaining({
         id: "engine.empty-state",
         source: "registry",
@@ -91,7 +104,12 @@ describe("list_definitions", () => {
       expect.objectContaining({ id: "engine.menu", status: "installed" }),
       expect.objectContaining({ id: "engine.option", status: "installed" }),
       expect.objectContaining({ id: "engine.select", status: "installed" }),
+      expect.objectContaining({ id: "engine.checkbox", status: "installed" }),
+      expect.objectContaining({ id: "engine.segment", status: "installed" }),
+      expect.objectContaining({ id: "engine.segmented-control", status: "installed" }),
       expect.objectContaining({ id: "engine.field", status: "installed" }),
+      expect.objectContaining({ id: "engine.link", status: "installed" }),
+      expect.objectContaining({ id: "engine.link-button", status: "installed" }),
       expect.objectContaining({
         id: "engine.empty-state",
         source: "registry",
@@ -261,6 +279,32 @@ describe("validate_spec", () => {
     expect(await run(installed, "validate_spec", { spec, actions, author: "host" })).toMatchObject({
       ok: true,
     });
+  });
+
+  it("lets a link name only a destination the host registers for the author, never a URL", async () => {
+    const link = (href: string) => ({ component: "link", props: { href, label: "Billing" } });
+    const destinations = [{ name: "docs.home", allowAgent: true }, { name: "account.billing" }];
+    const check = (href: string, author?: "host") =>
+      run(installed, "validate_spec", {
+        spec: link(href),
+        destinations,
+        ...(author ? { author } : {}),
+      });
+    expect(await check("docs.home")).toMatchObject({ ok: true });
+    expect(await check("account.billing", "host")).toMatchObject({ ok: true });
+    for (const href of ["account.billing", "https://example.com/"]) {
+      expect(await check(href)).toMatchObject({
+        ok: false,
+        issues: [{ code: "unknown_destination", path: "props.href" }],
+      });
+    }
+    expect(await run(installed, "validate_spec", { spec: link("docs.home") })).toMatchObject({
+      ok: false,
+      issues: [{ code: "unknown_destination" }],
+    });
+    await expect(
+      run(installed, "validate_spec", { spec: link("docs.home"), destinations: [{}] }),
+    ).rejects.toThrow("destinations.0 must be an object with a name.");
   });
 
   it("checks that an event's payload fits the action it's bound to", async () => {

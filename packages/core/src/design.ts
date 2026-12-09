@@ -68,6 +68,8 @@ export interface TextStyle {
   fontWeight?: TokenRef | number;
   /** Defaults to the nearest foreground. */
   color?: TokenRef;
+  /** A line under the text, such as a link's, so it isn't told from text by color alone. */
+  decoration?: "underline" | "none";
 }
 
 export interface IconStyle {
@@ -211,6 +213,20 @@ export interface InstanceNode extends NodeBase {
   layout?: ChildSizing;
 }
 
+/**
+ * One layer that draws how the item a state is on looks, and moves between items when the state
+ * moves, as a segmented control's selection slides (ADR 0048). The look stays in the item's
+ * design: its `part`'s fill, stroke, shadow and radius while `state` is on.
+ */
+export interface Indicator {
+  /** An owner-set boolean state of every item the slot accepts, such as `checked`. */
+  state: string;
+  /** The frame of the item whose look the layer takes: `root`, or a part such as a tab's mark. */
+  part: string;
+  /** How long a move takes. Defaults to `duration.normal`. */
+  duration?: TokenRef;
+}
+
 /** Where a content slot's items go: a frame that lays them out. */
 export interface SlotNode extends NodeBase {
   kind: "slot";
@@ -220,7 +236,10 @@ export interface SlotNode extends NodeBase {
   items?: ChildSizing;
   /** Content shown in design tools and previews when the slot is empty. */
   placeholder?: readonly ContentItem[];
+  indicator?: Indicator;
 }
+
+export const DEFAULT_INDICATOR_DURATION: TokenRef = { token: "duration.normal" };
 
 export type DesignNode = FrameNode | TextNode | IconNode | InstanceNode | SlotNode;
 

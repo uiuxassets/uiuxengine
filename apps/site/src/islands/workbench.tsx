@@ -9,11 +9,26 @@ import {
   type StateValues,
   slotItems,
 } from "@uiuxengine/core";
-import { Button, Field, Input, Option, reactComponents, Select } from "@uiuxengine/react";
+import {
+  Button,
+  Checkbox,
+  Field,
+  Input,
+  Option,
+  reactComponents,
+  Select,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  Toolbar,
+} from "@uiuxengine/react";
 import { collections } from "@uiuxengine/tokens";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { type ReactNode, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { designs, siteComponents } from "../definitions.ts";
+import { destinations, destinationURL, withURLs } from "../destinations.ts";
 import { icons } from "../icons.ts";
+import { layout, type NarrowView, type OutputView, store, useSetting } from "../store.ts";
 import { reactExample } from "../workbench/code.ts";
 import { type Controls, controlsOf, type StateControl } from "../workbench/controls.ts";
 import {
@@ -36,6 +51,7 @@ import {
   tokenIndex,
 } from "../workbench/tokens.ts";
 import { CopyButton } from "./copy.tsx";
+import { PanelSplitter } from "./panel-sizes.tsx";
 import { Issues } from "./spec.tsx";
 import { usePageModes, useStoredTokens } from "./token-store.ts";
 
@@ -49,13 +65,33 @@ const NONE = "(none)";
 const EXAMPLE = "example";
 
 /** What the bottom panel shows. */
-const VIEWS = ["react", "spec", "events"] as const;
-type View = (typeof VIEWS)[number];
-const VIEW_LABELS: Readonly<Record<View, string>> = {
+const VIEW_LABELS: Readonly<Record<OutputView, string>> = {
   react: "React",
   spec: "Spec",
   events: "Events",
 };
+
+/** The narrow tier, where the inspector and the output take turns below the stage. */
+const NARROW = "(max-width: 56em)";
+
+/** Whether the page is on the narrow tier. While it hydrates it isn't, as on the server. */
+function useNarrow(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      const query = window.matchMedia(NARROW);
+      query.addEventListener("change", listener);
+      return () => query.removeEventListener("change", listener);
+    },
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+
+/** Remembers a tab a person chose in the layout. */
+function chooseTab(tabs: Partial<{ output: OutputView; narrow: NarrowView }>) {
+  const current = store.get(layout);
+  store.set(layout, { ...current, tabs: { ...current.tabs, ...tabs } });
+}
 
 /** The React prop of a contract event: `valueChange` is `onValueChange`. */
 const eventProp = (event: string) => `on${event.charAt(0).toUpperCase()}${event.slice(1)}`;
@@ -121,6 +157,8 @@ export interface WorkbenchProps {
   blocks: Record<string, string>;
   /** The token reference page, relative to this page. */
   tokensPage: string;
+  /** The site's root, relative to this page, for the links the stage shows. */
+  root: string;
 }
 
 let index: TokenIndex | undefined;
@@ -142,6 +180,7 @@ export function Workbench({
   examples,
   blocks,
   tokensPage,
+  root,
 }: WorkbenchProps) {
   const entry = byId.get(id);
   const design = designs.get(id);
@@ -155,6 +194,7 @@ export function Workbench({
       examples={examples}
       blocks={blocks}
       tokensPage={tokensPage}
+      root={root}
     />
   );
 }
@@ -167,6 +207,7 @@ function Bench({
   examples,
   blocks,
   tokensPage,
+  root,
 }: {
   contract: ComponentContract;
   design: DesignDefinition;
@@ -175,6 +216,7 @@ function Bench({
   examples: Record<string, SpecNode>;
   blocks: Record<string, string>;
   tokensPage: string;
+  root: string;
 }) {
   const baseId = useId();
   const start = useMemo(() => startNode(contract, design, example), [contract, design, example]);
@@ -187,8 +229,9 @@ function Bench({
   const [theme, setTheme] = useState<string>("inherit");
   const [density, setDensity] = useState<string>("inherit");
   const [log, setLog] = useState<string[]>([]);
-  const [view, setView] = useState<View>("react");
   const [generation, setGeneration] = useState(0);
+  const { tabs } = useSetting(layout);
+  const narrow = useNarrow();
   const { stored } = useStoredTokens();
   const page = usePageModes();
 
@@ -220,12 +263,15 @@ function Bench({
     const folder = blocks[component];
     return npm.has(component) || !folder ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
   };
-  const text = view === "spec" ? JSON.stringify(spec, null, 2) : reactExample(spec, importOf);
-  const views = VIEWS.filter((candidate) => candidate !== "events" || controls.events.length > 0);
+  const hasEvents = controls.events.length > 0;
+  const view = tabs.output === "events" && !hasEvents ? "react" : tabs.output;
 
   const attributes = forcedAttributes(contract, design, node.props, forced, node.state);
   const own = {
-    ...withElements(contract, { ...node.props, ...node.slots }),
+    ...withElements(contract, {
+      ...withURLs(contract, node.props, (name) => destinationURL(root, name)),
+      ...node.slots,
+    }),
     ...node.state,
     ...handlers(contract, addLog, (name, value) => set("state", name, value)),
     ...attributes,
@@ -266,6 +312,17 @@ function Bench({
   } else {
     const Component = byId.get(contract.id)?.component;
     preview = Component ? <Component {...own} /> : null;
+    if (contract.id === "engine.tab-panel") {
+      const value = typeof own.value === "string" ? own.value : "";
+      preview = (
+        <Tabs value={value}>
+          <TabList accessibleLabel="Example">
+            <Tab value={value} label={value || "Tab"} />
+          </TabList>
+          {preview}
+        </Tabs>
+      );
+    }
   }
 
   return (
@@ -274,7 +331,7 @@ function Bench({
         <h2 id={`${baseId}stage`} className="sr-only">
           Workbench
         </h2>
-        <div className="stage-bar">
+        <Toolbar className="stage-bar" accessibleLabel="Stage">
           {options.length > 0 ? (
             <Field label="Start from">
               <Select
@@ -310,8 +367,8 @@ function Bench({
               ))}
             </Select>
           </Field>
-          <Button variant="ghost" size="sm" label="Reset" onPress={reset} />
-        </div>
+          <Button variant="ghost" label="Reset" onPress={reset} />
+        </Toolbar>
         <div
           className="stage"
           data-theme={theme === "inherit" ? undefined : theme}
@@ -325,6 +382,12 @@ function Bench({
               : undefined
           }
           key={generation}
+          onClickCapture={(event) => {
+            const link = (event.target as Element).closest("a[href]");
+            if (!link) return;
+            event.preventDefault();
+            addLog(`Link to ${link.getAttribute("href")}, not followed in the stage`);
+          }}
         >
           {preview}
         </div>
@@ -340,57 +403,101 @@ function Bench({
           </div>
         ) : null}
       </section>
-      <section className="bottom-panel" id="bottom-panel" aria-labelledby={`${baseId}output`}>
-        <div className="bottom-bar">
-          <h2 id={`${baseId}output`}>Output</h2>
-          <fieldset className="code-switch">
-            <legend className="sr-only">Show</legend>
-            {views.map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={view === value ? "secondary" : "ghost"}
-                aria-pressed={view === value}
-                label={VIEW_LABELS[value]}
-                onPress={() => setView(value)}
-              />
-            ))}
-          </fieldset>
-        </div>
-        {view === "events" ? (
-          <Events baseId={baseId} contract={contract} events={controls.events} log={log} />
-        ) : (
-          <div className="code workbench-code">
-            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long code */}
-            <pre tabIndex={0}>
-              <code>{text}</code>
-            </pre>
-            <CopyButton />
-          </div>
-        )}
-      </section>
-      <section className="inspector" id="inspector" aria-labelledby={`${baseId}inspector`}>
-        <h2 id={`${baseId}inspector`}>Inspector</h2>
-        <Inspector
-          contract={contract}
-          controls={controls}
-          node={node}
-          forced={forced}
-          examples={examples}
-          set={set}
-          force={(name, value) => setForced((current) => ({ ...current, [name]: value }))}
-        />
-        <PartTokens
-          design={design}
-          context={{
-            props: applyDefaults(contract, { ...node.props, ...node.slots }),
-            states: forced,
-            state: node.state,
-          }}
-          tokensPage={tokensPage}
-        />
-      </section>
+      <Tabs
+        value={tabs.narrow}
+        onValueChange={({ value }) => {
+          if (value === "inspector" || value === "output") chooseTab({ narrow: value });
+        }}
+      >
+        {narrow ? (
+          <TabList className="narrow-tabs" accessibleLabel="Panels">
+            <Tab value="inspector" label="Inspector" />
+            <Tab value="output" label="Output" />
+          </TabList>
+        ) : null}
+        <section className="bottom-panel" id="bottom-panel" aria-label="Output">
+          <PanelSplitter panel="bottom" />
+          <TabPanel value="output" className="narrow-panel" tabIndex={-1}>
+            <Tabs
+              value={view}
+              onValueChange={({ value }) => {
+                if (value === "react" || value === "spec" || value === "events") {
+                  chooseTab({ output: value });
+                }
+              }}
+            >
+              <div className="bottom-bar">
+                <TabList accessibleLabel="Output">
+                  <Tab value="react" label={VIEW_LABELS.react} />
+                  <Tab value="spec" label={VIEW_LABELS.spec} />
+                  {hasEvents ? <Tab value="events" label={VIEW_LABELS.events} /> : null}
+                </TabList>
+              </div>
+              <TabPanel value="react" className="output-panel" tabIndex={-1}>
+                <Code
+                  text={reactExample(
+                    {
+                      ...spec,
+                      props: withURLs(
+                        contract,
+                        spec.props ?? {},
+                        (name) => destinations[name]?.path,
+                      ),
+                    },
+                    importOf,
+                  )}
+                />
+              </TabPanel>
+              <TabPanel value="spec" className="output-panel" tabIndex={-1}>
+                <Code text={JSON.stringify(spec, null, 2)} />
+              </TabPanel>
+              {hasEvents ? (
+                <TabPanel value="events" className="output-panel" tabIndex={-1}>
+                  <Events baseId={baseId} contract={contract} events={controls.events} log={log} />
+                </TabPanel>
+              ) : null}
+            </Tabs>
+          </TabPanel>
+        </section>
+        <section className="inspector" id="inspector" aria-labelledby={`${baseId}inspector`}>
+          <PanelSplitter panel="inspector" />
+          <TabPanel value="inspector" className="narrow-panel" tabIndex={-1}>
+            <h2 id={`${baseId}inspector`}>Inspector</h2>
+            <Inspector
+              contract={contract}
+              controls={controls}
+              node={node}
+              forced={forced}
+              examples={examples}
+              set={set}
+              force={(name, value) => setForced((current) => ({ ...current, [name]: value }))}
+            />
+            <PartTokens
+              design={design}
+              context={{
+                props: applyDefaults(contract, { ...node.props, ...node.slots }),
+                states: forced,
+                state: node.state,
+              }}
+              tokensPage={tokensPage}
+            />
+          </TabPanel>
+        </section>
+      </Tabs>
     </>
+  );
+}
+
+/** Code the bottom panel shows, which a person can scroll and copy. */
+function Code({ text }: { text: string }) {
+  return (
+    <div className="code workbench-code">
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long code */}
+      <pre tabIndex={0}>
+        <code>{text}</code>
+      </pre>
+      <CopyButton />
+    </div>
   );
 }
 
@@ -400,30 +507,6 @@ export function Group({ title, children }: { title: string; children: ReactNode 
       <legend>{title}</legend>
       {children}
     </fieldset>
-  );
-}
-
-function Check({
-  label,
-  checked,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="check">
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
-    </label>
   );
 }
 
@@ -495,11 +578,11 @@ function Inspector({
               }
               case "boolean":
                 return (
-                  <Check
+                  <Checkbox
                     key={name}
                     label={name}
                     checked={(value ?? def.default) === true}
-                    onChange={(checked) => set("props", name, checked)}
+                    onCheckedChange={({ checked }) => set("props", name, checked)}
                   />
                 );
               case "number":
@@ -618,11 +701,11 @@ function Inspector({
             if (typeof values[0] === "boolean") {
               return (
                 <div key={name}>
-                  <Check
+                  <Checkbox
                     label={name}
                     checked={forced[name] === true}
                     disabled={holding.length > 0}
-                    onChange={(checked) => force(name, checked)}
+                    onCheckedChange={({ checked }) => force(name, checked)}
                   />
                   {note}
                 </div>
@@ -799,7 +882,13 @@ function StateInput({
     );
   }
   if (state.def.kind === "boolean") {
-    return <Check label={state.name} checked={value === true} onChange={onChange} />;
+    return (
+      <Checkbox
+        label={state.name}
+        checked={value === true}
+        onCheckedChange={({ checked }) => onChange(checked)}
+      />
+    );
   }
   if (state.def.kind === "text" && state.keys) {
     const keys = slotItems(node.slots[state.keys])

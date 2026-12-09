@@ -63,6 +63,12 @@ export interface SpecAction {
   allowAgent?: boolean;
 }
 
+/** A registered destination, as specs see it (ADR 0050). */
+export interface SpecDestination {
+  /** Whether an agent's spec may name it. */
+  allowAgent?: boolean;
+}
+
 /** What a spec may use, and who wrote it. Anything else is rejected. Built by `specRegistry`. */
 export interface SpecRegistry {
   /** Components with `specs: false` are rejected even when they are here. */
@@ -70,6 +76,8 @@ export interface SpecRegistry {
   hasIcon: (id: string) => boolean;
   /** A registered action, or undefined. */
   action: (name: string) => SpecAction | undefined;
+  /** A registered destination, or undefined. */
+  destination: (name: string) => SpecDestination | undefined;
   /** Who wrote the spec. An agent's spec may bind only `allowAgent` actions. */
   author: SpecAuthor;
   /** Rejects specs with more nodes than this, counting nested ones. Defaults to 500. */
@@ -87,6 +95,10 @@ export interface SpecRegistryOptions {
   icons: readonly string[] | ((id: string) => boolean);
   /** The registered actions by name, or a lookup. Any other action is unknown. */
   actions: Readonly<Record<string, SpecAction>> | ((name: string) => SpecAction | undefined);
+  /** The registered destinations by name, or a lookup. Without them, a spec can't name one. */
+  destinations?:
+    | Readonly<Record<string, SpecDestination>>
+    | ((name: string) => SpecDestination | undefined);
   /** Who wrote the specs this registry checks. Defaults to `"agent"`, so a spec is untrusted. */
   author?: SpecAuthor;
   maxNodes?: number;
@@ -104,15 +116,17 @@ export function specRegistry(options: SpecRegistryOptions): SpecRegistry {
     if (ids.has(id)) throw new Error(`${id} is registered twice.`);
     ids.add(id);
   }
-  const { icons, actions } = options;
+  const { icons, actions, destinations = {} } = options;
   const approved = typeof icons === "function" ? undefined : new Set(icons);
+  const lookup = <T>(entries: Readonly<Record<string, T>> | ((name: string) => T | undefined)) =>
+    typeof entries === "function"
+      ? entries
+      : (name: string) => (Object.hasOwn(entries, name) ? entries[name] : undefined);
   return {
     components: options.components,
     hasIcon: typeof icons === "function" ? icons : (id) => approved?.has(id) ?? false,
-    action:
-      typeof actions === "function"
-        ? actions
-        : (name) => (Object.hasOwn(actions, name) ? actions[name] : undefined),
+    action: lookup(actions),
+    destination: lookup(destinations),
     author: options.author ?? "agent",
     ...(options.maxNodes !== undefined ? { maxNodes: options.maxNodes } : {}),
     ...(options.maxDepth !== undefined ? { maxDepth: options.maxDepth } : {}),
@@ -259,6 +273,30 @@ function validateEvents(
   return events;
 }
 
+/**
+ * Checks that every destination prop names a destination the spec's author may use. One an agent
+ * may not use looks unregistered, as an action does.
+ */
+function checkDestinations(
+  contract: ComponentContract,
+  props: Record<string, unknown>,
+  path: string,
+  walk: Walk,
+) {
+  const { registry, issues } = walk;
+  for (const [name, def] of Object.entries(contract.props)) {
+    const value = props[name];
+    if (def.kind !== "destination" || typeof value !== "string") continue;
+    const destination = registry.destination(value);
+    if (destination && (registry.author === "host" || destination.allowAgent === true)) continue;
+    issues.push({
+      code: "unknown_destination",
+      path: joinPath(path, `props.${name}`),
+      message: `"${value}" is not a registered destination.`,
+    });
+  }
+}
+
 /** What nested validation shares: the limits, and how many nodes have been seen. */
 interface Walk {
   registry: SpecRegistry;
@@ -399,6 +437,7 @@ function validateNode(
     const group = Object.hasOwn(declaredSlots, key) ? "slots" : "props";
     issues.push({ ...issue, path: issue.path ? joinPath(path, `${group}.${issue.path}`) : path });
   }
+  if (result.ok) checkDestinations(contract, result.value, path, walk);
   for (const label of labelled ? [] : partLabelProps(contract)) {
     if (merged[label] !== undefined || contract.props[label]?.required) continue;
     issues.push({
@@ -525,6 +564,8 @@ export interface SpecSchemaOptions {
   icons?: readonly string[];
   /** The action names the spec's author may bind. Restricts event bindings to these actions. */
   actions?: readonly string[];
+  /** The destination names the spec's author may use. Restricts destination props to these. */
+  destinations?: readonly string[];
 }
 
 /** What a spec's `component` may say for these components: their ids, and Engine aliases. */
@@ -546,7 +587,14 @@ function nodeSchema(
   const requiredSlots: string[] = [];
   const labels = labelled ? [] : partLabelProps(contract);
   for (const [name, def] of Object.entries(contract.props)) {
-    props[name] = propSchema(def);
+    props[name] =
+      def.kind === "destination"
+        ? {
+            ...(def.description ? { description: def.description } : {}),
+            type: "string",
+            ...(options.destinations ? { enum: [...options.destinations] } : { minLength: 1 }),
+          }
+        : propSchema(def);
     if (def.required || labels.includes(name)) requiredProps.push(name);
   }
   for (const [name, def] of Object.entries(contract.slots ?? {})) {

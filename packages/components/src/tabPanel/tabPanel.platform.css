@@ -1,0 +1,8 @@
+/*
+ * Browser-only tab panel behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in tabPanel.design.ts.
+ */
+
+.ue-tab-panel:where([hidden]) {
+  display: none;
+}

@@ -6,7 +6,7 @@ Accepted. The four packages here are still the definition layer and its first re
 
 ## Context
 
-The brief suggests starting with `core`, `tokens` and `react`. Component definitions must be readable by Figma and the runtime, which must not depend on React. They also don't belong in `core`, which is the meta-model customers and Engine Pro use to define their own components.
+The brief suggests starting with `core`, `tokens` and `react`. Component definitions must be readable by Figma and the runtime, which must not depend on React. They also don't belong in `core`, which is the meta-model customers and Pro use to define their own components.
 
 ## Decision
 

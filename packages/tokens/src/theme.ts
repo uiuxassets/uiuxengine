@@ -84,6 +84,7 @@ export const lightTheme = {
   },
   radius: {
     control: d("size.6"),
+    "control-inner": d("size.4"),
   },
   stroke: {
     control: d("size.1"),
@@ -179,6 +180,7 @@ export const darkTheme = {
   },
   radius: {
     control: d("size.6"),
+    "control-inner": d("size.4"),
   },
   stroke: {
     control: d("size.1"),

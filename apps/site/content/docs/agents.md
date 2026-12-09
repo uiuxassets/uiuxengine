@@ -20,13 +20,13 @@ The same information as JSON, with each definition's JSON Schema, is in [`/r/age
 }
 ```
 
-| Tool                  | What it returns                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| `list_definitions`    | The components and blocks specs can use, the project's and the registry's other ones  |
-| `get_definition`      | One definition: guidelines, the JSON Schema of its props, an example spec, its class  |
-| `list_registry_items` | The registry's blocks, which ones the project has and whether a newer one exists      |
-| `get_registry_item`   | One block: the files it copies, the packages they import, the Engine versions it fits |
-| `validate_spec`       | Whether a spec is valid for the project and the actions you name, with each issue     |
+| Tool                  | What it returns                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| `list_definitions`    | The components and blocks specs can use, the project's and the registry's other ones               |
+| `get_definition`      | One definition: guidelines, the JSON Schema of its props, an example spec, its class               |
+| `list_registry_items` | The registry's blocks, which ones the project has and whether a newer one exists                   |
+| `get_registry_item`   | One block: the files it copies, the packages they import, the Engine versions it fits              |
+| `validate_spec`       | Whether a spec is valid for the project and the actions and destinations you name, with each issue |
 
 The server only reads. It never writes a file or installs anything: to add a block, the agent runs the CLI command the server returns, which you can review like any other command.
 
@@ -68,7 +68,7 @@ Components are named by their full id. Engine components also accept a short ali
 
 ## Render specs in your app
 
-`SpecRenderer` renders a spec with your production components, only after the whole spec validates against three things your app controls: the components you pass, the icons in your catalog and the actions you register.
+`SpecRenderer` renders a spec with your production components, only after the whole spec validates against what your app controls: the components you pass, the icons in your catalog, and the actions and destinations you register.
 
 ```tsx
 import { defineReactComponent, IconCatalogProvider } from "@uiuxengine/react";
@@ -101,6 +101,7 @@ export function AgentView({ spec }: { spec: unknown }) {
 - **An agent's spec binds only what an agent may cause.** `SpecRenderer` treats a spec as written by an agent unless you pass `author="host"`. An agent's spec can bind only actions marked `allowAgent`, because the agent chose the label and placement a person presses, and any other action is reported as unknown. The handler gets `author` as well as `source`, so it can ask a person to confirm a press on an interface an agent wrote. Pass `author="host"` only for specs your own code wrote.
 - **Outcomes reach you.** `onActionOutcome` is called when each dispatch settles, with the action, the event, the node and the result. Without it, a failed dispatch is logged in development.
 - **Icons are approved.** A spec can only use icons in the nearest `IconCatalogProvider`.
+- **Links go where you allow.** The `href` of a Link or a LinkButton in a spec names a destination you register, never a URL. Register them with `createDestinationRegistry({ "docs.installation": { href: "/docs/installation/", description: "How to install the Engine.", allowAgent: true } })` and pass them as `destinations`. An agent's spec can name only destinations marked `allowAgent`, and any other name is reported as unknown. A destination you remove after a spec validated renders as text, not a link.
 
 ## State and payloads
 

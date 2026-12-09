@@ -1,4 +1,5 @@
-import type { AriaState, ComponentContract, Semantics } from "./contract.ts";
+import { clampValue } from "./behavior/bounds.ts";
+import type { AriaState, ComponentContract, HostRelation, Semantics } from "./contract.ts";
 
 type ElementSemantics = Omit<Semantics, "parts">;
 
@@ -149,7 +150,24 @@ const IMPLICIT_ROLES: Readonly<Record<string, string>> = {
   li: "listitem",
   span: "generic",
   ul: "list",
+  "input[type=checkbox]": "checkbox",
+  "input[type=radio]": "radio",
 };
+
+/** States native elements report themselves, which ARIA in HTML forbids repeating as ARIA. */
+const NATIVE_STATES: Readonly<Record<string, readonly AriaState[]>> = {
+  "input[type=checkbox]": ["aria-checked"],
+  "input[type=radio]": ["aria-checked"],
+};
+
+function nativeKey({ nativeElement = "div", nativeType }: ElementSemantics): string {
+  return nativeType === undefined ? nativeElement : `${nativeElement}[type=${nativeType}]`;
+}
+
+/** The role a native element already has, or undefined for one that has none of its own. */
+function implicitRole(semantics: ElementSemantics): string | undefined {
+  return IMPLICIT_ROLES[nativeKey(semantics)];
+}
 
 function elementAttributes(
   semantics: ElementSemantics,
@@ -157,14 +175,36 @@ function elementAttributes(
   state: Readonly<Record<string, unknown>>,
   activeId: string | undefined,
 ): Record<string, string> {
-  const { role, nativeElement = "div" } = semantics;
+  const { role } = semantics;
+  const native = NATIVE_STATES[nativeKey(semantics)] ?? [];
   const attributes: Record<string, string> = {};
-  if (IMPLICIT_ROLES[nativeElement] !== role) attributes.role = role;
+  if (implicitRole(semantics) !== role) attributes.role = role;
   const name = semantics.label && props[semantics.label];
   if (typeof name === "string" && name.trim() !== "") attributes["aria-label"] = name;
   if (semantics.multiselectable) attributes["aria-multiselectable"] = "true";
+  const orientation = semantics.orientation && props[semantics.orientation];
+  if (orientation === "horizontal" || orientation === "vertical") {
+    attributes["aria-orientation"] = orientation;
+  }
   if (semantics.activeDescendant && activeId) attributes["aria-activedescendant"] = activeId;
+  if (semantics.range) {
+    const { value, min, max, text } = semantics.range;
+    const lower = props[min];
+    const upper = props[max];
+    const current = Object.hasOwn(props, value) ? props[value] : state[value];
+    if (typeof lower === "number" && typeof upper === "number") {
+      const bounds = { min: lower, max: upper };
+      attributes["aria-valuemin"] = String(lower);
+      attributes["aria-valuemax"] = String(clampValue(upper, bounds));
+      if (typeof current === "number" && Number.isFinite(current)) {
+        attributes["aria-valuenow"] = String(clampValue(current, bounds));
+      }
+    }
+    const words = text && props[text];
+    if (typeof words === "string" && words.trim() !== "") attributes["aria-valuetext"] = words;
+  }
   for (const [source, attribute] of Object.entries(semantics.states ?? {})) {
+    if (native.includes(attribute)) continue;
     const on = (Object.hasOwn(props, source) ? props[source] : state[source]) === true;
     if (on || STATED_WHEN_FALSE.has(attribute)) attributes[attribute] = String(on);
   }
@@ -192,7 +232,17 @@ export interface RelationContext {
   id: (part: string) => string;
   /** Whether a part is shown. Hidden parts name and describe nothing. Defaults to every part. */
   shown?: (part: string) => boolean;
+  /**
+   * The ids of the host's elements, for the relationships `semantics.host` declares (ADR 0048). A
+   * relationship without an id is left out.
+   */
+  host?: Readonly<Partial<Record<HostRelation, string>>> | undefined;
 }
+
+const HOST_ATTRIBUTES: Readonly<Record<HostRelation, string>> = {
+  controls: "aria-controls",
+  labelledBy: "aria-labelledby",
+};
 
 export interface PartAriaContext extends RelationContext {
   props: Readonly<Record<string, unknown>>;
@@ -202,7 +252,7 @@ export interface PartAriaContext extends RelationContext {
 }
 
 function relationAttributes(
-  semantics: Pick<ElementSemantics, "labelledBy" | "describedBy">,
+  semantics: Pick<ElementSemantics, "labelledBy" | "describedBy" | "host">,
   context: RelationContext,
 ): Record<string, string> {
   const shown = context.shown ?? (() => true);
@@ -212,13 +262,17 @@ function relationAttributes(
   }
   const described = (semantics.describedBy ?? []).filter(shown).map(context.id);
   if (described.length > 0) attributes["aria-describedby"] = described.join(" ");
+  for (const relation of semantics.host ?? []) {
+    const id = context.host?.[relation];
+    if (id) attributes[HOST_ATTRIBUTES[relation]] = id;
+  }
   return attributes;
 }
 
 /**
  * The root's relationships to its own parts by their element ids, such as a dialog named by its
- * title and described by its description (ADR 0034). Renderers apply them next to
- * `ariaAttributes`, which has no ids.
+ * title and described by its description (ADR 0034), and to its host's elements (ADR 0048).
+ * Renderers apply them next to `ariaAttributes`, which has no ids.
  */
 export function rootRelationAttributes(
   contract: Pick<ComponentContract, "semantics">,
@@ -258,7 +312,9 @@ export interface SlotAria {
 /**
  * The relationships and states an owner gives the item of one of its content slots, by its
  * `semantics.slots` entry. A label rendered as `<label>` names a native labelable element with
- * `for`, so a click on it focuses or clicks the item; any other label is `aria-labelledby`.
+ * `for`, so a click on it focuses or clicks the item; any other label is `aria-labelledby`. So is
+ * the label of an item whose root is a `<label>` already, which a second `<label>` would join in
+ * a different order in each engine (ADR 0047).
  */
 export function slotAriaAttributes(
   owner: Pick<ComponentContract, "semantics">,
@@ -276,6 +332,7 @@ export function slotAriaAttributes(
   const labelFor =
     label !== undefined &&
     owner.semantics.parts?.[label]?.nativeElement === "label" &&
+    item.semantics.nativeElement !== "label" &&
     LABELABLE_ELEMENTS.has(element.nativeElement ?? "div");
   const attributes: Record<string, string> = {};
   if (label !== undefined && !labelFor && context.shown(label)) {

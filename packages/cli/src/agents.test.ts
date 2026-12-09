@@ -13,6 +13,7 @@ describe("agentIndex", () => {
       components: manifest.components.map(({ contract }) => contract),
       icons: () => true,
       actions: {},
+      destinations: { home: { allowAgent: true } },
     });
     for (const definition of index.definitions) {
       expect(validateSpec(definition.example, registry)).toMatchObject({ ok: true });

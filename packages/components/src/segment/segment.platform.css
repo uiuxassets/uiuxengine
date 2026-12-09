@@ -1,0 +1,55 @@
+/*
+ * Browser-only segment behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in segment.design.ts.
+ */
+
+.ue-segment {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--ue-duration-fast) ease-out,
+    background-color var(--ue-duration-fast) ease-out,
+    box-shadow var(--ue-duration-fast) ease-out;
+}
+
+/* The native radio covers the segment, takes the press, the focus and the arrow keys, and draws nothing. */
+.ue-segment > [data-part="input"] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.ue-segment:where([data-disabled]) {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-segment {
+    transition: none;
+  }
+}
+
+/* Forced colors remove backgrounds and box shadows, which draw the checked segment. */
+@media (forced-colors: active) {
+  .ue-segment:where([data-checked]) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .ue-segment:where(:has(> [data-part="input"]:focus-visible)) {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .ue-segment:where([data-disabled]) {
+    color: GrayText;
+  }
+}

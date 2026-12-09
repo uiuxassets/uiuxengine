@@ -1,12 +1,22 @@
 import {
   buttonContract,
+  checkboxContract,
   dialogContract,
   fieldContract,
   inputContract,
+  linkButtonContract,
+  linkContract,
   menuContract,
   menuItemContract,
   optionContract,
+  segmentContract,
+  segmentedControlContract,
   selectContract,
+  splitterContract,
+  tabContract,
+  tabListContract,
+  tabPanelContract,
+  toolbarContract,
 } from "@uiuxengine/components";
 import type {
   ComponentContract,
@@ -18,13 +28,21 @@ import type {
 } from "@uiuxengine/core";
 import type { ComponentType, ReactNode } from "react";
 import { Button } from "./button.tsx";
+import { Checkbox } from "./checkbox.tsx";
 import { Dialog } from "./dialog.tsx";
 import { Field } from "./field.tsx";
 import { Input } from "./input.tsx";
+import { Link } from "./link.tsx";
+import { LinkButton } from "./link-button.tsx";
 import { Menu } from "./menu.tsx";
 import { MenuItem } from "./menu-item.tsx";
 import { Option } from "./option.tsx";
+import { Segment } from "./segment.tsx";
+import { SegmentedControl } from "./segmented-control.tsx";
 import { Select } from "./select.tsx";
+import { Splitter } from "./splitter.tsx";
+import { Tab, TabList, TabPanel } from "./tabs.tsx";
+import { Toolbar } from "./toolbar.tsx";
 
 /** The React prop that receives a contract event: `press` is `onPress`. */
 export function eventProp(event: string): string {
@@ -80,8 +98,18 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: menuContract, component: Menu }),
   defineReactComponent({ contract: optionContract, component: Option }),
   defineReactComponent({ contract: selectContract, component: Select }),
+  defineReactComponent({ contract: checkboxContract, component: Checkbox }),
+  defineReactComponent({ contract: segmentContract, component: Segment }),
+  defineReactComponent({ contract: segmentedControlContract, component: SegmentedControl }),
+  defineReactComponent({ contract: tabContract, component: Tab }),
+  defineReactComponent({ contract: tabListContract, component: TabList }),
   defineReactComponent({ contract: fieldContract, component: Field }),
+  defineReactComponent({ contract: toolbarContract, component: Toolbar }),
+  defineReactComponent({ contract: tabPanelContract, component: TabPanel }),
   defineReactComponent({ contract: dialogContract, component: Dialog }),
+  defineReactComponent({ contract: splitterContract, component: Splitter }),
+  defineReactComponent({ contract: linkContract, component: Link }),
+  defineReactComponent({ contract: linkButtonContract, component: LinkButton }),
 ];
 
 /**

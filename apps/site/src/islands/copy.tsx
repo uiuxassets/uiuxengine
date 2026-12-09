@@ -1,4 +1,5 @@
 import { Button } from "@uiuxengine/react";
+import { IconCopy } from "@uiuxicons/react/icons/copy";
 import { useRef, useState } from "react";
 
 /** Copies the code of the block it sits in, and says whether that worked. */
@@ -22,7 +23,7 @@ export function CopyButton() {
       <span className="copy-status" role="status">
         {status}
       </span>
-      <Button size="sm" variant="ghost" label="Copy" accessibleLabel="Copy code" onPress={copy} />
+      <Button size="sm" leadingIcon={IconCopy} accessibleLabel="Copy code" onPress={copy} />
     </span>
   );
 }

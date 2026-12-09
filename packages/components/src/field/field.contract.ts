@@ -3,11 +3,11 @@ import { defineContract, prop, slot } from "@uiuxengine/core";
 export const fieldContract = defineContract({
   id: "engine.field",
   name: "field",
-  version: "0.1.0",
+  version: "0.1.1",
   description:
     "Gives one control a visible label, a description and an error message, and relates them to it.",
   guidelines: [
-    "Use a field for every input or select that has a visible label.",
+    "Use a field for every input or select that has a visible label, and for a checkbox that needs a description or an error.",
     "Keep the label short. Put instructions and formats in the description.",
     "Set invalid and error together while the host shows why the value is wrong. Say how to fix it.",
   ],
@@ -25,7 +25,7 @@ export const fieldContract = defineContract({
   },
   slots: {
     control: slot.content({
-      accepts: ["engine.input", "engine.select"],
+      accepts: ["engine.input", "engine.select", "engine.checkbox"],
       required: true,
       description: "The control the field names.",
     }),

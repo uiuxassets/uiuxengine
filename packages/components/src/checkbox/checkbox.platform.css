@@ -1,0 +1,72 @@
+/*
+ * Browser-only checkbox behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in checkbox.design.ts.
+ */
+
+.ue-checkbox {
+  cursor: pointer;
+}
+
+.ue-checkbox > [data-part="box"] {
+  position: relative;
+  transition:
+    background-color var(--ue-duration-fast) ease-out,
+    box-shadow var(--ue-duration-fast) ease-out;
+}
+
+/* The native checkbox covers the box the design draws, takes the press and focus, and draws nothing. */
+.ue-checkbox > [data-part="box"] > [data-part="input"] {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  appearance: none;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* The design colors the check like the box while unchecked; forced colors would show it. */
+.ue-checkbox:where(:not([data-checked])) > [data-part="box"] > [data-part="check"] {
+  visibility: hidden;
+}
+
+.ue-checkbox:where([data-disabled]) {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-checkbox > [data-part="box"] {
+    transition: none;
+  }
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .ue-checkbox > [data-part="box"] {
+    border: 1px solid CanvasText;
+  }
+
+  .ue-checkbox:where([data-checked]) > [data-part="box"] {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .ue-checkbox:where([data-checked]) > [data-part="box"] > [data-part="check"] {
+    color: HighlightText;
+  }
+
+  .ue-checkbox:where([data-invalid]) > [data-part="box"] {
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  .ue-checkbox:where([data-disabled]) {
+    color: GrayText;
+  }
+
+  .ue-checkbox:where([data-disabled]) > [data-part="box"] {
+    border-color: GrayText;
+  }
+}

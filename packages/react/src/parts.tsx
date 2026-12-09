@@ -41,6 +41,8 @@ export interface PartBinding {
   /** The element to render the part as, a `span` when unset. Not used for an owned instance. */
   element?: string | undefined;
   props?: Record<string, unknown>;
+  /** Rendered after a frame's children: the semantic part that covers it (ADR 0047). */
+  after?: ReactNode;
 }
 
 export type PartBindings = Readonly<Record<string, PartBinding>>;
@@ -78,9 +80,11 @@ function renderNode(
     );
   }
   let children: ReactNode;
-  if (node.kind === "frame")
+  if (node.kind === "frame") {
+    const after = bindings[node.id]?.after;
     children = node.children.map((child) => renderNode(child, context, content, bindings));
-  else if (node.kind === "text") children = textContent(node, content);
+    if (after !== undefined) children = [...children, <Fragment key="#after">{after}</Fragment>];
+  } else if (node.kind === "text") children = textContent(node, content);
   else if (node.kind === "icon") children = content.icon(node);
   else {
     children = slotItems(context.props[node.source.slot]).map((item, index) => {

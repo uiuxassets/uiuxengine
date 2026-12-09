@@ -233,6 +233,7 @@ export function createManifest(input: ManifestInput): EngineManifest {
   const problems: string[] = [];
   const referenced = new Set<string>();
   const contracts = new Map(input.components.map(({ contract }) => [contract.id, contract]));
+  const designs = new Map(input.components.map(({ contract, design }) => [contract.id, design]));
   const classes = new Map<string, string>();
   for (const { contract } of input.components) {
     const className = componentClass(contract);
@@ -254,6 +255,7 @@ export function createManifest(input: ManifestInput): EngineManifest {
         hasToken: (path) => resolver.collectionOf(path) !== undefined,
         tokenType: (path) => resolver.get(path)?.$type,
         component: (id) => contracts.get(id),
+        design: (id) => designs.get(id),
       }),
     ];
     for (const [name, slot] of Object.entries(contract.slots ?? {})) {

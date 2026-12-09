@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AgentIndex } from "@uiuxengine/cli";
-import { ENGINE_VERSION } from "@uiuxengine/components";
+import { ENGINE_VERSION, linkContract } from "@uiuxengine/components";
 import {
   applyDefaults,
   collectTokenRefs,
@@ -10,10 +10,12 @@ import {
   specRegistry,
   stateDimensions,
   validateSpec,
+  walkDesign,
 } from "@uiuxengine/core";
 import { collections, type TokenOverrides } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { designs, siteComponents } from "./src/definitions.ts";
+import { destinations, destinationURL, withURLs } from "./src/destinations.ts";
 import { icons } from "./src/icons.ts";
 import { reactExample } from "./src/workbench/code.ts";
 import { controlsOf } from "./src/workbench/controls.ts";
@@ -58,6 +60,7 @@ const registry = specRegistry({
   components: siteComponents.map(({ contract }) => contract),
   icons: Object.keys(icons),
   actions: {},
+  destinations,
 });
 
 const entries = siteComponents.map(({ contract }) => {
@@ -111,6 +114,30 @@ describe("the workbench", () => {
       }
     },
   );
+
+  it("has every icon the designs draw or show as a placeholder in its catalog", () => {
+    const drawn = new Set<string>();
+    for (const design of designs.values()) {
+      walkDesign(design.root, (node) => {
+        if (node.kind !== "icon") return;
+        if ("icon" in node.source) drawn.add(node.source.icon.id);
+        if (node.placeholder) drawn.add(node.placeholder.id);
+      });
+    }
+    expect([...drawn].filter((id) => !(id in icons))).toEqual([]);
+  });
+
+  it("gives the stage a Link's URL, and leaves out a destination it doesn't know", () => {
+    const url = (name: string) => destinationURL("../../", name);
+    expect(withURLs(linkContract, { href: "home", label: "Home" }, url)).toEqual({
+      href: "../../",
+      label: "Home",
+    });
+    expect(withURLs(linkContract, { href: "toString", label: "Home" }, url)).toEqual({
+      label: "Home",
+    });
+    expect(destinationURL("./", "home")).toBe("./");
+  });
 
   it("holds a previewed state on only while the component doesn't hold it", () => {
     const entry = entries.find(({ design }) => design.previewState !== undefined);

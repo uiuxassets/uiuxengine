@@ -22,6 +22,7 @@ import {
   planSync,
   presenceProperty,
 } from "./index.ts";
+import { underlinedStyleId } from "./styles.ts";
 import { appliedSnapshot } from "./testing.ts";
 
 const definitions: { contract: ComponentContract; design: DesignDefinition; shipped: boolean }[] = [
@@ -70,8 +71,14 @@ function parity(resolved: ResolvedNode, planned: NodePlan | undefined, path: str
     if (props.kind !== "text") return [`${path}: planned as ${props.kind}`];
     same("fill", props.fill, bound(resolved.style.color));
     if (resolved.style.typography) {
-      same("textStyle", props.textStyle, bound(resolved.style.typography));
+      const typography = resolver.id(resolved.style.typography.token);
+      same(
+        "textStyle",
+        props.textStyle,
+        resolved.style.decoration === "underline" ? underlinedStyleId(typography) : typography,
+      );
     }
+    same("underline", props.underline ?? false, resolved.style.decoration === "underline");
   } else if (resolved.kind === "icon") {
     if (props.kind !== "icon") return [`${path}: planned as ${props.kind}`];
     same("color", props.color, bound(resolved.style.color));

@@ -1,5 +1,6 @@
 import {
   type ComponentContract,
+  type DesignDefinition,
   type EngineManifest,
   MANIFEST_VERSION,
   type ManifestComponent,
@@ -9,7 +10,7 @@ import {
 } from "@uiuxengine/core";
 import { planComponentSet } from "./component.ts";
 import { flattenNodes } from "./diff.ts";
-import { planStyles } from "./styles.ts";
+import { planStyles, withUnderlinedStyles } from "./styles.ts";
 import type { ComponentSetPlan, SyncPlan } from "./types.ts";
 import { planCollections } from "./variables.ts";
 
@@ -62,6 +63,7 @@ export function parseManifest(input: unknown): EngineManifest {
     }
   }
   const contracts = new Map<string, ComponentContract>();
+  const designs = new Map<string, DesignDefinition>();
   for (const [index, component] of (input.components as unknown[]).entries()) {
     const { contract, design } = isRecord(component) ? component : {};
     if (
@@ -77,6 +79,7 @@ export function parseManifest(input: unknown): EngineManifest {
       throw new Error(`Component ${index} in the manifest has no contract or design.`);
     }
     contracts.set(contract.id, contract as unknown as ComponentContract);
+    designs.set(contract.id, design as unknown as DesignDefinition);
   }
 
   const problems: string[] = [];
@@ -88,6 +91,7 @@ export function parseManifest(input: unknown): EngineManifest {
         hasToken: (path) => tokens.has(path),
         tokenType: (path) => tokens.get(path),
         component: (id) => contracts.get(id),
+        design: (id) => designs.get(id),
       }),
     ];
     problems.push(
@@ -119,9 +123,12 @@ export function planSync(manifest: EngineManifest): SyncPlan {
     return set;
   });
   const icons = new Map<string, { id: string; style: string; weight: string }>();
+  const textStyles = new Set<string>();
   for (const set of componentSets) {
     for (const variant of set.variants) {
       for (const node of flattenNodes(variant.root)) {
+        if (node.props.kind === "text" && node.props.textStyle)
+          textStyles.add(node.props.textStyle);
         if (node.props.kind === "icon") {
           const { id, style, weight } = node.props.icon;
           icons.set(`${id}/${style}/${weight}`, { id, style, weight });
@@ -132,7 +139,7 @@ export function planSync(manifest: EngineManifest): SyncPlan {
   return {
     engineVersion: manifest.engineVersion,
     collections: planCollections(manifest),
-    styles: planStyles(manifest),
+    styles: withUnderlinedStyles(planStyles(manifest), textStyles),
     componentSets,
     icons: [...icons.values()].sort((a, b) => a.id.localeCompare(b.id)),
     limitations: [

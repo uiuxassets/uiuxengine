@@ -225,6 +225,7 @@ function workbenchProps(
     ...(container ? { container: { id: container.id, example: container.example } } : {}),
     examples,
     blocks,
+    root: href(path, "/"),
     tokensPage: href(path, "/tokens/"),
   };
 }
@@ -344,8 +345,8 @@ function definitionPage(
               <>
                 <p>
                   Agents describe interfaces as JSON specs. A spec renders only after it validates
-                  against the installed contracts, the approved icons and the host's actions. Edit
-                  it to see.
+                  against the installed contracts, the approved icons, and the host's actions and
+                  destinations. Edit it to see.
                   {container
                     ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
                     : null}
@@ -354,8 +355,12 @@ function definitionPage(
                   name="spec"
                   props={
                     container
-                      ? { spec: container.example, label: `${title}s in a spec` }
-                      : { spec: example, label: `${title} spec` }
+                      ? {
+                          spec: container.example,
+                          label: `${title}s in a spec`,
+                          root: href(path, "/"),
+                        }
+                      : { spec: example, label: `${title} spec`, root: href(path, "/") }
                   }
                 />
               </>
@@ -447,7 +452,7 @@ function indexPage(
                 <a href={href(path, page.path)}>{page.title}</a>
               </h2>
               <p>{page.description}</p>
-              <p className="muted">
+              <p className="muted card-meta">
                 <code>{definition.id}</code> · {definition.version}
               </p>
             </li>
@@ -478,7 +483,7 @@ function outsideSpecs(described: readonly AgentDefinition[]): AgentDefinition[] 
     return [
       {
         id: contract.id,
-        alias: contract.name,
+        alias: kebab(contract.name),
         name: contract.name,
         version: contract.version,
         source: "npm" as const,

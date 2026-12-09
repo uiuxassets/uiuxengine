@@ -99,9 +99,8 @@ export function Field({
     const names = [...controlTypes().values()].map(
       ({ name }) => `<${name.charAt(0).toUpperCase()}${name.slice(1)}>`,
     );
-    console.error(
-      `[uiuxengine] <Field> labels ${names.join(" or ")}. Give another control its own label.`,
-    );
+    const list = new Intl.ListFormat("en", { type: "disjunction" }).format(names);
+    console.error(`[uiuxengine] <Field> labels ${list}. Give another control its own label.`);
   }, [unknown]);
 
   return (

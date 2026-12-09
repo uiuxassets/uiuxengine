@@ -16,6 +16,8 @@ import {
 } from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
+import { checkboxContract } from "./checkbox/checkbox.contract.ts";
+import { checkboxDesign } from "./checkbox/checkbox.design.ts";
 import { dialogContract } from "./dialog/dialog.contract.ts";
 import { dialogDesign } from "./dialog/dialog.design.ts";
 import { fieldContract } from "./field/field.contract.ts";
@@ -23,17 +25,37 @@ import { fieldDesign } from "./field/field.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
 import { inputContract } from "./input/input.contract.ts";
 import { inputDesign } from "./input/input.design.ts";
+import { linkContract } from "./link/link.contract.ts";
+import { linkDesign } from "./link/link.design.ts";
+import { linkButtonContract } from "./linkButton/linkButton.contract.ts";
+import { linkButtonDesign } from "./linkButton/linkButton.design.ts";
 import { menuContract } from "./menu/menu.contract.ts";
 import { menuDesign } from "./menu/menu.design.ts";
 import { menuItemContract } from "./menuItem/menuItem.contract.ts";
 import { menuItemDesign } from "./menuItem/menuItem.design.ts";
 import { optionContract } from "./option/option.contract.ts";
 import { optionDesign } from "./option/option.design.ts";
+import { segmentContract } from "./segment/segment.contract.ts";
+import { segmentDesign } from "./segment/segment.design.ts";
+import { segmentedControlContract } from "./segmentedControl/segmentedControl.contract.ts";
+import { segmentedControlDesign } from "./segmentedControl/segmentedControl.design.ts";
 import { selectContract } from "./select/select.contract.ts";
 import { selectDesign } from "./select/select.design.ts";
+import { splitterContract } from "./splitter/splitter.contract.ts";
+import { splitterDesign } from "./splitter/splitter.design.ts";
+import { tabContract } from "./tab/tab.contract.ts";
+import { tabDesign } from "./tab/tab.design.ts";
+import { tabListContract } from "./tabList/tabList.contract.ts";
+import { tabListDesign } from "./tabList/tabList.design.ts";
+import { tabPanelContract } from "./tabPanel/tabPanel.contract.ts";
+import { tabPanelDesign } from "./tabPanel/tabPanel.design.ts";
+import { toolbarContract } from "./toolbar/toolbar.contract.ts";
+import { toolbarDesign } from "./toolbar/toolbar.design.ts";
 
 export { buttonContract } from "./button/button.contract.ts";
 export { buttonDesign } from "./button/button.design.ts";
+export { checkboxContract } from "./checkbox/checkbox.contract.ts";
+export { checkboxDesign } from "./checkbox/checkbox.design.ts";
 export { dialogContract } from "./dialog/dialog.contract.ts";
 export { dialogDesign } from "./dialog/dialog.design.ts";
 export { fieldContract } from "./field/field.contract.ts";
@@ -41,14 +63,32 @@ export { fieldDesign } from "./field/field.design.ts";
 export { ENGINE_VERSION } from "./generated/version.ts";
 export { inputContract } from "./input/input.contract.ts";
 export { inputDesign } from "./input/input.design.ts";
+export { linkContract } from "./link/link.contract.ts";
+export { linkDesign } from "./link/link.design.ts";
+export { linkButtonContract } from "./linkButton/linkButton.contract.ts";
+export { linkButtonDesign } from "./linkButton/linkButton.design.ts";
 export { menuContract } from "./menu/menu.contract.ts";
 export { menuDesign } from "./menu/menu.design.ts";
 export { menuItemContract } from "./menuItem/menuItem.contract.ts";
 export { menuItemDesign } from "./menuItem/menuItem.design.ts";
 export { optionContract } from "./option/option.contract.ts";
 export { optionDesign } from "./option/option.design.ts";
+export { segmentContract } from "./segment/segment.contract.ts";
+export { segmentDesign } from "./segment/segment.design.ts";
+export { segmentedControlContract } from "./segmentedControl/segmentedControl.contract.ts";
+export { segmentedControlDesign } from "./segmentedControl/segmentedControl.design.ts";
 export { selectContract } from "./select/select.contract.ts";
 export { selectDesign } from "./select/select.design.ts";
+export { splitterContract } from "./splitter/splitter.contract.ts";
+export { splitterDesign } from "./splitter/splitter.design.ts";
+export { tabContract } from "./tab/tab.contract.ts";
+export { tabDesign } from "./tab/tab.design.ts";
+export { tabListContract } from "./tabList/tabList.contract.ts";
+export { tabListDesign } from "./tabList/tabList.design.ts";
+export { tabPanelContract } from "./tabPanel/tabPanel.contract.ts";
+export { tabPanelDesign } from "./tabPanel/tabPanel.design.ts";
+export { toolbarContract } from "./toolbar/toolbar.contract.ts";
+export { toolbarDesign } from "./toolbar/toolbar.design.ts";
 
 /** Every Engine component, as contract and design pairs. */
 export const components = [
@@ -58,8 +98,18 @@ export const components = [
   { contract: menuContract, design: menuDesign },
   { contract: optionContract, design: optionDesign },
   { contract: selectContract, design: selectDesign },
+  { contract: checkboxContract, design: checkboxDesign },
+  { contract: segmentContract, design: segmentDesign },
+  { contract: segmentedControlContract, design: segmentedControlDesign },
+  { contract: tabContract, design: tabDesign },
+  { contract: tabListContract, design: tabListDesign },
   { contract: fieldContract, design: fieldDesign },
+  { contract: toolbarContract, design: toolbarDesign },
+  { contract: tabPanelContract, design: tabPanelDesign },
   { contract: dialogContract, design: dialogDesign },
+  { contract: splitterContract, design: splitterDesign },
+  { contract: linkContract, design: linkDesign },
+  { contract: linkButtonContract, design: linkButtonDesign },
 ] as const;
 
 /**
@@ -113,7 +163,7 @@ export function componentArtifacts(engineVersion = ENGINE_VERSION): Record<strin
   const files: Record<string, string> = {};
   const imports: string[] = [];
   for (const { contract, design } of components) {
-    files[`${contract.name}.css`] = emitCSS(contract, design, collections);
+    files[`${contract.name}.css`] = emitCSS(contract, design, collections, components);
     imports.push(
       `@import "./${contract.name}.css";`,
       `@import "../src/${contract.name}/${contract.name}.platform.css";`,

@@ -6,15 +6,29 @@ The six packages in `packages/` (all but `fixtures`) share one version and are r
 
 1. Add the changes under `## <version>` at the top of [CHANGELOG.md](../CHANGELOG.md).
 2. Run `pnpm release version <version>`. It sets the version of the six packages, runs `pnpm generate`, records the identity baseline ([ADR 0012](adr/0012-rename-identity.md)) and writes `registry/releases/<version>/`. It refuses a version that isn't after the last release, and one without a changelog entry. Until the tag exists, `pnpm test` fails if a later change makes the snapshot stale. Since nothing has released it yet, delete `registry/releases/<version>/` and run this step again.
-3. Review the diff, run the checks in [CONTRIBUTING.md](../CONTRIBUTING.md), then commit and tag:
+3. Review the diff, run the checks in [CONTRIBUTING.md](../CONTRIBUTING.md), then commit on a branch and open a pull request:
 
    ```bash
+   git switch -c release-<version>
    git add -A && git commit -m "Release <version>"
-   git tag v<version>
-   git push origin main v<version>
+   git push origin release-<version>
    ```
 
-4. The tag starts [publish.yml](../.github/workflows/publish.yml). After a reviewer approves the `publish` environment, it runs every check, then `pnpm release publish`, then deploys the site with [pages.yml](../.github/workflows/pages.yml).
+4. Merge the pull request once CI passes, then wait for CI to pass on `main` for the merged commit. Tag that commit, and push only the tag:
+
+   ```bash
+   git switch main && git pull
+   git tag v<version>
+   git push origin v<version>
+   ```
+
+5. The tag starts [publish.yml](../.github/workflows/publish.yml). After a reviewer approves the `publish` environment:
+   - `pnpm release gate` checks that a CI run from a push to `main` passed the required `check` and `visual` jobs on exactly the tagged commit, and waits while that run is still going. A pull request's run doesn't count, because merging can make a new commit.
+   - It runs every check, then `pnpm release publish`.
+   - It deploys the site with [pages.yml](../.github/workflows/pages.yml).
+   - Its `verify` job checks the release from outside, as described under [After a release](#after-a-release).
+
+The gate exists because 0.5.0 and 0.5.1 were tagged on commits CI had never run, and their tests failed on the release runner. 0.5.0's Figma identity test took longer than its timeout on Linux. 0.5.1's site tests failed in WebKit on Linux: the bottom panel docked over the stage at 1280 by 720, so axe's `target-size` rule failed on the Empty State's Button, and the token page scrolled sideways at 320 px.
 
 `pnpm release publish` refuses a dirty tree, a `HEAD` without the tag `v<version>`, stale generated files, a missing changelog entry and a snapshot that doesn't match the registry. It builds, packs the six packages once, runs `pnpm pack:check` and `pnpm block:check` on those tarballs, and publishes the same tarballs in dependency order. Versions npm has already are skipped, so a failed run can simply run again. `--dry-run` does everything but publish.
 
@@ -52,11 +66,15 @@ Set once, before the first push:
 
 ## After a release
 
-Check the release from outside the repository:
+The `verify` job in `publish.yml` checks the release from outside the repository once the site has deployed. To run it again by hand, from the release's tag:
 
 ```bash
-pnpm site:live-check --deployed
-node scripts/block-check.ts --published <version>
+pnpm build
+pnpm release verify <version>
 ```
 
-The live check needs the site to serve every snapshot at `/r/v/<version>/` and every schema at `/schema/`, unchanged, and `/r/` equal to the latest snapshot. The block check installs the packages from npm and the Empty State from `https://uiuxengine.com/r/v/<version>/` in a new project, then generates, renders and asks the MCP server as `pnpm block:check` does.
+It fails unless the version is the latest snapshot in `registry/releases/`. It retries for up to ten minutes while npm and the site catch up, then checks:
+
+- npm has all six packages at that version;
+- the live check, `pnpm site:live-check --deployed`, passes: the site serves every snapshot at `/r/v/<version>/` and every schema at `/schema/`, unchanged, and `/r/` equals the latest snapshot;
+- the published block check, `node scripts/block-check.ts --published <version>`, passes. It installs the packages from npm and the Empty State from `https://uiuxengine.com/r/v/<version>/` in a new project, then generates, renders and asks the MCP server, as `pnpm block:check` does.

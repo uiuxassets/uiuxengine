@@ -117,8 +117,8 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
   });
 
   it("generates CSS that is deterministic and uses only variables tokens.css defines", () => {
-    const css = emitCSS(contract, design, collections);
-    expect(emitCSS(contract, design, collections)).toBe(css);
+    const css = emitCSS(contract, design, collections, components);
+    expect(emitCSS(contract, design, collections, components)).toBe(css);
     const used = new Set(css.match(/--ue-[a-z0-9-]+/g));
     expect([...used].filter((name) => !definedVariables.has(name))).toEqual([]);
   });

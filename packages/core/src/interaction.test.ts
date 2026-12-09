@@ -156,7 +156,10 @@ describe("component state", () => {
         value: state.text({ event: "valueChange", initial: 3 as never }),
         open: state.boolean({ event: "missing" }),
       },
-      events: { valueChange: event({ payload: { value: prop.text() } }) },
+      events: {
+        valueChange: event({ payload: { value: prop.text() } }),
+        go: event({ payload: { to: prop.destination() as never } }),
+      },
       item: { key: "label", text: "flag" },
       constraints: [keyOf("open", "icon")],
       semantics: {
@@ -171,6 +174,7 @@ describe("component state", () => {
     } as never);
     expect(validateContract(broken).map((issue) => `${issue.path}: ${issue.message}`)).toEqual([
       "props.label: Only payload fields can be nullable.",
+      "events.go.payload.to: A payload can't carry a destination.",
       'state.label: "label" is also a prop, slot or event.',
       "state.value: initial must be a string or null.",
       'state.value: "valueChange" needs a payload field "value" that holds a text.',

@@ -57,6 +57,11 @@ export interface TextStylePlan {
   fontWeight: string;
   /** Values in the default modes. Figma needs a loaded font before it binds one. Not compared. */
   literal: { fontFamily: string; fontStyle: string; fontSize: number; lineHeight: number };
+  /**
+   * Present only for the underlined copy of a typography style. A text bound to a component
+   * property keeps only the decoration its style gives it.
+   */
+  underline?: true;
 }
 
 /** Each field is the Engine id of the variable it binds to. */
@@ -172,6 +177,8 @@ export interface TextProps {
   fontSize?: Value;
   lineHeight?: Value;
   fill: string | null;
+  /** Present only for an underlined text. */
+  underline?: true;
   /**
    * Present only for a text that wraps or truncates, which has a fixed or filling width and an
    * automatic height. Any other text sizes to its content.

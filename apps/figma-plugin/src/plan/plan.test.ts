@@ -326,6 +326,8 @@ describe("component set", () => {
     });
     expect(part(root, "spinner")).toMatchObject({ swap: null, icon: { id: "spinner" } });
     expect(plan.icons).toEqual([
+      { id: "arrow-right", style: "line", weight: "regular" },
+      { id: "check", style: "line", weight: "regular" },
       { id: "chevron-down", style: "line", weight: "regular" },
       { id: "envelope", style: "line", weight: "regular" },
       { id: "plus", style: "line", weight: "regular" },
@@ -383,6 +385,202 @@ describe("component set", () => {
       if (root) root.layout = { ...root.layout, gap: { token: "control.gap.lg" } };
     });
     expect(changed.componentSets[0]?.hash).not.toBe(button.hash);
+  });
+});
+
+describe("Checkbox in Figma", () => {
+  const checkbox = plan.componentSets.find((set) => set.id === "engine.checkbox");
+  if (!checkbox) throw new Error("Expected a Checkbox component set.");
+
+  it("plans pointer, checked, invalid and disabled as variants, with focus as a ring toggle", () => {
+    expect(checkbox.columns).toEqual(["pointer", "checked", "invalid", "disabled"]);
+    expect(checkbox.toggles).toEqual(["focus"]);
+    // Disabled suppresses the pointer: 2 × 2 × 2 enabled, and 2 × 2 disabled.
+    expect(checkbox.variants).toHaveLength(8 + 4);
+  });
+
+  it("draws the box and the check, with no layer for the native input", () => {
+    for (const variant of checkbox.variants) {
+      const names = variant.root.children.map((child) => child.props.name);
+      expect(names, variant.name).toEqual(["box", "label"]);
+    }
+  });
+});
+
+describe("composites in Figma", () => {
+  const set = (id: string) => {
+    const found = plan.componentSets.find((candidate) => candidate.id === id);
+    if (!found) throw new Error(`Expected a ${id} component set.`);
+    return found;
+  };
+
+  it("plans a segment's and a tab's states as variants, with focus as a ring toggle", () => {
+    expect(set("engine.segment").columns).toEqual(["pointer", "checked", "disabled"]);
+    expect(set("engine.tab").columns).toEqual(["pointer", "selected", "disabled"]);
+    for (const id of ["engine.segment", "engine.tab"]) {
+      expect(set(id).toggles, id).toEqual(["focus"]);
+      // Disabled suppresses the pointer: 2 × 2 enabled, and 2 disabled.
+      expect(set(id).variants, id).toHaveLength(4 + 2);
+    }
+  });
+
+  it("draws a segment without a layer for its native radio", () => {
+    for (const variant of set("engine.segment").variants) {
+      const names = variant.root.children.map((child) => child.props.name);
+      expect(names[0], variant.name).toBe("label");
+      expect(names, variant.name).not.toContain("input");
+    }
+  });
+
+  it("plans the containers as one variant each, and a panel with its focus ring", () => {
+    for (const id of ["engine.segmented-control", "engine.tab-list", "engine.toolbar"]) {
+      expect(set(id).variants, id).toHaveLength(1);
+      expect(set(id).toggles ?? [], id).toEqual([]);
+    }
+    expect(set("engine.tab-panel").variants).toHaveLength(1);
+    expect(set("engine.tab-panel").toggles).toEqual(["focus"]);
+  });
+
+  it("keeps a segment's checked look on its variants, rounded inside the track", () => {
+    for (const variant of set("engine.segment").variants) {
+      expect(variant.root.props, variant.name).toMatchObject({
+        radius: { variable: "radius.control-inner" },
+      });
+    }
+    const checked = set("engine.segment").variants.find(
+      (variant) => variant.name === "pointer=rest, checked=true, disabled=false",
+    );
+    expect(checked?.root.props).toMatchObject({ fill: "color.action.secondary.bg" });
+    expect(set("engine.segmented-control").limitations).toContain(
+      `The "checked" look slides between "segments" in code, which Figma doesn't model. Each item's variant shows it.`,
+    );
+  });
+
+  it("brightens only a segment's text on hover", () => {
+    const variant = (name: string) => {
+      const found = set("engine.segment").variants.find((candidate) => candidate.name === name);
+      if (found?.root.props.kind !== "frame")
+        throw new Error(`Expected the segment variant ${name}.`);
+      return found.root.props;
+    };
+    for (const checked of ["false", "true"]) {
+      const rest = variant(`pointer=rest, checked=${checked}, disabled=false`);
+      const hover = variant(`pointer=hover, checked=${checked}, disabled=false`);
+      expect(hover.fill, checked).toEqual(rest.fill);
+    }
+    expect(variant("pointer=rest, checked=false, disabled=false").fill).toBe(
+      "color.action.ghost.bg",
+    );
+  });
+
+  it("notes that the selected tab's underline slides in code", () => {
+    expect(set("engine.tab-list").limitations).toContain(
+      `The "selected" look slides between "tabs" in code, which Figma doesn't model. Each item's variant shows it.`,
+    );
+  });
+});
+
+describe("Splitter in Figma", () => {
+  const splitter = plan.componentSets.find((set) => set.id === "engine.splitter");
+  if (!splitter) throw new Error("Expected a Splitter component set.");
+
+  it("plans two orientations by three pointer states, with focus as a ring toggle", () => {
+    expect(splitter.columns).toEqual(["pointer"]);
+    expect(splitter.variants).toHaveLength(6);
+    expect(splitter.toggles).toEqual(["focus"]);
+  });
+
+  it("draws the line in the hit area, and doesn't model the value", () => {
+    for (const variant of splitter.variants) {
+      const names = variant.root.children.map((child) => child.props.name);
+      expect(names[0], variant.name).toBe("line");
+    }
+    expect(splitter.limitations).toContain(
+      '"value" is a number state, which Figma doesn\'t model.',
+    );
+  });
+});
+
+describe("Link in Figma", () => {
+  const link = plan.componentSets.find((set) => set.id === "engine.link");
+  if (!link) throw new Error("Expected a Link component set.");
+  const part = (variant: VariantPlan, name: string) =>
+    variant.root.children.find((child) => child.props.name === name)?.props;
+  const label = (variant: VariantPlan) => {
+    const found = part(variant, "label");
+    if (found?.kind !== "text") throw new Error(`No label in ${variant.name}`);
+    return found;
+  };
+
+  it("plans three pointer states by inline, with focus as a ring toggle", () => {
+    expect(link.columns).toEqual(["pointer", "inline"]);
+    expect(link.variants).toHaveLength(3 * 2);
+    expect(link.toggles).toEqual(["focus"]);
+    expect(link.description).toContain("in the font of the text around it");
+    expect(link.limitations).toContain(
+      '"href" is where the link goes, which Figma doesn\'t model.',
+    );
+  });
+
+  it("underlines through the underlined copy of body text, except a standalone link at rest", () => {
+    for (const variant of link.variants) {
+      const { pointer, inline } = variant.values;
+      const underlined = inline === "true" || pointer !== "rest";
+      expect(label(variant).textStyle, variant.name).toBe(
+        underlined ? "text.body.md#underline" : "text.body.md",
+      );
+    }
+    const base = plan.styles.find((style) => style.id === "text.body.md");
+    expect(plan.styles.find((style) => style.id === "text.body.md#underline")).toEqual({
+      ...base,
+      id: "text.body.md#underline",
+      name: `${base?.name} underlined`,
+      description: `${base?.description} Underlined.`.trim(),
+      underline: true,
+    });
+    expect(
+      plan.styles.filter((style) => style.id.endsWith("#underline")).map((style) => style.id),
+    ).toEqual(["text.body.md#underline"]);
+  });
+
+  it("gives a link on its own a small control's height, and an inline link no minimum", () => {
+    for (const variant of link.variants) {
+      expect(variant.root.props.kind === "frame" && variant.root.props.minHeight).toEqual(
+        variant.values.inline === "true" ? undefined : { variable: "control.height.sm" },
+      );
+    }
+  });
+
+  it("hides the trailing icon on an inline link", () => {
+    for (const variant of link.variants) {
+      expect(part(variant, "trailing-icon")?.visible, variant.name).toEqual(
+        variant.values.inline === "true" ? false : { property: "showTrailingIcon" },
+      );
+    }
+  });
+});
+
+describe("LinkButton in Figma", () => {
+  const linkButton = plan.componentSets.find((set) => set.id === "engine.link-button");
+  const button = plan.componentSets.find((set) => set.id === "engine.button");
+  if (!linkButton || !button) throw new Error("Expected LinkButton and Button component sets.");
+
+  it("plans Button's variants, sizes and content by three pointer states, with focus as a ring toggle", () => {
+    expect(linkButton.columns).toEqual(["pointer"]);
+    expect(linkButton.variants).toHaveLength(4 * 3 * 5 * 3);
+    expect(linkButton.toggles).toEqual(["focus"]);
+    expect(new Set(linkButton.variants.map((variant) => variant.values.variant))).toEqual(
+      new Set(["primary", "secondary", "ghost", "danger"]),
+    );
+  });
+
+  it("styles its label as a Button does, without an underline", () => {
+    for (const variant of linkButton.variants) {
+      const label = variant.root.children.find((child) => child.props.name === "label")?.props;
+      if (label?.kind !== "text") continue;
+      expect(label.textStyle, variant.name).toBe(`text.control.${variant.values.size}`);
+      expect(label.underline, variant.name).toBeUndefined();
+    }
   });
 });
 

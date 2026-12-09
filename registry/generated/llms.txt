@@ -123,11 +123,69 @@ Example spec:
 {"component":"engine.select","props":{"placeholder":"Choose an option","accessibleLabel":"Select"},"slots":{"options":[{"component":"engine.option","props":{"value":"apple","label":"Apple"}},{"component":"engine.option","props":{"value":"banana","label":"Banana"}},{"component":"engine.option","props":{"value":"cherry","label":"Cherry"}}]}}
 ```
 
+### engine.checkbox (alias `checkbox`)
+
+Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.
+
+- Use a checkbox for a choice a person composes and then submits or applies, such as a filter or a setting in a form.
+- The label says what checking it does, for example 'Email me the changelog'. Avoid negatives such as 'Don't email me'.
+- In a field, the field's label names it and its own label describes it.
+- Set invalid while the host shows why the choice is wrong, as for any field.
+
+Events: `checkedChange` (checked).
+
+State a spec may set: `checked`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.checkbox","props":{"label":"Label","accessibleLabel":"Checkbox"}}
+```
+
+### engine.segment (alias `segment`)
+
+One choice in a segmented control.
+
+- Use only inside a segmented control.
+- Labels are one or two words, for example 'Light' or 'Dark'. Values stay the same when labels change.
+- Disable a choice that can't be made now rather than removing it, so the control keeps its shape.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.segment","props":{"label":"Segment","value":"value"}}
+```
+
+### engine.segmented-control (alias `segmented-control`)
+
+Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.
+
+- Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.
+- Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.
+- The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.
+- Don't put one in a toolbar: both use the arrow keys.
+
+Events: `valueChange` (value).
+
+State a spec may set: `value`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.segmented-control","props":{"accessibleLabel":"SegmentedControl"},"slots":{"segments":[{"component":"engine.segment","props":{"value":"system","label":"System"}},{"component":"engine.segment","props":{"value":"light","label":"Light"}},{"component":"engine.segment","props":{"value":"dark","label":"Dark"}}]}}
+```
+
 ### engine.field (alias `field`)
 
 Gives one control a visible label, a description and an error message, and relates them to it.
 
-- Use a field for every input or select that has a visible label.
+- Use a field for every input or select that has a visible label, and for a checkbox that needs a description or an error.
 - Keep the label short. Put instructions and formats in the description.
 - Set invalid and error together while the host shows why the value is wrong. Say how to fix it.
 
@@ -137,6 +195,42 @@ Example spec:
 
 ```json
 {"component":"engine.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"engine.input","props":{"placeholder":"Placeholder"}}}}
+```
+
+### engine.link (alias `link`)
+
+A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.
+
+- A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.
+- Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.
+- A call to action that looks like a button is a LinkButton.
+- Labels say where the link goes, for example 'Read the installation guide'.
+- In a spec, href names a destination the host registers. An unknown destination is rejected.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.link","props":{"label":"Link","href":"home"},"slots":{"trailingIcon":{"type":"icon","id":"arrow-right"}}}
+```
+
+### engine.link-button (alias `link-button`)
+
+A link that looks like a Button. Renders a native link.
+
+- Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.
+- It has a Button's variants and sizes. Pick its emphasis as for a Button.
+- A link in or beside text is a Link.
+- Labels say where the link goes, for example 'Read the installation guide'.
+- In a spec, href names a destination the host registers. An unknown destination is rejected.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"engine.link-button","props":{"label":"Link","href":"home"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
 ```
 
 ## Blocks

@@ -1,0 +1,57 @@
+/* Generated from the engine.tab-list design definition. Do not edit. */
+
+.ue-tab-list {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  color: var(--ue-color-fg-default);
+}
+
+.ue-tab-list > [data-part="tabs"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--ue-control-gap-md);
+}
+
+/* indicator */
+.ue-tab-list > [data-part="tabs"] {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (forced-colors: none) {
+  .ue-tab-list[data-indicator] > [data-part="tabs"]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: var(--_ue-indicator-y);
+    left: var(--_ue-indicator-x);
+    width: var(--_ue-indicator-width);
+    height: var(--_ue-indicator-height);
+    pointer-events: none;
+  }
+
+  .ue-tab-list[data-indicator] > [data-part="tabs"]:has(> .ue-tab:where([data-selected]))::before {
+    background-color: var(--ue-color-item-indicator);
+    box-shadow: none;
+    border-radius: 1px;
+  }
+
+  .ue-tab-list[data-indicator] > [data-part="tabs"] > .ue-tab:where([data-selected]) > [data-part="indicator"] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .ue-tab-list[data-indicator] > [data-part="tabs"]::before {
+    transition: background-color var(--ue-duration-fast) ease-out, box-shadow var(--ue-duration-fast) ease-out;
+  }
+
+  .ue-tab-list[data-indicator="moving"] > [data-part="tabs"]::before {
+    transition: left var(--ue-duration-normal) ease-out, top var(--ue-duration-normal) ease-out, width var(--ue-duration-normal) ease-out, height var(--ue-duration-normal) ease-out, background-color var(--ue-duration-fast) ease-out, box-shadow var(--ue-duration-fast) ease-out;
+  }
+}

@@ -1,0 +1,42 @@
+/*
+ * Browser-only tab behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in tab.design.ts.
+ */
+
+.ue-tab {
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ue-duration-fast) ease-out;
+}
+
+.ue-tab:where(:disabled) {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-tab {
+    transition: none;
+  }
+}
+
+/* Forced colors replace backgrounds, which draw the selected tab's indicator. */
+@media (forced-colors: active) {
+  .ue-tab:where([data-selected]) > [data-part="indicator"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
+  .ue-tab:where(:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .ue-tab:where(:disabled) {
+    color: GrayText;
+  }
+}

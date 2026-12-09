@@ -7,12 +7,14 @@ import {
 } from "@uiuxengine/tokens";
 import type { ComponentContract } from "./contract.ts";
 import {
+  DEFAULT_INDICATOR_DURATION,
   type DesignDefinition,
   type DesignNode,
   type Dimension,
   type FrameNode,
   type FrameStyle,
   type IconStyle,
+  type Indicator,
   isTokenRef,
   type Layout,
   type Overlay,
@@ -20,15 +22,29 @@ import {
   type RuleCondition,
   type Sizing,
   type StateDimension,
+  type StateValues,
   type Stroke,
   type TextLayout,
   type TextStyle,
   type TokenRef,
   walkDesign,
 } from "./design.ts";
+import { type ResolvedNode, resolveDesign } from "./design-resolve.ts";
 import { componentClass } from "./ids.ts";
 import { kebab } from "./kebab.ts";
-import { restValue, suppressorsOf } from "./states.ts";
+import {
+  type ComponentDefinitions,
+  INDICATOR_PROPERTIES,
+  type IndicatedItem,
+  indicatedItems,
+  indicatedSelector,
+  indicatorSlot,
+  partChains,
+  stateSelector,
+} from "./selectors.ts";
+import { dimensionValues, effectiveStates, restValue } from "./states.ts";
+
+export type { ComponentDefinitions };
 
 type Declarations = [property: string, value: string][];
 
@@ -181,6 +197,7 @@ function textStyleDeclarations(style: Partial<TextStyle>, expand: Composites): D
   if (style.lineHeight !== undefined) out.push(["line-height", length(style.lineHeight)]);
   if (style.fontWeight !== undefined) out.push(["font-weight", tokenValue(style.fontWeight)]);
   if (style.color) out.push(["color", tokenValue(style.color)]);
+  if (style.decoration) out.push(["text-decoration-line", style.decoration]);
   return out;
 }
 
@@ -275,6 +292,34 @@ function baseDeclarations(
   }
 }
 
+/** Undoes what a fill set on an axis, for an override that sizes it another way. */
+function unfill(
+  axis: "width" | "height",
+  base: Sizing | undefined,
+  value: Sizing | undefined,
+  parent: Container | undefined,
+): Declarations {
+  if (base !== "fill" || value === undefined || value === "fill" || !parent) return [];
+  const main = (parent.layout.direction === "horizontal") === (axis === "width");
+  return main
+    ? [
+        ["flex", "0 1 auto"],
+        [axis === "width" ? "min-width" : "min-height", "auto"],
+      ]
+    : [["align-self", "auto"]];
+}
+
+function unfilled(
+  base: { width?: Sizing; height?: Sizing } | undefined,
+  value: { width?: Sizing; height?: Sizing } | undefined,
+  parent: Container | undefined,
+): Declarations {
+  return [
+    ...unfill("width", base?.width, value?.width, parent),
+    ...unfill("height", base?.height, value?.height, parent),
+  ];
+}
+
 function overrideDeclarations(
   node: DesignNode,
   parent: FrameNode | undefined,
@@ -286,6 +331,7 @@ function overrideDeclarations(
   switch (node.kind) {
     case "frame":
       return [
+        ...unfilled(node.layout, override.layout, parent),
         ...layoutDeclarations(override.layout ?? {}, parent),
         ...frameStyleDeclarations(style, expand, composed ? "override" : undefined),
       ];
@@ -303,74 +349,20 @@ function overrideDeclarations(
       return iconStyleDeclarations(style);
     case "instance": {
       const { width, height } = override.layout ?? {};
-      return layoutDeclarations(
-        { ...(width ? { width } : {}), ...(height ? { height } : {}) },
-        parent,
-      );
+      return [
+        ...unfilled(node.layout, override.layout, parent),
+        ...layoutDeclarations(
+          { ...(width ? { width } : {}), ...(height ? { height } : {}) },
+          parent,
+        ),
+      ];
     }
     case "slot":
-      return layoutDeclarations(override.layout ?? {}, parent);
+      return [
+        ...unfilled(node.layout, override.layout, parent),
+        ...layoutDeclarations(override.layout ?? {}, parent),
+      ];
   }
-}
-
-/**
- * A selector for one value of a dimension, without suppression. `chain` gives the path from the
- * root to a part, for pointer and focus dimensions that follow a part.
- */
-function valueSelector(
-  name: string,
-  dimension: StateDimension,
-  value: string | boolean,
-  chain: (part: string) => string,
-): string {
-  const attribute = `data-${kebab(name)}`;
-  /** The root's own pseudo-class, or the part's through `:has()`. */
-  const on = (pseudo: string) =>
-    "part" in dimension && dimension.part ? `:has(> ${chain(dimension.part)}${pseudo})` : pseudo;
-  switch (dimension.kind) {
-    case "prop":
-      return value ? `[data-${kebab(dimension.prop)}]` : `:not([data-${kebab(dimension.prop)}])`;
-    case "state":
-      return value ? `[${attribute}]` : `:not([${attribute}])`;
-    case "focus": {
-      const focus = on(":focus-visible");
-      return value ? `:is(${focus}, [${attribute}])` : `:not(${focus}, [${attribute}])`;
-    }
-    case "pointer": {
-      const pressable = dimension.values.includes("pressed");
-      const pressed = `${on(":active")}, [${attribute}="pressed"]`;
-      if (value === "pressed") return `:is(${pressed})`;
-      if (value === "hover") {
-        const hover = `:is(${on(":hover")}, [${attribute}="hover"])`;
-        return pressable ? `${hover}:not(${pressed})` : hover;
-      }
-      return pressable
-        ? `:not(${on(":hover")}, ${on(":active")}, [${attribute}])`
-        : `:not(${on(":hover")}, [${attribute}])`;
-    }
-  }
-}
-
-/**
- * A selector for one value of a dimension. While a suppressing prop is on, the dimension is at
- * rest whatever the pointer, focus or state does.
- */
-function stateSelector(
-  design: DesignDefinition,
-  name: string,
-  value: string | boolean,
-  chain: (part: string) => string,
-): string {
-  const dimension = design.states[name] as StateDimension | undefined;
-  if (!dimension) throw new Error(`Unknown state dimension "${name}".`);
-  const selector = valueSelector(name, dimension, value, chain);
-  const suppressors = suppressorsOf(design, name).map(
-    ([, suppressor]) => `[data-${kebab(suppressor.prop)}]`,
-  );
-  if (suppressors.length === 0) return selector;
-  return value === restValue(dimension)
-    ? `:is(${selector}, ${suppressors.join(", ")})`
-    : `${selector}:not(${suppressors.join(", ")})`;
 }
 
 function ringDeclarations(ring: FrameStyle["ring"]): Declarations {
@@ -462,12 +454,14 @@ function block(selector: string, declarations: Declarations): string {
 /**
  * Emits plain CSS for a design definition. Every rule condition sits inside `:where()`, so all
  * rules for a part have the same specificity and the cascade follows rule order. The collections
- * expand the composite tokens the design uses.
+ * expand the composite tokens the design uses. `definitions` holds the items a slot's indicator
+ * draws.
  */
 export function emitCSS(
   contract: ComponentContract,
   design: DesignDefinition,
   collections: readonly TokenCollection[],
+  definitions: ComponentDefinitions = [],
 ): string {
   const expand = composites(collections);
   const root = `.${componentClass(contract)}`;
@@ -498,16 +492,7 @@ export function emitCSS(
     return selector;
   };
 
-  /** The selector from the root's children to a part: `[data-part="a"] > [data-part="b"]`. */
-  function partChain(id: string): string {
-    const chain: string[] = [];
-    let current = nodes.get(id);
-    while (current && current.id !== design.root.id) {
-      chain.unshift(`[data-part="${current.id}"]`);
-      current = parents.get(current.id);
-    }
-    return chain.join(" > ");
-  }
+  const partChain = partChains(contract, design);
 
   const partSelector = (rootSelector: string, id: string): string => {
     const chain = partChain(id);
@@ -573,5 +558,162 @@ export function emitCSS(
     }
   }
 
+  const indicated = indicatorSlot(design);
+  if (indicated?.indicator) {
+    const items = indicatedItems(contract, indicated, definitions);
+    blocks.push(
+      ...indicatorBlocks(indicated.indicator, items, root, partChain(indicated.id), expand),
+    );
+  }
+
   return `${blocks.join("\n\n")}\n`;
+}
+
+type Look = { [K in "fill" | "stroke" | "shadow" | "radius"]: FrameStyle[K] | undefined };
+
+/**
+ * Every combination of an item's dimensions but the indicated state and focus, naming only the
+ * dimensions that aren't at rest. Each comes after every combination it extends, so a later rule
+ * for a combination wins over the ones it extends.
+ */
+function lookCases(item: IndicatedItem): StateValues[] {
+  let cases: Record<string, string | boolean>[] = [{}];
+  for (const [name, dimension] of Object.entries(item.design.states)) {
+    if (name === item.dimension || dimension.kind === "focus") continue;
+    cases = cases.flatMap((values) =>
+      dimensionValues(dimension).map((value) =>
+        value === restValue(dimension) ? values : { ...values, [name]: value },
+      ),
+    );
+  }
+  return cases;
+}
+
+/** The props and forced states an item has while the indicated state is on and the others are `values`. */
+function contextOf(item: IndicatedItem, values: StateValues) {
+  const props: Record<string, unknown> = {};
+  const states: Record<string, string | boolean> = { [item.dimension]: true };
+  for (const [name, value] of Object.entries(values)) {
+    const dimension = item.design.states[name] as StateDimension;
+    if (dimension.kind === "prop") props[dimension.prop] = value;
+    else states[name] = value;
+  }
+  return { props, states };
+}
+
+/** Whether the selector of case `base` matches an item in case `values`, after suppression. */
+function caseMatches(item: IndicatedItem, base: StateValues, values: StateValues): boolean {
+  const { props, states } = contextOf(item, values);
+  const effective = effectiveStates(item.design, props, states);
+  return Object.entries(base).every(([name, value]) => effective[name] === value);
+}
+
+/** What the indicated part looks like while the state is on and the other dimensions are `values`. */
+function lookOf(item: IndicatedItem, part: string, values: StateValues): Look {
+  const { props, states } = contextOf(item, values);
+  let found: FrameStyle = {};
+  const visit = (node: ResolvedNode) => {
+    if (node.kind !== "frame") return;
+    if (node.id === part) found = node.style;
+    node.children.forEach(visit);
+  };
+  visit(resolveDesign(item.design, { props, states }));
+  const { fill, stroke, shadow, radius } = found;
+  return { fill, stroke, shadow, radius };
+}
+
+function lookDeclarations(look: Look, expand: Composites): Declarations {
+  const shadows = [
+    ...(look.shadow && look.shadow !== "none" ? [expand.shadow(look.shadow.token)] : []),
+    ...(look.stroke && look.stroke !== "none" ? [strokeValue(look.stroke)] : []),
+  ];
+  return [
+    ["background-color", look.fill ? tokenValue(look.fill) : "transparent"],
+    ["box-shadow", shadows.length > 0 ? shadows.join(", ") : "none"],
+    ["border-radius", look.radius !== undefined ? length(look.radius) : "0"],
+  ];
+}
+
+function indented(css: string): string {
+  return css
+    .split("\n")
+    .map((line) => (line === "" ? line : `  ${line}`))
+    .join("\n");
+}
+
+/**
+ * The web projection of an indicator (ADR 0048). The slot frame draws one layer, `::before`, with
+ * the look of the item the state is on, at the box the renderer measures and sets as variables on
+ * the root with `data-indicator`. While it does, that item draws no fill, stroke or shadow of its
+ * own. Without `data-indicator`, before a renderer measures or without script, and under forced
+ * colors, each item draws itself. The layer moves only under `data-indicator="moving"`, so its
+ * first placement and a resize don't animate, and not at all under reduced motion.
+ */
+function indicatorBlocks(
+  indicator: Indicator,
+  items: readonly IndicatedItem[],
+  root: string,
+  slotChain: string,
+  expand: Composites,
+): string[] {
+  const within = (rootSelector: string) =>
+    slotChain ? `${rootSelector} > ${slotChain}` : rootSelector;
+  const slot = within(`${root}[data-indicator]`);
+  const looks: string[] = [
+    block(`${slot}::before`, [
+      ["content", '""'],
+      ["position", "absolute"],
+      ["z-index", "-1"],
+      // Not `translate`: WebKit runs it on the compositor, ahead of `width`, so an edge overshoots.
+      ["top", `var(${INDICATOR_PROPERTIES.y})`],
+      ["left", `var(${INDICATOR_PROPERTIES.x})`],
+      ["width", `var(${INDICATOR_PROPERTIES.width})`],
+      ["height", `var(${INDICATOR_PROPERTIES.height})`],
+      ["pointer-events", "none"],
+    ]),
+  ];
+  for (const item of items) {
+    const emitted: [values: StateValues, look: string][] = [];
+    for (const values of lookCases(item)) {
+      const look = lookOf(item, indicator.part, values);
+      const applied = emitted.findLast(([base]) => caseMatches(item, base, values))?.[1];
+      if (JSON.stringify(look) === applied) continue;
+      emitted.push([values, JSON.stringify(look)]);
+      const qualifiers = Object.entries(values)
+        .map(([name, value]) => stateSelector(item.design, name, value, item.chain))
+        .join("");
+      looks.push(
+        block(
+          `${slot}:has(> ${indicatedSelector(item, qualifiers)})::before`,
+          lookDeclarations(look, expand),
+        ),
+      );
+    }
+    const part = item.chain(indicator.part);
+    looks.push(
+      block(`${slot} > ${indicatedSelector(item)}${part ? ` > ${part}` : ""}`, [
+        ["background-color", "transparent"],
+        ["box-shadow", "none"],
+      ]),
+    );
+  }
+  const duration = length(indicator.duration ?? DEFAULT_INDICATOR_DURATION);
+  const fade = `background-color var(${cssVar("duration.fast")}) ease-out, box-shadow var(${cssVar("duration.fast")}) ease-out`;
+  const motion = [
+    block(`${slot}::before`, [["transition", fade]]),
+    block(`${within(`${root}[data-indicator="moving"]`)}::before`, [
+      [
+        "transition",
+        `left ${duration} ease-out, top ${duration} ease-out, width ${duration} ease-out, height ${duration} ease-out, ${fade}`,
+      ],
+    ]),
+  ];
+  return [
+    `/* indicator */\n${block(within(root), [
+      ["position", "relative"],
+      ["isolation", "isolate"],
+    ])}`,
+    `@media (forced-colors: none) {\n${indented(looks.join("\n\n"))}\n}`,
+    `@media (forced-colors: none) and (prefers-reduced-motion: no-preference) {\n${indented(motion.join("\n\n"))}\n}`,
+  ];
 }

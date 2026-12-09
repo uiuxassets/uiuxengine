@@ -1,0 +1,45 @@
+/*
+ * Browser-only link behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in link.design.ts.
+ */
+
+/* The design underlines the label, and only that. Its typography is what Figma shows. */
+.ue-link {
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--ue-duration-fast) ease-out;
+}
+
+/* In the browser, a link takes the font of the text around it. */
+.ue-link > [data-part="label"] {
+  font: inherit;
+}
+
+/* An inline link flows with its sentence and wraps across lines. */
+.ue-link:where([data-inline]) {
+  display: inline;
+}
+
+.ue-link:where([data-inline]) > [data-part="label"] {
+  display: inline;
+  white-space: normal;
+}
+
+/* A link whose destination failed has no href, so nothing to follow. */
+.ue-link:where(:not([href])) {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ue-link {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ue-link {
+    color: LinkText;
+  }
+}

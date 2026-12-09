@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isDev } from "../dev.ts";
 
-type Value = boolean | string | null | readonly string[];
+type Value = boolean | string | number | null | readonly string[];
 
 function sameValue(a: Value, b: Value): boolean {
   if (Array.isArray(a) && Array.isArray(b)) {

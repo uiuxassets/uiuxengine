@@ -40,7 +40,7 @@ Interaction tokens, which Select, Input, Field and Dialog use:
 Variables are named `--ue-{path}` with dots replaced by dashes, for example `--ue-color-action-primary-bg`. Themes and densities are selected with attributes on any element:
 
 ```html
-<html data-theme="dark" data-density="compact">
+<html data-theme="dark" data-density="compact"></html>
 ```
 
 Without `data-theme`, the theme follows `prefers-color-scheme`. Without `data-density`, density is `standard`.
@@ -54,6 +54,8 @@ Compact controls are at least 24 px high, which meets the WCAG 2.2 target size m
 Type follows one ramp of font size and line height pairs: 11/16, 12/16, 13/18, 14/20, 16/24, 18/24, 20/28, 24/32 and 28/36. Each density names seven steps in a row, `font.size.{xs,sm,md,lg,xl,2xl,3xl}` with matching `font.line-height.*`, starting one step further up the ramp than the density below it. `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable ([ADR 0042](adr/0042-type-ramp.md)).
 
 `control.padding-icon.*` is the padding on a side of a control that starts or ends with an icon: `(control.height - icon.size) / 2`, the same distance an icon-only control centers its icon at. It is 6, 8 and 10 px for `sm`, `md` and `lg` in standard, 5, 6 and 8 px in compact, and 8, 10 and 14 px in comfortable. A side with a label keeps `control.padding-x.*`. Button uses both ([ADR 0041](adr/0041-icon-side-padding.md)).
+
+`radius.control-inner` is the radius of a control inside a track, such as a segment in a segmented control: `max(0, radius.control - CONTROL_TRACK_INSET)`, where `CONTROL_TRACK_INSET` is the track's 2 px padding, exported from `@uiuxengine/tokens`. Its corners then follow the track's: 4 px inside 6 px ([ADR 0048](adr/0048-composite-navigation.md#sliding-indicators)).
 
 ## Text styles
 
@@ -94,7 +96,7 @@ A project overrides tokens in one JSON file, named by `tokens` in `engine.config
 
 - `format`, the Engine version the file was written for, the project's `namespace`, its `primitives` and its `overrides`, keyed by collection and mode. Each section is a DTCG group, and a published JSON Schema describes the file.
 - Overrides alias primitives of the same type and never hold literals. Project primitives are colors and pixel dimensions under the namespace, which can't be an Engine token root, and their paths can't exist in another collection. A rename keeps a primitive's `$extensions.uiuxengine.key`.
-- `checkTokenOverrides` checks a file against the installed Engine's collections and rename records, and returns its canonical form, issues and warnings. Unknown or removed paths are issues, so generation fails closed. Every `control.height.*` must stay at least 24 px. Overrides that change `control.height.*` or `icon.size.*` without `control.padding-icon.*` get a warning, because icons next to a label would stop lining up with icon-only controls.
+- `checkTokenOverrides` checks a file against the installed Engine's collections and rename records, and returns its canonical form, issues and warnings. Unknown or removed paths are issues, so generation fails closed. Every `control.height.*` must stay at least 24 px. Overrides that change `control.height.*` or `icon.size.*` without `control.padding-icon.*` get a warning, because icons next to a label would stop lining up with icon-only controls. So do overrides that change `radius.control` without `radius.control-inner`, because a track's controls would stop following its corners.
 - `applyTokenOverrides` returns the collections with the overrides and the project's single-mode `<namespace>.primitives` collection, and `emitTokenOverridesCSS` writes the CSS that follows the Engine's, in every mode the file names. The manifest records each overridden token's Engine values in `defaults`.
 
 ## System preferences

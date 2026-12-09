@@ -32,7 +32,7 @@ import {
   walkDesign,
 } from "@uiuxengine/core";
 import { propertyKey } from "./diff.ts";
-import { fontStyle } from "./styles.ts";
+import { fontStyle, underlinedStyleId } from "./styles.ts";
 import type {
   ComponentPropertyPlan,
   ComponentSetPlan,
@@ -51,6 +51,10 @@ import type {
 import { createManifestResolver } from "./variables.ts";
 
 export const SIZE_LIMITS: readonly SizeLimit[] = ["minWidth", "maxWidth", "minHeight", "maxHeight"];
+
+/** A minimum of 0 is no minimum, which Figma takes only as `null`. */
+const noMinimum = (limit: SizeLimit, dimension: unknown) =>
+  limit.startsWith("min") && dimension === 0;
 
 /** The color a component set is drawn on. */
 const BACKDROP = "color.bg.canvas";
@@ -503,9 +507,13 @@ function node(
       default: resolved.placeholder,
     };
     const fill = color(resolved.style.color, context);
-    const layout = textLayout(resolved.layout ?? {}, context);
+    const layout = {
+      ...(resolved.style.decoration === "underline" ? { underline: true as const } : {}),
+      ...textLayout(resolved.layout ?? {}, context),
+    };
     if (resolved.style.typography) {
-      const textStyle = context.resolver.id(resolved.style.typography.token);
+      const typography = context.resolver.id(resolved.style.typography.token);
+      const textStyle = layout.underline ? underlinedStyleId(typography) : typography;
       const props: TextProps = {
         kind: "text",
         name: resolved.id,
@@ -572,7 +580,9 @@ function textLayout(
   if (layout.wrap === "words" || layout.truncate === "end") {
     props.width = sizing(layout.width, context);
   }
-  if (layout.minWidth !== undefined) props.minWidth = value(layout.minWidth, 0, context);
+  if (layout.minWidth !== undefined && !noMinimum("minWidth", layout.minWidth)) {
+    props.minWidth = value(layout.minWidth, 0, context);
+  }
   if (layout.maxWidth !== undefined) props.maxWidth = value(layout.maxWidth, 0, context);
   if (layout.truncate === "end") props.maxLines = layout.maxLines ?? 1;
   return props;
@@ -618,7 +628,9 @@ function frameProps(
   };
   for (const limit of SIZE_LIMITS) {
     const dimension = layout[limit];
-    if (dimension !== undefined) props[limit] = value(dimension, 0, context);
+    if (dimension !== undefined && !noMinimum(limit, dimension)) {
+      props[limit] = value(dimension, 0, context);
+    }
   }
   if (style.shadow && style.shadow !== "none") {
     props.shadow = context.resolver.id(style.shadow.token);
@@ -868,10 +880,24 @@ export function planComponentSet(
       );
     } else if (name === contract.item?.key && !represented.has(name)) {
       limitations.add(`"${name}" is the item's key in code, which Figma doesn't model.`);
+    } else if (contract.props[name]?.kind === "destination") {
+      limitations.add(`"${name}" is where the link goes, which Figma doesn't model.`);
     } else if (!represented.has(name)) {
       limitations.add(`"${name}" has no visual part, so it isn't a Figma property.`);
     }
   }
+  for (const [name, def] of Object.entries(contract.state ?? {})) {
+    if (def.kind === "number") {
+      limitations.add(`"${name}" is a number state, which Figma doesn't model.`);
+    }
+  }
+  walkDesign(design.root, (node) => {
+    if (node.kind === "slot" && node.indicator) {
+      limitations.add(
+        `The "${node.indicator.state}" look slides between "${node.id}" in code, which Figma doesn't model. Each item's variant shows it.`,
+      );
+    }
+  });
 
   /**
    * Each variant's state: a value for every dimension. With a ring toggle, a variant is planned

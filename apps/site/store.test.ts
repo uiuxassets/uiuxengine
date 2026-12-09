@@ -6,6 +6,7 @@ import {
   LAYOUT_VERSION,
   layout,
   panelAttribute,
+  sizeProperty,
   theme,
 } from "./src/store.ts";
 
@@ -45,10 +46,66 @@ describe("the site's store", () => {
     expect(store.get(layout).panels).toEqual({ ...allOpen, inspector: false });
   });
 
+  it("reads the tabs a layout chose, and the default for a tab it doesn't know", () => {
+    const raw = JSON.stringify({
+      version: LAYOUT_VERSION,
+      panels: allOpen,
+      tabs: { output: "events", narrow: "sideways" },
+    });
+    const store = createStore(() => memory({ [layout.key]: raw }));
+    expect(store.get(layout).tabs).toEqual({ output: "events", narrow: "inspector" });
+  });
+
+  it("keeps a version 1 layout's panels, gives it the defaults, and stores it as version 3", () => {
+    const storage = memory({ [layout.key]: saved({ ...allOpen, inspector: false }, 1) });
+    const store = createStore(() => storage);
+    expect(store.get(layout)).toEqual({
+      panels: { ...allOpen, inspector: false },
+      tabs: { output: "react", narrow: "inspector" },
+      sizes: { sidebar: null, inspector: null, bottom: null },
+    });
+    expect(JSON.parse(storage.items.get(layout.key) ?? "").version).toBe(3);
+  });
+
+  it("keeps a version 2 layout's panels and tabs, and gives it the default sizes", () => {
+    const raw = JSON.stringify({
+      version: 2,
+      panels: { ...allOpen, bottom: false },
+      tabs: { output: "spec", narrow: "output" },
+      sizes: { sidebar: 300 },
+    });
+    expect(createStore(() => memory({ [layout.key]: raw })).get(layout)).toEqual({
+      panels: { ...allOpen, bottom: false },
+      tabs: { output: "spec", narrow: "output" },
+      sizes: { sidebar: null, inspector: null, bottom: null },
+    });
+  });
+
+  it("reads the sizes a layout chose, and the default for a size that isn't whole pixels", () => {
+    const raw = JSON.stringify({
+      version: LAYOUT_VERSION,
+      panels: allOpen,
+      sizes: { sidebar: 280, inspector: "wide", bottom: -4 },
+    });
+    expect(createStore(() => memory({ [layout.key]: raw })).get(layout).sizes).toEqual({
+      sidebar: 280,
+      inspector: null,
+      bottom: null,
+    });
+    for (const size of [12.5, 0, 1e9, null]) {
+      const odd = JSON.stringify({
+        version: LAYOUT_VERSION,
+        panels: allOpen,
+        sizes: { bottom: size },
+      });
+      expect(createStore(() => memory({ [layout.key]: odd })).get(layout).sizes.bottom).toBeNull();
+    }
+  });
+
   it.each([
     ["missing", undefined],
     ["not JSON", "{"],
-    ["of another version", saved({ ...allOpen, sidebar: false }, 2)],
+    ["of another version", saved({ ...allOpen, sidebar: false }, 4)],
     ["without a version", JSON.stringify({ panels: { ...allOpen, sidebar: false } })],
     ["missing a panel", saved({ sidebar: false, inspector: true })],
     ["with a panel that isn't a boolean", saved({ ...allOpen, bottom: "no" })],
@@ -64,7 +121,9 @@ describe("the site's store", () => {
     const store = createStore(() => refusing);
     expect(store.get(layout)).toEqual(layout.fallback);
     expect(store.get(theme)).toBe("system");
-    expect(() => store.set(layout, { panels: { ...allOpen, sidebar: false } })).not.toThrow();
+    expect(() =>
+      store.set(layout, { ...layout.fallback, panels: { ...allOpen, sidebar: false } }),
+    ).not.toThrow();
     expect(store.get(layout).panels.sidebar).toBe(false);
   });
 
@@ -82,10 +141,12 @@ describe("the site's store", () => {
     expect(storage.items.get(theme.key)).toBe("dark");
     store.set(theme, "system");
     expect(storage.items.has(theme.key)).toBe(false);
-    store.set(layout, { panels: { ...allOpen, bottom: false } });
+    store.set(layout, { ...layout.fallback, panels: { ...allOpen, bottom: false } });
     expect(JSON.parse(storage.items.get(layout.key) ?? "")).toEqual({
       version: LAYOUT_VERSION,
       panels: { ...allOpen, bottom: false },
+      tabs: { output: "react", narrow: "inspector" },
+      sizes: { sidebar: null, inspector: null, bottom: null },
     });
   });
 
@@ -128,6 +189,11 @@ describe("the script that applies settings before paint", () => {
       setAttribute: (name: string, value: string) => {
         attributes[name] = value;
       },
+      style: {
+        setProperty: (name: string, value: string) => {
+          attributes[name] = value;
+        },
+      },
     };
     new Function("localStorage", "document", APPLY_SETTINGS)(storage, { documentElement: root });
     return attributes;
@@ -147,9 +213,29 @@ describe("the script that applies settings before paint", () => {
     });
   });
 
+  it("applies a layout's sizes as custom properties, and only whole pixels", () => {
+    const raw = JSON.stringify({
+      version: LAYOUT_VERSION,
+      panels: { ...allOpen, inspector: false },
+      sizes: { sidebar: 280, inspector: 400, bottom: 12.5 },
+    });
+    expect(apply(memory({ [layout.key]: raw }))).toEqual({
+      [panelAttribute("inspector")]: "",
+      [sizeProperty("sidebar")]: "280px",
+      [sizeProperty("inspector")]: "400px",
+    });
+    const older = JSON.stringify({ version: 2, panels: allOpen, sizes: { sidebar: 280 } });
+    expect(apply(memory({ [layout.key]: older }))).toEqual({});
+  });
+
+  it("applies a version 1 layout's panels too", () => {
+    const storage = memory({ [layout.key]: saved({ ...allOpen, bottom: false }, 1) });
+    expect(apply(storage)).toEqual({ [panelAttribute("bottom")]: "" });
+  });
+
   it("applies nothing for data the store would reject, or storage that refuses", () => {
     const rejected = [
-      saved({ ...allOpen, sidebar: false }, 2),
+      saved({ ...allOpen, sidebar: false }, 4),
       saved({ sidebar: false }),
       "{",
       JSON.stringify({ version: LAYOUT_VERSION, panels: { ...allOpen, inspector: 0 } }),
