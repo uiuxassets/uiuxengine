@@ -16,11 +16,19 @@ const reduceMotion: BrowserCommand<[]> = async ({ page }) => {
 };
 
 /**
- * Waits until the site's page in a frame has hydrated and loaded its fonts, and blanks the Engine
- * version in the status bar, which every release changes.
+ * Waits until the site's page in the frame of that name has hydrated and loaded its fonts, and
+ * blanks the Engine version in the status bar, which every release changes. Views share URLs, and
+ * the previous view's frame may not be detached yet, so the frame is found by its name.
  */
-const siteReady: BrowserCommand<[url: string]> = async ({ page }, url) => {
-  const frame = await waitFor(() => page.frames().find((candidate) => candidate.url() === url));
+const siteReady: BrowserCommand<[name: string]> = async ({ page }, name) => {
+  const frame = await waitFor(() =>
+    page
+      .frames()
+      .find(
+        (candidate) =>
+          candidate.name() === name && !candidate.isDetached() && candidate.url() !== "about:blank",
+      ),
+  );
   await frame.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
   await frame.evaluate(async () => {
     await document.fonts.ready;
