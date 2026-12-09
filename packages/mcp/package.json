@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/mcp",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "A read-only local MCP server that shows coding agents a UI/UX Engine project's definitions, registry items and spec validation",
   "keywords": [
     "uiuxengine",
