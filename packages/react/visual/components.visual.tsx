@@ -41,10 +41,13 @@ const owners: Record<string, AnyProps> = {
   tab: { role: "tablist", "aria-label": "Views" },
 };
 
-/** A fixed glyph, so a screenshot shows where an icon goes and doesn't change with UI/UX Icons. */
+/**
+ * A fixed glyph, so a screenshot shows where an icon goes and doesn't change with UI/UX Icons. It
+ * leaves a margin, as a real icon does, so a fill under it, such as a checked Checkbox's, shows.
+ */
 const glyph = () => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
-    <rect width="16" height="16" rx="3" fill="currentColor" />
+    <rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" />
   </svg>
 );
 
