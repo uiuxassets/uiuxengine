@@ -138,22 +138,22 @@ describe("Splitter", () => {
       { x: 33, y: 0 },
       { x: 64, y: 40 },
     ]);
-    expect(now()).toBe("260");
+    await expect.poll(now).toBe("260");
     expect(changes.at(-1)).toBe(260);
     expect(new Set(changes).size).toBe(changes.length);
-    expect(splitter.hasAttribute("data-pointer")).toBe(false);
+    await expect.poll(() => splitter.hasAttribute("data-pointer")).toBe(false);
     await commands.mouseDrag("[role=separator]", [{ x: -200, y: 0 }]);
-    expect(now()).toBe("100");
+    await expect.poll(now).toBe("100");
   });
 
   it("restores the value a drag started from on Escape", async () => {
     const { splitter, now } = await renderPanes();
     splitter.focus();
     await commands.mouseDrag("[role=separator]", [{ x: -50, y: 0 }], false);
-    expect(now()).toBe("150");
+    await expect.poll(now).toBe("150");
     expect(splitter.getAttribute("data-pointer")).toBe("pressed");
     await userEvent.keyboard("{Escape}");
-    expect(now()).toBe("200");
+    await expect.poll(now).toBe("200");
     expect(splitter.hasAttribute("data-pointer")).toBe(false);
     await commands.mouseUp();
     expect(now()).toBe("200");
@@ -170,13 +170,14 @@ describe("Splitter", () => {
         { x: 150, y: -20 },
       ];
       await commands.mouseDrag("[role=separator]", across, false);
-      expect(own()).toBe("none");
+      await expect.poll(own).toBe("none");
       expect(getSelection()?.toString()).toBe("");
       await commands.mouseUp();
+      await expect.poll(own).toBe("text");
       expect(getSelection()?.toString()).toBe("");
-      expect(own()).toBe("text");
 
       await commands.mouseDrag("[role=separator]", across, false);
+      await expect.poll(own).toBe("none");
       await screen.unmount();
       expect(own()).toBe("text");
       await commands.mouseUp();
@@ -193,7 +194,7 @@ describe("Splitter", () => {
       { x: 20, y: 0 },
       { x: 40, y: 0 },
     ]);
-    expect(now()).toBe("240");
+    await expect.poll(now).toBe("240");
   });
 
   it("asks a controlled host, which may refuse or clamp the change", async () => {

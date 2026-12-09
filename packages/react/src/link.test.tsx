@@ -2,6 +2,7 @@ import "../styles.css";
 import { IconArrowRight } from "@uiuxicons/react/icons/arrow-right";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { Link } from "./link.tsx";
 
@@ -18,8 +19,10 @@ describe("Link", () => {
     const link = screen.getByRole("link", { name: "Read the docs" });
     await expect.element(link).toHaveAttribute("href", "/docs/");
     await expect.element(link).toHaveClass("ue-link");
+    // An earlier test can leave the pointer where the link renders, which would hover it.
+    await userEvent.unhover(link);
     const element = link.element();
-    expect(line(element.querySelector('[data-part="label"]'))).toBe("none");
+    await expect.poll(() => line(element.querySelector('[data-part="label"]'))).toBe("none");
     expect(getComputedStyle(element).paddingInlineStart).toBe("0px");
     const results = await axe.run(screen.container);
     expect(results.violations).toEqual([]);
