@@ -30,6 +30,8 @@ The six packages in `packages/` (all but `fixtures`) share one version and are r
 
 The gate exists because 0.5.0 and 0.5.1 were tagged on commits CI had never run, and their tests failed on the release runner. 0.5.0's Figma identity test took longer than its timeout on Linux. 0.5.1's site tests failed in WebKit on Linux: the bottom panel docked over the stage at 1280 by 720, so axe's `target-size` rule failed on the Empty State's Button, and the token page scrolled sideways at 320 px.
 
+When CI fails on `main` for the release commit, read the failure before anything else. A test that fails on one run and passes on the same code elsewhere is a defect in the test: rerun the failed jobs (`gh run rerun <run-id> --failed`), which the gate accepts since the commit is the same, and fix the test in its own pull request. Any other failure is fixed before tagging, and the fix needs a new release commit only when it changes the snapshot.
+
 `pnpm release publish` refuses a dirty tree, a `HEAD` without the tag `v<version>`, stale generated files, a missing changelog entry and a snapshot that doesn't match the registry. It builds, packs the six packages once, runs `pnpm pack:check` and `pnpm block:check` on those tarballs, and publishes the same tarballs in dependency order. Versions npm has already are skipped, so a failed run can simply run again. `--dry-run` does everything but publish.
 
 ## The first release

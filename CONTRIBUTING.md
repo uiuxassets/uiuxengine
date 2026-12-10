@@ -20,7 +20,9 @@ Requirements: Node 26 (see `.node-version`) and pnpm 12.
    pnpm build && pnpm pack:check && pnpm block:check
    ```
 
-5. Open a pull request. CI must pass before merge.
+5. Open a pull request. CI must pass before merge. Pull requests are rebase-merged, so each commit lands on `main` as it is.
+
+Open pull requests as the work goes rather than all at once: CI's Linux runners and clean checkout catch what a local run can't, and a problem is easier to fix while the change is fresh. GitHub starts a workflow that only runs by hand (`workflow_dispatch`) only once its file is on `main`, so a new one goes in a pull request before any that needs what it makes.
 
 New components and blocks follow [docs/CONVENTIONS.md](docs/CONVENTIONS.md). Icons come from UI/UX Icons through the `@uiuxicons/*` packages only; icon changes belong in [UI/UX Icons](https://github.com/uiuxassets/uiuxicons).
 

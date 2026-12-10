@@ -51,6 +51,7 @@ An interactive component also:
 ## Tests
 
 - Unit tests live next to the code as `*.test.ts`. React tests run in real browsers, Chromium, Firefox and WebKit (Vitest browser mode with Playwright), and include axe-core checks. Each engine is its own project, so `pnpm exec vitest run --project "react (webkit)"` runs one. `commands.emulateMedia` sets forced colors and reduced motion in all three.
+- A check that follows a pointer or keyboard command waits for the page with `expect.poll` or `expect.element`. Playwright can return before the browser has handled every event, which WebKit on Linux shows as a value one move short. A test of the look at rest moves the pointer off its element first, since an earlier test can leave it there, hovering.
 - A test skips an engine only for a platform preference, not an Engine defect, with a comment naming the preference: WebKit on macOS moves Tab to buttons only when the system's "Press Tab to highlight each item" is on.
 - Conformance suites run the same checks over every shipped definition and over the test-only definitions in `@uiuxengine/fixtures`:
   - definitions: valid contract and design, plain data, placeholders for every part, tokens that resolve in every mode, deterministic CSS (`packages/components/src/conformance.test.ts`);
