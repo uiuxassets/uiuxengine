@@ -2,9 +2,9 @@
 
 The interface engine for humans and machines.
 
-UI/UX Engine is an open-source, framework-independent interface SDK for professional, information-dense applications. Each component is described once, as serializable data, and that description drives every representation: React components for developers, native Figma components for designers, and validated declarative specs for agents.
+UI/UX Engine is a framework-independent interface SDK for professional, information-dense applications. Its foundation is open source under the MIT license. Each component is described once, as serializable data, and that description drives every representation: React components for developers, native Figma components for designers, and validated declarative specs for agents.
 
-> **Status: early preview, version 0.5.2.** The architecture is proven with the components listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#component-lists-implemented) and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
+> **Status: early preview, version 0.6.0.** The architecture is proven with the components listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#component-lists-implemented) and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
 
 To use the Engine in a project, start with the [docs](https://uiuxengine.com/docs/).
 
@@ -85,6 +85,6 @@ UI/UX Engine uses [UI/UX Icons](https://uiuxicons.com) as its default icon libra
 
 ## License
 
-[MIT](LICENSE), for the packages, the CLI, the MCP server and free blocks. UI/UX Icons is licensed separately under its own MIT license.
+[MIT](LICENSE), for the packages, the CLI, the MCP server and free blocks. Pro, planned, will be commercially licensed ([COMMERCIAL.md](docs/COMMERCIAL.md)). UI/UX Icons is licensed separately under its own MIT license.
 
 "UI/UX Engine" and "UI/UX Icons" are trademarks of UI/UX Assets. The license covers the code, not the names: forks and derived products need their own names.
