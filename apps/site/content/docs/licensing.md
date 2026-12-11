@@ -8,11 +8,11 @@ The [MIT license](https://github.com/uiuxassets/uiuxengine/blob/main/LICENSE) le
 
 ## Figma
 
-The [Figma plugin](/docs/figma/) is MIT code in every version released so far. The variables, styles and component sets it generates from the open-source definitions, and from free blocks, are licensed under MIT too, like the code. What you design with them is your own work, and the Engine's license makes no claim on it.
+The [Figma plugin](/docs/figma/) is MIT code in every version released so far. The variables, styles and component sets it generates from the open-source definitions, and from free blocks, are licensed under MIT too, like the code. What you design with them is your own work: UI/UX Engine claims no ownership of it, and no additional rights over it, because it was made with the Engine or its tools.
 
-There is no official UI/UX Engine Figma library yet: you generate the components in your own file. If one is published, such as a Figma Community file, it will be free and MIT, and it will cover every open-source component.
+There is no official UI/UX Engine Figma library yet: you generate the components in your own file. If one is published, such as a Figma Community file, it will be free and MIT. It aims to cover every open-source component, as far as Figma can express it, and won't be deliberately limited to set Pro apart. Its release may follow the code's.
 
-Figma sync of a project's own design system is planned as part of Pro. What stays MIT in the plugin is decided before that ships, and released versions stay MIT.
+Later versions may change what the plugin offers for free. Versions already released stay MIT, and a change is announced in the [changelog](/changelog/).
 
 Icons that a sync places come from UI/UX Icons, under its license.
 
@@ -22,9 +22,9 @@ Icons that a sync places come from UI/UX Icons, under its license.
 
 ## Pro
 
-[Pro](/pro/) is planned as an annual membership: Figma sync of a project's own design system first, and Pro blocks built with the same public APIs and installed with the same CLI. Pro items will be commercially licensed, and so will Pro's Figma assets: components generated from Pro definitions, application design files and templates. Their terms aren't written yet.
+[Pro](/pro/) is planned as a membership: components, blocks, design resources and tooling, built with the same public APIs and installed with the same CLI. Pro items will be commercially licensed, and so will Pro's Figma assets: components generated from Pro definitions, application design files and templates. Their terms aren't written yet.
 
-- What was released under MIT stays MIT. Whether a new capability is free or Pro is decided before its first release.
+- What was released under MIT stays MIT. Whether a new capability is free or Pro is decided before its first release, and a later change of boundary is announced in the changelog.
 - The official Figma library, and customizing in code with the workbench's token export, stay free.
 - When a membership ends, you keep the Pro source you've installed and the Figma assets you've generated, and your application keeps working.
 - Nothing in the open-source Engine depends on Pro, and it needs no account or service.

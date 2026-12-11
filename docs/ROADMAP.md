@@ -40,7 +40,7 @@ Checkbox, the segmented control, Tabs and Toolbar, Splitter, and Link and LinkBu
 
 ## Milestone 10: the theme and component workbench
 
-Customizing a component visually, with provenance and reset, and exporting `engine.tokens.json` with component entries ([ADR 0045](adr/0045-component-customization.md)). Its gate is a round trip from the workbench to a project, Figma and the MCP server. It adds no accounts or product surface, and it is not Studio ([COMMERCIAL.md](COMMERCIAL.md#hypotheses)).
+Customizing a component visually, with provenance and reset, and exporting `engine.tokens.json` with component entries ([ADR 0045](adr/0045-component-customization.md)). Its gate is a round trip from the workbench to a project, Figma and the MCP server. It adds no accounts or product surface.
 
 ## Milestone 11: shared state, layout composition and functional specs
 

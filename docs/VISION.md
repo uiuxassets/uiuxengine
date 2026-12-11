@@ -29,14 +29,12 @@ Depth over breadth: the Engine is measured by how well its foundation carries so
 
 ## Ecosystem
 
-| Product                  | Role                                                       | Status               |
-| ------------------------ | ---------------------------------------------------------- | -------------------- |
-| Engine SDK and UI        | Contracts, tokens, components, renderers                   | In progress, MIT     |
-| Engine Figma             | Sync of definitions into native Figma components           | In progress, MIT     |
-| Engine Runtime and Agent | Declarative rendering, actions, discovery                  | In progress, MIT     |
-| Pro                      | A membership: a project's own Figma sync first, Pro blocks | Planned              |
-| Studio                   | Professional tooling grown from the workbench              | A future opportunity |
-| Cloud                    | Hosted sync, registries, governance                        | A future opportunity |
-| UI/UX Icons              | Default icon library, independent project                  | Existing             |
+| Product                  | Role                                                           | Status           |
+| ------------------------ | -------------------------------------------------------------- | ---------------- |
+| Engine SDK and UI        | Contracts, tokens, components, renderers                       | In progress, MIT |
+| Engine Figma             | Sync of definitions into native Figma components               | In progress, MIT |
+| Engine Runtime and Agent | Declarative rendering, actions, discovery                      | In progress, MIT |
+| Pro                      | A membership: components, blocks, design resources and tooling | Planned          |
+| UI/UX Icons              | Default icon library, independent project                      | Existing         |
 
 See [ROADMAP.md](ROADMAP.md) for sequencing and [COMMERCIAL.md](COMMERCIAL.md) for the business model.

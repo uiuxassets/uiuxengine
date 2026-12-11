@@ -2,13 +2,11 @@
 
 Status: **Planned.** The only commercial structure in this repository is the `access` field of registry items. No accounts, billing, licensing servers, private registries or commercial code exist here, and none belongs here.
 
-Pro, Studio and Cloud are the names used within the UI/UX Engine ecosystem: on the site, in the docs and in the repository. UI/UX Engine Pro, UI/UX Engine Studio and UI/UX Engine Cloud are their full names, for standalone or external communication.
-
 This document holds three kinds of statement, and says which is which:
 
 - **Decisions** that accepted ADRs and the code already hold, such as access as metadata and one registry format.
 - **Proposed policy,** in [ADR 0051](adr/0051-license-and-commercial-boundaries.md), which stays Proposed until the maintainer accepts it.
-- **Hypotheses:** the terms of the Pro license, what Pro adds after its first release, Studio and Cloud. None is a commitment.
+- **Hypotheses:** the terms of the Pro license, and what Pro will add. None is a commitment.
 
 ## Structure
 
@@ -21,22 +19,19 @@ Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). O
 - The documentation site and its workbench, with no account. Exporting `engine.tokens.json` is part of that.
 - The official Figma library: the Engine's own components and variables.
 
-**Pro, under a commercial license, planned:**
-
-- **The planned first capability:** Figma sync of a project's own design system. Its precise boundary waits for an audit of the plugin.
-- **Possible later:** advanced components and application blocks.
-- **Future opportunities, not products today:** Studio and Cloud.
+**Pro, under a commercial license, planned:** one product that adds what a project needs beyond the open foundation. It may include advanced components, application blocks, premium design resources, application templates, and enhanced tooling and automation across code, Figma and agents.
 
 **Rules:**
 
 - Released versions keep their license. What was published under MIT stays MIT.
-- A capability's tier is a deliberate decision, made before its first release. Until the official launch of Pro it can change in a later version, and a stricter policy is set at the launch.
+- A capability's tier is a deliberate decision, made before its first release.
+- Future versions may draw different commercial boundaries, provided that rights already granted are preserved, the necessary intellectual property rights are held, and each change is deliberate, recorded in a new ADR and in this document, and announced in the changelog of the release that makes it.
 - Two things stay free whatever else changes: the official Figma library, and customizing in code with the workbench's token export.
 - Pro may build on free capabilities and offer enhanced versions of them.
 - A customer's application keeps working without a commercial service, a runtime license check or a renewed membership.
 - The public Engine builds, tests and works with no private dependency.
 
-The first commercial capability doesn't define the Engine, which is described by what it is for: interfaces across code, Figma and agents.
+What Pro offers doesn't define the Engine, which is described by what it is for: interfaces across code, Figma and agents.
 
 ## Three tiers, one format
 
@@ -67,11 +62,11 @@ Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md):
 
 Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). Each line states a license, not who owns a file:
 
-- **The plugin** is MIT code in every version released so far, and syncs any project. How project-specific sync becomes part of Pro, and what stays MIT for good, is decided after an audit of the plugin. If that changes what stays MIT, ADR 0051 and this document say so.
+- **The plugin** is MIT code in every version released so far, and syncs any project. A later version may change what the plugin offers under MIT, by the rules under [Structure](#structure). Versions already released stay MIT.
 - **Engine-provided assets** are licensed under MIT: the variables, styles and component sets the plugin generates from the open-source definitions, and the Figma counterparts of free blocks.
-- **User-created content,** what a person designs in their own file, is their own work. The Engine's license grants nothing over it and takes nothing from it.
+- **User-created content** is what a person designs in their own file. UI/UX Engine claims no ownership of it, and no additional rights over it, merely because it was made with the Engine or its tools. Existing intellectual property rights and third-party license obligations are unaffected.
 - **Pro assets** are commercially licensed: Figma components generated from Pro definitions, complete application design files and Pro templates. Their terms are subject to legal review. What a customer has generated stays usable after a membership ends.
-- **An official library.** Any official core Figma library the project publishes, a Figma Community file included, is free, and its Engine-provided assets are MIT. It covers every component the open-source Engine ships, and is never a deliberately limited version of Pro. None exists today.
+- **An official library.** Any official core Figma library the project publishes, a Figma Community file included, is free, and its Engine-provided assets are MIT. It aims to cover every applicable open-source component, and is never deliberately limited to set Pro apart. Applicable means what a component's definition describes and Figma can express, as the [Figma mapping](COMPONENT-MODEL.md#figma-mapping) sets out; what it can't model is listed in the sync report. Its release may follow the code's. None exists today.
 
 ## Public and private
 
@@ -85,6 +80,7 @@ The public repository says what Pro is. The private one says how it is built, ru
 | What is free and what is Pro, and the rules between them        | Research, providers and internal commercial decisions                   |
 
 - **The test for a sentence in a public doc:** does someone need it to use the open Engine, or to know what Pro includes? A sentence about how the service is built, run or sold is private.
+- **ADRs follow the same line.** A public ADR records what someone needs to understand, use, extend or contribute to the open Engine: public interfaces, formats, protocols and compatibility, licensing and contribution rules, and the commercial boundaries users can rely on. A decision that spans both repositories puts its public interface and guarantees in a public ADR, and its implementation in the private repository, without duplicating either. Public docs never link to private ones.
 - **Decisions about this repository's own code stay public,** as ADRs written when that code is built. Signing in from the CLI is one: it changes public code, and gets a public ADR.
 - **This is not a security measure.** Some of it becomes visible anyway, and the service is designed to be safe with its design known.
 - Pro depends on published `@uiuxengine/*` packages through their public entry points only, the ones listed in [scripts/api-surface.txt](../scripts/api-surface.txt). The blocks and fixtures in this repository are held to the same rule by [scripts/boundaries.test.ts](../scripts/boundaries.test.ts), so nothing a Pro block needs is privileged.
@@ -99,17 +95,13 @@ Planned, for when Pro is available:
 
 - **The site stays public and static,** built from this repository. Everything on it works signed out, and when Pro's service is down.
 - **One catalogue.** Pro components and blocks appear in the same lists as free ones, with a Pro badge and a preview. Their source is shown to a signed-in member.
-- **An account is needed only for Pro:** seeing and installing Pro source, and Figma sync. The workbench and its token export need none.
-- **`/pro/` is the product page,** with the sizes, the prices and checkout once Pro is on sale.
+- **An account is needed only for Pro:** seeing and installing Pro source, and using Pro's tooling. The workbench and its token export need none.
+- **`/pro/` is the product page,** with what a membership includes, its price and checkout once Pro is on sale.
 - **Pro's sign-in and registry are a separate service,** built from the private repository. The free site doesn't depend on it, and a test checks that the site's output holds no Pro item, credential or source file.
 
-## The first release
+## How Pro is delivered
 
-Planned. Each part gets its own decisions before it is built.
-
-- **The first capability is project-specific Figma sync.** Its precise boundary waits for the audit of the plugin, and the decision that follows it.
-- **The first Pro block is the multi-panel workspace,** which the released components can build today. It is the reference for commercial distribution and the first thing a membership includes: a real block that stays in the catalogue. It comes with no Pro component unless the block needs one.
-- **Delivery uses the existing item model.** A Pro block is installed and upgraded by the same CLI and lockfile as a free one, from a registry that checks access. What the CLI needs for that, such as signing in, is decided in a public ADR when it is built.
+Planned. Delivery uses the existing item model: a Pro block is installed and upgraded by the same CLI and lockfile as a free one, from a registry that checks access. What the CLI needs for that, such as signing in, is decided in a public ADR when it is built.
 
 ## The reference application and Pro
 
@@ -129,12 +121,7 @@ Planned. Pro is sold as a membership, through a merchant of record that handles 
 
 ## Hypotheses
 
-- **Who Pro is for.** Teams with designers and a design system, who would value their own components in Figma, and solo developers, who would value a finished starting point.
-- **What Pro adds later:** advanced components and application blocks, a data explorer among them, application templates and premium design resources.
-- **Studio.** The site's workbench and token editor could grow into professional tooling. It can start local-first: theme editing, component customization, density, saved local projects, import and export need no backend. Hosted persistence, sync across devices, collaboration and governance may justify one later. What a local-first Studio would charge for is open, since the site's code is MIT and static. Milestone 10 is not Studio ([ROADMAP.md](ROADMAP.md#milestone-10-the-theme-and-component-workbench)).
-- **Cloud.** Hosted registries, sync and governance.
-
-Studio and Cloud are future opportunities, not products, and nothing in the Engine depends on them.
+- **What Pro adds:** advanced components and application blocks, a data explorer among them, application templates, premium design resources, and tooling across code, Figma and agents. What comes first, and in what order, isn't decided here.
 
 ## License terms
 
@@ -145,10 +132,9 @@ Decided:
 
 Hypotheses, not decisions, and subject to legal review before anything is sold:
 
-- **The membership.** Annual, renewing automatically, in two sizes, Solo and Team, chosen by the buyer with no seat management.
 - **Two words.** The membership is what renews. The license is the text that says what a member may do with acquired source, and it doesn't end.
-- **When a membership ends,** the customer keeps the acquired source, to use, change and ship, and the Figma assets already generated. New Pro items, new versions and commercial automation such as sync need an active membership.
-- **What the Pro license has to cover:** commercial use, changing the source, redistribution, sharing with collaborators, use by one person or by an organization, refunds and disputes, and what lasts after a membership ends. Redistributing Pro source as a block library or template is not expected to be allowed.
+- **When a membership ends,** the customer keeps the acquired source, to use, change and ship, and the Figma assets already generated. New Pro items, new versions and Pro's tooling need an active membership.
+- **What the Pro license has to cover:** commercial use, changing the source, redistribution, sharing with collaborators, use by one person or by an organization, refunds and disputes, what lasts after a membership ends, and the MIT notices of the open-source code a Pro item includes. Redistributing Pro source as a block library or template is not expected to be allowed.
 - **Pro Figma assets:** who may generate Figma components from a Pro definition, and who may share or publish the resulting library, is open.
 
 ## Pricing
