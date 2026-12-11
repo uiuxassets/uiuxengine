@@ -1,6 +1,6 @@
 # @uiuxengine/react
 
-React components for [UI/UX Engine](https://uiuxengine.com), the open-source interface engine where one serializable definition per component drives React, Figma and agent specs. Icons come from [UI/UX Icons](https://uiuxicons.com).
+React components for [UI/UX Engine](https://uiuxengine.com), the interface engine where one serializable definition per component drives React, Figma and agent specs. Its foundation is open source under the MIT license. Icons come from [UI/UX Icons](https://uiuxicons.com).
 
 > Early preview. APIs may change before 1.0.
 
