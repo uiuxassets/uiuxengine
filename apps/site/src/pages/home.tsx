@@ -33,7 +33,7 @@ export function homePage(data: SiteData): Page {
     path: here,
     title: "UI/UX Engine: the interface engine for humans and machines",
     description:
-      "An open-source interface engine that connects design, code and AI. One serializable definition per component drives React, native Figma components and the specs agents write.",
+      "An interface engine that connects design, code and AI. One serializable definition per component drives React, native Figma components and the specs agents write. Its foundation is open source under the MIT license.",
     body: (
       <div className="home">
         <section className="hero" aria-labelledby="hero-title">

@@ -24,7 +24,7 @@ UI/UX Engine is a framework-independent interface SDK. One serializable definiti
 - A block is a definition plus React source in `registry/blocks/<name>/`. No package depends on `registry/`, and blocks, fixtures and the site import only public entry points.
 - Never edit `registry/releases/` or a released schema in `registry/schema/`. A released snapshot or schema never changes; a fix is a new release, and a new item format gets a new schema folder.
 - The site's guides are in `apps/site/content/`. Commands in docs run Engine tools by their scoped names: `npx @uiuxengine/cli …` and `npx @uiuxengine/mcp`.
-- `access` is registry metadata only. Never let it reach a definition, the manifest, CSS or Figma, and keep commercial code, credentials and Pro files out of this repository.
+- `access` is registry metadata only. Never let it reach a definition, the manifest, CSS or Figma, and keep commercial code, credentials and Pro files out of this repository. Public docs say what Pro includes, never how its service is built, run or sold ([docs/COMMERCIAL.md](docs/COMMERCIAL.md#public-and-private)).
 - The MCP server only reads. Its tools never write files or install anything.
 - Never hand-edit files in `generated/`. Change the source definition and run `pnpm generate`.
 - Use UI/UX Icons through `@uiuxicons/*` packages only, with per-icon imports (`@uiuxicons/react/icons/<name>`). Never import the barrel, copy SVGs, or add another icon library.

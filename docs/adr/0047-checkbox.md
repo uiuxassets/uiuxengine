@@ -6,7 +6,7 @@ Proposed, for Milestone 9's first group (0.6.0). It closes the gap log's "A bool
 
 ## Context
 
-The workbench's inspector shows each boolean prop as a native checkbox styled by the site, `Check` in `apps/site/src/islands/workbench.tsx`, because the Engine has no boolean control ([GAPS.md](../GAPS.md)). Milestone 9 builds Checkbox only. Switch, a toggle Button and the mixed state wait for a consumer ([ROADMAP.md](../ROADMAP.md#milestone-9-application-shell-primitives-built-to-release-as-060)).
+The workbench's inspector shows each boolean prop as a native checkbox styled by the site, `Check` in `apps/site/src/islands/workbench.tsx`, because the Engine has no boolean control ([GAPS.md](../GAPS.md)). Milestone 9 builds Checkbox only. Switch, a toggle Button and the mixed state wait for a consumer ([ROADMAP.md](../ROADMAP.md#milestone-9-application-shell-primitives-060-released)).
 
 A native `<input type="checkbox">` already does what a checkbox needs: Space toggles it, a label around it or pointing at it toggles it, it submits its value, takes part in `required`, disabled fieldsets and form reset, and exposes the checkbox role and its checked state. Two things in the model don't fit it yet:
 
