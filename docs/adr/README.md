@@ -54,6 +54,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0048](0048-composite-navigation.md)                         | Composite navigation: a segmented control, Tabs and Toolbar       | Proposed |
 | [0049](0049-splitter.md)                                     | Splitter, and a number state                                      | Proposed |
 | [0050](0050-link.md)                                         | Link, LinkButton, and destinations in specs                       | Proposed |
-| [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, tiers, Figma assets, sign-offs   | Proposed |
+| [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, tiers, Figma assets, sign-offs   | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

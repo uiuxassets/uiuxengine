@@ -5,12 +5,12 @@ Status: **Planned.** The only commercial structure in this repository is the `ac
 This document holds three kinds of statement, and says which is which:
 
 - **Decisions** that accepted ADRs and the code already hold, such as access as metadata and one registry format.
-- **Proposed policy,** in [ADR 0051](adr/0051-license-and-commercial-boundaries.md), which stays Proposed until the maintainer accepts it.
+- **Policy** in [ADR 0051](adr/0051-license-and-commercial-boundaries.md), accepted for the next release.
 - **Hypotheses:** the terms of the Pro license, and what Pro will add. None is a commitment.
 
 ## Structure
 
-Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open foundation, and one commercial product. Nothing in the Pro list exists yet.
+Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open foundation, and one commercial product. Nothing in the Pro list exists yet.
 
 **Free, under MIT, in this repository:**
 
@@ -52,7 +52,7 @@ All three use the same contracts, design definitions, tokens, density, UI/UX Ico
 
 ## License, tier and the item hash
 
-Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md):
+Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md):
 
 - **Four different things.** A license is the rights a recipient has to the files they received. Access is who may download an item. A tier is whether the product offers an item as free or as Pro. The item hash is release integrity.
 - **A tier is decided before an item's first release,** by the rules under [Structure](#structure). Moving an item between tiers breaks nothing, as above. Released versions stay MIT, in snapshots that never change ([ADR 0020](adr/0020-registry-snapshots.md)).
@@ -60,7 +60,7 @@ Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md):
 
 ## Figma
 
-Proposed policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). Each line states a license, not who owns a file:
+Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). Each line states a license, not who owns a file:
 
 - **The plugin** is MIT code in every version released so far, and syncs any project. A later version may change what the plugin offers under MIT, by the rules under [Structure](#structure). Versions already released stay MIT.
 - **Engine-provided assets** are licensed under MIT: the variables, styles and component sets the plugin generates from the open-source definitions, and the Figma counterparts of free blocks.

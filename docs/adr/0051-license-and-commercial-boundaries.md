@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. It records policy, and changes no code, license file or package. It stays Proposed until the maintainer accepts it. Once accepted, it isn't rewritten: a later change to a boundary it draws is a new record that supersedes that part. The terms of the Pro license aren't decided here: [COMMERCIAL.md](../COMMERCIAL.md) lists what they have to cover, and they are subject to legal review.
+Accepted, for the next release. It records policy, and changes no code, license file or package. It isn't rewritten: a later change to a boundary it draws is a new record that supersedes that part. The terms of the Pro license aren't decided here: [COMMERCIAL.md](../COMMERCIAL.md) lists what they have to cover, and they are subject to legal review.
 
 Revised in December 2026, before acceptance. The text published with 0.6.0 made three promises that this revision withdraws:
 
