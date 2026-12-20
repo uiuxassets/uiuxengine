@@ -5,6 +5,7 @@
  *   pnpm release gate                in the publish workflow: CI on main passed for the tagged commit
  *   pnpm release publish             publishes the tagged release; versions on npm are skipped
  *   pnpm release publish --dry-run   checks and packs everything, publishes nothing
+ *   pnpm release publish --only <p>  publishes one package, for a new package's first version
  *   pnpm release verify [x.y.z]      after a release: npm and uiuxengine.com serve it, and it works
  */
 import { spawnSync } from "node:child_process";
@@ -26,7 +27,7 @@ import {
 } from "./snapshots.ts";
 
 /** The published packages, in the order they depend on each other. */
-export const PUBLISHED = ["tokens", "core", "components", "react", "cli", "mcp"] as const;
+export const PUBLISHED = ["tokens", "core", "figma", "components", "react", "cli", "mcp"] as const;
 
 /** The jobs of `ci.yml` that must have passed on the exact commit a release tag points at. */
 export const REQUIRED_CI_JOBS = ["check", "visual"] as const;
@@ -118,8 +119,11 @@ function onNpm(name: string, version: string): boolean {
   fail(`npm view ${name}@${version} failed:\n${result.stderr}`);
 }
 
-function publish(dryRun: boolean): void {
+function publish(dryRun: boolean, only: string | undefined): void {
   const version = currentVersion();
+  if (only !== undefined && !(PUBLISHED as readonly string[]).includes(only)) {
+    fail(`"${only}" isn't one of the published packages: ${PUBLISHED.join(", ")}.`);
+  }
   if (git("status", "--porcelain"))
     fail("The working tree has changes. Publish from the tagged commit.");
   const tags = git("tag", "--points-at", "HEAD").split("\n");
@@ -139,12 +143,13 @@ function publish(dryRun: boolean): void {
       fail(`Trusted publishing needs npm ${NPM_FOR_OIDC}; this is ${npm}.`);
   }
 
-  const pending = PUBLISHED.filter((name) => !onNpm(`@uiuxengine/${name}`, version));
-  for (const name of PUBLISHED) {
+  const chosen = only === undefined ? PUBLISHED : PUBLISHED.filter((name) => name === only);
+  const pending = chosen.filter((name) => !onNpm(`@uiuxengine/${name}`, version));
+  for (const name of chosen) {
     if (!pending.includes(name)) console.log(`@uiuxengine/${name}@${version} is on npm already.`);
   }
   if (pending.length === 0) {
-    console.log(`Every package of ${version} is on npm.`);
+    console.log(`Every package of ${version} to publish is on npm.`);
     return;
   }
 
@@ -293,9 +298,15 @@ if (import.meta.main) {
   const [command, argument] = process.argv.slice(2);
   if (command === "version" && argument) setVersion(argument);
   else if (command === "gate") await gate();
-  else if (command === "publish") publish(process.argv.includes("--dry-run"));
-  else if (command === "verify") await verify(argument ?? currentVersion());
+  else if (command === "publish") {
+    const flag = process.argv.indexOf("--only");
+    const only =
+      flag === -1 ? undefined : (process.argv[flag + 1] ?? fail("--only needs a package."));
+    publish(process.argv.includes("--dry-run"), only);
+  } else if (command === "verify") await verify(argument ?? currentVersion());
   else {
-    fail("Usage: pnpm release version <x.y.z> | gate | publish [--dry-run] | verify [<x.y.z>]");
+    fail(
+      "Usage: pnpm release version <x.y.z> | gate | publish [--dry-run] [--only <package>] | verify [<x.y.z>]",
+    );
   }
 }

@@ -14,7 +14,7 @@ Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open f
 
 **Free, under MIT, in this repository:**
 
-- The six packages, the registry format, and the standard components and blocks.
+- The seven packages, the registry format, and the standard components and blocks.
 - Customizing in code: token overrides, component entries and a project's own components.
 - The documentation site and its workbench, with no account. Exporting `uiuxengine.tokens.json` is part of that.
 - The Figma planner ([ADR 0052](adr/0052-figma-planner-package.md)), the manifest and Figma bundle formats, `uiuxengine figma`, and every planner-level Figma check.

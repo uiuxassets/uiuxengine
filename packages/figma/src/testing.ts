@@ -9,6 +9,14 @@ import {
   variableState,
 } from "./index.ts";
 
+export {
+  FIXTURE_NAMESPACE,
+  fixtureOverriddenPaths,
+  fixtureRevisions,
+  fixtureTokenFile,
+  SCRATCH_COLLECTION,
+} from "./generated/fixtures.ts";
+
 /** A snapshot of a document where `applied` was synced and nothing was edited since. For tests. */
 export function appliedSnapshot(applied: SyncPlan): DocumentSnapshot {
   const snapshot = emptySnapshot();

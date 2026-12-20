@@ -78,9 +78,11 @@ describe("published packages", () => {
     expect([...versions]).toHaveLength(1);
   });
 
-  it("are the six the release publishes", () => {
+  it("are the seven the release publishes", () => {
     expect(packages.map(({ json }) => json.name)).toEqual(
-      ["cli", "components", "core", "mcp", "react", "tokens"].map((name) => `@uiuxengine/${name}`),
+      ["cli", "components", "core", "figma", "mcp", "react", "tokens"].map(
+        (name) => `@uiuxengine/${name}`,
+      ),
     );
   });
 

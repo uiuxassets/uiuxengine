@@ -20,6 +20,13 @@ import {
 } from "@uiuxengine/components";
 import { checkIdentity, type IdentityEntry, identityEntries } from "@uiuxengine/core";
 import { emitCSS } from "@uiuxengine/core/css";
+import {
+  FIXTURE_NAMESPACE,
+  fixtureOverriddenPaths,
+  fixtureRevisions,
+  fixtureTokenFile,
+  SCRATCH_COLLECTION,
+} from "@uiuxengine/fixtures";
 import { blockSets, blocks } from "@uiuxengine/registry";
 import {
   collections,
@@ -60,6 +67,7 @@ export function generateArtifacts(): Map<string, string> {
     join(repoRoot, "packages/components/src/generated/version.ts"),
     `// Generated from package.json by pnpm generate. Do not edit.\nexport const ENGINE_VERSION = ${JSON.stringify(version)};\n`,
   );
+  files.set(join(repoRoot, "packages/figma/src/generated/fixtures.ts"), figmaFixtures());
   const componentFolder = join(repoRoot, "packages/components/generated");
   for (const [name, content] of Object.entries(componentArtifacts(version))) {
     files.set(join(componentFolder, name), content);
@@ -96,6 +104,40 @@ export function generateArtifacts(): Map<string, string> {
 
 function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+/**
+ * The fixtures a plugin's self-test syncs, as data in `@uiuxengine/figma/testing`, so a plugin
+ * outside this repository gets them from npm while the package still depends on core only.
+ */
+function figmaFixtures(): string {
+  const constant = (doc: string, declaration: string, value: unknown) =>
+    `\n/** ${doc} */\nexport const ${declaration} = ${JSON.stringify(value, null, 2)};\n`;
+  return [
+    "// Generated from @uiuxengine/fixtures by pnpm generate. Do not edit.\n",
+    'import type { DefinitionSet } from "@uiuxengine/core";\n',
+    constant("The namespace of the fixture components.", "FIXTURE_NAMESPACE", FIXTURE_NAMESPACE),
+    constant(
+      "The token collection only revisions use, which a self-test creates and removes.",
+      "SCRATCH_COLLECTION",
+      SCRATCH_COLLECTION,
+    ),
+    constant(
+      "Successive versions of the fixture set: each renames things the one before defined.",
+      "fixtureRevisions: readonly DefinitionSet[]",
+      fixtureRevisions,
+    ),
+    constant(
+      "A project's token override file. Check it with `checkTokenOverrides` before use.",
+      "fixtureTokenFile: Readonly<Record<string, unknown>>",
+      fixtureTokenFile,
+    ),
+    constant(
+      "The paths `fixtureTokenFile` overrides, in any mode.",
+      "fixtureOverriddenPaths: readonly string[]",
+      fixtureOverriddenPaths,
+    ),
+  ].join("");
 }
 
 /**

@@ -55,7 +55,7 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0049](0049-splitter.md)                                     | Splitter, and a number state                                      | Proposed |
 | [0050](0050-link.md)                                         | Link, LinkButton, and destinations in specs                       | Proposed |
 | [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, Figma as Pro, tiers, sign-offs   | Accepted |
-| [0052](0052-figma-planner-package.md)                        | The Figma planner as a package, unstable, published later         | Accepted |
+| [0052](0052-figma-planner-package.md)                        | The Figma planner as a package, unstable, published from 0.7.1    | Accepted |
 | [0053](0053-one-brand-prefix.md)                             | One brand prefix, `uiux-`, and projects use their own namespace   | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

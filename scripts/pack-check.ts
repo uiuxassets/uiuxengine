@@ -1,11 +1,12 @@
 /// <reference lib="dom" />
 /**
- * Proves the six published packages work outside the workspace: packs them, installs the tarballs
+ * Proves the seven published packages work outside the workspace: packs them, installs the tarballs
  * in a new project, checks that exports and source maps resolve, that each ships its license and
  * README and no tests or secrets, that they depend on each other by the one version, and that
  * everything they install has an allowed license. Then it runs both executables, typechecks an app
  * against the shipped types, bundles it, renders it with the built code, and checks nested themes and
- * the duotone icon accent in Chromium. Run `pnpm build` first.
+ * the duotone icon accent in Chromium. It also plans a Figma sync of the shipped fixtures. Run
+ * `pnpm build` first.
  *
  *   node scripts/pack-check.ts           keeps nothing
  *   node scripts/pack-check.ts --keep    keeps the project and prints its path
@@ -26,7 +27,7 @@ import { chromium } from "playwright";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
 
-const published = ["tokens", "core", "components", "react", "cli", "mcp"];
+const published = ["tokens", "core", "figma", "components", "react", "cli", "mcp"];
 
 /** Licenses the packages may depend on: permissive ones that ask for no more than a notice. */
 const ALLOWED_LICENSES = new Set([
@@ -193,6 +194,19 @@ if (root) createRoot(root).render(<App />);
 import { App } from "./app.tsx";
 
 process.stdout.write(renderToString(<App />));
+`,
+  );
+  writeFileSync(
+    join(project, "src/figma.ts"),
+    `import { buildManifest } from "@uiuxengine/components";
+import { diffSync, planSync } from "@uiuxengine/figma";
+import { appliedSnapshot, fixtureRevisions } from "@uiuxengine/figma/testing";
+
+const [first] = fixtureRevisions;
+if (!first) throw new Error("No fixture revisions.");
+const plan = planSync(buildManifest({ sets: [first] }));
+const changed = diffSync(plan, appliedSnapshot(plan)).filter(({ status }) => status !== "unchanged");
+process.stdout.write(\`\${plan.componentSets.length} sets, \${changed.length} changes\`);
 `,
   );
   writeFileSync(
@@ -380,7 +394,11 @@ declare const process: { stdout: { write(text: string): void } };
     ">Pear<",
     'role="option"',
   ]);
-  console.log("The packed packages install, typecheck, bundle and render.");
+  const figma = run(process.execPath, ["src/figma.ts"], project);
+  if (!/^[1-9]\d* sets, 0 changes$/.test(figma)) {
+    throw new Error(`Planning the shipped fixtures for Figma gave "${figma}".`);
+  }
+  console.log("The packed packages install, typecheck, bundle, render and plan.");
 } finally {
   if (process.argv.includes("--keep")) console.log(`Kept ${project}`);
   else rmSync(project, { recursive: true, force: true });

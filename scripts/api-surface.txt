@@ -1,6 +1,7 @@
 @uiuxengine/cli exports: .
 @uiuxengine/components exports: . ./*.platform.css ./*.css ./uiuxengine.manifest.json
 @uiuxengine/core exports: . ./behavior ./css
+@uiuxengine/figma exports: . ./testing
 @uiuxengine/mcp exports: .
 @uiuxengine/react exports: . ./runtime ./styles.css
 @uiuxengine/tokens exports: . ./tokens.css ./dtcg/*
@@ -363,6 +364,95 @@
 @uiuxengine/core/css
   type ComponentDefinitions
   emitCSS
+
+@uiuxengine/figma
+  type Change
+  type CollectionPlan
+  collectionState
+  type CollectionState
+  compare
+  type ComponentPropertyPlan
+  type ComponentPropertyState
+  type ComponentSetPlan
+  componentSetState
+  type ComponentSetState
+  createManifestResolver
+  diffSync
+  type DocumentSnapshot
+  type EffectStylePlan
+  emptyIconKeys
+  emptySnapshot
+  FIGMA_BUNDLE_VERSION
+  figmaValue
+  type FigmaVariableType
+  flattenNodes
+  fontStyle
+  type FrameProps
+  iconComponentKey
+  type IconIdentity
+  type IconKeyMap
+  type IconProps
+  iconVariantId
+  type ImportedFile
+  type InstanceProps
+  isComposite
+  isIconKeyMap
+  isPrimitives
+  type NodePlan
+  type NodeProps
+  normalizeIconName
+  normalizeProperties
+  normalizeVariantName
+  type Observed
+  type OverlayPlacement
+  parseManifest
+  planCollections
+  planComponentSet
+  planStyles
+  planSync
+  presenceProperty
+  propertyKey
+  readImportedFile
+  reverseIconKeys
+  type Rgba
+  type RingProps
+  type ShadowLayerLiteral
+  type ShadowLayerPlan
+  SIZE_LIMITS
+  type SizeLimit
+  type Sizing
+  type Status
+  type StylePlan
+  styleState
+  type StyleState
+  summarize
+  type SyncPlan
+  type SyncSummary
+  type TextProps
+  type TextStylePlan
+  underlinedStyleId
+  unverifiedChanges
+  type Value
+  variableName
+  type VariablePlan
+  variableScopes
+  variableState
+  type VariableState
+  type VariableValue
+  variantLabel
+  variantName
+  type VariantPlan
+  type Visibility
+  visibilityProperty
+  withUnderlinedStyles
+
+@uiuxengine/figma/testing
+  appliedSnapshot
+  FIXTURE_NAMESPACE
+  fixtureOverriddenPaths
+  fixtureRevisions
+  fixtureTokenFile
+  SCRATCH_COLLECTION
 
 @uiuxengine/mcp
   createServer

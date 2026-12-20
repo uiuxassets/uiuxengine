@@ -54,6 +54,18 @@ describe("package boundaries", () => {
     expect(manifestOf("tokens").dependencies ?? {}).toEqual({});
   });
 
+  it("keeps figma's code on core only, its fixtures included", () => {
+    expect(Object.keys(manifestOf("figma").dependencies ?? {})).toEqual(["@uiuxengine/core"]);
+    const product = importsUnder("packages/figma/src").filter(
+      ({ file }) => !/\.test\.tsx?$/.test(file),
+    );
+    expect(
+      product
+        .map(({ specifier }) => specifier)
+        .filter((specifier) => !specifier.startsWith(".") && specifier !== "@uiuxengine/core"),
+    ).toEqual([]);
+  });
+
   const outsiders = [
     "packages/fixtures/src",
     "apps/site/src",
