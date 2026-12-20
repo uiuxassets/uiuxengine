@@ -77,6 +77,11 @@ Set once, before the first push:
 - The `github-pages` environment allows `main` and `v*` tags, since releases deploy from their tag.
 - Two-factor authentication required for the organization.
 
+Set when the site moves to Cloudflare ([ADR 0054](adr/0054-site-on-cloudflare.md)):
+
+- An environment `cloudflare` that allows `main` and `v*` tags, with no reviewer. Its secret `CLOUDFLARE_API_TOKEN` is an account API token with the Editor role on the `uiuxengine-site` Worker only.
+- The repository variable `CLOUDFLARE_ACCOUNT_ID`. Setting it turns on the Cloudflare deploy in `pages.yml`.
+
 ## After a release
 
 The `verify` job in `publish.yml` checks the release from outside the repository once the site has deployed. To run it again by hand, from the release's tag:

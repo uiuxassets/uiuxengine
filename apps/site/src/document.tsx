@@ -100,10 +100,11 @@ function Sidebar({
 
 /**
  * Opts out of cross-document view transitions under an Electron user agent. Cursor's built-in browser
- * (Electron 43, Chrome 150) stops drawing after one; other Electron apps are untested. It runs after
- * the stylesheets, since the last `@view-transition` rule wins.
+ * (Electron 43, Chrome 150) stops drawing after one; other Electron apps are untested. The rule is
+ * an adopted stylesheet, which follows the document's, since the last `@view-transition` rule wins
+ * and the content security policy allows no inline styles.
  */
-export const NO_ELECTRON_TRANSITIONS = `if(/\\bElectron\\//.test(navigator.userAgent)){var v=document.createElement("style");v.textContent="@view-transition{navigation:none}";document.head.appendChild(v)}`;
+export const NO_ELECTRON_TRANSITIONS = `if(/\\bElectron\\//.test(navigator.userAgent)){var v=new CSSStyleSheet();v.replaceSync("@view-transition{navigation:none}");document.adoptedStyleSheets=document.adoptedStyleSheets.concat(v)}`;
 
 /**
  * Runs at the end of the shell, once its regions are laid out: restores where the sidebar of this section was

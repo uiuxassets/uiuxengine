@@ -4,17 +4,23 @@ import { useEffect, useState } from "react";
 import { type Setting, store, useSetting } from "../store.ts";
 import { loadStored, type StoredTokens, TOKENS_KEY } from "../workbench/overrides.ts";
 
-const STYLE_ID = "token-overrides";
+/**
+ * Marks the adopted stylesheet that holds whole-site overrides. It is a constructed stylesheet,
+ * not a `<style>` element, since the site's content security policy allows no inline styles.
+ */
+export const TOKEN_SHEET = "uiuxTokens";
+
+type TokenSheet = CSSStyleSheet & { [TOKEN_SHEET]?: true };
 
 /** The address that clears saved overrides before the page paints, whatever they did. */
 export const RESET_TOKENS = "?reset-tokens";
 
 /**
- * Applies whole-site overrides before the page paints, or clears them for `?reset-tokens`. It
- * runs after the stylesheets, so its CSS follows the Engine's, and applies only what this Engine
- * version saved. The client checks what's stored again once it loads.
+ * Applies whole-site overrides before the page paints, or clears them for `?reset-tokens`.
+ * Adopted stylesheets follow the document's, so its CSS follows the Engine's. It applies only what
+ * this Engine version saved, and the client checks what's stored again once it loads.
  */
-export const APPLY_TOKENS = `try{var k="${TOKENS_KEY}",l=localStorage;if(/[?&]reset-tokens\\b/.test(location.search)){l.removeItem(k);history.replaceState(null,"",location.pathname+location.hash)}else{var s=JSON.parse(l.getItem(k)||"null");if(s&&s.format===${TOKEN_OVERRIDES_FORMAT}&&s.engine===${JSON.stringify(ENGINE_VERSION)}&&s.scope==="site"&&typeof s.css==="string"){var e=document.createElement("style");e.id="${STYLE_ID}";e.textContent=s.css;document.head.appendChild(e)}}}catch(e){}`;
+export const APPLY_TOKENS = `try{var k="${TOKENS_KEY}",l=localStorage;if(/[?&]reset-tokens\\b/.test(location.search)){l.removeItem(k);history.replaceState(null,"",location.pathname+location.hash)}else{var s=JSON.parse(l.getItem(k)||"null");if(s&&s.format===${TOKEN_OVERRIDES_FORMAT}&&s.engine===${JSON.stringify(ENGINE_VERSION)}&&s.scope==="site"&&typeof s.css==="string"){var c=new CSSStyleSheet();c.replaceSync(s.css);c.${TOKEN_SHEET}=true;document.adoptedStyleSheets=document.adoptedStyleSheets.concat(c)}}}catch(e){}`;
 
 export interface LoadedTokens {
   stored?: StoredTokens;
@@ -33,18 +39,21 @@ export const tokens: Setting<LoadedTokens> = {
   serialize: (value) => (value.stored ? JSON.stringify(value.stored) : ""),
 };
 
-/** Sets the whole-site CSS, last in the head so it follows the Engine's, or removes it. */
+/** Sets the whole-site CSS in the sheet `APPLY_TOKENS` adopted, or a new one, or removes it. */
 function applySite(): void {
   const { stored } = store.get(tokens);
-  const existing = document.getElementById(STYLE_ID);
+  const sheets = document.adoptedStyleSheets as TokenSheet[];
+  const existing = sheets.find((sheet) => sheet[TOKEN_SHEET]);
   if (stored?.scope !== "site") {
-    existing?.remove();
+    if (existing) document.adoptedStyleSheets = sheets.filter((sheet) => sheet !== existing);
     return;
   }
-  const style = existing ?? document.createElement("style");
-  style.id = STYLE_ID;
-  style.textContent = stored.css;
-  document.head.append(style);
+  const sheet: TokenSheet = existing ?? new CSSStyleSheet();
+  sheet.replaceSync(stored.css);
+  if (!existing) {
+    sheet[TOKEN_SHEET] = true;
+    document.adoptedStyleSheets = [...sheets, sheet];
+  }
 }
 
 /** Applies what's saved to the whole site if it says so, now and whenever it changes. */

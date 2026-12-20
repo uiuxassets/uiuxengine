@@ -20,7 +20,8 @@ export default async function setup(project: TestProject): Promise<(() => Promis
   }
   const out = mkdtempSync(join(tmpdir(), "uiuxengine-visual-"));
   await buildSite({ preview: true, outDir: out });
-  const server = await serveSite(out);
+  // The references frame the site, which its own headers forbid.
+  const server = await serveSite(out, { headers: false });
   project.provide("site", server.origin);
   return async () => {
     await server.close();

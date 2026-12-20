@@ -26,7 +26,8 @@ Cloudflare Workers serve a folder of static assets with a `_headers` file, and a
 
 The build writes `_headers` into `dist/`:
 
-- **A content security policy** that allows scripts, styles, images and fonts from the site's own origin only. The build adds a hash for each inline script it writes, such as the one that applies the theme before the first paint, so no inline script runs unless the build wrote it.
+- **A content security policy** that allows scripts, styles, images and fonts from the site's own origin only, and no framing. The build adds a hash for each inline script it writes, such as the one that applies the theme before the first paint, so no inline script runs unless the build wrote it.
+- **Styles added at runtime are constructed stylesheets,** such as saved token overrides, which the policy doesn't restrict. No `<style>` element runs unless it is a file of the site. The only inline styles allowed are `style` attributes (`style-src-attr 'unsafe-inline'`), which the swatches and the workbench's stage use.
 - **`Strict-Transport-Security`,** for one day while the move settles, then a year, without `preload`.
 - **`X-Content-Type-Options: nosniff`** and **`Referrer-Policy: strict-origin-when-cross-origin`.**
 - **Caching:** files with a content hash in their name, and snapshots under `/r/v/`, for a year and `immutable`, since they never change ([ADR 0020](0020-registry-snapshots.md)). HTML and the latest registry at `/r/`, for 5 minutes.
@@ -38,7 +39,8 @@ The build writes `_headers` into `dist/`:
 ### The deploy
 
 - **`pages.yml` keeps its rule:** it deploys from a release, or from `main` while `packages/` and `registry/` match the last release tag ([ADR 0019](0019-releases.md)).
-- **It deploys with `wrangler deploy`,** in a `cloudflare` environment with a required reviewer, limited to `main` and `v*` tags. The environment's token has the Editor role on `uiuxengine-site` only, so it can't change any other Worker or read its secrets ([Workers authorization](https://developers.cloudflare.com/workers/authorization/workers/)).
+- **It deploys with `wrangler deploy`,** in a `cloudflare` environment limited to `main` and `v*` tags, as `github-pages` is. It has no reviewer, so a release's only approval is the one to publish. The environment's token has the Editor role on `uiuxengine-site` only, so it can't change any other Worker or read its secrets ([Workers authorization](https://developers.cloudflare.com/workers/authorization/workers/)).
+- **The deploy runs once the repository variable `CLOUDFLARE_ACCOUNT_ID` is set,** so the workflow is merged before the Worker exists.
 - **The Worker and its custom domain are created by hand,** once, since a token for one Worker can't create one or attach a domain.
 - **GitHub Pages is deployed too until the move has held:** until a release has deployed to Cloudflare and passed its checks from outside. Then its deploy job and the `CNAME` file go.
 - **The release's live check** (`pnpm site:live-check --deployed`) reads `SITE_URL` as before, so it checks whichever host serves the domain.
@@ -53,3 +55,4 @@ URLs don't change: every page, `/r/`, `/r/v/<version>/` and `/schema/` stay wher
 - `wrangler` is a dev dependency of `apps/site`, used only to deploy.
 - `_headers` is Cloudflare's format, which some other static hosts read too. Moving to a host that doesn't means setting the same headers there.
 - A request to a reserved path is another deployment's to answer. The site's tests check only that the site leaves those paths empty.
+- The site's browser tests serve it with its `_headers`, in all three engines, and fail on any policy violation. The visual tests frame the site, so they serve it without them.

@@ -38,6 +38,16 @@ describe("workflows", () => {
     },
   );
 
+  it("uses the Cloudflare token only in a read-only job of the cloudflare environment", () => {
+    const users = workflows.filter(({ text }) => text.includes("CLOUDFLARE_API_TOKEN"));
+    expect(users.map(({ file }) => file)).toEqual(["pages.yml"]);
+    const jobs = users[0]?.text.split(/^ {2}(?=\S)/m) ?? [];
+    const deploying = jobs.filter((job) => job.includes("CLOUDFLARE_API_TOKEN"));
+    expect(deploying).toHaveLength(1);
+    expect(deploying[0]).toMatch(/\n {4}environment:\n {6}name: cloudflare\n/);
+    expect(deploying[0]).toMatch(/\n {4}permissions:\n {6}contents: read\n {4}\S/);
+  });
+
   it.each(workflows)("$file doesn't leave the token in the checkout", ({ text }) => {
     const checkouts = text.match(/actions\/checkout@/g)?.length ?? 0;
     expect(text.match(/persist-credentials: false/g)?.length ?? 0).toBe(checkouts);

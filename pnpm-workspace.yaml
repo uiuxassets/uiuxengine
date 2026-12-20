@@ -4,6 +4,7 @@ packages:
   - registry
 allowBuilds:
   esbuild: false
+  workerd: false
 minimumReleaseAgeExclude:
   - "@uiuxicons/core@0.9.0"
   - "@uiuxicons/react@0.9.0"
