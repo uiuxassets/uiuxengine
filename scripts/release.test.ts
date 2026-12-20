@@ -3,7 +3,14 @@ import { join } from "node:path";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import { describe, expect, it } from "vitest";
 import { repoRoot } from "./artifacts.ts";
-import { type CiRun, changelogEntry, ciVerdict, PUBLISHED, REQUIRED_CI_JOBS } from "./release.ts";
+import {
+  type CiRun,
+  changelogEntry,
+  ciVerdict,
+  newPackages,
+  PUBLISHED,
+  REQUIRED_CI_JOBS,
+} from "./release.ts";
 
 const SHA = "a".repeat(40);
 
@@ -93,6 +100,12 @@ describe("release", () => {
     const publish = readFileSync(join(repoRoot, ".github/workflows/publish.yml"), "utf8");
     expect(publish).toMatch(/verify:\n\s+needs: site\n/);
     expect(publish).toMatch(/pnpm release verify/);
+  });
+
+  it("finds the packages npm has never seen, which the workflow can't publish", () => {
+    const latest = (name: string) => (name === "core" ? "0.7.0" : undefined);
+    expect(newPackages(["core", "figma"], latest)).toEqual(["figma"]);
+    expect(newPackages(["core"], latest)).toEqual([]);
   });
 
   it("publishes every package after the packages it depends on", () => {
