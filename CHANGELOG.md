@@ -2,6 +2,44 @@
 
 The six published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.7.0
+
+One brand prefix for everything UI/UX puts in a page ([ADR 0053](docs/adr/0053-one-brand-prefix.md)), the boundary between the open-source Engine and Pro ([ADR 0051](docs/adr/0051-license-and-commercial-boundaries.md)), and the Figma plugin's move out of this repository, with its planner kept here under MIT ([ADR 0052](docs/adr/0052-figma-planner-package.md)). Every class, variable and data attribute changes name, and so do the project files and commands. No component changes how it looks or behaves.
+
+Breaking changes:
+
+- **Classes start with `uiux-`, and a project's with its namespace.** `ue-button` is `uiux-button`, keyframes are named like classes, such as `uiux-button-spin`, and a project's `acme.data-grid` is `acme-data-grid` instead of `ue-acme_data-grid`. An element carries one component identity.
+- **Data attributes start with `data-uiux-`.** `data-variant="primary"` is `data-uiux-variant="primary"`, `data-part` is `data-uiux-part`, and the modes are `data-uiux-theme` and `data-uiux-density`. A shared attribute is read only with an identity class, on the element or from its root; only the modes are read from ancestors.
+- **Variables:** `--uiux-*` for system tokens, such as `--uiux-color-fg-default`, `--{path}` for a project's own tokens, such as `--acme-brand-600`, and `--_uiux-*` for private properties.
+- **Namespaces are one word,** `[a-z][a-z0-9]*`, and can't be `engine`, `uiux` or a system token root. A token whose root is neither a system root nor its set's namespace is an error. `createManifest` rejects an `engine` component named `icon` or `chart`, or starting with `icon-` or `chart-`: those words belong to UI/UX Icons and UI/UX Charts.
+- **The icon axis is `variant`,** as in UI/UX Icons. An icon reference is `{ "type": "icon", "id": "gear", "variant": "duotone", "weight": "bold" }`, and a reference with `style` is invalid. The token `icon.style` is renamed `icon.variant` with a rename record, so overrides of the old path keep working with a warning. In Figma the properties are `variant=…, weight=…`.
+- **Manifest 4 and spec 4.** The manifest's icon defaults say `variant`, so `MANIFEST_VERSION` is 4. `SPEC_VERSION` is 4, and the spec schema's id is `urn:uiuxengine:spec@4`.
+- **Project files and commands are named after the product.** `engine.config.ts`, `engine.lock.json`, `engine.manifest.json`, `engine.css`, `engine.figma.json` and `engine.tokens.json` are `uiuxengine.*`, generated files go to `src/uiuxengine`, and the commands are `uiuxengine` and `uiuxengine-mcp`. `@uiuxengine/components` exports `./uiuxengine.manifest.json`.
+- **The Figma plugin is no longer in this repository.** It comes with [Pro](https://uiuxengine.com/pro/), which is planned, with the official libraries. `uiuxengine figma` still writes the bundle and serves it with `--serve`, which now answers only `GET`. `IconKeys` and `--icon-keys` are gone: the plugin keeps the UI/UX Icons library's keys itself, and saves the keys of the icons it places in the synced file. A Figma file synced by an earlier plugin is recreated, not migrated.
+- **UI/UX Icons 0.9.** The packages depend on `@uiuxicons/*` 0.9. Icons read their duotone accent from `--uiux-color-icon-accent`, which Engine themes set, so `@uiuxengine/react/styles.css` no longer maps `--uiux-accent`.
+
+New:
+
+- `@uiuxengine/tokens`: `dataAttribute`, which names a `data-uiux-*` attribute, `namespaceProblem`, which says why a namespace isn't valid, and `SYSTEM_TOKEN_ROOTS`. `CSS_PREFIX` is `uiux`.
+- `@uiuxengine/figma`, the planner: it turns a manifest into the desired Figma state, compares it with a file's state and summarizes the difference. It is built and tested here under MIT, with the conformance, identity, overrides, bundle and access checks, and published from a later release.
+- uiuxengine.com: the Licensing page and `/pro/` say what stays open source and what Pro will include.
+
+What stays the same:
+
+- Registry item format 2 and its id pattern, so items and lockfiles from 0.6.0 are read as before.
+- Released snapshots and schemas, which keep the names they were released with.
+- Ids, spec aliases such as `button` for `engine.button`, the `engine` namespace and canonical identities.
+
+Mixed versions: the 0.8 icon font's glyph classes were `uiux-{glyph}`, so its `uiux-menu` and `uiux-link` match Engine components. A page with Engine CSS uses UI/UX Icons 0.9 or later.
+
+Upgrading from 0.6.0:
+
+1. Update every `@uiuxengine/*` package to 0.7.0, and `@uiuxicons/*` to 0.9.
+2. Rename `engine.config.ts`, `engine.lock.json` and `engine.tokens.json` to `uiuxengine.config.ts`, `uiuxengine.lock.json` and `uiuxengine.tokens.json`, and run `npx @uiuxengine/cli generate`. Without an `output` in the config, generated files are written to `src/uiuxengine`, and `src/engine` can be deleted.
+3. Replace the `engine` and `engine-mcp` commands with `uiuxengine` and `uiuxengine-mcp`, in scripts and in an agent's MCP configuration.
+4. Update your own CSS and markup: `ue-` classes, `--ue-` variables and unprefixed `data-` attributes take the names above, and `data-theme` and `data-density` are `data-uiux-theme` and `data-uiux-density`.
+5. Give a namespace with more than one word a one-word name, and rename `style` to `variant` in icon references.
+
 ## 0.6.0
 
 Milestone 9's application shell primitives, in four groups: Checkbox ([ADR 0047](docs/adr/0047-checkbox.md)); composite navigation, with a segmented control, Tabs and Toolbar ([ADR 0048](docs/adr/0048-composite-navigation.md)); resizable panels, with a generic number state and Splitter ([ADR 0049](docs/adr/0049-splitter.md)); and links, with Link, LinkButton and destinations in specs ([ADR 0050](docs/adr/0050-link.md)). A project generates the same files as with 0.5.2, apart from the new components' CSS and manifest entries, Field's version and the new `radius.control-inner` token in `tokens.css`.

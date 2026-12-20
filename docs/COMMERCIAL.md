@@ -5,7 +5,7 @@ Status: **Planned.** The only commercial structure in this repository is the `ac
 This document holds three kinds of statement, and says which is which:
 
 - **Decisions** that accepted ADRs and the code already hold, such as access as metadata and one registry format.
-- **Policy** in [ADR 0051](adr/0051-license-and-commercial-boundaries.md), accepted for the next release.
+- **Policy** in [ADR 0051](adr/0051-license-and-commercial-boundaries.md), accepted for 0.7.0.
 - **Hypotheses:** the terms of the Pro license, and what Pro will add. None is a commitment.
 
 ## Structure

@@ -36,7 +36,11 @@ uiuxengine.com as a panelled application, with regions that scroll on their own 
 
 ## Milestone 9: application shell primitives (0.6.0, released)
 
-Checkbox, the segmented control, Tabs and Toolbar, Splitter, and Link and LinkButton, in ADRs [0047](adr/0047-checkbox.md) to [0050](adr/0050-link.md), each replacing a stand-in in the site, with a release gate and visual regression ([ADR 0046](adr/0046-visual-regression.md)). Switch, a toggle Button, the mixed state and Tooltip are deferred. Each group's Figma self-test is still owed.
+Checkbox, the segmented control, Tabs and Toolbar, Splitter, and Link and LinkButton, in ADRs [0047](adr/0047-checkbox.md) to [0050](adr/0050-link.md), each replacing a stand-in in the site, with a release gate and visual regression ([ADR 0046](adr/0046-visual-regression.md)). Switch, a toggle Button, the mixed state and Tooltip are deferred. Each group's Figma self-test is still owed, where the plugin is maintained.
+
+## One prefix and the open-source boundary (0.7.0, released)
+
+One brand prefix, `uiux-`, shared with UI/UX Icons 0.9 ([ADR 0053](adr/0053-one-brand-prefix.md)), the boundary between the open-source Engine and Pro ([ADR 0051](adr/0051-license-and-commercial-boundaries.md)), and the Figma plugin's move out of this repository, with its planner kept here under MIT ([ADR 0052](adr/0052-figma-planner-package.md)). No new components.
 
 ## Milestone 10: the theme and component workbench
 
@@ -56,7 +60,7 @@ A second consumer of the Engine: a small, data-dense application on the public e
 
 ## Next
 
-1. **The screen reader passes and Figma self-tests** still owed, below.
+1. **The screen reader passes** still owed, below. Figma self-tests run where the plugin is maintained, and this repository's releases don't wait for them ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)).
 2. **Milestones 10 and 11,** in either order, once Pro is established.
 3. **Milestone 13,** once Milestone 10 and the layout container are in.
 4. **Milestone 12,** each item when a gap log asks for it.
