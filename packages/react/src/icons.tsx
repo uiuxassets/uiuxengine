@@ -41,7 +41,7 @@ export type IconResolver = (ref: ResolvedIconRef) => ReactNode | undefined;
 interface IconCatalog {
   icons: Readonly<Record<string, IconComponent>>;
   resolve: IconResolver | undefined;
-  defaults: { style: string; weight: string };
+  defaults: { variant: string; weight: string };
 }
 
 const builtInIcons: Record<string, IconComponent> = {
@@ -61,8 +61,8 @@ export interface IconCatalogProviderProps {
   icons?: Readonly<Record<string, IconComponent>>;
   /** Called for ids the catalog doesn't contain. */
   resolve?: IconResolver;
-  /** Style and weight for references that don't set them. Defaults to line and regular. */
-  defaults?: { style?: string; weight?: string };
+  /** Variant and weight for references that don't set them. Defaults to line and regular. */
+  defaults?: { variant?: string; weight?: string };
   children: ReactNode;
 }
 
@@ -89,7 +89,7 @@ const weights = new Set<string>(["light", "regular", "bold"]);
 
 function iconProps(ref: ResolvedIconRef): EngineIconProps {
   const props: EngineIconProps = { "aria-hidden": true, focusable: "false" };
-  if (variants.has(ref.style)) props.variant = ref.style as IconVariant;
+  if (variants.has(ref.variant)) props.variant = ref.variant as IconVariant;
   if (weights.has(ref.weight)) props.weight = ref.weight as IconWeight;
   return props;
 }

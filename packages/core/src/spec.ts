@@ -13,7 +13,7 @@ import {
 } from "./json-schema.ts";
 import { initialStateValue, payloadFitProblem, validateProps, validateState } from "./validate.ts";
 
-export const SPEC_VERSION = 3;
+export const SPEC_VERSION = 4;
 
 /** The longest key a spec node may have. */
 const MAX_KEY_LENGTH = 200;

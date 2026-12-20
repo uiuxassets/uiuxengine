@@ -1,3 +1,4 @@
+import { dataAttribute } from "@uiuxengine/tokens";
 import type { ComponentContract } from "./contract.ts";
 import {
   type DesignDefinition,
@@ -113,7 +114,7 @@ export function previewCases(contract: ComponentContract, design: DesignDefiniti
   });
   const states = stateCases(design);
   const shown = Object.fromEntries(
-    Object.keys(design.previewState ?? {}).map((state) => [`data-${kebab(state)}`, ""]),
+    Object.keys(design.previewState ?? {}).map((state) => [dataAttribute(kebab(state)), ""]),
   );
   const cases: PreviewCase[] = [];
   for (const axisValues of combinations(axes)) {

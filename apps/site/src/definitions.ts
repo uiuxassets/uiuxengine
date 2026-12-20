@@ -5,7 +5,7 @@ import { emptyStateContract } from "./blocks/empty-state/empty-state.contract.ts
 import { emptyStateDesign } from "./blocks/empty-state/empty-state.design.ts";
 import { EmptyState } from "./blocks/empty-state/empty-state.tsx";
 
-/** Blocks the site installed with `engine add`, as a project would. */
+/** Blocks the site installed with `uiuxengine add`, as a project would. */
 export const blockComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: emptyStateContract, component: EmptyState }),
 ];

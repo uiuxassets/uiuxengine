@@ -109,12 +109,12 @@ export function Toolbar({
   const within = useRef(false);
 
   const items = () =>
-    focusables(element.current?.querySelector(':scope > [data-part="items"]') ?? null);
+    focusables(element.current?.querySelector(':scope > [data-uiux-part="items"]') ?? null);
 
   // The tab stop is placed after every render and every change to the items, as an item's own
   // state can disable or remove its control.
   useIsomorphicLayoutEffect(() => {
-    const container = element.current?.querySelector(':scope > [data-part="items"]');
+    const container = element.current?.querySelector(':scope > [data-uiux-part="items"]');
     if (!container) return;
     const place = () => {
       const elements = focusables(container);

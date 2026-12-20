@@ -4,17 +4,17 @@ import { pathToFileURL } from "node:url";
 import type { DefinitionSet } from "@uiuxengine/core";
 import { projectPath } from "./paths.ts";
 
-/** A project's `engine.config.ts`. Every field is optional. */
+/** A project's `uiuxengine.config.ts`. Every field is optional. */
 export interface EngineConfig {
   /** Where `add` puts blocks, inside the project. Defaults to `src/blocks`. */
   blocks?: string;
-  /** Where `generate` writes the CSS and the manifest, inside the project. Defaults to `src/engine`. */
+  /** Where `generate` writes the CSS and the manifest, inside the project. Defaults to `src/uiuxengine`. */
   output?: string;
   /** The registry `add` and `upgrade` read by default: a folder or an HTTP URL. */
   registry?: string;
   /** The project's own definition sets, each in its own namespace. */
   sets?: readonly DefinitionSet[];
-  /** The project's token override file, inside the project, such as `engine.tokens.json` (ADR 0039). */
+  /** The project's token override file, inside the project, such as `uiuxengine.tokens.json` (ADR 0039). */
   tokens?: string;
 }
 
@@ -26,15 +26,15 @@ export interface ResolvedConfig {
   tokens: string | undefined;
 }
 
-export const CONFIG_FILE = "engine.config.ts";
+export const CONFIG_FILE = "uiuxengine.config.ts";
 
-/** Types an `engine.config.ts`. */
+/** Types a `uiuxengine.config.ts`. */
 export function defineConfig(config: EngineConfig): EngineConfig {
   return config;
 }
 
 /**
- * Reads `engine.config.ts` from the project root, or the defaults when there is none. Throws when
+ * Reads `uiuxengine.config.ts` from the project root, or the defaults when there is none. Throws when
  * `blocks`, `output` or `tokens` leaves the project.
  */
 export async function loadConfig(root: string): Promise<ResolvedConfig> {
@@ -46,7 +46,7 @@ export async function loadConfig(root: string): Promise<ResolvedConfig> {
     config = module.default;
   }
   const blocks = config.blocks ?? "src/blocks";
-  const output = config.output ?? "src/engine";
+  const output = config.output ?? "src/uiuxengine";
   projectPath(root, blocks, "blocks");
   projectPath(root, output, "output");
   if (config.tokens !== undefined) projectPath(root, config.tokens, "tokens");

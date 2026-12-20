@@ -14,10 +14,10 @@ import { Select } from "./select.tsx";
  */
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div data-theme="light" data-density="standard">
-      <div data-testid="light-probe" style={{ background: "var(--ue-color-backdrop)" }} />
-      <div data-theme="dark" data-density="compact">
-        <div data-testid="dark-probe" style={{ background: "var(--ue-color-backdrop)" }} />
+    <div data-uiux-theme="light" data-uiux-density="standard">
+      <div data-testid="light-probe" style={{ background: "var(--uiux-color-backdrop)" }} />
+      <div data-uiux-theme="dark" data-uiux-density="compact">
+        <div data-testid="dark-probe" style={{ background: "var(--uiux-color-backdrop)" }} />
         {children}
       </div>
     </div>
@@ -44,11 +44,11 @@ describe("overlays in a themed region", () => {
     ) as HTMLElement;
     await expect.poll(() => list.matches(":popover-open")).toBe(true);
     const region = probe("dark-probe");
-    expect(value(list, "--ue-color-bg-surface")).toBe(value(region, "--ue-color-bg-surface"));
-    expect(value(list, "--ue-color-bg-surface")).not.toBe(
-      value(probe("light-probe"), "--ue-color-bg-surface"),
+    expect(value(list, "--uiux-color-bg-surface")).toBe(value(region, "--uiux-color-bg-surface"));
+    expect(value(list, "--uiux-color-bg-surface")).not.toBe(
+      value(probe("light-probe"), "--uiux-color-bg-surface"),
     );
-    expect(value(list, "--ue-control-height-md")).toBe(value(region, "--ue-control-height-md"));
+    expect(value(list, "--uiux-control-height-md")).toBe(value(region, "--uiux-control-height-md"));
   });
 
   it("draw a Menu in the top layer with the region's theme", async () => {
@@ -62,8 +62,8 @@ describe("overlays in a themed region", () => {
     await userEvent.click(screen.getByRole("button", { name: "Actions" }));
     const menu = screen.getByRole("menu").element() as HTMLElement;
     await expect.poll(() => menu.matches(":popover-open")).toBe(true);
-    expect(value(menu, "--ue-color-bg-surface")).toBe(
-      value(probe("dark-probe"), "--ue-color-bg-surface"),
+    expect(value(menu, "--uiux-color-bg-surface")).toBe(
+      value(probe("dark-probe"), "--uiux-color-bg-surface"),
     );
   });
 

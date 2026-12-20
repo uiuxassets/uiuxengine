@@ -129,10 +129,23 @@ describe("checkTokenOverrides", () => {
     expect(check(file(), { engineVersion: "0.5.0" }).warnings).toEqual([]);
   });
 
-  it("rejects a namespace that is an Engine token root", () => {
-    for (const namespace of ["palette", "color", "size", "engine"]) {
+  it("rejects a namespace that is UI/UX's prefix, a system token root or the Engine's", () => {
+    for (const [namespace, reason] of [
+      ["uiux", /UI\/UX's CSS prefix/],
+      ["palette", /system token root/],
+      ["color", /system token root/],
+      ["size", /system token root/],
+      ["engine", /Engine's namespace/],
+    ] as const) {
       const value = file({ namespace, primitives: {}, overrides: {} });
-      expect(messages(value)[0], namespace).toMatch(/Engine token root/);
+      expect(messages(value)[0], namespace).toMatch(reason);
+    }
+  });
+
+  it("rejects a namespace that isn't one word", () => {
+    for (const namespace of ["my-app", "acme_co", "2acme", "Acme"]) {
+      const value = file({ namespace, primitives: {}, overrides: {} });
+      expect(messages(value)[0], namespace).toMatch(/one word of lowercase letters and digits/);
     }
   });
 
@@ -153,6 +166,12 @@ describe("checkTokenOverrides", () => {
     expect(messages(file(), { collections: [...collections, set] })).toEqual([
       '"acme.brand.600" already exists in the "fixture.extra" collection.',
     ]);
+  });
+
+  it("rejects primitives that would share a variable", () => {
+    expect(
+      messages(file({ "primitives.acme.brand-600": { $type: "color", $value: brand } })),
+    ).toEqual(['"acme.brand-600" and "acme.brand.600" would both be --acme-brand-600.']);
   });
 
   it("checks primitive values", () => {
@@ -364,27 +383,27 @@ describe("emitTokenOverridesCSS", () => {
     expect(css).toBe(
       [
         ":root {",
-        "  --ue-acme-brand-600: #5b3df5;",
-        "  --ue-acme-tap-target: 32px;",
+        "  --acme-brand-600: #5b3df5;",
+        "  --acme-tap-target: 32px;",
         "}",
         "",
-        ':where(:root), [data-theme="light"] {',
-        "  --ue-color-action-primary-bg: var(--ue-acme-brand-600);",
+        ':where(:root), [data-uiux-theme="light"] {',
+        "  --uiux-color-action-primary-bg: var(--acme-brand-600);",
         "}",
         "",
-        '[data-theme="dark"] {',
-        "  --ue-color-action-primary-bg: var(--ue-palette-blue-700);",
+        '[data-uiux-theme="dark"] {',
+        "  --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
         "}",
         "",
         "@media (prefers-color-scheme: dark) {",
-        "  :root:not([data-theme]) {",
-        "    --ue-color-action-primary-bg: var(--ue-palette-blue-700);",
+        "  :root:not([data-uiux-theme]) {",
+        "    --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
         "  }",
         "}",
         "",
-        '[data-density="compact"] {',
-        "  --ue-control-height-md: var(--ue-acme-tap-target);",
-        "  --ue-control-padding-icon-md: var(--ue-size-8);",
+        '[data-uiux-density="compact"] {',
+        "  --uiux-control-height-md: var(--acme-tap-target);",
+        "  --uiux-control-padding-icon-md: var(--uiux-size-8);",
         "}",
         "",
       ].join("\n"),
@@ -409,18 +428,18 @@ describe("tokenOverrideProperties", () => {
   it("sets the primitives and the overrides of the chosen modes", () => {
     const overrides = checked();
     expect(tokenOverrideProperties(collections, overrides)).toEqual({
-      "--ue-acme-brand-600": "#5b3df5",
-      "--ue-acme-tap-target": "32px",
-      "--ue-color-action-primary-bg": "var(--ue-acme-brand-600)",
+      "--acme-brand-600": "#5b3df5",
+      "--acme-tap-target": "32px",
+      "--uiux-color-action-primary-bg": "var(--acme-brand-600)",
     });
     expect(
       tokenOverrideProperties(collections, overrides, { theme: "dark", density: "compact" }),
     ).toEqual({
-      "--ue-acme-brand-600": "#5b3df5",
-      "--ue-acme-tap-target": "32px",
-      "--ue-color-action-primary-bg": "var(--ue-palette-blue-700)",
-      "--ue-control-height-md": "var(--ue-acme-tap-target)",
-      "--ue-control-padding-icon-md": "var(--ue-size-8)",
+      "--acme-brand-600": "#5b3df5",
+      "--acme-tap-target": "32px",
+      "--uiux-color-action-primary-bg": "var(--uiux-palette-blue-700)",
+      "--uiux-control-height-md": "var(--acme-tap-target)",
+      "--uiux-control-padding-icon-md": "var(--uiux-size-8)",
     });
   });
 });

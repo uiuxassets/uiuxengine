@@ -103,7 +103,7 @@ export function Dialog({
     fallback: false,
     onChange: (next) => onOpenChange?.({ open: next }),
   });
-  const forced = (rest as Record<string, unknown>)["data-open"] !== undefined;
+  const forced = (rest as Record<string, unknown>)["data-uiux-open"] !== undefined;
   const isDismissible = dismissible !== false;
 
   // A close the dialog didn't make holds it closed until the host changes `open` (ADR 0030).

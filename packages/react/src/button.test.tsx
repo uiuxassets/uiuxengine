@@ -32,10 +32,10 @@ describe("Button", () => {
     const screen = await render(<Button label="Run analysis" />);
     const button = screen.getByRole("button", { name: "Run analysis" });
     await expect.element(button).toHaveAttribute("type", "button");
-    await expect.element(button).toHaveClass("ue-button");
-    await expect.element(button).toHaveAttribute("data-variant", "secondary");
-    await expect.element(button).toHaveAttribute("data-size", "md");
-    await expect.element(button).toHaveAttribute("data-has-label", "");
+    await expect.element(button).toHaveClass("uiux-button");
+    await expect.element(button).toHaveAttribute("data-uiux-variant", "secondary");
+    await expect.element(button).toHaveAttribute("data-uiux-size", "md");
+    await expect.element(button).toHaveAttribute("data-uiux-has-label", "");
   });
 
   it("accepts children as the label", async () => {
@@ -47,7 +47,7 @@ describe("Button", () => {
     const heights: Record<string, number> = {};
     for (const density of ["compact", "standard", "comfortable"]) {
       const screen = await render(
-        <div data-density={density}>
+        <div data-uiux-density={density}>
           <Button label="Run" />
         </div>,
       );
@@ -62,36 +62,39 @@ describe("Button", () => {
     const screen = await render(<Button label="Run" />);
     const button = screen.getByRole("button").element();
     try {
-      root.dataset.density = "compact";
+      root.dataset.uiuxDensity = "compact";
       expect(button.getBoundingClientRect().height).toBe(28);
-      root.dataset.density = "comfortable";
+      root.dataset.uiuxDensity = "comfortable";
       expect(button.getBoundingClientRect().height).toBe(40);
-      const background = () => computed(button).getPropertyValue("--ue-color-action-secondary-bg");
-      root.dataset.theme = "light";
+      const background = () =>
+        computed(button).getPropertyValue("--uiux-color-action-secondary-bg");
+      root.dataset.uiuxTheme = "light";
       const light = background();
-      root.dataset.theme = "dark";
+      root.dataset.uiuxTheme = "dark";
       expect(background()).not.toBe(light);
     } finally {
-      delete root.dataset.density;
-      delete root.dataset.theme;
+      delete root.dataset.uiuxDensity;
+      delete root.dataset.uiuxTheme;
     }
   });
 
   it("takes its colors from the active theme", async () => {
     const screen = await render(
       <>
-        <div data-theme="light">
+        <div data-uiux-theme="light">
           <Button label="Light" />
         </div>
-        <div data-theme="dark">
+        <div data-uiux-theme="dark">
           <Button label="Dark" />
         </div>
       </>,
     );
     const light = screen.getByRole("button", { name: "Light" }).element();
     const dark = screen.getByRole("button", { name: "Dark" }).element();
-    expect(computed(light).backgroundColor).toBe(colorOf("--ue-color-action-secondary-bg", light));
-    expect(computed(dark).backgroundColor).toBe(colorOf("--ue-color-action-secondary-bg", dark));
+    expect(computed(light).backgroundColor).toBe(
+      colorOf("--uiux-color-action-secondary-bg", light),
+    );
+    expect(computed(dark).backgroundColor).toBe(colorOf("--uiux-color-action-secondary-bg", dark));
     expect(computed(light).backgroundColor).not.toBe(computed(dark).backgroundColor);
   });
 });
@@ -109,7 +112,7 @@ describe("Button icons", () => {
         </span>
       </>,
     );
-    const svg = screen.container.querySelector('[data-part="leading-icon"] > svg');
+    const svg = screen.container.querySelector('[data-uiux-part="leading-icon"] > svg');
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     const line = screen.getByTestId("line").element().querySelector("svg");
     const solid = screen.getByTestId("solid").element().querySelector("svg");
@@ -126,7 +129,7 @@ describe("Button icons", () => {
         <Button label="Unregistered" leadingIcon="play-unregistered" />
         <IconCatalogProvider icons={{ play: IconPlay }}>
           <Button label="Shorthand" leadingIcon="play" />
-          <Button label="Reference" leadingIcon={icon("play", { style: "solid" })} />
+          <Button label="Reference" leadingIcon={icon("play", { variant: "solid" })} />
         </IconCatalogProvider>
       </>,
     );
@@ -134,7 +137,7 @@ describe("Button icons", () => {
       screen
         .getByRole("button", { name })
         .element()
-        .querySelector('[data-part="leading-icon"] svg');
+        .querySelector('[data-uiux-part="leading-icon"] svg');
     expect(iconIn("Unregistered")).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown icon "play-unregistered"'));
     expect(iconIn("Shorthand")).not.toBeNull();
@@ -144,7 +147,7 @@ describe("Button icons", () => {
   it("renders icons from another library through a resolve function", async () => {
     const screen = await render(
       <IconCatalogProvider
-        resolve={(ref) => <svg data-testid={`custom-${ref.id}-${ref.style}-${ref.weight}`} />}
+        resolve={(ref) => <svg data-testid={`custom-${ref.id}-${ref.variant}-${ref.weight}`} />}
       >
         <Button label="Star" leadingIcon={icon("star", { weight: "bold" })} />
       </IconCatalogProvider>,
@@ -155,7 +158,7 @@ describe("Button icons", () => {
   it("renders a square icon-only button named by accessibleLabel", async () => {
     const screen = await render(<Button accessibleLabel="Settings" leadingIcon={IconGear} />);
     const button = screen.getByRole("button", { name: "Settings" });
-    await expect.element(button).not.toHaveAttribute("data-has-label");
+    await expect.element(button).not.toHaveAttribute("data-uiux-has-label");
     const box = button.element().getBoundingClientRect();
     expect([box.width, box.height]).toEqual([32, 32]);
   });
@@ -165,7 +168,7 @@ describe("Button icons", () => {
     for (const density of ["compact", "standard", "comfortable"]) {
       for (const size of ["sm", "md", "lg"] as const) {
         const screen = await render(
-          <div data-density={density}>
+          <div data-uiux-density={density}>
             <Button size={size} accessibleLabel="Settings" leadingIcon={IconGear} />
             <Button size={size} label="Run" />
             <Button size={size} label="Run" leadingIcon={IconPlay} />
@@ -181,7 +184,7 @@ describe("Button icons", () => {
           throw new Error("Buttons didn't render");
         }
         const box = (button: Element, part: string) => {
-          const element = button.querySelector(`[data-part="${part}"]`);
+          const element = button.querySelector(`[data-uiux-part="${part}"]`);
           if (!element) throw new Error(`No ${part}`);
           return element.getBoundingClientRect();
         };
@@ -203,9 +206,9 @@ describe("Button icons", () => {
         expect(endGap(labelOnly, "label"), name).toBe(labelSide);
         expect(endGap(leading, "label"), name).toBe(labelSide);
         expect(startGap(trailing, "label"), name).toBe(labelSide);
-        expect(leading.hasAttribute("data-has-leading-icon"), name).toBe(true);
-        expect(trailing.hasAttribute("data-has-trailing-icon"), name).toBe(true);
-        expect(labelOnly.hasAttribute("data-has-leading-icon"), name).toBe(false);
+        expect(leading.hasAttribute("data-uiux-has-leading-icon"), name).toBe(true);
+        expect(trailing.hasAttribute("data-uiux-has-trailing-icon"), name).toBe(true);
+        expect(labelOnly.hasAttribute("data-uiux-has-leading-icon"), name).toBe(false);
         insets[name] = inset;
         await screen.unmount();
       }
@@ -269,8 +272,8 @@ describe("Button interaction", () => {
     await expect.element(button).toHaveAttribute("aria-busy", "true");
     await expect.element(button).not.toHaveAttribute("disabled");
     const element = button.element();
-    expect(element.querySelector('[data-part="spinner"] svg')).not.toBeNull();
-    expect(element.querySelector('[data-part="leading-icon"]')).toBeNull();
+    expect(element.querySelector('[data-uiux-part="spinner"] svg')).not.toBeNull();
+    expect(element.querySelector('[data-uiux-part="leading-icon"]')).toBeNull();
     await userEvent.click(button, { force: true });
     element.focus();
     await userEvent.keyboard("{Enter}");
@@ -307,7 +310,7 @@ describe("Button interaction", () => {
   async function renderInDisabledFieldset() {
     const ref = { current: null as HTMLButtonElement | null };
     const screen = await render(
-      <form data-theme="light">
+      <form data-uiux-theme="light">
         <fieldset disabled>
           <Button label="Send" variant="primary" ref={ref} />
         </fieldset>
@@ -322,7 +325,7 @@ describe("Button interaction", () => {
   it("looks disabled in a disabled fieldset, and passes on its ref", async () => {
     const { button, reference, ref } = await renderInDisabledFieldset();
     expect(button.matches(":disabled")).toBe(true);
-    await vi.waitFor(() => expect(button).toHaveAttribute("data-disabled"));
+    await vi.waitFor(() => expect(button).toHaveAttribute("data-uiux-disabled"));
     expect(getComputedStyle(button).backgroundColor).toBe(
       getComputedStyle(reference).backgroundColor,
     );
@@ -331,9 +334,9 @@ describe("Button interaction", () => {
 
   it("is enabled again once its fieldset is", async () => {
     const { screen, button } = await renderInDisabledFieldset();
-    await vi.waitFor(() => expect(button).toHaveAttribute("data-disabled"));
+    await vi.waitFor(() => expect(button).toHaveAttribute("data-uiux-disabled"));
     screen.container.querySelector("fieldset")?.removeAttribute("disabled");
-    await vi.waitFor(() => expect(button).not.toHaveAttribute("data-disabled"));
+    await vi.waitFor(() => expect(button).not.toHaveAttribute("data-uiux-disabled"));
     expect(button.matches(":disabled")).toBe(false);
   });
 });
@@ -342,7 +345,10 @@ describe("Button accessibility", () => {
   for (const theme of ["light", "dark"]) {
     it(`has no axe violations as an icon-only button in the ${theme} theme`, async () => {
       const screen = await render(
-        <div data-theme={theme} style={{ background: "var(--ue-color-bg-canvas)", padding: 16 }}>
+        <div
+          data-uiux-theme={theme}
+          style={{ background: "var(--uiux-color-bg-canvas)", padding: 16 }}
+        >
           {(["primary", "secondary", "ghost", "danger"] as const).map((variant) => (
             <Button
               key={variant}

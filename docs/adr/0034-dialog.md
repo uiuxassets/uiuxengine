@@ -80,7 +80,7 @@ The conclusions:
 
 - **`showModal()` and `close()`.** The Dialog drives the element imperatively from `open`. It never renders the `open` attribute, which would show a dialog that isn't modal. A server render is closed, and a `defaultOpen` Dialog opens in a layout effect, before the first paint.
 - **No focus trap.** The platform makes everything outside inert, so Tab can't reach it. Tab also reaches the browser's own interface, which is the platform's behavior and lets people reach the address bar. The Engine adds no script to cycle focus.
-- **Scroll lock.** Platform CSS adds `:root:has(.ue-dialog:modal) { overflow: hidden }`. The scroll position is kept. Removing the scrollbar can shift the page by its width where scrollbars take space. A host that minds sets `scrollbar-gutter: stable` on its root, which the Engine doesn't, because it would change the host's layout when no dialog is open.
+- **Scroll lock.** Platform CSS adds `:root:has(.uiux-dialog:modal) { overflow: hidden }`. The scroll position is kept. Removing the scrollbar can shift the page by its width where scrollbars take space. A host that minds sets `scrollbar-gutter: stable` on its root, which the Engine doesn't, because it would change the host's layout when no dialog is open.
 - **Backdrop.** `::backdrop` uses a new token, `color.backdrop`.
 - **Nesting and popovers.** A Dialog opened from another stacks above it, and a Select's or Menu's list inside a Dialog stacks above the Dialog. Escape closes the topmost. Both are native.
 - **Unmounting while open.** The Dialog calls `close()` before its element is removed, so the platform restores focus as for any other close.
@@ -155,7 +155,7 @@ The build follows the decision, with these findings:
 
 - **`initialFocus`.** A test in all three engines showed that React's `autoFocus` in content doesn't take focus when the Dialog opens, so the Dialog has `initialFocus` ([Focus when it opens](#focus-when-it-opens)). A content element with `autoFocus` is ignored, and the native rule applies.
 - **A forced close can't be reproduced in the test runner.** The runner gives every request user activation, so every `cancel` can be prevented. The test closes the element directly, which the Dialog handles as any close it didn't make. The plain-browser spike above is the evidence for the browser's rule.
-- **Previews.** Dialog's design declares `previewState: { open: true }`, because a closed dialog shows nothing, and `previewCases` forces `data-open` from it, so a forced preview renders the dialog shown, in place and not modal. Platform CSS hides a closed one, because the generated root is a flex box.
+- **Previews.** Dialog's design declares `previewState: { open: true }`, because a closed dialog shows nothing, and `previewCases` forces `data-uiux-open` from it, so a forced preview renders the dialog shown, in place and not modal. Platform CSS hides a closed one, because the generated root is a flex box.
 - **Content keeps its own size.** The content slot doesn't make its items fill, because an Input has a maximum width. A host that wants a full-width control sets its width.
 - **The body scrolls only when modal.** The body's scroll and the padding that keeps focus rings from being clipped apply under `:modal`, so a preview's layout is the design's.
 - **Icon literals on an instance.** An owned instance's props can be literal icon references, such as the close button's `x`. In Figma the nested Button shows its own sample icon, which is listed as a projection difference.

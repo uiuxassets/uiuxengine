@@ -40,7 +40,7 @@ Core resolves an instance's props (`instanceProps`) and a slot's items (`slotIte
 
 ### CSS isolation
 
-Every child keeps its own class and generated CSS. Parent selectors use child combinators from the parent's root, `.ue-card > [data-part="content"] > *`. They stop at the child's root or the slot frame, so a parent's part id never matches a child's part. A parent sets only the sizing of an owned child, and a slot sizes its items through `items`. The React conformance suite renders a list item inside a parent whose part ids `label` and `text` clash with the item's. It checks that the item's computed styles inside the parent equal its standalone styles, apart from sizing.
+Every child keeps its own class and generated CSS. Parent selectors use child combinators from the parent's root, `.uiux-card > [data-uiux-part="content"] > *`. They stop at the child's root or the slot frame, so a parent's part id never matches a child's part. A parent sets only the sizing of an owned child, and a slot sizes its items through `items`. The React conformance suite renders a list item inside a parent whose part ids `label` and `text` clash with the item's. It checks that the item's computed styles inside the parent equal its standalone styles, apart from sizing.
 
 ### Specs
 

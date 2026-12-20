@@ -8,7 +8,7 @@ const MOVES = ["left", "top", "width", "height"];
 
 /**
  * Places a design's indicator (ADR 0048). Measures the part of the item the state is on in its
- * slot frame, and sets the box as `INDICATOR_PROPERTIES` on the root with `data-indicator`, which
+ * slot frame, and sets the box as `INDICATOR_PROPERTIES` on the root with `data-uiux-indicator`, which
  * the generated CSS draws the layer from. It's `placed` at first, so the layer appears where it
  * belongs, and `moving` once the state moves to another item, until the move ends. With no item
  * the state is on, the root has neither, and each item draws itself.
@@ -25,7 +25,7 @@ export function useIndicator(
 
   /** Back to `placed` once the layer's moves have ended. */
   const settle = (element: HTMLElement, frame: HTMLElement) => {
-    if (element.getAttribute("data-indicator") !== "moving") return;
+    if (element.getAttribute("data-uiux-indicator") !== "moving") return;
     const moving = frame
       .getAnimations({ subtree: true })
       .some(
@@ -34,7 +34,7 @@ export function useIndicator(
           animation.playState === "running" &&
           MOVES.includes(animation.transitionProperty),
       );
-    if (!moving) element.setAttribute("data-indicator", "placed");
+    if (!moving) element.setAttribute("data-uiux-indicator", "placed");
   };
 
   /**
@@ -66,17 +66,17 @@ export function useIndicator(
     const previous = shown.current;
     shown.current = target;
     if (!target) {
-      element.removeAttribute("data-indicator");
+      element.removeAttribute("data-uiux-indicator");
       for (const property of Object.values(INDICATOR_PROPERTIES)) {
         element.style.removeProperty(property);
       }
       return;
     }
     // The layer moves only if it's `moving` in a style the browser computed before the new box.
-    const placed = element.hasAttribute("data-indicator");
+    const placed = element.hasAttribute("data-uiux-indicator");
     if (placed && moved && previous !== null && previous !== target) {
-      element.setAttribute("data-indicator", "moving");
-      if (!slides(frame)) element.setAttribute("data-indicator", "placed");
+      element.setAttribute("data-uiux-indicator", "moving");
+      if (!slides(frame)) element.setAttribute("data-uiux-indicator", "placed");
     }
     // A scaled ancestor scales the boxes the browser reports, but not the frame's own CSS pixels.
     const bounds = frame.getBoundingClientRect();
@@ -90,7 +90,7 @@ export function useIndicator(
     set(INDICATOR_PROPERTIES.y, (box.top - bounds.top) / scaleY - frame.clientTop);
     set(INDICATOR_PROPERTIES.width, box.width / scaleX);
     set(INDICATOR_PROPERTIES.height, box.height / scaleY);
-    if (!placed) element.setAttribute("data-indicator", "placed");
+    if (!placed) element.setAttribute("data-uiux-indicator", "placed");
   };
 
   // Every render may move the state or change the items, and measuring is two boxes.

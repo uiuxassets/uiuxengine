@@ -13,6 +13,7 @@ import {
   validateProps,
   validateState,
 } from "@uiuxengine/core";
+import { dataAttribute } from "@uiuxengine/tokens";
 
 /** A spec node, as an agent writes one and the workbench shows it. */
 export interface SpecNode {
@@ -145,7 +146,7 @@ export function forcedAttributes(
   );
   const attributes = { ...match?.forced };
   for (const name of Object.keys(design.previewState ?? {})) {
-    if (state[name] === true) delete attributes[`data-${name}`];
+    if (state[name] === true) delete attributes[dataAttribute(name)];
   }
   return attributes;
 }

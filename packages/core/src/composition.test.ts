@@ -465,7 +465,7 @@ describe("manifests with composition", () => {
   const input = (components: { contract: ComponentContract; design: DesignDefinition }[]) => ({
     engineVersion: "1.0.0",
     collections,
-    iconDefaults: { style: "line", weight: "regular" },
+    iconDefaults: { variant: "line", weight: "regular" },
     components,
   });
   const cardDesign = frame("test.card", [
@@ -520,8 +520,10 @@ describe("manifests with composition", () => {
       collections,
     );
     const selectors = [...css.matchAll(/^([^{}\n@]+)\{/gm)].map((match) => match[1]?.trim() ?? "");
-    expect(selectors).toContain('.ue-test_card > [data-part="body"] > [data-part="items"] > *');
-    expect(selectors).toContain('.ue-test_card > [data-part="action"]');
+    expect(selectors).toContain(
+      '.test-card > [data-uiux-part="body"] > [data-uiux-part="items"] > *',
+    );
+    expect(selectors).toContain('.test-card > [data-uiux-part="action"]');
     for (const selector of selectors) {
       expect(selector.replace(/\[[^\]]*\]/g, "").replace(/ > /g, ">"), selector).not.toMatch(
         /\S \S/,

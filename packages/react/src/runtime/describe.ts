@@ -43,7 +43,7 @@ export interface RuntimeDescription {
   actions: ActionDescription[];
   /** The destinations the author may name: for an agent, only those marked `allowAgent`. */
   destinations: DestinationDescription[];
-  icons: { defaults: { style: string; weight: string }; available: string[] };
+  icons: { defaults: { variant: string; weight: string }; available: string[] };
   /** JSON Schema for a whole spec, restricted to these components, icons and actions. */
   specSchema: JsonSchema;
 }

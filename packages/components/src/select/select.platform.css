@@ -3,11 +3,11 @@
  * Visual design belongs in select.design.ts.
  */
 
-.ue-select {
+.uiux-select {
   position: relative;
 }
 
-.ue-select > [data-part="trigger"] {
+.uiux-select > [data-uiux-part="trigger"] {
   appearance: none;
   border: 0;
   margin: 0;
@@ -17,11 +17,11 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color var(--ue-duration-fast) ease-out,
-    box-shadow var(--ue-duration-fast) ease-out;
+    background-color var(--uiux-duration-fast) ease-out,
+    box-shadow var(--uiux-duration-fast) ease-out;
 }
 
-.ue-select:where([data-disabled]) > [data-part="trigger"] {
+.uiux-select:where([data-uiux-disabled]) > [data-uiux-part="trigger"] {
   cursor: not-allowed;
 }
 
@@ -29,7 +29,7 @@
  * The form value. It covers the trigger so a blocked submission scrolls the trigger into view, and
  * neither people nor assistive technology can reach it.
  */
-.ue-select > input {
+.uiux-select > input {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -43,28 +43,28 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ue-select > [data-part="trigger"] {
+  .uiux-select > [data-uiux-part="trigger"] {
     transition: none;
   }
 }
 
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
-  .ue-select > [data-part="trigger"] {
+  .uiux-select > [data-uiux-part="trigger"] {
     border: 1px solid ButtonText;
   }
 
-  .ue-select:where([data-invalid]) > [data-part="trigger"] {
+  .uiux-select:where([data-uiux-invalid]) > [data-uiux-part="trigger"] {
     border-width: 2px;
     border-style: dashed;
   }
 
-  .ue-select:where([data-disabled]) > [data-part="trigger"] {
+  .uiux-select:where([data-uiux-disabled]) > [data-uiux-part="trigger"] {
     border-color: GrayText;
     color: GrayText;
   }
 
-  .ue-select > [data-part="list"] {
+  .uiux-select > [data-uiux-part="list"] {
     border: 1px solid CanvasText;
   }
 }

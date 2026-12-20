@@ -2,10 +2,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isInside } from "./paths.ts";
 
-/** Format of `engine.lock.json`. Goes up when a reader of the previous format would misread one. */
+/** Format of `uiuxengine.lock.json`. Goes up when a reader of the previous format would misread one. */
 export const LOCK_VERSION = 1;
 
-export const LOCK_FILE = "engine.lock.json";
+export const LOCK_FILE = "uiuxengine.lock.json";
 
 /** One installed item, as it was when the CLI last wrote its files. */
 export interface LockedItem {

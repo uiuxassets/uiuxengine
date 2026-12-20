@@ -51,7 +51,7 @@ parts: {
 
 - A covering part isn't a design part, and validation requires `covers` to name a frame. Figma has no layer for it.
 - The renderer puts it last inside the covered frame, the frame's size and transparent, so it takes the pointer and focus there. Platform CSS places it.
-- A `focus` or `pointer` dimension may follow a covering part. The CSS reaches it through the covered frame: `:has(> [data-part="box"] > [data-part="input"]:focus-visible)`.
+- A `focus` or `pointer` dimension may follow a covering part. The CSS reaches it through the covered frame: `:has(> [data-uiux-part="box"] > [data-uiux-part="input"]:focus-visible)`.
 - Conformance checks a covering part's element, attributes and place inside its frame, and its frame's design as for any part.
 
 The alternatives were a zero-size input layer, which Figma can't create, and drawing the check on the input with CSS, which can't use the icon catalog.

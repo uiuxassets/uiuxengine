@@ -121,7 +121,7 @@ describe("composite tokens", () => {
   });
 
   it("emits no variables for composites", () => {
-    expect(emitTokensCSS(collections)).not.toMatch(/--ue-(text|shadow)-/);
+    expect(emitTokensCSS(collections)).not.toMatch(/--(uiux-)?(text|shadow)-/);
   });
 
   const withStyles = (tokens: TokenGroup) =>
@@ -177,7 +177,7 @@ describe("composite tokens", () => {
 describe("icon defaults", () => {
   it("is line / regular in every theme and density mode", () => {
     for (const modes of allModeSelections()) {
-      expect(iconDefaults(modes)).toEqual({ style: "line", weight: "regular" });
+      expect(iconDefaults(modes)).toEqual({ variant: "line", weight: "regular" });
     }
   });
 });
@@ -286,10 +286,17 @@ describe("type ramp", () => {
       ] as const) {
         expect(resolver.get(path)?.$extensions?.uiuxengine?.key).toBe(old);
         expect(emitTokensCSS(collections, { records: tokenRecords })).toContain(
-          `--ue-${old.replaceAll(".", "-")}: var(--ue-${path.replaceAll(".", "-")});`,
+          `--uiux-${old.replaceAll(".", "-")}: var(--uiux-${path.replaceAll(".", "-")});`,
         );
       }
     }
+  });
+
+  it("keeps the identity of the icon style token it renamed", () => {
+    expect(resolver.get("icon.variant")?.$extensions?.uiuxengine?.key).toBe("icon.style");
+    expect(emitTokensCSS(collections, { records: tokenRecords })).toContain(
+      "--uiux-icon-style: var(--uiux-icon-variant);",
+    );
   });
 });
 
@@ -297,20 +304,20 @@ describe("emitTokensCSS", () => {
   const css = emitTokensCSS(collections);
 
   it("puts default modes on :root and other modes behind attributes", () => {
-    expect(css).toContain(':where(:root), [data-theme="light"] {');
-    expect(css).toContain('[data-theme="dark"] {');
-    expect(css).toContain(':where(:root), [data-density="standard"] {');
-    expect(css).toContain('[data-density="compact"] {');
+    expect(css).toContain(':where(:root), [data-uiux-theme="light"] {');
+    expect(css).toContain('[data-uiux-theme="dark"] {');
+    expect(css).toContain(':where(:root), [data-uiux-density="standard"] {');
+    expect(css).toContain('[data-uiux-density="compact"] {');
     expect(css).toContain("@media (prefers-color-scheme: dark)");
   });
 
   it("emits aliases as var() references and literals as CSS values", () => {
-    expect(css).toContain("--ue-color-action-primary-bg: var(--ue-palette-blue-600);");
-    expect(css).toContain("--ue-palette-blue-600: #2563eb;");
-    expect(css).toContain("--ue-palette-transparent: #00000000;");
-    expect(css).toContain("--ue-size-24: 24px;");
-    expect(css).toContain("--ue-font-family-sans: Inter, ui-sans-serif, system-ui, sans-serif;");
-    expect(css).toContain("--ue-icon-style: line;");
+    expect(css).toContain("--uiux-color-action-primary-bg: var(--uiux-palette-blue-600);");
+    expect(css).toContain("--uiux-palette-blue-600: #2563eb;");
+    expect(css).toContain("--uiux-palette-transparent: #00000000;");
+    expect(css).toContain("--uiux-size-24: 24px;");
+    expect(css).toContain("--uiux-font-family-sans: Inter, ui-sans-serif, system-ui, sans-serif;");
+    expect(css).toContain("--uiux-icon-variant: line;");
   });
 
   it("keeps a renamed token's old variable as an alias in every mode block", () => {
@@ -322,16 +329,16 @@ describe("emitTokensCSS", () => {
       ],
     });
     const alias =
-      "--ue-color-ring: var(--ue-color-focus-ring); /* Deprecated: use color.focus.ring. */";
+      "--uiux-color-ring: var(--uiux-color-focus-ring); /* Deprecated: use color.focus.ring. */";
     const blocks = renamed
       .split("\n\n")
-      .filter((block) => block.includes("--ue-color-focus-ring:"));
+      .filter((block) => block.includes("--uiux-color-focus-ring:"));
     expect(blocks).toHaveLength(3);
     for (const block of blocks) {
       expect(block).toContain(alias);
-      expect(block).toContain("--ue-color-outline: var(--ue-color-focus-ring);");
+      expect(block).toContain("--uiux-color-outline: var(--uiux-color-focus-ring);");
     }
-    expect(renamed).not.toContain("--ue-size-huge");
+    expect(renamed).not.toContain("--uiux-size-huge");
     expect(() =>
       emitTokensCSS(collections, {
         records: [

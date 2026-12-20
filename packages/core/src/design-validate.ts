@@ -1,4 +1,9 @@
-import { type CompositeTokenType, isCompositeType, type TokenType } from "@uiuxengine/tokens";
+import {
+  type CompositeTokenType,
+  dataAttribute,
+  isCompositeType,
+  type TokenType,
+} from "@uiuxengine/tokens";
 import { isContentItem, slotItems } from "./composition.ts";
 import type { ComponentContract, PropDef } from "./contract.ts";
 import {
@@ -17,11 +22,11 @@ import {
   type TextStyle,
   walkDesign,
 } from "./design.ts";
-import { pickTextLayout, TEXT_LAYOUT_KEYS } from "./design-resolve.ts";
+import { emittedAttributes, pickTextLayout, TEXT_LAYOUT_KEYS } from "./design-resolve.ts";
 import { iconRefProblem } from "./icon.ts";
 import type { Issue } from "./issues.ts";
 import { dimensionValues } from "./states.ts";
-import { validateProps } from "./validate.ts";
+import { reservedNameProblem, validateProps } from "./validate.ts";
 
 const PART_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
@@ -117,8 +122,8 @@ export function validateDesign(
         problem(path, `Only one ${dimension.kind} dimension is allowed.`);
       kinds.add(dimension.kind);
     }
-    if (dimension.kind !== "prop" && known(name)) {
-      problem(path, `"${name}" is also a prop or slot, so its attribute clashes.`);
+    if (dimension.kind !== "prop" && reservedNameProblem(name)) {
+      problem(path, reservedNameProblem(name) as string);
     }
     if (dimension.kind === "state" && contract.state?.[dimension.state]?.kind !== "boolean") {
       problem(path, `"${dimension.state}" must be a boolean state.`);
@@ -140,6 +145,13 @@ export function validateDesign(
         }
       }
     }
+  }
+  const sources = new Map<string, string>();
+  for (const [name, source] of emittedAttributes(design)) {
+    const earlier = sources.get(name);
+    if (earlier) {
+      problem("states", `${dataAttribute(name)} would come from both ${earlier} and ${source}.`);
+    } else sources.set(name, source);
   }
   for (const [state, value] of Object.entries(design.previewState ?? {})) {
     if (contract.state?.[state]?.kind !== "boolean" || value !== true) {

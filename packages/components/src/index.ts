@@ -171,6 +171,7 @@ export function componentArtifacts(engineVersion = ENGINE_VERSION): Record<strin
   }
   files["components.css"] =
     `/* Generated from the component registry. Do not edit. */\n\n${imports.join("\n")}\n`;
-  files["engine.manifest.json"] = `${JSON.stringify(buildManifest({ engineVersion }), null, 2)}\n`;
+  files["uiuxengine.manifest.json"] =
+    `${JSON.stringify(buildManifest({ engineVersion }), null, 2)}\n`;
   return files;
 }

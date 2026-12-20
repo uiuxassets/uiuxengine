@@ -33,7 +33,7 @@ function Actions(props: Partial<MenuProps>) {
 
 async function renderMenu(props: Partial<MenuProps> = {}) {
   const screen = await render(
-    <div data-theme="light" style={{ padding: 40 }}>
+    <div data-uiux-theme="light" style={{ padding: 40 }}>
       <p>Outside</p>
       <Actions {...props} />
       <input aria-label="After" />
@@ -51,7 +51,7 @@ async function renderMenu(props: Partial<MenuProps> = {}) {
 function WithDialog() {
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   return (
-    <div data-theme="light">
+    <div data-uiux-theme="light">
       <Actions onItemPress={() => dialog?.showModal()} />
       <dialog ref={setDialog} aria-label="Rename">
         <button type="button" onClick={() => dialog?.close()}>
@@ -66,7 +66,7 @@ function WithDialog() {
 function RenderingParent() {
   const [count, setCount] = useState(0);
   return (
-    <div data-theme="light">
+    <div data-uiux-theme="light">
       <Actions />
       <output>{count}</output>
       <button type="button" hidden onClick={() => setCount((n) => n + 1)}>
@@ -82,7 +82,7 @@ describe("Menu", () => {
     await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
     await expect.element(trigger).toHaveAttribute("aria-haspopup", "menu");
     expect(element.tagName).toBe("BUTTON");
-    expect(element.classList.contains("ue-button")).toBe(true);
+    expect(element.classList.contains("uiux-button")).toBe(true);
     expect(list()?.getAttribute("role")).toBe("menu");
     expect(list()?.getAttribute("aria-labelledby")).toBe(element.id);
     expect((await axe.run(screen.container)).violations.map(({ id }) => id)).toEqual([]);
@@ -275,16 +275,16 @@ describe("Menu", () => {
   it("can't be opened while disabled, and asks to close when it becomes disabled while open", async () => {
     const onOpenChange = vi.fn();
     const { screen, element } = await renderMenu({ disabled: true });
-    const isOpen = () => document.querySelector(".ue-menu > :popover-open") !== null;
+    const isOpen = () => document.querySelector(".uiux-menu > :popover-open") !== null;
     expect(element.disabled).toBe(true);
     await screen.rerender(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Actions key="open" defaultOpen onOpenChange={onOpenChange} />
       </div>,
     );
     await vi.waitFor(() => expect(isOpen()).toBe(true));
     await screen.rerender(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Actions key="open" defaultOpen disabled onOpenChange={onOpenChange} />
       </div>,
     );
@@ -295,7 +295,7 @@ describe("Menu", () => {
   /** Renders a Menu in a disabled fieldset next to a disabled one, for comparison. */
   async function renderInDisabledFieldset(props: Partial<MenuProps> = {}) {
     const screen = await render(
-      <form data-theme="light">
+      <form data-uiux-theme="light">
         <fieldset disabled>
           <Actions {...props} />
         </fieldset>
@@ -316,7 +316,7 @@ describe("Menu", () => {
   it("is natively disabled by a disabled fieldset, and looks it", async () => {
     const { trigger, reference } = await renderInDisabledFieldset();
     expect(trigger.matches(":disabled")).toBe(true);
-    await vi.waitFor(() => expect(trigger).toHaveAttribute("data-disabled"));
+    await vi.waitFor(() => expect(trigger).toHaveAttribute("data-uiux-disabled"));
     expect(getComputedStyle(trigger).backgroundColor).toBe(
       getComputedStyle(reference).backgroundColor,
     );
@@ -353,7 +353,7 @@ describe("Menu", () => {
   });
 
   it("shows a forced open list in place, 4px below its trigger and lined up with it", async () => {
-    const { element, list } = await renderMenu({ "data-open": "" } as Partial<MenuProps>);
+    const { element, list } = await renderMenu({ "data-uiux-open": "" } as Partial<MenuProps>);
     const panel = list();
     expect(panel?.hasAttribute("popover")).toBe(false);
     const trigger = element.getBoundingClientRect();
@@ -364,7 +364,7 @@ describe("Menu", () => {
 
   it("has an icon-only trigger named by its accessibleLabel", async () => {
     const screen = await render(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Menu
           icon={IconEllipsisHorizontal}
           accessibleLabel="More actions"
@@ -377,13 +377,13 @@ describe("Menu", () => {
     );
     const trigger = screen.getByRole("button", { name: "More actions" });
     await expect.element(trigger).toHaveAttribute("aria-haspopup", "menu");
-    expect(trigger.element().querySelector('[data-part="leading-icon"] svg')).not.toBeNull();
-    expect(trigger.element().hasAttribute("data-label")).toBe(false);
+    expect(trigger.element().querySelector('[data-uiux-part="leading-icon"] svg')).not.toBeNull();
+    expect(trigger.element().hasAttribute("data-uiux-label")).toBe(false);
   });
 
   it("and a select displace each other", async () => {
     const screen = await render(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Select accessibleLabel="Fruit">
           <Option value="apple" label="Apple" />
         </Select>
@@ -403,7 +403,7 @@ describe("Menu", () => {
   it("leaves nothing open when it's removed while open", async () => {
     const { screen, isOpen } = await renderMenu({ defaultOpen: true });
     await vi.waitFor(() => expect(isOpen()).toBe(true));
-    await screen.rerender(<div data-theme="light" />);
+    await screen.rerender(<div data-uiux-theme="light" />);
     expect(document.querySelector(":popover-open")).toBeNull();
   });
 

@@ -16,7 +16,7 @@ Add it to your agent's MCP configuration:
 
 Tools: `list_definitions`, `get_definition`, `list_registry_items`, `get_registry_item` and `validate_spec`. None of them writes a file or installs anything; agents run the `engine` commands the server suggests.
 
-The server loads your project's `engine.config.ts` and block definitions, so it runs your project's code. Use it in projects you trust. It reads a registry only when your project configures one, and makes no network request otherwise.
+The server loads your project's `uiuxengine.config.ts` and block definitions, so it runs your project's code. Use it in projects you trust. It reads a registry only when your project configures one, and makes no network request otherwise.
 
 See [Agents and MCP](https://uiuxengine.com/docs/agents/).
 

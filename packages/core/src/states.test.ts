@@ -135,8 +135,8 @@ describe("state dimensions", () => {
     expect(stateLabel(design, values)).toBe("hover, focus, selected");
     expect(stateLabel(design, stateCombinations(design)[0] ?? {})).toBe("rest");
     expect(forcedStateAttributes(design, values)).toEqual({
-      "data-pointer": "hover",
-      "data-focus": "",
+      "data-uiux-pointer": "hover",
+      "data-uiux-focus": "",
     });
     const cases = previewCases(contract, design);
     expect(cases).toHaveLength(14);
@@ -148,19 +148,19 @@ describe("state dimensions", () => {
 
   it("emit CSS with equal specificity, so rule order decides as it does in resolveDesign", () => {
     const css = emitCSS(contract, design, collections);
-    const disabled = "[data-disabled]";
+    const disabled = "[data-uiux-disabled]";
     expect(css).toContain(
-      `.ue-test_row:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not(${disabled})) {`,
+      `.test-row:where(:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"]):not(${disabled})) {`,
     );
     expect(css).toContain(
-      `.ue-test_row:where(:is(:active, [data-pointer="pressed"]):not(${disabled})) {`,
+      `.test-row:where(:is(:active, [data-uiux-pointer="pressed"]):not(${disabled})) {`,
     );
-    const selected = ".ue-test_row:where([data-selected]) {";
-    const selectedHover = `.ue-test_row:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not(${disabled})[data-selected]) {`;
+    const selected = ".test-row:where([data-uiux-selected]) {";
+    const selectedHover = `.test-row:where(:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"]):not(${disabled})[data-uiux-selected]) {`;
     expect(css).toContain(selected);
     expect(css.indexOf(selectedHover)).toBeGreaterThan(css.indexOf(selected));
     expect(css).toContain(
-      `.ue-test_row:where(:is(:focus-visible, [data-focus]):not(${disabled})) {\n  outline: 2px solid var(--ue-ring);\n  outline-offset: var(--ue-gap);\n}`,
+      `.test-row:where(:is(:focus-visible, [data-uiux-focus]):not(${disabled})) {\n  outline: 2px solid var(--ring);\n  outline-offset: var(--gap);\n}`,
     );
   });
 
@@ -169,7 +169,7 @@ describe("state dimensions", () => {
       ...design,
       states: {
         pointer: { kind: "pointer", values: ["hover", "hover", "dragged"] },
-        label: { kind: "focus" },
+        part: { kind: "focus" },
         focus: { kind: "focus" },
         selected: { kind: "prop", prop: "selected", suppresses: ["disabled", "missing"] },
         disabled: { kind: "prop", prop: "disabled" },
@@ -184,13 +184,47 @@ describe("state dimensions", () => {
       'A pointer dimension starts with "rest".',
       "Pointer values repeat.",
       '"dragged" isn\'t a pointer state.',
-      '"label" is also a prop or slot, so its attribute clashes.',
+      '"part" is reserved: data-uiux-part is set by the Engine.',
       "Only one focus dimension is allowed.",
       "Can't suppress \"disabled\". Props can't be suppressed.",
       'Can\'t suppress unknown dimension "missing".',
+      'data-uiux-part would come from both the parts and the state dimension "part".',
       '"pressed" is not a value of "pointer".',
       'Unknown state dimension "nope".',
       '"state" isn\'t a rule condition.',
+    ]);
+  });
+
+  it("give every attribute a component emits one source", () => {
+    const toned = defineContract({
+      ...contract,
+      props: { ...contract.props, tone: prop.enum(["plain", "accent"], { default: "plain" }) },
+    });
+    const clashing = {
+      ...design,
+      axes: ["tone"],
+      states: { ...design.states, tone: { kind: "focus" } },
+    } as never;
+    expect(validateDesign(clashing, toned, standalone).map((issue) => issue.message)).toContain(
+      'data-uiux-tone would come from both the axis "tone" and the state dimension "tone".',
+    );
+  });
+
+  it("reserve the names of the attributes the Engine sets", () => {
+    const reserved = defineContract({
+      ...contract,
+      props: {
+        ...contract.props,
+        theme: prop.text(),
+        hasLabel: prop.boolean({ default: false }),
+        hash: prop.text(),
+      },
+      state: { indicator: { kind: "boolean", initial: false } },
+    });
+    expect(validateContract(reserved).map((issue) => issue.message)).toEqual([
+      '"theme" is reserved: data-uiux-theme is set by the Engine.',
+      '"hasLabel" is reserved: data-uiux-has-* attributes mark present props and slots.',
+      '"indicator" is reserved: data-uiux-indicator is set by the Engine.',
     ]);
   });
 });

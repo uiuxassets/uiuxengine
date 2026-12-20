@@ -174,7 +174,7 @@ const folders = [
 async function renderListbox(props: Partial<ListboxProps> = {}, items = folders) {
   const screen = await render(
     <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Listbox label="Folders" {...props}>
           {items.map((item) => (
             <ListboxItem key={item.value} {...item} />
@@ -190,7 +190,7 @@ async function renderListbox(props: Partial<ListboxProps> = {}, items = folders)
 function activeLabel(element: HTMLElement): string | null {
   const id = element.getAttribute("aria-activedescendant");
   const option = id ? document.getElementById(id) : null;
-  return option?.querySelector('[data-part="label"]')?.textContent ?? null;
+  return option?.querySelector('[data-uiux-part="label"]')?.textContent ?? null;
 }
 
 describe("a multi-select listbox on the shared behavior", () => {
@@ -204,7 +204,7 @@ describe("a multi-select listbox on the shared behavior", () => {
     const [inbox, drafts, archive] = options;
     if (!inbox || !drafts || !archive) throw new Error("Options didn't render");
     await expect.element(drafts).toHaveAttribute("aria-selected", "true");
-    await expect.element(drafts).toHaveAttribute("data-selected", "");
+    await expect.element(drafts).toHaveAttribute("data-uiux-selected", "");
     await expect.element(inbox).toHaveAttribute("aria-selected", "false");
     await expect.element(archive).toHaveAttribute("aria-disabled", "true");
     const results = await axe.run(element.parentElement ?? element);
@@ -262,7 +262,7 @@ describe("a multi-select listbox on the shared behavior", () => {
     const rerender = (items: typeof folders) =>
       screen.rerender(
         <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-          <div data-theme="light">
+          <div data-uiux-theme="light">
             <Listbox label="Folders">
               {items.map((item) => (
                 <ListboxItem key={item.value} {...item} />

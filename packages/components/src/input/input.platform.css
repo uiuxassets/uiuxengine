@@ -3,13 +3,13 @@
  * Visual design belongs in input.design.ts.
  */
 
-.ue-input {
+.uiux-input {
   cursor: text;
-  transition: box-shadow var(--ue-duration-fast) ease-out;
+  transition: box-shadow var(--uiux-duration-fast) ease-out;
 }
 
 /* The native input fills the box the design draws and draws nothing itself. */
-.ue-input > [data-part="input"] {
+.uiux-input > [data-uiux-part="input"] {
   appearance: none;
   min-inline-size: 0;
   border: 0;
@@ -20,41 +20,41 @@
   outline: none;
 }
 
-.ue-input > [data-part="input"]::placeholder {
-  color: var(--ue-color-fg-muted);
+.uiux-input > [data-uiux-part="input"]::placeholder {
+  color: var(--uiux-color-fg-muted);
   opacity: 1;
 }
 
-.ue-input:where([data-disabled]) {
+.uiux-input:where([data-uiux-disabled]) {
   cursor: not-allowed;
 }
 
-.ue-input:where([data-disabled]) > [data-part="input"] {
+.uiux-input:where([data-uiux-disabled]) > [data-uiux-part="input"] {
   cursor: not-allowed;
 }
 
-.ue-input:where([data-disabled]) > [data-part="input"]::placeholder {
+.uiux-input:where([data-uiux-disabled]) > [data-uiux-part="input"]::placeholder {
   color: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ue-input {
+  .uiux-input {
     transition: none;
   }
 }
 
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
-  .ue-input {
+  .uiux-input {
     border: 1px solid FieldText;
   }
 
-  .ue-input:where([data-invalid]) {
+  .uiux-input:where([data-uiux-invalid]) {
     border-width: 2px;
     border-style: dashed;
   }
 
-  .ue-input:where([data-disabled]) {
+  .uiux-input:where([data-uiux-disabled]) {
     border-color: GrayText;
     color: GrayText;
   }

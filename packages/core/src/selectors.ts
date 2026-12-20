@@ -1,3 +1,4 @@
+import { dataAttribute } from "@uiuxengine/tokens";
 import type { ComponentContract } from "./contract.ts";
 import type {
   DesignDefinition,
@@ -19,7 +20,7 @@ export type ComponentDefinitions = readonly {
 }[];
 
 /**
- * The selectors from a root's children to its parts: `[data-part="a"] > [data-part="b"]`, and
+ * The selectors from a root's children to its parts: `[data-uiux-part="a"] > [data-uiux-part="b"]`, and
  * `""` for the root. A semantic part that covers a frame is inside that frame.
  */
 export function partChains(
@@ -36,12 +37,14 @@ export function partChains(
     const covers = contract.semantics.parts?.[id]?.covers;
     if (covers !== undefined && !nodes.has(id)) {
       const frame = partChain(covers);
-      return frame === "" ? `[data-part="${id}"]` : `${frame} > [data-part="${id}"]`;
+      return frame === ""
+        ? `[${dataAttribute("part")}="${id}"]`
+        : `${frame} > [${dataAttribute("part")}="${id}"]`;
     }
     const chain: string[] = [];
     let current = nodes.get(id);
     while (current && current.id !== design.root.id) {
-      chain.unshift(`[data-part="${current.id}"]`);
+      chain.unshift(`[${dataAttribute("part")}="${current.id}"]`);
       current = parents.get(current.id);
     }
     return chain.join(" > ");
@@ -59,13 +62,15 @@ function valueSelector(
   value: string | boolean,
   chain: (part: string) => string,
 ): string {
-  const attribute = `data-${kebab(name)}`;
+  const attribute = dataAttribute(kebab(name));
   /** The root's own pseudo-class, or the part's through `:has()`. */
   const on = (pseudo: string) =>
     "part" in dimension && dimension.part ? `:has(> ${chain(dimension.part)}${pseudo})` : pseudo;
   switch (dimension.kind) {
     case "prop":
-      return value ? `[data-${kebab(dimension.prop)}]` : `:not([data-${kebab(dimension.prop)}])`;
+      return value
+        ? `[${dataAttribute(kebab(dimension.prop))}]`
+        : `:not([${dataAttribute(kebab(dimension.prop))}])`;
     case "state":
       return value ? `[${attribute}]` : `:not([${attribute}])`;
     case "focus": {
@@ -101,7 +106,7 @@ export function stateSelector(
   if (!dimension) throw new Error(`Unknown state dimension "${name}".`);
   const selector = valueSelector(name, dimension, value, chain);
   const suppressors = suppressorsOf(design, name).map(
-    ([, suppressor]) => `[data-${kebab(suppressor.prop)}]`,
+    ([, suppressor]) => `[${dataAttribute(kebab(suppressor.prop))}]`,
   );
   if (suppressors.length === 0) return selector;
   return value === restValue(dimension)
@@ -163,10 +168,10 @@ export function indicatedSelector(item: IndicatedItem, qualifiers = ""): string 
  * the slot frame, from the frame's top left corner.
  */
 export const INDICATOR_PROPERTIES = {
-  x: "--_ue-indicator-x",
-  y: "--_ue-indicator-y",
-  width: "--_ue-indicator-width",
-  height: "--_ue-indicator-height",
+  x: "--_uiux-indicator-x",
+  y: "--_uiux-indicator-y",
+  width: "--_uiux-indicator-width",
+  height: "--_uiux-indicator-height",
 } as const;
 
 /** Where a slot's indicator moves, and the items it can sit behind (ADR 0048). */

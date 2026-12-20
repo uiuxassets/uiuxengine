@@ -30,7 +30,7 @@ The same information as JSON, with each definition's JSON Schema, is in [`/r/age
 
 The server only reads. It never writes a file or installs anything: to add a block, the agent runs the CLI command the server returns, which you can review like any other command.
 
-It makes no network request unless your project names a registry, in `engine.config.ts` or with `--registry`. To show the agent the blocks of your Engine version on uiuxengine.com:
+It makes no network request unless your project names a registry, in `uiuxengine.config.ts` or with `--registry`. To show the agent the blocks of your Engine version on uiuxengine.com:
 
 ```json
 {
@@ -43,7 +43,7 @@ It makes no network request unless your project names a registry, in `engine.con
 }
 ```
 
-The server loads your project's `engine.config.ts` and block files, so it runs your project's code. Use it in projects you trust.
+The server loads your project's `uiuxengine.config.ts` and block files, so it runs your project's code. Use it in projects you trust.
 
 ## Specs
 

@@ -7,14 +7,14 @@ Try the switches at the top of this page: they set the same attributes on this s
 ## Themes
 
 ```html
-<html data-theme="light">
-<html data-theme="dark">
+<html data-uiux-theme="light">
+<html data-uiux-theme="dark">
 ```
 
-Without `data-theme`, the theme follows the system preference (`prefers-color-scheme`). The attribute works on any element, so a panel can be dark inside a light page:
+Without `data-uiux-theme`, the theme follows the system preference (`prefers-color-scheme`). The attribute works on any element, so a panel can be dark inside a light page:
 
 ```html
-<aside data-theme="dark">…</aside>
+<aside data-uiux-theme="dark">…</aside>
 ```
 
 ## Density
@@ -22,12 +22,12 @@ Without `data-theme`, the theme follows the system preference (`prefers-color-sc
 Density is a property of the application, not of a component. It changes control heights, padding, gaps, font sizes, line heights and icon sizes together:
 
 ```html
-<html data-density="compact">
-<html data-density="standard">
-<html data-density="comfortable">
+<html data-uiux-density="compact">
+<html data-uiux-density="standard">
+<html data-uiux-density="comfortable">
 ```
 
-Without `data-density`, density is `standard`. Like themes, it applies to the subtree of the element that sets it, so a dense table can sit in a standard page.
+Without `data-uiux-density`, density is `standard`. Like themes, it applies to the subtree of the element that sets it, so a dense table can sit in a standard page.
 
 Text sizes come from one type ramp that each density shifts by a step: body and control text at `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable. Components use text styles by role, such as `text.body.md`, `text.control.md` and `text.heading.md`, rather than font sizes.
 
@@ -35,14 +35,14 @@ A component's `size` (`sm`, `md`, `lg`) stays local and combines with density: a
 
 ## Tokens
 
-Variables are named `--ue-` and the token's path with dashes, for example:
+Variables are named `--uiux-` and the token's path with dashes, for example:
 
-| Token                     | Variable                       |
-| ------------------------- | ------------------------------ |
-| `color.action.primary.bg` | `--ue-color-action-primary-bg` |
-| `color.fg.muted`          | `--ue-color-fg-muted`          |
-| `radius.control`          | `--ue-radius-control`          |
-| `control.height.md`       | `--ue-control-height-md`       |
+| Token                     | Variable                         |
+| ------------------------- | -------------------------------- |
+| `color.action.primary.bg` | `--uiux-color-action-primary-bg` |
+| `color.fg.muted`          | `--uiux-color-fg-muted`          |
+| `radius.control`          | `--uiux-radius-control`          |
+| `control.height.md`       | `--uiux-control-height-md`       |
 
 Tokens come in four collections: `primitives` (the raw palette and scales), `theme` (semantic colors and type, in light and dark), `density` (sizes, in three densities) and `styles` (composite typography and shadows). Components only use semantic tokens, never primitives, so changing a semantic token changes every component that uses it.
 
@@ -50,10 +50,10 @@ Use the variables in your own CSS to match the Engine:
 
 ```css
 .panel {
-  background: var(--ue-color-bg-surface);
-  color: var(--ue-color-fg-default);
-  border-radius: var(--ue-radius-control);
-  box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
+  background: var(--uiux-color-bg-surface);
+  color: var(--uiux-color-fg-default);
+  border-radius: var(--uiux-radius-control);
+  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
 }
 ```
 
@@ -61,7 +61,7 @@ The tokens are also published without components: `@uiuxengine/tokens/tokens.css
 
 ## Your own theme and density
 
-A token override file changes theme and density tokens for your whole project: its CSS, its manifest, and the Figma variables the plugin syncs. Make one in the [token editor](/tokens/), which previews every change on sample components and on each component's page, and exports `engine.tokens.json`:
+A token override file changes theme and density tokens for your whole project: its CSS, its manifest, and the Figma variables the plugin syncs. Make one in the [token editor](/tokens/), which previews every change on sample components and on each component's page, and exports `uiuxengine.tokens.json`:
 
 ```json
 {
@@ -101,10 +101,10 @@ A token override file changes theme and density tokens for your whole project: i
 }
 ```
 
-Name it in `engine.config.ts` and generate:
+Name it in `uiuxengine.config.ts` and generate:
 
 ```ts
-export default defineConfig({ tokens: "engine.tokens.json" });
+export default defineConfig({ tokens: "uiuxengine.tokens.json" });
 ```
 
 ```sh
@@ -117,7 +117,7 @@ What the file can say:
 - **Your primitives** are colors (`#rrggbb` or `#rrggbbaa`) and pixel dimensions, under your namespace. The Engine's primitives can't be changed, because every Engine token that points at one would change with it.
 - **Checks.** `generate` refuses a token or primitive that doesn't exist, a value of the wrong type, and a control height below 24 px, the WCAG 2.2 target size. It follows a token the Engine renamed and says so. It warns when text or an indicator drops below AA contrast.
 
-Your primitives become the variables `--ue-acme-brand-600` and so on, and the overrides follow the Engine's CSS in the generated file, in every mode they name, including the system dark theme. In Figma, the plugin updates the Engine's variables in place and adds your primitives as an "Acme primitives" collection, hidden from publishing like the Engine's. Remove an override and the next sync puts the Engine's value back.
+Your primitives become the variables `--acme-brand-600` and so on, and the overrides follow the Engine's CSS in the generated file, in every mode they name, including the system dark theme. In Figma, the plugin updates the Engine's variables in place and adds your primitives as an "Acme primitives" collection, hidden from publishing like the Engine's. Remove an override and the next sync puts the Engine's value back.
 
 New themes and densities, as extra modes, aren't supported yet.
 
@@ -126,15 +126,15 @@ New themes and densities, as extra modes, aren't supported yet.
 For a change in your app only, override a semantic variable after the Engine's stylesheet. This selector applies the value in every theme, including the system one:
 
 ```css
-:root:not([data-theme]),
-[data-theme] {
-  --ue-color-action-primary-bg: #6d28d9;
-  --ue-color-action-primary-bg-hover: #5b21b6;
-  --ue-color-action-primary-bg-pressed: #4c1d95;
+:root:not([data-uiux-theme]),
+[data-uiux-theme] {
+  --uiux-color-action-primary-bg: #6d28d9;
+  --uiux-color-action-primary-bg-hover: #5b21b6;
+  --uiux-color-action-primary-bg-pressed: #4c1d95;
 }
 ```
 
-To set a value for one theme only, use `[data-theme="dark"]`, and for the system dark theme, `:root:not([data-theme])` inside `@media (prefers-color-scheme: dark)`.
+To set a value for one theme only, use `[data-uiux-theme="dark"]`, and for the system dark theme, `:root:not([data-uiux-theme])` inside `@media (prefers-color-scheme: dark)`.
 
 CSS overrides change your app, not your Figma file, which keeps the Engine's tokens. To change both, use a token override file.
 
@@ -143,13 +143,13 @@ CSS overrides change your app, not your Figma file, which keeps the Engine's tok
 Generated component CSS wraps every variant and state condition in `:where()`, so a component's root rules have the specificity of one class, and its part rules one class and one attribute. Your own rules with the same specificity, loaded later, win:
 
 ```css
-.ue-button {
+.uiux-button {
   border-radius: 999px;
 }
 
-.ue-button > [data-part="label"] {
+.uiux-button > [data-uiux-part="label"] {
   letter-spacing: 0.01em;
 }
 ```
 
-Part names, such as `label`, are stable: they're listed in each component's design, appear as `data-part` in the DOM, and are stored on the matching Figma layers. Like token overrides, component CSS doesn't reach Figma. To change a component everywhere, change its definition: see [Your own components](/docs/own-components/).
+Part names, such as `label`, are stable: they're listed in each component's design, appear as `data-uiux-part` in the DOM, and are stored on the matching Figma layers. Like token overrides, component CSS doesn't reach Figma. To change a component everywhere, change its definition: see [Your own components](/docs/own-components/).

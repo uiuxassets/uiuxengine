@@ -1,6 +1,7 @@
 import type { AgentDefinition, RegistryItem } from "@uiuxengine/cli";
 import {
   type ComponentContract,
+  componentClass,
   inSpecs,
   kebab,
   type PropDef,
@@ -312,7 +313,7 @@ function definitionPage(
             {isBlock ? (
               <p>
                 The CLI copies the block's files into <code>src/blocks/{folder}/</code> and records
-                them in <code>engine.lock.json</code>. The files are yours to edit;{" "}
+                them in <code>uiuxengine.lock.json</code>. The files are yours to edit;{" "}
                 <code>upgrade</code> keeps your edits. See{" "}
                 <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
               </p>
@@ -489,7 +490,7 @@ function outsideSpecs(described: readonly AgentDefinition[]): AgentDefinition[] 
         source: "npm" as const,
         description: contract.description ?? "",
         guidelines: [...(contract.guidelines ?? [])],
-        className: `ue-${kebab(contract.name)}`,
+        className: componentClass(contract),
         schema: toJSONSchema(contract),
         example: nodeSpec(startNode(contract, design), contracts) as AgentDefinition["example"],
         ...(install ? { install } : {}),

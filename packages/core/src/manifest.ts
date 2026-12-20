@@ -5,9 +5,12 @@ import {
   flattenTokens,
   isAlias,
   isCompositeType,
+  namespaceProblem,
+  renamedTokens,
   type SingleTokenType,
   type Token,
   type TokenCollection,
+  type TokenRecord,
   type TokenType,
   type TokenValueByType,
   tokenKey,
@@ -19,15 +22,22 @@ import { walkDesign } from "./design.ts";
 import { validateDesign } from "./design-validate.ts";
 import { contentHash, stableStringify } from "./hash.ts";
 import { type IdentityRecord, identityEntries, identityIssues } from "./identity.ts";
-import { componentClass, NAMESPACE_PATTERN, namespaceOf } from "./ids.ts";
+import {
+  componentClass,
+  ENGINE_NAMESPACE,
+  NAMESPACE_PATTERN,
+  namespaceOf,
+  reservedWordProblem,
+} from "./ids.ts";
 import { type JsonSchema, toJSONSchema } from "./json-schema.ts";
 import { validateContract } from "./validate.ts";
 
 /**
  * 2 adds component state, state dimensions, overlays, scrolling and derived text (ADR 0024). 3 adds
- * rules on present props and padding per side (ADR 0041).
+ * rules on present props and padding per side (ADR 0041). 4 names the icon axis `variant`, in
+ * icon defaults and references (ADR 0053).
  */
-export const MANIFEST_VERSION = 3;
+export const MANIFEST_VERSION = 4;
 
 /** The fields of a composite, each an alias to a token path. */
 export type ManifestCompositeFields = Record<string, { alias: string }>;
@@ -94,8 +104,8 @@ export interface EngineManifest {
   engineVersion: string;
   tokens: { hash: string; collections: ManifestCollection[] };
   icons: {
-    /** Style and weight for icon references that don't set them. */
-    defaults: { style: string; weight: string };
+    /** Variant and weight for icon references that don't set them. */
+    defaults: { variant: string; weight: string };
     /** Icons that designs use directly or as placeholders. */
     referenced: string[];
   };
@@ -128,8 +138,13 @@ export function mergeDefinitionSets(
   const problems: string[] = [];
   const collections = new Map<string, string>();
   for (const set of sets) {
+    const taken = namespaceProblem(set.namespace);
     if (!NAMESPACE_PATTERN.test(set.namespace)) {
-      problems.push(`"${set.namespace}" isn't a namespace: one lowercase id segment.`);
+      problems.push(
+        `"${set.namespace}" isn't a namespace: one word of lowercase letters and digits, starting with a letter.`,
+      );
+    } else if (taken) {
+      problems.push(`${taken} Give the set and its component ids a namespace of their own.`);
     }
     for (const { contract } of set.components) {
       if (namespaceOf(contract.id) !== set.namespace) {
@@ -144,6 +159,18 @@ export function mergeDefinitionSets(
         );
       }
       collections.set(collection.id, set.namespace);
+      if (set.namespace === ENGINE_NAMESPACE) continue;
+      const outside = new Set<string>();
+      for (const mode of collection.modes) {
+        for (const { path } of flattenTokens(collection.tokens[mode] ?? {})) {
+          if (path.split(".")[0] !== set.namespace) outside.add(path);
+        }
+      }
+      for (const path of outside) {
+        problems.push(
+          `The "${collection.id}" collection of the "${set.namespace}" set has "${path}", outside its namespace. Its tokens start with "${set.namespace}.".`,
+        );
+      }
     }
     for (const record of set.records ?? []) {
       const subjects =
@@ -168,10 +195,46 @@ export function mergeDefinitionSets(
   };
 }
 
+/**
+ * Two token paths that would be one CSS variable, such as `a.b-c` and `a.b.c`, among the
+ * collections' tokens and the old names rename records keep as aliases. A rename whose old and
+ * new path are one variable would alias itself.
+ */
+function variableProblems(
+  collections: readonly TokenCollection[],
+  records: readonly TokenRecord[],
+): string[] {
+  const problems = new Set<string>();
+  const owners = new Map<string, string>();
+  const claim = (variable: string, path: string, label = `"${path}"`) => {
+    const owner = owners.get(variable);
+    if (owner === undefined) owners.set(variable, path);
+    else if (owner !== path) problems.add(`${label} and "${owner}" would both be ${variable}.`);
+  };
+  for (const collection of collections) {
+    for (const mode of collection.modes) {
+      for (const { path, token } of flattenTokens(collection.tokens[mode] ?? {})) {
+        if (!isCompositeType(token.$type)) claim(cssVar(path), path);
+      }
+    }
+  }
+  for (const [from, to] of renamedTokens(records)) {
+    const variable = cssVar(from);
+    if (owners.get(variable) === from) {
+      problems.add(`"${from}" is renamed to "${to}" but is still a token.`);
+    } else if (variable === cssVar(to)) {
+      problems.add(
+        `The rename of "${from}" to "${to}" keeps ${variable}, which would alias itself.`,
+      );
+    } else claim(variable, from, `"${from}", renamed to "${to}",`);
+  }
+  return [...problems];
+}
+
 export interface ManifestInput {
   engineVersion: string;
   collections: readonly TokenCollection[];
-  iconDefaults: { style: string; weight: string };
+  iconDefaults: { variant: string; weight: string };
   components: readonly { contract: ComponentContract; design: DesignDefinition }[];
   records?: readonly IdentityRecord[];
   /** The collections before a project's token overrides. Overridden tokens record these values. */
@@ -242,7 +305,15 @@ export function createManifest(input: ManifestInput): EngineManifest {
     else if (owner)
       problems.push(`${contract.id} and ${owner} both have the class "${className}".`);
     classes.set(className, contract.id);
+    const reserved =
+      namespaceOf(contract.id) === ENGINE_NAMESPACE &&
+      reservedWordProblem(contract.id.slice(ENGINE_NAMESPACE.length + 1));
+    if (reserved) problems.push(`${contract.id}: ${reserved}`);
   }
+  const tokenRecords = (input.records ?? []).filter(
+    (record): record is TokenRecord => record.kind === "token",
+  );
+  problems.push(...variableProblems(input.collections, tokenRecords));
   const { ordered, cycles } = orderByDependency(input.components, ({ contract, design }) =>
     dependencies(contract, design),
   );

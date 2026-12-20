@@ -6,12 +6,12 @@ Tokens are authored in TypeScript in the shape of the [Design Tokens Community G
 
 Tokens are organized in four collections:
 
-| Collection   | Modes                                | Contents                                                                  |
-| ------------ | ------------------------------------ | ------------------------------------------------------------------------- |
-| `primitives` | one                                  | Raw palette, size scale, font families, font weights                      |
-| `theme`      | `light`, `dark`                      | Semantic colors, radius, font families and weights, icon style and weight |
-| `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, the type ramp, icon sizes                 |
-| `styles`     | none of its own                      | [Text styles](#text-styles), `shadow.raised` and `shadow.overlay`         |
+| Collection   | Modes                                | Contents                                                                    |
+| ------------ | ------------------------------------ | --------------------------------------------------------------------------- |
+| `primitives` | one                                  | Raw palette, size scale, font families, font weights                        |
+| `theme`      | `light`, `dark`                      | Semantic colors, radius, font families and weights, icon variant and weight |
+| `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, the type ramp, icon sizes                   |
+| `styles`     | none of its own                      | [Text styles](#text-styles), `shadow.raised` and `shadow.overlay`           |
 
 Rules:
 
@@ -37,13 +37,13 @@ Interaction tokens, which Select, Input, Field and Dialog use:
 
 ## CSS variables
 
-Variables are named `--ue-{path}` with dots replaced by dashes, for example `--ue-color-action-primary-bg`. Themes and densities are selected with attributes on any element:
+The Engine's tokens are variables named `--uiux-{path}` with dots replaced by dashes, for example `--uiux-color-action-primary-bg`. A project's own tokens start with its namespace instead, so `acme.brand.600` is `--acme-brand-600` ([ADR 0053](adr/0053-one-brand-prefix.md)). Themes and densities are selected with attributes on any element:
 
 ```html
-<html data-theme="dark" data-density="compact"></html>
+<html data-uiux-theme="dark" data-uiux-density="compact"></html>
 ```
 
-Without `data-theme`, the theme follows `prefers-color-scheme`. Without `data-density`, density is `standard`.
+Without `data-uiux-theme`, the theme follows `prefers-color-scheme`. Without `data-uiux-density`, density is `standard`.
 
 ## Density
 
@@ -81,18 +81,18 @@ A typography token expands to the variables of its fields. A shadow becomes one 
 
 ## Customization
 
-- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors and dimensions. `engine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred. Component entries in the same file, which change one binding of one component, are decided for Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
-- **Platform customization:** add CSS for `.ue-button` or `[data-part]`. Generated variant and state conditions are wrapped in `:where()`. Root rules therefore have the specificity of one class, and part rules one class plus one attribute, whatever the variant or state. Customer CSS with the same specificity, loaded later, overrides them. Platform customization doesn't reach Figma.
+- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors and dimensions. `uiuxengine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred. Component entries in the same file, which change one binding of one component, are decided for Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
+- **Platform customization:** add CSS for `.uiux-button` or `[data-uiux-part]`. Generated variant and state conditions are wrapped in `:where()`. Root rules therefore have the specificity of one class, and part rules one class plus one attribute, whatever the variant or state. Customer CSS with the same specificity, loaded later, overrides them. Platform customization doesn't reach Figma.
 
 ## Color contrast
 
 Tests check WCAG AA in both themes: 4.5:1 for text on every button variant, on surfaces and on the active option, and for error and link text on the canvas and on surfaces, and 3:1 for what identifies a control or its state, such as a control's boundary, the invalid stroke and the selected indicator.
 
-The pairs are public data in `@uiuxengine/tokens`, as `contrastPairs`, with `contrastRatio` and `contrastProblems`. `engine generate` uses them to warn when a project's overrides break a pair, and the site's token editor uses them, with the site's own pairs, to decide whether overrides may apply to the whole site.
+The pairs are public data in `@uiuxengine/tokens`, as `contrastPairs`, with `contrastRatio` and `contrastProblems`. `uiuxengine generate` uses them to warn when a project's overrides break a pair, and the site's token editor uses them, with the site's own pairs, to decide whether overrides may apply to the whole site.
 
 ## Project token overrides
 
-A project overrides tokens in one JSON file, named by `tokens` in `engine.config.ts` ([ADR 0039](adr/0039-project-token-overrides.md)):
+A project overrides tokens in one JSON file, named by `tokens` in `uiuxengine.config.ts` ([ADR 0039](adr/0039-project-token-overrides.md)):
 
 - `format`, the Engine version the file was written for, the project's `namespace`, its `primitives` and its `overrides`, keyed by collection and mode. Each section is a DTCG group, and a published JSON Schema describes the file.
 - Overrides alias primitives of the same type and never hold literals. Project primitives are colors and pixel dimensions under the namespace, which can't be an Engine token root, and their paths can't exist in another collection. A rename keeps a primitive's `$extensions.uiuxengine.key`.

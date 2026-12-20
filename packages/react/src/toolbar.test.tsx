@@ -53,7 +53,7 @@ async function renderStage(props: Parameters<typeof Stage>[0] = {}) {
     screen.getByRole("button", { name }).element() as HTMLButtonElement;
   const stops = () =>
     [...screen.container.querySelectorAll<HTMLElement>('[tabindex="0"]')].filter(
-      (element) => element.closest(".ue-toolbar") !== null,
+      (element) => element.closest(".uiux-toolbar") !== null,
     );
   return { screen, select, menu, button, stops };
 }

@@ -21,7 +21,7 @@ export interface PartContent {
   component?: (
     id: string,
     props: Record<string, unknown>,
-    part?: { "data-part": string },
+    part?: { "data-uiux-part": string },
   ) => ReactNode;
   /**
    * The content of a text part that shows derived text, such as a select's chosen option.
@@ -51,7 +51,7 @@ function renderComponent(
   content: PartContent,
   id: string,
   props: Record<string, unknown>,
-  part?: { "data-part": string },
+  part?: { "data-uiux-part": string },
 ): ReactNode {
   if (!content.component) throw new Error(`Rendering "${id}" needs a component renderer.`);
   return content.component(id, props, part);
@@ -75,7 +75,7 @@ function renderNode(
     const props = { ...instanceProps(node, context.props), ...bindings[node.id]?.props };
     return (
       <Fragment key={node.id}>
-        {renderComponent(content, node.component, props, { "data-part": node.id })}
+        {renderComponent(content, node.component, props, { "data-uiux-part": node.id })}
       </Fragment>
     );
   }
@@ -101,13 +101,13 @@ function renderNode(
   const binding = bindings[node.id];
   return createElement(
     binding?.element ?? "span",
-    { ...binding?.props, key: node.id, "data-part": node.id },
+    { ...binding?.props, key: node.id, "data-uiux-part": node.id },
     children,
   );
 }
 
 /**
- * Renders the children of a design's root in definition order, as `data-part` spans the generated
+ * Renders the children of a design's root in definition order, as `data-uiux-part` spans the generated
  * CSS targets. The component renders the root element itself. Owned instances and slot items
  * render through `content.component`; core resolves their props. `bindings` give parts their own
  * element, attributes, handlers and refs, and owned instances extra props.

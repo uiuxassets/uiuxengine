@@ -3,7 +3,7 @@
  * Visual design belongs in button.design.ts.
  */
 
-.ue-button {
+.uiux-button {
   appearance: none;
   border: 0;
   margin: 0;
@@ -13,47 +13,47 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color var(--ue-duration-fast) ease-out,
-    color var(--ue-duration-fast) ease-out,
-    box-shadow var(--ue-duration-fast) ease-out;
+    background-color var(--uiux-duration-fast) ease-out,
+    color var(--uiux-duration-fast) ease-out,
+    box-shadow var(--uiux-duration-fast) ease-out;
 }
 
-.ue-button:where([data-disabled]) {
+.uiux-button:where([data-uiux-disabled]) {
   cursor: not-allowed;
 }
 
-.ue-button:where([data-loading]) {
+.uiux-button:where([data-uiux-loading]) {
   cursor: progress;
 }
 
-.ue-button > [data-part="spinner"] > svg {
-  animation: ue-spin 800ms linear infinite;
+.uiux-button > [data-uiux-part="spinner"] > svg {
+  animation: uiux-button-spin 800ms linear infinite;
 }
 
-@keyframes ue-spin {
+@keyframes uiux-button-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ue-button {
+  .uiux-button {
     transition: none;
   }
 
   /* The spinner still signals progress, just slower. */
-  .ue-button > [data-part="spinner"] > svg {
+  .uiux-button > [data-uiux-part="spinner"] > svg {
     animation-duration: 2400ms;
   }
 }
 
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
-  .ue-button {
+  .uiux-button {
     border: 1px solid ButtonText;
   }
 
-  .ue-button:where([data-disabled]) {
+  .uiux-button:where([data-uiux-disabled]) {
     border-color: GrayText;
     color: GrayText;
   }

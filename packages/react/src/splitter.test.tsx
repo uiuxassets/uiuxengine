@@ -74,7 +74,7 @@ describe("Splitter", () => {
     expect(splitter.getAttribute("aria-valuemin")).toBe("100");
     expect(splitter.getAttribute("aria-valuemax")).toBe("400");
     expect(splitter.getAttribute("aria-valuetext")).toBe("200 pixels");
-    expect(splitter.querySelector('[data-part="line"]')).not.toBeNull();
+    expect(splitter.querySelector('[data-uiux-part="line"]')).not.toBeNull();
     const results = await axe.run(screen.container);
     expect(results.violations.map(({ id }) => id)).toEqual([]);
   });
@@ -141,7 +141,7 @@ describe("Splitter", () => {
     await expect.poll(now).toBe("260");
     expect(changes.at(-1)).toBe(260);
     expect(new Set(changes).size).toBe(changes.length);
-    await expect.poll(() => splitter.hasAttribute("data-pointer")).toBe(false);
+    await expect.poll(() => splitter.hasAttribute("data-uiux-pointer")).toBe(false);
     await commands.mouseDrag("[role=separator]", [{ x: -200, y: 0 }]);
     await expect.poll(now).toBe("100");
   });
@@ -151,10 +151,10 @@ describe("Splitter", () => {
     splitter.focus();
     await commands.mouseDrag("[role=separator]", [{ x: -50, y: 0 }], false);
     await expect.poll(now).toBe("150");
-    expect(splitter.getAttribute("data-pointer")).toBe("pressed");
+    expect(splitter.getAttribute("data-uiux-pointer")).toBe("pressed");
     await userEvent.keyboard("{Escape}");
     await expect.poll(now).toBe("200");
-    expect(splitter.hasAttribute("data-pointer")).toBe(false);
+    expect(splitter.hasAttribute("data-uiux-pointer")).toBe(false);
     await commands.mouseUp();
     expect(now()).toBe("200");
   });

@@ -1,5 +1,5 @@
 @uiuxengine/cli exports: .
-@uiuxengine/components exports: . ./*.platform.css ./*.css ./engine.manifest.json
+@uiuxengine/components exports: . ./*.platform.css ./*.css ./uiuxengine.manifest.json
 @uiuxengine/core exports: . ./behavior ./css
 @uiuxengine/mcp exports: .
 @uiuxengine/react exports: . ./runtime ./styles.css
@@ -33,7 +33,6 @@
   fileHash
   type FileStatus
   generate
-  type IconKeys
   iconSvg
   INDEX_SCHEMA_URL
   type IndexedItem
@@ -480,6 +479,7 @@
   CSS_PREFIX
   cssValue
   cssVar
+  dataAttribute
   density
   type DensityMode
   type DensityTokenPath
@@ -500,6 +500,7 @@
   MIN_CONTROL_HEIGHT
   type ModeSelection
   ms
+  namespaceProblem
   parseHex
   primitives
   type PrimitiveTokenPath
@@ -517,6 +518,7 @@
   type SingleTokenType
   styles
   type StyleTokenPath
+  SYSTEM_TOKEN_ROOTS
   text
   theme
   type ThemeMode

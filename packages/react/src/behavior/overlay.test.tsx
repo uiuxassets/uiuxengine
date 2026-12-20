@@ -19,14 +19,14 @@ interface DisclosureProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (payload: { open: boolean }) => void;
-  "data-open"?: string;
+  "data-uiux-open"?: string;
 }
 
 /** The disclosure fixture with the overlay binding, used only by tests. */
 function Disclosure({ open, defaultOpen, onOpenChange, ...input }: DisclosureProps) {
   const renderIcon = useIconRenderer();
   const id = useId();
-  const forced = input["data-open"] !== undefined;
+  const forced = input["data-uiux-open"] !== undefined;
   const state = useControllableState({
     name: "Disclosure open",
     controlled: open,
@@ -60,7 +60,7 @@ function Disclosure({ open, defaultOpen, onOpenChange, ...input }: DisclosurePro
     });
   const values = props as Record<string, unknown>;
   return (
-    <div {...rootProps} {...(forced ? { "data-open": "" } : {})}>
+    <div {...rootProps} {...(forced ? { "data-uiux-open": "" } : {})}>
       {renderParts(
         disclosureDesign,
         { props: values },
@@ -96,13 +96,13 @@ afterAll(() => style.remove());
 async function renderDisclosure(props: Partial<DisclosureProps> = {}) {
   const screen = await render(
     <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-      <div data-theme="light" style={{ padding: 40 }}>
+      <div data-uiux-theme="light" style={{ padding: 40 }}>
         <Disclosure label="Details" detail="More about this." {...props} />
       </div>
     </IconCatalogProvider>,
   );
   const trigger = screen.getByRole("button", { name: "Details" });
-  const panel = () => document.querySelector<HTMLElement>('[data-part="panel"]');
+  const panel = () => document.querySelector<HTMLElement>('[data-uiux-part="panel"]');
   return { screen, trigger, panel };
 }
 
@@ -170,7 +170,7 @@ describe("the overlay binding", () => {
   });
 
   it("renders a forced preview in place, without a popover", async () => {
-    const { panel } = await renderDisclosure({ "data-open": "" });
+    const { panel } = await renderDisclosure({ "data-uiux-open": "" });
     const element = panel();
     expect(element?.hasAttribute("popover")).toBe(false);
     expect(element && getComputedStyle(element).display).toBe("flex");

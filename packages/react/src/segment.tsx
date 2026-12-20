@@ -68,7 +68,7 @@ export function Segment({ value, label, disabled, className, style, ...rest }: S
           state: { checked },
           id: () => "",
         })}
-        data-part="input"
+        data-uiux-part="input"
         type="radio"
         name={group?.name}
         value={value}

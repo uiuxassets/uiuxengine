@@ -29,7 +29,7 @@
     },
     "./*.platform.css": "./src/*/*.platform.css",
     "./*.css": "./generated/*.css",
-    "./engine.manifest.json": "./generated/engine.manifest.json"
+    "./uiuxengine.manifest.json": "./generated/uiuxengine.manifest.json"
   },
   "files": [
     "dist",

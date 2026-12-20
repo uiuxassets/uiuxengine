@@ -12,7 +12,7 @@ Button and the Empty State proved the model for components whose behavior the pl
 - **There is no component state.** Nothing is controlled or uncontrolled, and a design's prop dimension must follow a boolean prop, so `selected`, `active` or `open` would be props any consumer or spec could set against the component that owns them.
 - **Items have no identity.** Slot items render with index keys, spec nodes by position, and nothing checks that items are unique.
 - **Semantics stop at the root.** One role, six boolean ARIA states and a label. No part has a role, and no attribute relates two elements (`aria-controls`, `aria-activedescendant`).
-- **Renderers can't reach parts.** `renderParts` emits each part as a bare `<span data-part>`: no element choice, attributes, handlers or refs.
+- **Renderers can't reach parts.** `renderParts` emits each part as a bare `<span data-uiux-part>`: no element choice, attributes, handlers or refs.
 - **Layout is flow only.** No layer is anchored to another part, nothing scrolls, and `visibleWhen` unmounts what it hides.
 - **Data and design-time values aren't told apart.** A text part shows a text prop, so a trigger can't show the selected item's text, and the Figma planner reports every prop without a visual part as unsupported.
 - **The runtime is stateless**, spec nodes have no identity, and `maxNodes` counts every item.

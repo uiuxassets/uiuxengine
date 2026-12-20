@@ -167,10 +167,10 @@ The tab list declares `{ state: "selected", part: "indicator" }` on its `tabs` s
 `emitCSS` takes the definitions of the components a design contains, so it can read each item's look. For an indicator it emits:
 
 - The slot frame gets `position: relative; isolation: isolate`.
-- Its `::before` is the layer. It sits under the items, at `--_ue-indicator-x`, `--_ue-indicator-y`, `--_ue-indicator-width` and `--_ue-indicator-height`, and shows only while the root has `data-indicator`.
-- For each combination of the item's states other than focus, the layer takes the look of `part`, through `:has(> .ue-segment:where([data-checked]))` and the like. The CSS writes only the combinations that differ from what an earlier rule already gives.
+- Its `::before` is the layer. It sits under the items, at `--_uiux-indicator-x`, `--_uiux-indicator-y`, `--_uiux-indicator-width` and `--_uiux-indicator-height`, and shows only while the root has `data-uiux-indicator`.
+- For each combination of the item's states other than focus, the layer takes the look of `part`, through `:has(> .uiux-segment:where([data-uiux-checked]))` and the like. The CSS writes only the combinations that differ from what an earlier rule already gives.
 - While the layer is shown, the item's own fill and stroke under `part` are transparent, so the look isn't drawn twice.
-- The position and size transition over the indicator's `duration`, only while the root's `data-indicator` is `moving`. The position is `left` and `top`, not `translate`: WebKit runs a `translate` transition on its compositor, ahead of `width` on the main thread, so a layer that moves right and narrows passed its destination before settling back. The fill and stroke always transition over `duration.fast`, as the item's own do.
+- The position and size transition over the indicator's `duration`, only while the root's `data-uiux-indicator` is `moving`. The position is `left` and `top`, not `translate`: WebKit runs a `translate` transition on its compositor, ahead of `width` on the main thread, so a layer that moves right and narrows passed its destination before settling back. The fill and stroke always transition over `duration.fast`, as the item's own do.
 
 The properties start with `_` because they're private to the generated CSS and the renderer, and aren't tokens. `indicatorSelectors(contract, design, definitions)` gives a renderer the slot's and the items' selectors, and `INDICATOR_PROPERTIES` the property names, so a renderer builds no selector itself.
 
@@ -182,8 +182,8 @@ The React renderer's internal `useIndicator` hook places the layer, for the segm
 
 - After every render, it measures the indicated part in the slot frame and sets the four properties on the root, in pixels. A `ResizeObserver` on the frame and its items measures again when a label, the density or a loaded font changes the size.
 - Measurements are divided by the frame's scale, so a fractional width or a scaled ancestor still gives a layer that covers the part exactly.
-- The first placement sets `data-indicator="placed"`, so the layer appears where it belongs without sliding. Moving the state to another item sets `moving` until the move's transitions end, then `placed` again. It's set, and the style computed, before the new box is written: a box the browser computes while the layer is still `placed` jumps. A resize while `placed` follows at once. When no move starts, as under reduced motion, it goes back to `placed` at once.
-- With no item in the state, the root has no `data-indicator` and the properties are removed, so each item draws itself. That is also what a page without JavaScript, or before hydration, shows.
+- The first placement sets `data-uiux-indicator="placed"`, so the layer appears where it belongs without sliding. Moving the state to another item sets `moving` until the move's transitions end, then `placed` again. It's set, and the style computed, before the new box is written: a box the browser computes while the layer is still `placed` jumps. A resize while `placed` follows at once. When no move starts, as under reduced motion, it goes back to `placed` at once.
+- With no item in the state, the root has no `data-uiux-indicator` and the properties are removed, so each item draws itself. That is also what a page without JavaScript, or before hydration, shows.
 
 The hook stays internal, like the other React bindings, until a block needs it.
 

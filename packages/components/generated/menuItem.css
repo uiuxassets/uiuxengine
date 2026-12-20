@@ -1,36 +1,36 @@
 /* Generated from the engine.menu-item design definition. Do not edit. */
 
-.ue-menu-item {
+.uiux-menu-item {
   display: flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
-  gap: var(--ue-control-gap-md);
-  padding-inline: var(--ue-control-padding-x-sm);
+  gap: var(--uiux-control-gap-md);
+  padding-inline: var(--uiux-control-padding-x-sm);
   width: 100%;
-  min-height: var(--ue-control-height-md);
-  border-radius: var(--ue-radius-control);
-  color: var(--ue-color-fg-default);
+  min-height: var(--uiux-control-height-md);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-fg-default);
 }
 
-.ue-menu-item > [data-part="label"] {
+.uiux-menu-item > [data-uiux-part="label"] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 1 1 0;
   min-width: 0;
-  font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-font-size-md);
-  line-height: var(--ue-font-line-height-md);
-  font-weight: var(--ue-font-weight-control);
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-control);
 }
 
 /* active */
-.ue-menu-item:where([data-active]) {
-  background-color: var(--ue-color-item-bg-active);
+.uiux-menu-item:where([data-uiux-active]) {
+  background-color: var(--uiux-color-item-bg-active);
 }
 
 /* disabled */
-.ue-menu-item:where([data-disabled]) {
-  color: var(--ue-color-fg-disabled);
+.uiux-menu-item:where([data-uiux-disabled]) {
+  color: var(--uiux-color-fg-disabled);
 }

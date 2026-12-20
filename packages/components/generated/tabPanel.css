@@ -1,6 +1,6 @@
 /* Generated from the engine.tab-panel design definition. Do not edit. */
 
-.ue-tab-panel {
+.uiux-tab-panel {
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
@@ -8,11 +8,11 @@
   gap: 16px;
   width: 100%;
   min-width: 240px;
-  border-radius: var(--ue-radius-control);
-  color: var(--ue-color-fg-default);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-fg-default);
 }
 
-.ue-tab-panel > [data-part="content"] {
+.uiux-tab-panel > [data-uiux-part="content"] {
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
@@ -21,12 +21,12 @@
   align-self: stretch;
 }
 
-.ue-tab-panel > [data-part="content"] > * {
+.uiux-tab-panel > [data-uiux-part="content"] > * {
   align-self: stretch;
 }
 
 /* focus */
-.ue-tab-panel:where(:is(:focus-visible, [data-focus])) {
-  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
-  outline-offset: var(--ue-stroke-focus-offset);
+.uiux-tab-panel:where(:is(:focus-visible, [data-uiux-focus])) {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: var(--uiux-stroke-focus-offset);
 }

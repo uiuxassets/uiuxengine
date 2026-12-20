@@ -3,6 +3,6 @@
  * Visual design belongs in field.design.ts.
  */
 
-.ue-field > [data-part="label"] {
+.uiux-field > [data-uiux-part="label"] {
   cursor: default;
 }

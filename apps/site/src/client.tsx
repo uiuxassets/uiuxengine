@@ -1,5 +1,5 @@
 import "@uiuxengine/react/styles.css";
-import "./engine/engine.css";
+import "./uiuxengine/uiuxengine.css";
 import "./site.css";
 import { createElement } from "react";
 import { hydrateRoot } from "react-dom/client";

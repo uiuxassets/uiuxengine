@@ -22,11 +22,11 @@ Include a description, steps to reproduce, and the affected package, command or 
 
 - The npm packages `@uiuxengine/tokens`, `core`, `components`, `react`, `cli` and `mcp`.
 - The public registry at `uiuxengine.com/r/` and the blocks in it.
-- The Figma plugin source in `apps/figma-plugin/`.
+- The Figma planner in `packages/figma/`.
 - The [uiuxengine.com](https://uiuxengine.com) site and this repository's build and release workflows.
 
 ## What the tools trust
 
-- **Blocks are source code.** `engine add` copies a block's files into your project, and your build runs them. Install from registries you trust, as you would npm packages. The CLI validates every item, keeps its files inside your blocks folder, checks the item's hash, and runs nothing itself.
-- **The MCP server runs your project's code.** It loads `engine.config.ts` and your block definitions to know what is installed. It never writes files, installs anything or opens a network connection unless your project configures a registry.
-- **The localhost Figma server** (`engine figma --serve`) listens on localhost only and answers only requests that carry its secret path, which the plugin is given once.
+- **Blocks are source code.** `uiuxengine add` copies a block's files into your project, and your build runs them. Install from registries you trust, as you would npm packages. The CLI validates every item, keeps its files inside your blocks folder, checks the item's hash, and runs nothing itself.
+- **The MCP server runs your project's code.** It loads `uiuxengine.config.ts` and your block definitions to know what is installed. It never writes files, installs anything or opens a network connection unless your project configures a registry.
+- **The localhost Figma server** (`uiuxengine figma --serve`) listens on localhost only and answers only requests that carry its secret path, which the plugin is given once.

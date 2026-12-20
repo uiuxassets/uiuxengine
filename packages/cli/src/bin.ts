@@ -1,31 +1,28 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadConfig } from "./config.ts";
-import { figmaBundle, type IconKeys, serveFigma, serverSecret } from "./figma.ts";
+import { figmaBundle, serveFigma, serverSecret } from "./figma.ts";
 import { generate, projectArtifacts } from "./generate.ts";
 import { add, type InstallReport, upgrade } from "./install.ts";
-import { projectPath } from "./paths.ts";
 
-const usage = `Usage: engine <command> [options]
+const usage = `Usage: uiuxengine <command> [options]
 
 Commands:
-  add <item>        Copy a block into the project and record it in engine.lock.json
+  add <item>        Copy a block into the project and record it in uiuxengine.lock.json
   upgrade <item>    Update an installed block, keeping your edits and reporting conflicts
-  generate          Write the project's CSS and engine.manifest.json from its definitions
+  generate          Write the project's CSS and uiuxengine.manifest.json from its definitions
   figma             Write a bundle the Figma plugin imports, or serve the project to it
 
 Options:
-  --registry <dir|url>   Registry to read items from (default: registry in engine.config.ts,
+  --registry <dir|url>   Registry to read items from (default: registry in uiuxengine.config.ts,
                          or else uiuxengine.com/r/v/<the project's Engine version>)
   --overwrite <file>     With upgrade: resolve this file's conflict with the new version
   --check                With generate: write nothing, fail if files are out of date
-  --out <file>           With figma: where to write the bundle (default: engine.figma.json)
+  --out <file>           With figma: where to write the bundle (default: uiuxengine.figma.json)
   --serve                With figma: serve the plugin on localhost instead of writing a file
   --port <number>        With figma --serve: the port (default: 5174, the plugin's default)
-  --icon-keys <file>     With figma: UI/UX Icons library keys to include, or to save captures to,
-                         inside the project
   --cwd <dir>            Project root (default: the current directory)`;
 
 function print(report: InstallReport, verb: string): void {
@@ -47,7 +44,6 @@ async function main(): Promise<number> {
       out: { type: "string" },
       serve: { type: "boolean" },
       port: { type: "string" },
-      "icon-keys": { type: "string" },
       cwd: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
@@ -67,7 +63,7 @@ async function main(): Promise<number> {
   switch (command) {
     case "add":
     case "upgrade": {
-      if (!ref) throw new Error(`engine ${command} needs an item.`);
+      if (!ref) throw new Error(`uiuxengine ${command} needs an item.`);
       const report =
         command === "add"
           ? await add(root, config, ref, options)
@@ -80,7 +76,7 @@ async function main(): Promise<number> {
         );
         return 1;
       }
-      console.log("Run engine generate to update the project's CSS and manifest.");
+      console.log("Run uiuxengine generate to update the project's CSS and manifest.");
       return 0;
     }
     case "generate": {
@@ -90,7 +86,7 @@ async function main(): Promise<number> {
       for (const warning of warnings) console.warn(`Warning: ${warning}`);
       if (stale.length > 0) {
         console.error(
-          `Generated files are out of date. Run engine generate.\n  ${stale.join("\n  ")}`,
+          `Generated files are out of date. Run uiuxengine generate.\n  ${stale.join("\n  ")}`,
         );
         return 1;
       }
@@ -102,7 +98,6 @@ async function main(): Promise<number> {
       return 0;
     }
     case "figma": {
-      const iconKeys = values["icon-keys"] && projectPath(root, values["icon-keys"], "--icon-keys");
       if (values.serve) {
         const port = Number(values.port ?? 5174);
         const secret = serverSecret(root);
@@ -110,7 +105,6 @@ async function main(): Promise<number> {
           port,
           secret,
           manifest: async () => (await projectArtifacts(root, config)).manifest,
-          ...(iconKeys ? { iconKeys } : {}),
         });
         console.log(
           `Serving ${root} to the Figma plugin. Paste this URL into the plugin once:\n  http://localhost:${port}/${secret}/`,
@@ -118,11 +112,8 @@ async function main(): Promise<number> {
         return new Promise<number>(() => {});
       }
       const { manifest } = await projectArtifacts(root, config);
-      const keys = iconKeys
-        ? (JSON.parse(await readFile(iconKeys, "utf8")) as IconKeys)
-        : undefined;
-      const out = resolve(root, values.out ?? "engine.figma.json");
-      await writeFile(out, `${JSON.stringify(await figmaBundle(manifest, keys))}\n`);
+      const out = resolve(root, values.out ?? "uiuxengine.figma.json");
+      await writeFile(out, `${JSON.stringify(await figmaBundle(manifest))}\n`);
       console.log(
         `Wrote ${out}: ${manifest.components.length} components and ${manifest.icons.referenced.length} icons. In the plugin, pick it under "Import a bundle", below the server URL.`,
       );

@@ -13,7 +13,7 @@ Tokens must drive CSS, Figma variables and external tooling, with themes and den
 - Tokens are authored in TypeScript, in DTCG shape, with helpers for colors and dimensions.
 - Three collections: `primitives` (one mode), `theme` (light, dark) and `density` (compact, standard, comfortable). Every mode of a collection defines the same tokens.
 - Only types that map to Figma variables are allowed. Composite tokens wait until they are needed and will map to Figma styles.
-- Output: `tokens.css` with `--ue-*` variables selected by `data-theme` and `data-density`, one DTCG JSON file per collection mode, and the token section of the manifest.
+- Output: `tokens.css` with `--uiux-*` variables selected by `data-uiux-theme` and `data-uiux-density`, one DTCG JSON file per collection mode, and the token section of the manifest.
 - No Style Dictionary for now. The emitters are small and owned.
 
 ## Consequences

@@ -199,10 +199,10 @@ describe("renderer helpers", () => {
         busy: false,
       }),
     ).toEqual({
-      "data-tone": "accent",
-      "data-disabled": "",
-      "data-has-icon": "",
-      "data-has-label": "",
+      "data-uiux-tone": "accent",
+      "data-uiux-disabled": "",
+      "data-uiux-has-icon": "",
+      "data-uiux-has-label": "",
     });
   });
 
@@ -220,20 +220,22 @@ describe("emitCSS", () => {
   const css = emitCSS(contract, design, collections);
 
   it("wraps conditions in :where() so rule order is the cascade", () => {
-    expect(css).toContain('.ue-test_tag:where([data-tone="accent"]) {');
+    expect(css).toContain('.test-tag:where([data-uiux-tone="accent"]) {');
     expect(css).toContain(
-      '.ue-test_tag:where([data-tone="accent"]:is(:hover, [data-pointer="hover"]):not([data-disabled], [data-busy])) {',
+      '.test-tag:where([data-uiux-tone="accent"]:is(:hover, [data-uiux-pointer="hover"]):not([data-uiux-disabled], [data-uiux-busy])) {',
     );
-    expect(css).toContain(".ue-test_tag:where([data-disabled]) {");
-    expect(css).toContain('.ue-test_tag:where(:not([data-has-label])) > [data-part="icon"] {');
+    expect(css).toContain(".test-tag:where([data-uiux-disabled]) {");
     expect(css).toContain(
-      ".ue-test_tag:where([data-has-icon]) {\n  padding-inline-start: var(--ue-pad-icon);\n}",
+      '.test-tag:where(:not([data-uiux-has-label])) > [data-uiux-part="icon"] {',
+    );
+    expect(css).toContain(
+      ".test-tag:where([data-uiux-has-icon]) {\n  padding-inline-start: var(--pad-icon);\n}",
     );
   });
 
   it("emits strokes as inset shadows and tokens as variables", () => {
-    expect(css).toContain("padding-inline: var(--ue-pad);");
-    expect(css).toContain("background-color: var(--ue-bg);");
+    expect(css).toContain("padding-inline: var(--pad);");
+    expect(css).toContain("background-color: var(--bg);");
     expect(css).toContain("display: inline-flex;");
   });
 
@@ -338,10 +340,10 @@ describe("composite tokens", () => {
     const css = emitCSS(contract, styled, collections);
     expect(css).toContain(
       [
-        "  font-family: var(--ue-font-family-ui);",
-        "  font-size: var(--ue-font-size-md);",
-        "  line-height: var(--ue-font-line-height-md);",
-        "  font-weight: var(--ue-font-weight-body);",
+        "  font-family: var(--uiux-font-family-ui);",
+        "  font-size: var(--uiux-font-size-md);",
+        "  line-height: var(--uiux-font-line-height-md);",
+        "  font-weight: var(--uiux-font-weight-body);",
       ].join("\n"),
     );
   });
@@ -349,18 +351,18 @@ describe("composite tokens", () => {
   it("composes the shadow and the stroke into one box-shadow that rules change in parts", () => {
     const css = emitCSS(contract, styled, collections);
     expect(css).toContain(
-      "--_ue-shadow: var(--ue-size-0) var(--ue-size-1) var(--ue-size-2) var(--ue-size-0) var(--ue-color-shadow-ambient), var(--ue-size-0) var(--ue-size-4) var(--ue-size-12) var(--ue-size-0) var(--ue-color-shadow-key);",
+      "--_uiux-shadow: var(--uiux-size-0) var(--uiux-size-1) var(--uiux-size-2) var(--uiux-size-0) var(--uiux-color-shadow-ambient), var(--uiux-size-0) var(--uiux-size-4) var(--uiux-size-12) var(--uiux-size-0) var(--uiux-color-shadow-key);",
     );
-    expect(css).toContain("--_ue-stroke: inset 0 0 0 1px var(--ue-color-border-default);");
-    expect(css).toContain("box-shadow: var(--_ue-shadow), var(--_ue-stroke);");
+    expect(css).toContain("--_uiux-stroke: inset 0 0 0 1px var(--uiux-color-border-default);");
+    expect(css).toContain("box-shadow: var(--_uiux-shadow), var(--_uiux-stroke);");
     const outlined = css.slice(css.indexOf("/* outlined */"));
-    expect(outlined).toContain("--_ue-shadow: 0 0 #0000;");
-    expect(outlined).toContain("--_ue-stroke: inset 0 0 0 2px var(--ue-color-focus-ring);");
+    expect(outlined).toContain("--_uiux-shadow: 0 0 #0000;");
+    expect(outlined).toContain("--_uiux-stroke: inset 0 0 0 2px var(--uiux-color-focus-ring);");
     expect(outlined).not.toContain("box-shadow");
   });
 
   it("keeps a plain box-shadow for parts without a shadow", () => {
-    expect(emitCSS(contract, design, collections)).not.toContain("--_ue-");
+    expect(emitCSS(contract, design, collections)).not.toContain("--_uiux-");
   });
 
   it("rejects mixing typography with font fields and composites in the wrong place", () => {

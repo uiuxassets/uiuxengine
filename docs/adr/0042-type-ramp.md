@@ -95,7 +95,7 @@ Dialog's title is `text.heading.md`. Empty State's title is `text.heading.md`, a
 
 ## Compatibility
 
-- **CSS.** `--ue-font-size-*` and `--ue-font-line-height-*` are new. `--ue-control-font-size-*` and `--ue-control-line-height-*` stay as aliases of the new variables, marked deprecated, for the window ADR 0012 gives.
+- **CSS.** `--uiux-font-size-*` and `--uiux-font-line-height-*` are new. `--uiux-control-font-size-*` and `--uiux-control-line-height-*` stay as aliases of the new variables, marked deprecated, for the window ADR 0012 gives.
 - **Control text.** Standard is unchanged. Compact `lg` goes from 13/18 to 14/20, and comfortable `lg` from 16/24 to 18/24, so a large control's text is larger than a medium one's in every density.
 - **Titles.** Dialog and Empty State titles are semibold and a step larger in every density: in standard, the Dialog's title goes from 16/24 medium to 16/24 semibold, and in compact from 13/18 to 14/20.
 - **Token override files.** An override of a renamed token is followed to its new path with a warning, as for any rename.

@@ -3,19 +3,19 @@
  * Visual design belongs in checkbox.design.ts.
  */
 
-.ue-checkbox {
+.uiux-checkbox {
   cursor: pointer;
 }
 
-.ue-checkbox > [data-part="box"] {
+.uiux-checkbox > [data-uiux-part="box"] {
   position: relative;
   transition:
-    background-color var(--ue-duration-fast) ease-out,
-    box-shadow var(--ue-duration-fast) ease-out;
+    background-color var(--uiux-duration-fast) ease-out,
+    box-shadow var(--uiux-duration-fast) ease-out;
 }
 
 /* The native checkbox covers the box the design draws, takes the press and focus, and draws nothing. */
-.ue-checkbox > [data-part="box"] > [data-part="input"] {
+.uiux-checkbox > [data-uiux-part="box"] > [data-uiux-part="input"] {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -27,46 +27,48 @@
 }
 
 /* The design colors the check like the box while unchecked; forced colors would show it. */
-.ue-checkbox:where(:not([data-checked])) > [data-part="box"] > [data-part="check"] {
+.uiux-checkbox:where(:not([data-uiux-checked]))
+  > [data-uiux-part="box"]
+  > [data-uiux-part="check"] {
   visibility: hidden;
 }
 
-.ue-checkbox:where([data-disabled]) {
+.uiux-checkbox:where([data-uiux-disabled]) {
   cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ue-checkbox > [data-part="box"] {
+  .uiux-checkbox > [data-uiux-part="box"] {
     transition: none;
   }
 }
 
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
-  .ue-checkbox > [data-part="box"] {
+  .uiux-checkbox > [data-uiux-part="box"] {
     border: 1px solid CanvasText;
   }
 
-  .ue-checkbox:where([data-checked]) > [data-part="box"] {
+  .uiux-checkbox:where([data-uiux-checked]) > [data-uiux-part="box"] {
     border-color: Highlight;
     background-color: Highlight;
     color: HighlightText;
   }
 
-  .ue-checkbox:where([data-checked]) > [data-part="box"] > [data-part="check"] {
+  .uiux-checkbox:where([data-uiux-checked]) > [data-uiux-part="box"] > [data-uiux-part="check"] {
     color: HighlightText;
   }
 
-  .ue-checkbox:where([data-invalid]) > [data-part="box"] {
+  .uiux-checkbox:where([data-uiux-invalid]) > [data-uiux-part="box"] {
     border-width: 2px;
     border-style: dashed;
   }
 
-  .ue-checkbox:where([data-disabled]) {
+  .uiux-checkbox:where([data-uiux-disabled]) {
     color: GrayText;
   }
 
-  .ue-checkbox:where([data-disabled]) > [data-part="box"] {
+  .uiux-checkbox:where([data-uiux-disabled]) > [data-uiux-part="box"] {
     border-color: GrayText;
   }
 }

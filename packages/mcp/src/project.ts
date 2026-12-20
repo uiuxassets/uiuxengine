@@ -26,7 +26,7 @@ export interface ProjectState {
 }
 
 export interface ProjectOptions {
-  /** A registry folder or URL. Defaults to `registry` in `engine.config.ts`. */
+  /** A registry folder or URL. Defaults to `registry` in `uiuxengine.config.ts`. */
   registry?: string;
 }
 

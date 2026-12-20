@@ -24,9 +24,7 @@
     "site:preview": "pnpm --filter @uiuxengine/site site:build --preview",
     "site:serve": "pnpm --filter @uiuxengine/site serve",
     "site:live-check": "pnpm --filter @uiuxengine/site live-check",
-    "figma:dev": "pnpm --filter @uiuxengine/figma-plugin dev",
-    "figma:build": "pnpm --filter @uiuxengine/figma-plugin build",
-    "clean": "rm -rf packages/*/dist apps/*/dist apps/figma-plugin/build packages/*/tsconfig.tsbuildinfo apps/*/tsconfig.tsbuildinfo"
+    "clean": "rm -rf packages/*/dist apps/*/dist packages/*/tsconfig.tsbuildinfo apps/*/tsconfig.tsbuildinfo"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
@@ -36,6 +34,7 @@
     "@uiuxengine/cli": "workspace:*",
     "@uiuxengine/components": "workspace:*",
     "@uiuxengine/core": "workspace:*",
+    "@uiuxengine/figma": "workspace:*",
     "@uiuxengine/fixtures": "workspace:*",
     "@uiuxengine/mcp": "workspace:*",
     "@uiuxengine/react": "workspace:*",
@@ -45,6 +44,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "ajv": "8.20.0",
     "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
     "playwright": "1.65.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -157,7 +157,7 @@ export function Checkbox({
                   id: () => "",
                 })}
                 ref={setRef as Ref<HTMLInputElement>}
-                data-part="input"
+                data-uiux-part="input"
                 type="checkbox"
                 id={id}
                 name={name}

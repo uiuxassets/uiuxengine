@@ -96,7 +96,7 @@ export interface TokenCollection {
   name: string;
   modes: readonly string[];
   defaultMode: string;
-  /** The CSS attribute that selects a mode, for example `data-theme`. Absent for single-mode collections. */
+  /** The CSS attribute that selects a mode, for example `data-uiux-theme`. Absent for single-mode collections. */
   modeAttribute?: string;
   tokens: Readonly<Record<string, TokenGroup>>;
 }

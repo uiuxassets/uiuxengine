@@ -18,7 +18,7 @@ export function Toolbar() {
 }
 ```
 
-`styles.css` holds the tokens, both themes, the three densities and every component's CSS. Set `data-theme="light|dark"` and `data-density="compact|standard|comfortable"` on any element to change them for that subtree.
+`styles.css` holds the tokens, both themes, the three densities and every component's CSS. Set `data-uiux-theme="light|dark"` and `data-uiux-density="compact|standard|comfortable"` on any element to change them for that subtree.
 
 `@uiuxengine/react/runtime` renders validated declarative specs, the JSON an agent writes, with `SpecRenderer` and an action registry.
 

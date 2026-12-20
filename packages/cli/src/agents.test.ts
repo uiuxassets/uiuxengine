@@ -64,7 +64,7 @@ describe("agentIndex", () => {
       source: "npm",
       version: component?.version,
       description: component?.contract.description,
-      className: "ue-button",
+      className: "uiux-button",
       install: "npm install @uiuxengine/react",
     });
     expect(button?.schema).toEqual(component?.schema);

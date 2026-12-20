@@ -98,10 +98,10 @@ describe("generate", () => {
 
   it("emits CSS for blocks and the project's components, not the Engine's", async () => {
     const { files } = await projectArtifacts(root, config);
-    const css = files.get("src/engine/engine.css") ?? "";
-    expect(css).toContain(".ue-empty-state");
-    expect(css).toContain(".ue-acme_notice");
-    expect(css).not.toContain(".ue-button");
+    const css = files.get("src/uiuxengine/uiuxengine.css") ?? "";
+    expect(css).toContain(".uiux-empty-state");
+    expect(css).toContain(".acme-notice");
+    expect(css).not.toContain(".uiux-button");
   });
 
   it("follows edits to the installed definition", async () => {
@@ -119,14 +119,17 @@ describe("generate", () => {
 
   it("writes deterministic files once, and --check finds them current", async () => {
     const first = await generate(root, config);
-    expect(first.written).toEqual(["src/engine/engine.manifest.json", "src/engine/engine.css"]);
-    const bytes = readFileSync(join(root, "src/engine/engine.manifest.json"), "utf8");
+    expect(first.written).toEqual([
+      "src/uiuxengine/uiuxengine.manifest.json",
+      "src/uiuxengine/uiuxengine.css",
+    ]);
+    const bytes = readFileSync(join(root, "src/uiuxengine/uiuxengine.manifest.json"), "utf8");
     expect((await generate(root, config)).written).toEqual([]);
-    expect(readFileSync(join(root, "src/engine/engine.manifest.json"), "utf8")).toBe(bytes);
+    expect(readFileSync(join(root, "src/uiuxengine/uiuxengine.manifest.json"), "utf8")).toBe(bytes);
     expect((await generate(root, config, { check: true })).stale).toEqual([]);
-    writeFileSync(join(root, "src/engine/engine.css"), "stale");
+    writeFileSync(join(root, "src/uiuxengine/uiuxengine.css"), "stale");
     expect((await generate(root, config, { check: true })).stale).toEqual([
-      "src/engine/engine.css",
+      "src/uiuxengine/uiuxengine.css",
     ]);
   });
 
@@ -147,8 +150,8 @@ describe("generate", () => {
       },
     };
     const write = (value: unknown) =>
-      writeFileSync(join(root, "engine.tokens.json"), JSON.stringify(value));
-    const withTokens = () => ({ ...config, tokens: "engine.tokens.json" });
+      writeFileSync(join(root, "uiuxengine.tokens.json"), JSON.stringify(value));
+    const withTokens = () => ({ ...config, tokens: "uiuxengine.tokens.json" });
 
     it("merges them into the manifest, recording the defaults", async () => {
       write(overrides);
@@ -169,13 +172,17 @@ describe("generate", () => {
 
     it("puts their CSS first, and leaves a project without them as it was", async () => {
       write(overrides);
-      const css = (await projectArtifacts(root, withTokens())).files.get("src/engine/engine.css");
-      const plain = (await projectArtifacts(root, config)).files.get("src/engine/engine.css");
+      const css = (await projectArtifacts(root, withTokens())).files.get(
+        "src/uiuxengine/uiuxengine.css",
+      );
+      const plain = (await projectArtifacts(root, config)).files.get(
+        "src/uiuxengine/uiuxengine.css",
+      );
       const block =
-        ':where(:root), [data-theme="light"] {\n  --ue-color-action-primary-bg: var(--ue-acme-brand-600);\n}';
-      expect(css).toContain(":root {\n  --ue-acme-brand-600: #5b3df5;\n}");
-      expect(css?.indexOf(block)).toBeLessThan(css?.indexOf(".ue-empty-state") ?? 0);
-      expect(plain).not.toContain("--ue-acme-brand-600");
+        ':where(:root), [data-uiux-theme="light"] {\n  --uiux-color-action-primary-bg: var(--acme-brand-600);\n}';
+      expect(css).toContain(":root {\n  --acme-brand-600: #5b3df5;\n}");
+      expect(css?.indexOf(block)).toBeLessThan(css?.indexOf(".uiux-empty-state") ?? 0);
+      expect(plain).not.toContain("--acme-brand-600");
       expect(css?.endsWith(plain?.slice(plain.indexOf("\n\n")) ?? "")).toBe(true);
     });
 
@@ -184,14 +191,14 @@ describe("generate", () => {
       await expect(projectArtifacts(root, withTokens())).rejects.toThrow(
         [
           "Invalid token overrides:",
-          '  engine.tokens.json namespace: "palette" is an Engine token root. Use the project\'s own namespace.',
-          '  engine.tokens.json primitives.acme: Project primitives go in one group named after the namespace, "palette".',
-          "  engine.tokens.json overrides.styles: Only theme and density can be overridden.",
+          "  uiuxengine.tokens.json namespace: \"palette\" is a system token root, so it can't be a namespace. Rename the namespace in uiuxengine.tokens.json and in the ids of the project's components.",
+          '  uiuxengine.tokens.json primitives.acme: Project primitives go in one group named after the namespace, "palette".',
+          "  uiuxengine.tokens.json overrides.styles: Only theme and density can be overridden.",
         ].join("\n"),
       );
-      writeFileSync(join(root, "engine.tokens.json"), "{");
+      writeFileSync(join(root, "uiuxengine.tokens.json"), "{");
       await expect(projectArtifacts(root, withTokens())).rejects.toThrow(
-        "engine.tokens.json can't be read",
+        "uiuxengine.tokens.json can't be read",
       );
     });
 
@@ -201,7 +208,7 @@ describe("generate", () => {
       write(pale);
       const { warnings } = await generate(root, withTokens(), { check: true });
       expect(warnings[0]).toMatch(
-        /^engine\.tokens\.json overrides\.theme\.light: color\.action\.primary\.fg on color\.action\.primary\.bg is 1\.\d\d:1/,
+        /^uiuxengine\.tokens\.json overrides\.theme\.light: color\.action\.primary\.fg on color\.action\.primary\.bg is 1\.\d\d:1/,
       );
     });
   });
@@ -221,16 +228,16 @@ describe("generate", () => {
 });
 
 describe("loadConfig", () => {
-  it("reads engine.config.ts, with defaults for what it leaves out", async () => {
+  it("reads uiuxengine.config.ts, with defaults for what it leaves out", async () => {
     const project = mkdtempSync(join(here, "../node_modules/.cache/config-"));
     try {
       writeFileSync(
-        join(project, "engine.config.ts"),
+        join(project, "uiuxengine.config.ts"),
         'export default { blocks: "app/blocks" };\n',
       );
       expect(await loadConfig(project)).toEqual({
         blocks: "app/blocks",
-        output: "src/engine",
+        output: "src/uiuxengine",
         registry: undefined,
         sets: [],
         tokens: undefined,
@@ -244,11 +251,18 @@ describe("loadConfig", () => {
     ["blocks", '"../shared"', 'blocks "../shared" is outside the project.'],
     ["output", '"/tmp/engine"', 'output "/tmp/engine" is outside the project.'],
     ["output", '"."', 'output "." is outside the project.'],
-    ["tokens", '"../engine.tokens.json"', 'tokens "../engine.tokens.json" is outside the project.'],
+    [
+      "tokens",
+      '"../uiuxengine.tokens.json"',
+      'tokens "../uiuxengine.tokens.json" is outside the project.',
+    ],
   ])("refuses a %s path of %s", async (key, value, message) => {
     const project = mkdtempSync(join(here, "../node_modules/.cache/config-"));
     try {
-      writeFileSync(join(project, "engine.config.ts"), `export default { ${key}: ${value} };\n`);
+      writeFileSync(
+        join(project, "uiuxengine.config.ts"),
+        `export default { ${key}: ${value} };\n`,
+      );
       await expect(loadConfig(project)).rejects.toThrow(message);
     } finally {
       rmSync(project, { recursive: true, force: true });
@@ -258,11 +272,11 @@ describe("loadConfig", () => {
 
 describe("projectPath", () => {
   it("resolves a path inside the project, and refuses one that leaves it", () => {
-    expect(projectPath("/work/app", "keys/icons.json", "--icon-keys")).toBe(
-      "/work/app/keys/icons.json",
+    expect(projectPath("/work/app", "theme/tokens.json", "tokens")).toBe(
+      "/work/app/theme/tokens.json",
     );
-    expect(() => projectPath("/work/app", "../icons.json", "--icon-keys")).toThrow(
-      '--icon-keys "../icons.json" is outside the project.',
+    expect(() => projectPath("/work/app", "../tokens.json", "tokens")).toThrow(
+      'tokens "../tokens.json" is outside the project.',
     );
   });
 });

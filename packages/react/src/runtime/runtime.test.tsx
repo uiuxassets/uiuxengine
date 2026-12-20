@@ -794,9 +794,9 @@ describe("SpecRenderer", () => {
       </IconCatalogProvider>,
     );
     const button = screen.getByRole("button", { name: "Run analysis" });
-    await expect.element(button).toHaveClass("ue-button");
-    await expect.element(button).toHaveAttribute("data-variant", "primary");
-    expect(button.element().querySelector('[data-part="leading-icon"] svg')).not.toBeNull();
+    await expect.element(button).toHaveClass("uiux-button");
+    await expect.element(button).toHaveAttribute("data-uiux-variant", "primary");
+    expect(button.element().querySelector('[data-uiux-part="leading-icon"] svg')).not.toBeNull();
     await userEvent.click(button);
     expect(run).toHaveBeenCalledWith({ source: "human", author: "agent", payload: undefined });
   });
@@ -931,7 +931,7 @@ describe("describeRuntime", () => {
       { name: "analysis.run", description: "Runs the analysis.", allowAgent: true },
     ]);
     expect(description.icons).toEqual({
-      defaults: { style: "line", weight: "regular" },
+      defaults: { variant: "line", weight: "regular" },
       available: ["check", "play"],
     });
     expect(JSON.stringify(description.specSchema)).toContain('"enum":["analysis.run"]');

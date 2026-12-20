@@ -1,13 +1,41 @@
+import { SYSTEM_TOKEN_ROOTS } from "./collections.ts";
 import { isCompositeType } from "./composite.ts";
 import { aliasTarget, isAlias } from "./helpers.ts";
 import { flattenTokens } from "./resolve.ts";
 import type { Token, TokenCollection, TokenRecord } from "./types.ts";
 
-export const CSS_PREFIX = "ue";
+/** UI/UX's prefix, for classes, variables and data attributes (ADR 0053). */
+export const CSS_PREFIX = "uiux";
 
-/** The CSS custom property for a token path: `color.fg.default` becomes `--ue-color-fg-default`. */
+/**
+ * The CSS custom property for a token path. A system token gets the prefix: `color.fg.default`
+ * becomes `--uiux-color-fg-default`. Any other root is the namespace that owns the token, which
+ * definition sets and token override files are checked for, so `acme.brand.600` becomes
+ * `--acme-brand-600`.
+ */
 export function cssVar(path: string): string {
-  return `--${CSS_PREFIX}-${path.replaceAll(".", "-")}`;
+  const name = path.replaceAll(".", "-");
+  const root = path.split(".")[0] as string;
+  return SYSTEM_TOKEN_ROOTS.includes(root) ? `--${CSS_PREFIX}-${name}` : `--${name}`;
+}
+
+/**
+ * Why a namespace is taken, or undefined when it isn't: `uiux` is UI/UX's prefix, and a system
+ * token root would give the namespace's tokens UI/UX's variables.
+ */
+export function namespaceProblem(namespace: string): string | undefined {
+  if (namespace === CSS_PREFIX) {
+    return `"${namespace}" is UI/UX's CSS prefix, so it can't be a namespace.`;
+  }
+  if (SYSTEM_TOKEN_ROOTS.includes(namespace)) {
+    return `"${namespace}" is a system token root, so it can't be a namespace.`;
+  }
+  return undefined;
+}
+
+/** A data attribute of the shared vocabulary: `variant` becomes `data-uiux-variant`. */
+export function dataAttribute(name: string): string {
+  return `data-${CSS_PREFIX}-${name}`;
 }
 
 export function cssValue(token: Token): string {
@@ -57,7 +85,7 @@ export function modeSelector(collection: TokenCollection, mode: string): string 
     : `[${attribute}="${mode}"]`;
 }
 
-/** The dark theme for a root element with no `data-theme`, when the system prefers it. */
+/** The dark theme for a root element with no `data-uiux-theme`, when the system prefers it. */
 export function systemDarkBlock(collection: TokenCollection, declarations: string[]): string {
   const dark = block(`:root:not([${collection.modeAttribute}])`, declarations);
   return `@media (prefers-color-scheme: dark) {\n${indent(dark)}\n}`;
@@ -111,9 +139,10 @@ export interface TokensCSSOptions {
 
 /**
  * Emits CSS variables for every collection. The default mode applies on `:root`; other modes
- * apply wherever the collection's attribute is set, for example `data-theme="dark"`. The theme
- * follows `prefers-color-scheme` when no `data-theme` is set. The default `:root` selector has
- * zero specificity so that a mode attribute on the root element wins regardless of order.
+ * apply wherever the collection's attribute is set, for example `data-uiux-theme="dark"`. The
+ * theme follows `prefers-color-scheme` when no `data-uiux-theme` is set. The default `:root`
+ * selector has zero specificity so that a mode attribute on the root element wins regardless of
+ * order.
  */
 export function emitTokensCSS(
   collections: readonly TokenCollection[],

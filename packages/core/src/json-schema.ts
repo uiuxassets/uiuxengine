@@ -16,7 +16,7 @@ export const iconRefSchema: JsonSchema = {
   properties: {
     type: { const: "icon" },
     id: { type: "string", pattern: ICON_ID_PATTERN.source },
-    style: { type: "string", pattern: ICON_ID_PATTERN.source },
+    variant: { type: "string", pattern: ICON_ID_PATTERN.source },
     weight: { type: "string", pattern: ICON_ID_PATTERN.source },
   },
   required: ["type", "id"],

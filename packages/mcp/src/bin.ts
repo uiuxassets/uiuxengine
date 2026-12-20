@@ -5,13 +5,13 @@ import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createServer } from "./server.ts";
 
-const usage = `Usage: engine-mcp [options]
+const usage = `Usage: uiuxengine-mcp [options]
 
 A read-only MCP server over stdio for a UI/UX Engine project.
 
 Options:
   --cwd <dir>            Project root (default: the current directory)
-  --registry <dir|url>   Registry to show items from (default: registry in engine.config.ts)`;
+  --registry <dir|url>   Registry to show items from (default: registry in uiuxengine.config.ts)`;
 
 const { values } = parseArgs({
   options: {

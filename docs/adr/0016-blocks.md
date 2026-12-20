@@ -14,7 +14,7 @@ Owned source creates a question that npm packages don't have: once a project edi
 
 - **A block is a definition distributed as source.** It has a contract and a design definition of the same kind as a component's, plus React source. It composes Engine components through owned instances and content slots ([ADR 0010](0010-composition.md)). There is no second model: the manifest, the CSS generator, the spec runtime and the Figma planner treat a block like any other component.
 - **One folder per block.** `registry/blocks/<name>/` holds `<name>.contract.ts`, `<name>.design.ts`, `<name>.tsx` and `<name>.test.tsx`. The folder is what a project receives, so its files import each other relatively and everything else through public entry points (`scripts/boundaries.test.ts`).
-- **A block is a set of one.** Each block is a definition set ([ADR 0015](0015-canonical-identity.md)). The Engine's free blocks use the `engine` namespace, so the Empty State is `engine.empty-state`, with the alias `empty-state` and the class `ue-empty-state`.
+- **A block is a set of one.** Each block is a definition set ([ADR 0015](0015-canonical-identity.md)). The Engine's free blocks use the `engine` namespace, so the Empty State is `engine.empty-state`, with the alias `empty-state` and the class `uiux-empty-state`.
 - **Ownership.**
   - The definition is the source for the generated CSS, the manifest and the Figma component. Editing the definition and regenerating updates all three, in a customer's project as in this repo.
   - The React source renders the definition's structure through `useComponent` and `renderParts`, and adds behavior. The customer owns it and edits it.

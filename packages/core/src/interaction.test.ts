@@ -494,7 +494,7 @@ describe("part semantics", () => {
       previewCases(shut, { ...panelDesign, previewState: { open: true } }).map(
         (preview) => preview.forced,
       ),
-    ).toEqual([{ "data-open": "" }]);
+    ).toEqual([{ "data-uiux-open": "" }]);
     expect(
       validateDesign(
         {
@@ -532,8 +532,10 @@ describe("state dimensions and overlays", () => {
     expect(effectiveStates(pickerDesign, {}, { open: false }, { open: true })).toMatchObject({
       open: false,
     });
-    expect(dataAttributes(pickerDesign, {}, { open: true })).toMatchObject({ "data-open": "" });
-    expect(dataAttributes(pickerDesign, {}, { open: false })).not.toHaveProperty("data-open");
+    expect(dataAttributes(pickerDesign, {}, { open: true })).toMatchObject({
+      "data-uiux-open": "",
+    });
+    expect(dataAttributes(pickerDesign, {}, { open: false })).not.toHaveProperty("data-uiux-open");
   });
 
   it("report overlay, part and derived text mistakes", () => {
@@ -581,12 +583,12 @@ describe("state dimensions and overlays", () => {
     expect(css).toContain("position-try-fallbacks: flip-block");
     expect(css).toContain("max-block-size: 200px");
     expect(css).toContain("overscroll-behavior: contain");
-    expect(css).toContain(":not([data-open])");
-    expect(css).toContain(':has(> [data-part="trigger"]:hover)');
+    expect(css).toContain(":not([data-uiux-open])");
+    expect(css).toContain(':has(> [data-uiux-part="trigger"]:hover)');
   });
 
   describe("in a forced preview, without popover", () => {
-    const list = `.${componentClass(picker)} > [data-part="list"]:not([popover])`;
+    const list = `.${componentClass(picker)} > [data-uiux-part="list"]:not([popover])`;
     const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const inPlace = (css: string) => css.match(new RegExp(`^${literal(list)} \\{\\n[^}]*\\}`, "m"));
     const variant = (change: (design: DesignDefinition) => void) => {
@@ -624,7 +626,7 @@ describe("state dimensions and overlays", () => {
         listOf(design).overlay.offset = token("control.gap.sm");
       });
       expect(inPlace(tokenGap)?.[0]).toContain(
-        "margin-block-start: calc(var(--ue-control-gap-sm) - var(--ue-control-gap-sm));",
+        "margin-block-start: calc(var(--uiux-control-gap-sm) - var(--uiux-control-gap-sm));",
       );
       const noOffset = variant((design) => {
         design.root.layout.gap = 8;

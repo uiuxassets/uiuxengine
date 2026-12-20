@@ -3,19 +3,19 @@
  * Visual design belongs in segment.design.ts.
  */
 
-.ue-segment {
+.uiux-segment {
   position: relative;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color var(--ue-duration-fast) ease-out,
-    background-color var(--ue-duration-fast) ease-out,
-    box-shadow var(--ue-duration-fast) ease-out;
+    color var(--uiux-duration-fast) ease-out,
+    background-color var(--uiux-duration-fast) ease-out,
+    box-shadow var(--uiux-duration-fast) ease-out;
 }
 
 /* The native radio covers the segment, takes the press, the focus and the arrow keys, and draws nothing. */
-.ue-segment > [data-part="input"] {
+.uiux-segment > [data-uiux-part="input"] {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -26,30 +26,30 @@
   cursor: inherit;
 }
 
-.ue-segment:where([data-disabled]) {
+.uiux-segment:where([data-uiux-disabled]) {
   cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ue-segment {
+  .uiux-segment {
     transition: none;
   }
 }
 
 /* Forced colors remove backgrounds and box shadows, which draw the checked segment. */
 @media (forced-colors: active) {
-  .ue-segment:where([data-checked]) {
+  .uiux-segment:where([data-uiux-checked]) {
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
   }
 
-  .ue-segment:where(:has(> [data-part="input"]:focus-visible)) {
+  .uiux-segment:where(:has(> [data-uiux-part="input"]:focus-visible)) {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
   }
 
-  .ue-segment:where([data-disabled]) {
+  .uiux-segment:where([data-uiux-disabled]) {
     color: GrayText;
   }
 }

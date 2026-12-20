@@ -236,10 +236,15 @@
     }
   },
   "icon": {
-    "style": {
+    "variant": {
       "$type": "string",
       "$value": "line",
-      "$description": "Default UI/UX Icons style for every icon that doesn't set one."
+      "$description": "Default UI/UX Icons variant for every icon that doesn't set one.",
+      "$extensions": {
+        "uiuxengine": {
+          "key": "icon.style"
+        }
+      }
     },
     "weight": {
       "$type": "string",

@@ -6,6 +6,7 @@ export {
   primitives,
   type SemanticTokenPath,
   type StyleTokenPath,
+  SYSTEM_TOKEN_ROOTS,
   styles,
   type ThemeMode,
   type ThemeTokenPath,
@@ -34,7 +35,9 @@ export {
   CSS_PREFIX,
   cssValue,
   cssVar,
+  dataAttribute,
   emitTokensCSS,
+  namespaceProblem,
   renamedTokens,
   type TokensCSSOptions,
 } from "./css.ts";

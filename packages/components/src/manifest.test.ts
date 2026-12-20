@@ -21,7 +21,7 @@ describe("manifest", () => {
 
   it("lists icon defaults and the icons designs reference", () => {
     expect(manifest.icons).toEqual({
-      defaults: { style: "line", weight: "regular" },
+      defaults: { variant: "line", weight: "regular" },
       referenced: ["arrow-right", "check", "chevron-down", "envelope", "plus", "spinner"],
     });
   });

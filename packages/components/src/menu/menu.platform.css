@@ -3,13 +3,13 @@
  * Visual design belongs in menu.design.ts. The trigger is a Button and styles itself.
  */
 
-.ue-menu {
+.uiux-menu {
   position: relative;
 }
 
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
-  .ue-menu > [data-part="list"] {
+  .uiux-menu > [data-uiux-part="list"] {
     border: 1px solid CanvasText;
   }
 }

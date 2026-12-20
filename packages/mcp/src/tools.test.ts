@@ -26,7 +26,7 @@ function project(): string {
   const root = mkdtempSync(join(cache, "project-"));
   writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
   writeFileSync(
-    join(root, "engine.config.ts"),
+    join(root, "uiuxengine.config.ts"),
     `export default { registry: ${JSON.stringify(registry)} };\n`,
   );
   return root;
@@ -125,7 +125,7 @@ describe("get_definition", () => {
     expect(definition).toMatchObject({
       id: "engine.empty-state",
       status: "installed",
-      className: "ue-empty-state",
+      className: "uiux-empty-state",
       installedVersion: "0.1.1",
       editedFiles: [],
     });

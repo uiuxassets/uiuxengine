@@ -4,11 +4,11 @@
  */
 
 /* Without specificity, so the design's active fill wins over the reset. */
-:where(.ue-menu-item) {
+:where(.uiux-menu-item) {
   background: none;
 }
 
-.ue-menu-item {
+.uiux-menu-item {
   appearance: none;
   border: 0;
   margin: 0;
@@ -19,23 +19,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.ue-menu-item:where([data-disabled]) {
+.uiux-menu-item:where([data-uiux-disabled]) {
   cursor: not-allowed;
 }
 
 /* The active fill shows focus, so the browser's outline would be a second indicator. */
-.ue-menu-item:focus {
+.uiux-menu-item:focus {
   outline: none;
 }
 
 /* Forced colors replace backgrounds, which draw the active item. */
 @media (forced-colors: active) {
-  .ue-menu-item:where([data-active]) {
+  .uiux-menu-item:where([data-uiux-active]) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
-  .ue-menu-item:where([data-disabled]) {
+  .uiux-menu-item:where([data-uiux-disabled]) {
     color: GrayText;
   }
 }
