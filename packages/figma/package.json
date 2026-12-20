@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/figma",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "UI/UX Engine's Figma planner: the desired Figma state for a manifest, its diff against a file, and the snapshot types an applier reads into. Unstable.",
   "keywords": [
     "uiuxengine",
