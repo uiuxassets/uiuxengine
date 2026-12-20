@@ -7,10 +7,10 @@
 | Package                   | Where               | Used for                                                                                                             |
 | ------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `@uiuxicons/react`        | `@uiuxengine/react` | The built-in icons (`chevron-down`, `spinner`, `x`), imported per icon, and the `IconVariant` and `IconWeight` types |
-| `@uiuxicons/core`         | `@uiuxengine/cli`   | `svg/{style}-{weight}/{name}.svg`, for the Figma bundle and server's fallback icons                                  |
+| `@uiuxicons/core`         | `@uiuxengine/cli`   | `svg/{variant}-{weight}/{name}.svg`, for the Figma bundle and server's fallback icons                                |
 | `@uiuxicons/core`         | `@uiuxengine/mcp`   | `uiuxicons.json`, to check a spec's icon ids                                                                         |
-| `@uiuxicons/core`         | Figma plugin        | `uiuxicons.json`, in the conformance test: every icon a design places is published in that style and weight          |
-| UI/UX Icons Figma library | Figma plugin        | Icon instances in generated Figma components                                                                         |
+| `@uiuxicons/core`         | `@uiuxengine/figma` | `uiuxicons.json`, in the conformance test: every icon a design places is published in that variant and weight        |
+| UI/UX Icons Figma library | Figma plugin, Pro   | Icon instances in generated Figma components                                                                         |
 
 The site, the playground and the checks in `scripts/` import `@uiuxicons/react` per icon, like an app does.
 
@@ -19,20 +19,21 @@ The site, the playground and the checks in `scripts/` import `@uiuxicons/react` 
 The core represents icons as serializable references and knows nothing about any icon library:
 
 ```json
-{ "type": "icon", "id": "play", "style": "line", "weight": "regular" }
+{ "type": "icon", "id": "play", "variant": "line", "weight": "regular" }
 ```
 
 - `id` must be a name from the catalog (`^[a-z0-9-]+$`).
-- `style` and `weight` are optional. Engine says `style` where UI/UX Icons React says `variant`, to avoid a clash with component variants. The names match the Figma library and the SVG paths (`svg/line-regular/play.svg`).
+- `variant` (line, duotone, solid) and `weight` (light, regular, bold) are optional. They are the words UI/UX Icons uses everywhere: its component props, its font's `data-uiux-variant` and `data-uiux-weight`, its Figma library and its SVG paths (`svg/line-regular/play.svg`) ([ADR 0053](adr/0053-one-brand-prefix.md#the-icon-words)).
 
 ## Defaults
 
-The default is **line / regular** everywhere: React, Figma, the runtime and agent specs. The defaults are theme tokens (`icon.style`, `icon.weight`), so a custom theme can change them in one place. A reference without `style` or `weight` resolves to the defaults.
+The default is **line / regular** everywhere: React, Figma, the runtime and agent specs. The defaults are theme tokens (`icon.variant`, `icon.weight`), so a custom theme can change them in one place. A reference without `variant` or `weight` resolves to the defaults.
 
 ## Sizing and color
 
 - Density sets icon size through tokens (`icon.size.sm|md|lg`). Weight does not change with density.
-- Icons inherit the foreground color (`currentColor`). Engine themes set the duotone accent `--uiux-accent` from `color.icon.accent`.
+- Icons inherit the foreground color (`currentColor`). The duotone accent is `--uiux-color-icon-accent`, from the theme token `color.icon.accent`: a contract between the two products, which the Engine never removes ([ADR 0053](adr/0053-one-brand-prefix.md#the-accent-is-a-contract-between-products)). UI/UX Icons reads it, with `currentColor` as the fallback.
+- Engine CSS and the UI/UX Icons font on one page need the 0.9 font or later: the 0.8 font's glyph classes are `uiux-{glyph}`, so its `uiux-menu` and `uiux-link` match Engine components.
 - Open question: at 16 px the regular stroke (1.5 px at 24 px) renders at about 1 px. This needs visual review in compact mode. Any change to the default will be proposed separately.
 
 ## Accessibility
@@ -55,11 +56,13 @@ import { IconPlay } from "@uiuxicons/react/icons/play";
 
 ## Figma
 
-Icon slots in generated components are instances from the UI/UX Icons Figma library (`style=line, weight=regular`), exposed as instance-swap properties. The plugin needs a map from icon name to component key, captured once from the UI/UX Icons Figma file. Icons without a key fall back to a component generated from the `@uiuxicons/core` SVG and are listed in the sync report.
+Icon slots in generated components are instances from the UI/UX Icons Figma library (`variant=line, weight=regular`), exposed as instance-swap properties. The library and the plugin that keeps it current come with Pro ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)). The icons themselves stay MIT, through the `@uiuxicons/*` packages.
+
+A Figma bundle (`uiuxengine figma`) carries the SVG of every icon the project's designs reference, so a plugin can build a fallback component for an icon it finds no library component for, and lists it in the sync report. The plugin finds library components by the keys it captures in the library file.
 
 ## Agents
 
-Agents discover icons through the host's approved catalog (`describeRuntime`). The runtime rejects ids that aren't in it. The MCP server's `validate_spec` doesn't know the host's catalog, so it accepts any id UI/UX Icons publishes in the project's default style and weight; the host's catalog still decides at render. Searching `uiuxicons.json` by category and tag is **Planned**.
+Agents discover icons through the host's approved catalog (`describeRuntime`). The runtime rejects ids that aren't in it. The MCP server's `validate_spec` doesn't know the host's catalog, so it accepts any id UI/UX Icons publishes in the project's default variant and weight; the host's catalog still decides at render. Searching `uiuxicons.json` by category and tag is **Planned**.
 
 ## Updating UI/UX Icons
 
@@ -68,7 +71,6 @@ UI/UX Icons keeps its own releases. Every package and app in this repository ask
 1. Read the UI/UX Icons release notes for renamed or removed icons and changed props.
 2. Set all six `@uiuxicons/*` entries in the `package.json` files to the same version and run `pnpm install`.
 3. Run `pnpm generate`. It should report nothing to change, because the manifest stores icon ids, not a version.
-4. Run `pnpm lint && pnpm typecheck && pnpm test`. Typecheck catches a renamed or removed icon import, and the Figma plugin's conformance test a design icon the library no longer publishes.
+4. Run `pnpm lint && pnpm typecheck && pnpm test`. Typecheck catches a renamed or removed icon import, and the Figma planner's conformance test a design icon the library no longer publishes.
 5. Run `pnpm build && pnpm pack:check && pnpm block:check`, because a published dependency range changed.
-6. If designs use new icons, capture icon keys again from the updated UI/UX Icons Figma library. Icons without a key fall back to SVG components.
-7. Add a changelog line. The update ships with the next Engine release. Released registry snapshots list icon ids only, so they don't change.
+6. Add a changelog line. The update ships with the next Engine release. Released registry snapshots list icon ids only, so they don't change.

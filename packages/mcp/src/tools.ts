@@ -31,7 +31,10 @@ export interface Tool {
 
 type IndexEntry = RegistryIndex["items"][number];
 
-const icons = new Map(catalog.icons.map((icon) => [icon.name, new Set<string>(icon.variants)]));
+const iconNames = new Set(catalog.icons.map((icon) => icon.name));
+const iconCombinations = new Set(
+  catalog.variants.flatMap((variant) => catalog.weights.map((weight) => `${variant}-${weight}`)),
+);
 
 function registryItems(state: ProjectState): IndexEntry[] {
   return state.registry?.index.items ?? [];
@@ -356,12 +359,12 @@ export const tools: readonly Tool[] = [
       if (author !== undefined && author !== "agent" && author !== "host") {
         throw new Error('author must be "agent" or "host".');
       }
-      const { style, weight } = state.manifest.icons.defaults;
+      const { variant, weight } = state.manifest.icons.defaults;
       const result = validateSpec(
         args.spec,
         specRegistry({
           components: state.manifest.components.map(({ contract }) => contract),
-          icons: (id) => icons.get(id)?.has(`${style}-${weight}`) ?? false,
+          icons: (id) => iconNames.has(id) && iconCombinations.has(`${variant}-${weight}`),
           actions: actionsArg(args.actions),
           destinations: destinationsArg(args.destinations),
           ...(author ? { author } : {}),
