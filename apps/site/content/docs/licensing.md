@@ -1,6 +1,6 @@
 # Licensing
 
-UI/UX Engine's foundation is open source under the MIT license: the packages, the CLI, the MCP server, the free blocks, the Figma plugin as released and the code of this site. Use it in personal and commercial projects, with or without credit. [Pro](/pro/), planned, is commercially licensed.
+UI/UX Engine's foundation is open source under the MIT license: the packages, the CLI, the MCP server, the free blocks, the Figma planner and the code of this site. Use it in personal and commercial projects, with or without credit. [Pro](/pro/), planned, is commercially licensed.
 
 ## What MIT covers
 
@@ -8,13 +8,13 @@ The [MIT license](https://github.com/uiuxassets/uiuxengine/blob/main/LICENSE) le
 
 ## Figma
 
-The [Figma plugin](/docs/figma/) is MIT code in every version released so far. The variables, styles and component sets it generates from the open-source definitions, and from free blocks, are licensed under MIT too, like the code. What you design with them is your own work: UI/UX Engine claims no ownership of it, and no additional rights over it, because it was made with the Engine or its tools.
+The [Figma](/docs/figma/) plugins and libraries come with [Pro](/pro/): the UI/UX Engine plugin, which syncs your project into a Figma file, the official UI/UX Engine Figma library, the UI/UX Icons Figma library, and the UI/UX Icons plugin, which keeps that library current. Their terms aren't written yet.
 
-There is no official UI/UX Engine Figma library yet: you generate the components in your own file. If one is published, such as a Figma Community file, it will be free and MIT. It aims to cover every open-source component, as far as Figma can express it, and won't be deliberately limited to set Pro apart. Its release may follow the code's.
+The code that maps definitions to Figma, `uiuxengine figma` and the bundle it writes stay open source, and so do the definitions: nothing stops you from making Figma files of your own from them.
 
-Later versions may change what the plugin offers for free. Versions already released stay MIT, and a change is announced in the [changelog](/changelog/).
+The variables, styles and component sets a plugin generates from the open-source definitions, and from free blocks, are licensed under MIT, like the code. What you design with them is your own work: UI/UX Engine claims no ownership of it, and no additional rights over it, because it was made with the Engine or its tools.
 
-Icons that a sync places come from UI/UX Icons, under its license.
+Icons that a sync places come from UI/UX Icons, under its license, and so do the icons in the UI/UX Icons Figma library. They stay free, through its packages.
 
 ## UI/UX Icons
 
@@ -22,10 +22,10 @@ Icons that a sync places come from UI/UX Icons, under its license.
 
 ## Pro
 
-[Pro](/pro/) is planned as a membership: components, blocks, design resources and tooling, built with the same public APIs and installed with the same CLI. Pro items will be commercially licensed, and so will Pro's Figma assets: components generated from Pro definitions, application design files and templates. Their terms aren't written yet.
+[Pro](/pro/) is planned as a membership: components, blocks, design resources and tooling, built with the same public APIs and installed with the same CLI. Pro items will be commercially licensed, and so will Pro's Figma assets: the Figma plugins, the official UI/UX Engine library, components generated from Pro definitions, application design files and templates. Their terms aren't written yet.
 
 - What was released under MIT stays MIT. Whether a new capability is free or Pro is decided before its first release, and a later change of boundary is announced in the changelog.
-- The official Figma library, and customizing in code with the workbench's token export, stay free.
+- Customizing in code, with the workbench's token export, stays free.
 - When a membership ends, you keep the Pro source you've installed and the Figma assets you've generated, and your application keeps working.
 - Nothing in the open-source Engine depends on Pro, and it needs no account or service.
 

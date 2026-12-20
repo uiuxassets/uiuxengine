@@ -23,7 +23,6 @@ export {
   type FigmaBundle,
   type FigmaServerOptions,
   figmaBundle,
-  type IconKeys,
   iconSvg,
   type Reply,
   SERVER_SECRET_FILE,

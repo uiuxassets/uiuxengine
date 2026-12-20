@@ -20,6 +20,9 @@
       "path": "packages/fixtures"
     },
     {
+      "path": "packages/figma"
+    },
+    {
       "path": "registry"
     },
     {
@@ -33,9 +36,6 @@
     },
     {
       "path": "apps/playground"
-    },
-    {
-      "path": "apps/figma-plugin"
     },
     {
       "path": "apps/site"

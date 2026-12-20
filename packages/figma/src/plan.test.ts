@@ -79,7 +79,7 @@ describe("variables", () => {
       type: "COLOR",
       values: { light: { alias: "palette.blue.600" }, dark: { alias: "palette.blue.600" } },
       scopes: ["FRAME_FILL", "SHAPE_FILL"],
-      codeSyntax: "var(--ue-color-action-primary-bg)",
+      codeSyntax: "var(--uiux-color-action-primary-bg)",
       hiddenFromPublishing: false,
     });
     const density = plan.collections.find((c) => c.id === "density");
@@ -319,19 +319,19 @@ describe("component set", () => {
   it("uses UI/UX Icons line regular for icons and swaps them through slots", () => {
     const { root } = variant("variant=ghost, size=lg", "hasLeadingIcon=true");
     expect(part(root, "leading-icon")).toMatchObject({
-      icon: { id: "plus", style: "line", weight: "regular" },
+      icon: { id: "plus", variant: "line", weight: "regular" },
       swap: "leadingIcon",
       size: { variable: "icon.size.lg" },
       color: "color.action.ghost.fg",
     });
     expect(part(root, "spinner")).toMatchObject({ swap: null, icon: { id: "spinner" } });
     expect(plan.icons).toEqual([
-      { id: "arrow-right", style: "line", weight: "regular" },
-      { id: "check", style: "line", weight: "regular" },
-      { id: "chevron-down", style: "line", weight: "regular" },
-      { id: "envelope", style: "line", weight: "regular" },
-      { id: "plus", style: "line", weight: "regular" },
-      { id: "spinner", style: "line", weight: "regular" },
+      { id: "arrow-right", variant: "line", weight: "regular" },
+      { id: "check", variant: "line", weight: "regular" },
+      { id: "chevron-down", variant: "line", weight: "regular" },
+      { id: "envelope", variant: "line", weight: "regular" },
+      { id: "plus", variant: "line", weight: "regular" },
+      { id: "spinner", variant: "line", weight: "regular" },
     ]);
   });
 
@@ -1139,7 +1139,7 @@ describe("icon keys", () => {
   const keys = {
     source: "UI/UX Icons",
     capturedAt: "2026-11-27",
-    icons: { plus: { set: "set-plus", variants: { "style=line, weight=regular": "k-plus-lr" } } },
+    icons: { plus: { set: "set-plus", variants: { "variant=line, weight=regular": "k-plus-lr" } } },
   };
 
   it("accepts only well-formed key maps", () => {
@@ -1151,7 +1151,7 @@ describe("icon keys", () => {
       { icons: {} },
       { ...keys, icons: [] },
       { ...keys, icons: { "../x": keys.icons.plus } },
-      { ...keys, icons: { plus: { set: "s", variants: { "style=line, weight=regular": 1 } } } },
+      { ...keys, icons: { plus: { set: "s", variants: { "variant=line, weight=regular": 1 } } } },
       { ...keys, icons: { plus: { variants: {} } } },
     ]) {
       expect(isIconKeyMap(bad), JSON.stringify(bad)).toBe(false);
@@ -1160,20 +1160,24 @@ describe("icon keys", () => {
 
   it("normalizes names captured from the library file", () => {
     expect(normalizeIconName("Icons / Chevron Down")).toBe("chevron-down");
-    expect(normalizeVariantName("Weight=Regular, Style=Line")).toBe("style=line, weight=regular");
+    expect(normalizeVariantName("Weight=Regular, Variant=Line")).toBe(
+      "variant=line, weight=regular",
+    );
   });
 
   it("looks up component keys and maps keys back to icons", () => {
-    expect(iconComponentKey(keys, { id: "plus", style: "line", weight: "regular" })).toBe(
+    expect(iconComponentKey(keys, { id: "plus", variant: "line", weight: "regular" })).toBe(
       "k-plus-lr",
     );
-    expect(iconComponentKey(keys, { id: "plus", style: "solid", weight: "bold" })).toBeUndefined();
     expect(
-      iconComponentKey(keys, { id: "constructor", style: "line", weight: "regular" }),
+      iconComponentKey(keys, { id: "plus", variant: "solid", weight: "bold" }),
+    ).toBeUndefined();
+    expect(
+      iconComponentKey(keys, { id: "constructor", variant: "line", weight: "regular" }),
     ).toBeUndefined();
     expect(reverseIconKeys(keys).get("k-plus-lr")).toEqual({
       id: "plus",
-      style: "line",
+      variant: "line",
       weight: "regular",
     });
   });
@@ -1182,7 +1186,7 @@ describe("icon keys", () => {
 describe("parseManifest", () => {
   it("accepts the generated manifest and rejects other versions", () => {
     expect(parseManifest(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
-    for (const manifestVersion of [2, 4]) {
+    for (const manifestVersion of [3, 5]) {
       expect(() => parseManifest({ ...manifest, manifestVersion })).toThrow(
         /Unsupported manifest version/,
       );

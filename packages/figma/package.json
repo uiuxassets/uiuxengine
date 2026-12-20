@@ -1,0 +1,32 @@
+{
+  "name": "@uiuxengine/figma",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UI/UX Engine's Figma planner: the desired Figma state for a manifest, its diff against a file, and the snapshot types an applier reads into. Unstable.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@uiuxengine/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "@uiuxengine/source": "./src/testing.ts",
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "dependencies": {
+    "@uiuxengine/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@uiuxengine/cli": "workspace:*",
+    "@uiuxengine/components": "workspace:*",
+    "@uiuxengine/fixtures": "workspace:*",
+    "@uiuxengine/registry": "workspace:*",
+    "@uiuxengine/tokens": "workspace:*",
+    "@uiuxicons/core": "^0.9.0"
+  }
+}

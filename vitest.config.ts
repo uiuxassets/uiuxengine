@@ -16,7 +16,6 @@ export default defineConfig({
           server: { deps: { inline: ["@uiuxicons/react"] } },
           include: [
             "packages/*/src/**/*.test.ts",
-            "apps/figma-plugin/src/**/*.test.ts",
             "apps/site/*.test.ts",
             "scripts/**/*.test.ts",
             "registry/**/*.test.ts",

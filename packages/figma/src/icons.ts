@@ -4,30 +4,30 @@ import { ICON_ID_PATTERN } from "@uiuxengine/core";
 export interface IconKeyMap {
   source: string;
   capturedAt: string;
-  /** By icon id: the component set key and a key per variant, `style=line, weight=regular`. */
+  /** By icon id: the component set key and a key per variant, `variant=line, weight=regular`. */
   icons: Record<string, { set: string; variants: Record<string, string> }>;
 }
 
 export interface IconIdentity {
   id: string;
-  style: string;
+  variant: string;
   weight: string;
 }
 
 /** `plus/line/regular`: identifies an icon variant within one sync. */
 export function iconVariantId(icon: IconIdentity): string {
-  return `${icon.id}/${icon.style}/${icon.weight}`;
+  return `${icon.id}/${icon.variant}/${icon.weight}`;
 }
 
 export function emptyIconKeys(): IconKeyMap {
   return { source: "", capturedAt: "", icons: {} };
 }
 
-export function variantLabel(style: string, weight: string): string {
-  return `style=${style}, weight=${weight}`;
+export function variantLabel(variant: string, weight: string): string {
+  return `variant=${variant}, weight=${weight}`;
 }
 
-/** `Style=Line, Weight=Regular` becomes `style=line, weight=regular`. */
+/** `Variant=Line, Weight=Regular` becomes `variant=line, weight=regular`. */
 export function normalizeVariantName(name: string): string {
   return name
     .split(",")
@@ -48,7 +48,7 @@ export function normalizeIconName(name: string): string {
 
 export function iconComponentKey(map: IconKeyMap, icon: IconIdentity): string | undefined {
   const entry = Object.hasOwn(map.icons, icon.id) ? map.icons[icon.id] : undefined;
-  return entry?.variants[variantLabel(icon.style, icon.weight)];
+  return entry?.variants[variantLabel(icon.variant, icon.weight)];
 }
 
 export function reverseIconKeys(map: IconKeyMap): Map<string, IconIdentity> {
@@ -56,8 +56,8 @@ export function reverseIconKeys(map: IconKeyMap): Map<string, IconIdentity> {
   for (const [id, entry] of Object.entries(map.icons)) {
     for (const [variant, key] of Object.entries(entry.variants)) {
       const pairs = Object.fromEntries(variant.split(", ").map((pair) => pair.split("=")));
-      if (pairs.style && pairs.weight)
-        reverse.set(key, { id, style: pairs.style, weight: pairs.weight });
+      if (pairs.variant && pairs.weight)
+        reverse.set(key, { id, variant: pairs.variant, weight: pairs.weight });
     }
   }
   return reverse;

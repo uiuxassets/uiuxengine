@@ -558,7 +558,7 @@ function node(
     visible,
     icon: {
       id: ref.id,
-      style: ref.style ?? defaults.style,
+      variant: ref.variant ?? defaults.variant,
       weight: ref.weight ?? defaults.weight,
     },
     swap: "slot" in resolved.source ? propKey(contract, resolved.source.slot) : null,

@@ -14,6 +14,7 @@ import { planStyles, withUnderlinedStyles } from "./styles.ts";
 import type { ComponentSetPlan, SyncPlan } from "./types.ts";
 import { planCollections } from "./variables.ts";
 
+export * from "./bundle.ts";
 export * from "./component.ts";
 export * from "./diff.ts";
 export * from "./icons.ts";
@@ -122,7 +123,7 @@ export function planSync(manifest: EngineManifest): SyncPlan {
     sets.set(set.id, set);
     return set;
   });
-  const icons = new Map<string, { id: string; style: string; weight: string }>();
+  const icons = new Map<string, { id: string; variant: string; weight: string }>();
   const textStyles = new Set<string>();
   for (const set of componentSets) {
     for (const variant of set.variants) {
@@ -130,8 +131,8 @@ export function planSync(manifest: EngineManifest): SyncPlan {
         if (node.props.kind === "text" && node.props.textStyle)
           textStyles.add(node.props.textStyle);
         if (node.props.kind === "icon") {
-          const { id, style, weight } = node.props.icon;
-          icons.set(`${id}/${style}/${weight}`, { id, style, weight });
+          const { icon } = node.props;
+          icons.set(`${icon.id}/${icon.variant}/${icon.weight}`, { ...icon });
         }
       }
     }
