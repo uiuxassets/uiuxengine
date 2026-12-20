@@ -645,7 +645,7 @@
     "kind": "token",
     "scope": "tokens",
     "key": "icon.style",
-    "name": "icon.style"
+    "name": "icon.variant"
   },
   {
     "kind": "token",
