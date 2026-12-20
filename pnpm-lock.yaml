@@ -187,6 +187,9 @@ importers:
       '@uiuxengine/core':
         specifier: workspace:*
         version: link:packages/core
+      '@uiuxengine/figma':
+        specifier: workspace:*
+        version: link:packages/figma
       '@uiuxengine/fixtures':
         specifier: workspace:*
         version: link:packages/fixtures
@@ -214,6 +217,9 @@ importers:
       axe-core:
         specifier: 4.14.1
         version: 4.14.1
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       playwright:
         specifier: 1.65.1
         version: 1.65.1
@@ -236,37 +242,6 @@ importers:
         specifier: 2.3.0
         version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
 
-  apps/figma-plugin:
-    dependencies:
-      '@uiuxengine/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-    devDependencies:
-      '@figma/plugin-typings':
-        specifier: 1.143.0
-        version: 1.143.0
-      '@types/node':
-        specifier: 26.6.11
-        version: 26.6.11
-      '@uiuxengine/cli':
-        specifier: workspace:*
-        version: link:../../packages/cli
-      '@uiuxengine/components':
-        specifier: workspace:*
-        version: link:../../packages/components
-      '@uiuxengine/fixtures':
-        specifier: workspace:*
-        version: link:../../packages/fixtures
-      '@uiuxengine/registry':
-        specifier: workspace:*
-        version: link:../../registry
-      '@uiuxicons/core':
-        specifier: ^0.8.13
-        version: 0.8.13
-      esbuild:
-        specifier: 0.28.2
-        version: 0.28.2
-
   apps/playground:
     dependencies:
       '@uiuxengine/components':
@@ -279,8 +254,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/react
       '@uiuxicons/react':
-        specifier: ^0.8.13
-        version: 0.8.13(react@19.3.1)
+        specifier: ^0.9.0
+        version: 0.9.0(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -322,8 +297,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/tokens
       '@uiuxicons/react':
-        specifier: ^0.8.13
-        version: 0.8.13(react@19.3.1)
+        specifier: ^0.9.0
+        version: 0.9.0(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -365,8 +340,8 @@ importers:
         specifier: workspace:*
         version: link:../tokens
       '@uiuxicons/core':
-        specifier: ^0.8.13
-        version: 0.8.13
+        specifier: ^0.9.0
+        version: 0.9.0
 
   packages/components:
     dependencies:
@@ -390,6 +365,34 @@ importers:
         specifier: workspace:*
         version: link:../tokens
 
+  packages/figma:
+    dependencies:
+      '@uiuxengine/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      '@uiuxengine/cli':
+        specifier: workspace:*
+        version: link:../cli
+      '@uiuxengine/components':
+        specifier: workspace:*
+        version: link:../components
+      '@uiuxengine/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
+      '@uiuxengine/registry':
+        specifier: workspace:*
+        version: link:../../registry
+      '@uiuxengine/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      '@uiuxicons/core':
+        specifier: ^0.9.0
+        version: 0.9.0
+
   packages/fixtures:
     dependencies:
       '@uiuxengine/core':
@@ -411,8 +414,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@uiuxicons/core':
-        specifier: ^0.8.13
-        version: 0.8.13
+        specifier: ^0.9.0
+        version: 0.9.0
     devDependencies:
       '@uiuxengine/tokens':
         specifier: workspace:*
@@ -430,8 +433,8 @@ importers:
         specifier: workspace:*
         version: link:../tokens
       '@uiuxicons/react':
-        specifier: ^0.8.13
-        version: 0.8.13(react@19.3.1)
+        specifier: ^0.9.0
+        version: 0.9.0(react@19.3.1)
     devDependencies:
       '@types/react':
         specifier: 19.3.3
@@ -714,9 +717,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@figma/plugin-typings@1.143.0':
-    resolution: {integrity: sha512-7oP0XwTiuAuQPRNmuPX4PeRP5fjLMnRZ6Ed7Ybr61JoW9Os04Eml/XqYE3kyvohcFQfYXsRK5sqCLaKzc8qnZg==}
-
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
     engines: {node: '>=20'}
@@ -993,11 +993,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@uiuxicons/core@0.8.13':
-    resolution: {integrity: sha512-LAuS9Wsvi6wZxnvpbnQZFBeERNImnBl7/Bflxjf+hTSUDTX9/dNXi8UDh4PpmO2swGalJOtmAFoDxi0YAZrx9A==}
+  '@uiuxicons/core@0.9.0':
+    resolution: {integrity: sha512-1fh6e1CJyf2RorZmoyXqNWBV7EWwkZuQ18nyCZFZ9XhEPqy0GNoRnsq4rE66hRGbKiEMjeNOz13QTYv3Zbn/aw==}
 
-  '@uiuxicons/react@0.8.13':
-    resolution: {integrity: sha512-jt00teJ6fzcF7Eib8i4F0cE0rTLZ4srqYoziQcN3YYTQYl1RKmjZ7FGbFrK24LQi0Ch7RkVGCcQbM5YQ9HRU/Q==}
+  '@uiuxicons/react@0.9.0':
+    resolution: {integrity: sha512-3O+XSM8+oMlati1pcCWNrgo+R0HP1F88Mfor2vk0wwx557gEiZy7XWajwGu1VJrUNBRRPDbqeXinDvXnGscREw==}
     engines: {node: '>=18'}
     peerDependencies:
       react: '>=19'
@@ -1913,8 +1913,6 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@figma/plugin-typings@1.143.0': {}
-
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
       hono: 4.13.23
@@ -2087,9 +2085,9 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@uiuxicons/core@0.8.13': {}
+  '@uiuxicons/core@0.9.0': {}
 
-  '@uiuxicons/react@0.8.13(react@19.3.1)':
+  '@uiuxicons/react@0.9.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
 

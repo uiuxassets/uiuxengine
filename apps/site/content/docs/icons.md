@@ -1,6 +1,6 @@
 # Icons
 
-The Engine's icons come from [UI/UX Icons](https://uiuxicons.com), an independent open-source library of more than 600 icons in several styles and weights. The Engine's core doesn't depend on any icon library: definitions refer to icons by name, and you can plug in another library.
+The Engine's icons come from [UI/UX Icons](https://uiuxicons.com), an independent open-source library of more than 600 icons in three variants and three weights. The Engine's core doesn't depend on any icon library: definitions refer to icons by name, and you can plug in another library.
 
 ## In React
 
@@ -25,7 +25,7 @@ import { IconSearch } from "@uiuxicons/react/icons/search";
 
 ## Style, weight and size
 
-The default is the line style in the regular weight, everywhere: React, Figma and specs. The defaults are theme tokens, `icon.style` and `icon.weight`, so a theme can change them in one place.
+The default is the line variant in the regular weight, everywhere: React, Figma and specs. The defaults are theme tokens, `icon.variant` and `icon.weight`, so a theme can change them in one place.
 
 Density sets icon sizes through tokens, and icons take the color of the text around them.
 
@@ -34,10 +34,10 @@ Density sets icon sizes through tokens, and icons take the color of the text aro
 Definitions and specs refer to icons as data:
 
 ```json
-{ "type": "icon", "id": "play", "style": "line", "weight": "regular" }
+{ "type": "icon", "id": "play", "variant": "line", "weight": "regular" }
 ```
 
-`style` and `weight` are optional and fall back to the defaults. In React, a name or a reference resolves through the nearest `IconCatalogProvider`, which lists the icons your app allows:
+`variant` and `weight` are optional and fall back to the defaults. In React, a name or a reference resolves through the nearest `IconCatalogProvider`, which lists the icons your app allows:
 
 ```tsx
 import { IconCatalogProvider } from "@uiuxengine/react";

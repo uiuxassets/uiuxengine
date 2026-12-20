@@ -19,7 +19,7 @@
   "bugs": "https://github.com/uiuxassets/uiuxengine/issues",
   "type": "module",
   "bin": {
-    "engine": "./dist/bin.js"
+    "uiuxengine": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -39,7 +39,7 @@
     "@uiuxengine/components": "workspace:*",
     "@uiuxengine/core": "workspace:*",
     "@uiuxengine/tokens": "workspace:*",
-    "@uiuxicons/core": "^0.8.13"
+    "@uiuxicons/core": "^0.9.0"
   },
   "repository": {
     "type": "git",
