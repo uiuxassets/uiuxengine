@@ -332,7 +332,7 @@ describe("Menu", () => {
   it("can be opened again once its fieldset is enabled", async () => {
     const { screen, trigger, isOpen } = await renderInDisabledFieldset();
     screen.container.querySelector("fieldset")?.removeAttribute("disabled");
-    await vi.waitFor(() => expect(trigger.matches(":disabled")).toBe(false));
+    await vi.waitFor(() => expect(trigger).not.toHaveAttribute("data-uiux-disabled"));
     trigger.focus();
     await userEvent.keyboard("{ArrowDown}");
     await vi.waitFor(() => expect(isOpen()).toBe(true));
