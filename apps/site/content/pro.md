@@ -8,8 +8,8 @@ Under the MIT license, with no account:
 
 - the packages, the CLI, the MCP server, the registry format, and the standard components and blocks;
 - customizing in code: token overrides, component entries and your own components;
-- this site and its workbench, exporting `engine.tokens.json` included;
-- the official Figma library, with the Engine's own components and variables, once it's published.
+- this site and its workbench, exporting `uiuxengine.tokens.json` included;
+- `uiuxengine figma`, which writes your project's Figma bundle.
 
 Everything already released stays MIT, in every version that published it.
 
@@ -17,6 +17,7 @@ Everything already released stays MIT, in every version that published it.
 
 Pro will be one product, built on the same open foundation. It may include:
 
+- the Figma plugins and libraries: the UI/UX Engine plugin, which syncs your project into Figma, the official UI/UX Engine library, the UI/UX Icons Figma library, and the UI/UX Icons plugin, which keeps it current;
 - advanced components and application blocks, such as a data explorer;
 - application templates and premium design resources;
 - enhanced tooling and automation across code, Figma and agents.

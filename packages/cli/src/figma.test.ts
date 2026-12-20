@@ -24,7 +24,6 @@ describe("figmaBundle", () => {
     expect(Object.keys(bundle.svgs).sort()).toEqual(
       manifest.icons.referenced.map((id) => `${id}/line/regular`).sort(),
     );
-    expect(bundle).not.toHaveProperty("iconKeys");
   });
 
   it("refuses icons UI/UX Icons doesn't have", async () => {
@@ -45,31 +44,21 @@ describe("serveFigma", () => {
   let server: Server;
   let port: number;
   let address: string;
-  let dir: string;
   const secret = "0123456789abcdef0123456789abcdef";
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), "engine-figma-"));
-    server = await serveFigma({
-      port: 0,
-      secret,
-      manifest: async () => manifest,
-      iconKeys: join(dir, "icon-keys.json"),
-    });
+    server = await serveFigma({ port: 0, secret, manifest: async () => manifest });
     ({ port, address } = server.address() as AddressInfo);
   });
 
   afterAll(() => {
     server.close();
-    rmSync(dir, { recursive: true, force: true });
   });
 
   /** Sends a request with explicit headers, the way the plugin's iframe or a web page would. */
   function call(
     path: string,
     headers: Record<string, string> = {},
-    method = "GET",
-    body?: string,
   ): Promise<{ status: number; body: string }> {
     return new Promise((done, fail) => {
       const sent = request(
@@ -77,7 +66,6 @@ describe("serveFigma", () => {
           host: address,
           port,
           path,
-          method,
           headers: { host: `localhost:${port}`, ...headers },
         },
         (response) => {
@@ -89,7 +77,7 @@ describe("serveFigma", () => {
         },
       );
       sent.on("error", fail);
-      sent.end(body);
+      sent.end();
     });
   }
 
@@ -114,20 +102,6 @@ describe("serveFigma", () => {
       403,
     );
     expect((await call(`/${secret}/manifest.json`, { host: "attacker.example" })).status).toBe(403);
-  });
-
-  it("saves captured icon keys and serves them back", async () => {
-    expect(JSON.parse((await call(`/${secret}/icon-keys.json`)).body).icons).toEqual({});
-    const keys = { source: "file", capturedAt: "now", icons: {} };
-    const saved = await call(
-      `/${secret}/icon-keys.json`,
-      { "content-type": "application/json" },
-      "POST",
-      JSON.stringify(keys),
-    );
-    expect(saved.status).toBe(204);
-    expect(JSON.parse(readFileSync(join(dir, "icon-keys.json"), "utf8"))).toEqual(keys);
-    expect((await call(`/${secret}/icon-keys.json`, {}, "POST", "{}")).status).toBe(400);
   });
 });
 

@@ -10,23 +10,27 @@ This document holds three kinds of statement, and says which is which:
 
 ## Structure
 
-Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open foundation, and one commercial product. Nothing in the Pro list exists yet.
+Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open foundation, and one commercial product. Nothing in the Pro list is available yet.
 
 **Free, under MIT, in this repository:**
 
 - The six packages, the registry format, and the standard components and blocks.
 - Customizing in code: token overrides, component entries and a project's own components.
-- The documentation site and its workbench, with no account. Exporting `engine.tokens.json` is part of that.
-- The official Figma library: the Engine's own components and variables.
+- The documentation site and its workbench, with no account. Exporting `uiuxengine.tokens.json` is part of that.
+- The Figma planner ([ADR 0052](adr/0052-figma-planner-package.md)), the manifest and Figma bundle formats, `uiuxengine figma`, and every planner-level Figma check.
 
-**Pro, under a commercial license, planned:** one product that adds what a project needs beyond the open foundation. It may include advanced components, application blocks, premium design resources, application templates, and enhanced tooling and automation across code, Figma and agents.
+**Pro, under a commercial license, planned:** one product that adds what a project needs beyond the open foundation. It may include advanced components, application blocks, premium design resources, application templates, and enhanced tooling and automation across code, Figma and agents. Everything designers use in Figma is part of it:
+
+- the official Figma plugin, UI/UX Engine, which syncs a project's definitions and an official library;
+- the official Figma library, with the Engine's components, variables and styles;
+- the UI/UX Icons Figma library, and the UI/UX Icons plugin, which keeps a team's copy of it current.
 
 **Rules:**
 
 - Released versions keep their license. What was published under MIT stays MIT.
 - A capability's tier is a deliberate decision, made before its first release.
 - Future versions may draw different commercial boundaries, provided that rights already granted are preserved, the necessary intellectual property rights are held, and each change is deliberate, recorded in a new ADR and in this document, and announced in the changelog of the release that makes it.
-- Two things stay free whatever else changes: the official Figma library, and customizing in code with the workbench's token export.
+- Customizing in code, with the workbench's token export, stays free whatever else changes.
 - Pro may build on free capabilities and offer enhanced versions of them.
 - A customer's application keeps working without a commercial service, a runtime license check or a renewed membership.
 - The public Engine builds, tests and works with no private dependency.
@@ -35,18 +39,18 @@ What Pro offers doesn't define the Engine, which is described by what it is for:
 
 ## Three tiers, one format
 
-| Tier           | What                                               | How a project gets it                           | Access           |
-| -------------- | -------------------------------------------------- | ----------------------------------------------- | ---------------- |
-| npm components | Tokens, core, components, React, CLI and MCP       | `npm install @uiuxengine/*`                     | Open source      |
-| Free blocks    | Definitions plus React source, such as Empty State | `engine add` from uiuxengine.com                | `access: "free"` |
-| Pro blocks     | The same, for application experiences              | `engine add` from a registry that checks access | `access: "pro"`  |
+| Tier           | What                                               | How a project gets it                               | Access           |
+| -------------- | -------------------------------------------------- | --------------------------------------------------- | ---------------- |
+| npm components | Tokens, core, components, React, CLI and MCP       | `npm install @uiuxengine/*`                         | Open source      |
+| Free blocks    | Definitions plus React source, such as Empty State | `uiuxengine add` from uiuxengine.com                | `access: "free"` |
+| Pro blocks     | The same, for application experiences              | `uiuxengine add` from a registry that checks access | `access: "pro"`  |
 
 All three use the same contracts, design definitions, tokens, density, UI/UX Icons, manifest, CSS, Figma sync and specs. A Pro block is a block ([ADR 0016](adr/0016-blocks.md)) whose registry item says `access: "pro"` ([ADR 0017](adr/0017-registry-items.md)), installed and upgraded by the same CLI with the same lockfile. There is no separate proprietary architecture.
 
 ## Access is metadata
 
 - A definition's namespace says who publishes it. Whether it is free or paid is only on its registry item.
-- Changing `access` changes no id, CSS class, manifest hash, item hash or Figma node id. `apps/figma-plugin/src/plan/access.test.ts` proves it, so a block can move between tiers without breaking a project or a Figma file.
+- Changing `access` changes no id, CSS class, manifest hash, item hash or Figma node id. `packages/figma/src/access.test.ts` proves it, so a block can move between tiers without breaking a project or a Figma file.
 - Nothing in the Engine reads `access` except to report it: the agent index and the MCP server show it, so an agent can say a block is Pro before suggesting it.
 - Enforcing access is a Pro registry's job: it decides who may download an item. Downloaded files are source the customer owns, and work offline without runtime license checks.
 
@@ -60,13 +64,15 @@ Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md):
 
 ## Figma
 
-Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). Each line states a license, not who owns a file:
+Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma). Each line states a license, not who owns a file:
 
-- **The plugin** is MIT code in every version released so far, and syncs any project. A later version may change what the plugin offers under MIT, by the rules under [Structure](#structure). Versions already released stay MIT.
-- **Engine-provided assets** are licensed under MIT: the variables, styles and component sets the plugin generates from the open-source definitions, and the Figma counterparts of free blocks.
+- **The plugins** are Pro and live outside this repository. The planner they build on stays here, under MIT.
+- **Engine-provided assets** that a plugin generates in a person's file from the open-source definitions, and the Figma counterparts of free blocks, are licensed under MIT, as the definitions are.
 - **User-created content** is what a person designs in their own file. UI/UX Engine claims no ownership of it, and no additional rights over it, merely because it was made with the Engine or its tools. Existing intellectual property rights and third-party license obligations are unaffected.
 - **Pro assets** are commercially licensed: Figma components generated from Pro definitions, complete application design files and Pro templates. Their terms are subject to legal review. What a customer has generated stays usable after a membership ends.
-- **An official library.** Any official core Figma library the project publishes, a Figma Community file included, is free, and its Engine-provided assets are MIT. It aims to cover every applicable open-source component, and is never deliberately limited to set Pro apart. Applicable means what a component's definition describes and Figma can express, as the [Figma mapping](COMPONENT-MODEL.md#figma-mapping) sets out; what it can't model is listed in the sync report. Its release may follow the code's. None exists today.
+- **The official libraries** come with Pro: the Engine's maintained Figma library, under Pro's license, and the UI/UX Icons Figma library, whose icons stay MIT under UI/UX Icons' notice. The terms are subject to legal review. Neither is published yet.
+- **The definitions** stay MIT. Nothing here claims an exclusive right over them, or stops anyone from generating Figma files of their own from them, with the planner or with tools of their own.
+- **A capability is done in Figma** when the planner maps it with parity to the resolved design, as the conformance tests check. Applying it in a file is verified where the plugin is maintained, and this repository's release doesn't wait for that.
 
 ## Public and private
 
@@ -83,7 +89,7 @@ The public repository says what Pro is. The private one says how it is built, ru
 - **ADRs follow the same line.** A public ADR records what someone needs to understand, use, extend or contribute to the open Engine: public interfaces, formats, protocols and compatibility, licensing and contribution rules, and the commercial boundaries users can rely on. A decision that spans both repositories puts its public interface and guarantees in a public ADR, and its implementation in the private repository, without duplicating either. Public docs never link to private ones.
 - **Decisions about this repository's own code stay public,** as ADRs written when that code is built. Signing in from the CLI is one: it changes public code, and gets a public ADR.
 - **This is not a security measure.** Some of it becomes visible anyway, and the service is designed to be safe with its design known.
-- Pro depends on published `@uiuxengine/*` packages through their public entry points only, the ones listed in [scripts/api-surface.txt](../scripts/api-surface.txt). The blocks and fixtures in this repository are held to the same rule by [scripts/boundaries.test.ts](../scripts/boundaries.test.ts), so nothing a Pro block needs is privileged.
+- Pro depends on `@uiuxengine/*` packages through their public entry points only: the ones listed in [scripts/api-surface.txt](../scripts/api-surface.txt), and those of the Figma planner ([ADR 0052](adr/0052-figma-planner-package.md)). The blocks and fixtures in this repository are held to the same rule by [scripts/boundaries.test.ts](../scripts/boundaries.test.ts), so nothing a Pro block needs is privileged.
 - This repository never depends on Pro, and public builds never contain Pro files, commercial credentials or proprietary resources.
 - UI/UX Icons stays open source and is never presented as a Pro asset.
 
@@ -127,7 +133,8 @@ Planned. Pro is sold as a membership, through a merchant of record that handles 
 
 Decided:
 
-- The Engine's packages, the CLI, the MCP server, the Figma plugin as released, the site's code and free blocks: MIT ([LICENSE](../LICENSE)). The reasons, and what would reopen the choice, are in [ADR 0051](adr/0051-license-and-commercial-boundaries.md).
+- The Engine's packages, the Figma planner, the CLI, the MCP server, the site's code and free blocks: MIT ([LICENSE](../LICENSE)). The reasons, and what would reopen the choice, are in [ADR 0051](adr/0051-license-and-commercial-boundaries.md).
+- The official Figma plugins and the official UI/UX Engine library: Pro's commercial license ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)). The UI/UX Icons Figma library comes with Pro, and its icons stay MIT.
 - "UI/UX Engine" and "UI/UX Icons" are trademarks of UI/UX Assets. The MIT license covers the code, not the names: forks and derived products use their own names.
 
 Hypotheses, not decisions, and subject to legal review before anything is sold:

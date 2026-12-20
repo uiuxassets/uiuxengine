@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { buildManifest, components } from "@uiuxengine/components";
 import {
   type ComponentContract,
@@ -12,6 +14,7 @@ import {
 } from "@uiuxengine/core";
 import { fixtureSet, fixtures } from "@uiuxengine/fixtures";
 import { blockSets, blocks } from "@uiuxengine/registry";
+import { collections, createTokenResolver, cssVar } from "@uiuxengine/tokens";
 import catalog from "@uiuxicons/core/uiuxicons.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import {
@@ -239,15 +242,33 @@ describe("sync plan for every definition", () => {
     expect(pending).toEqual([]);
   });
 
-  it("places only icons that UI/UX Icons publishes in that style and weight", () => {
-    const variants = new Map(catalog.icons.map((icon) => [icon.name, new Set(icon.variants)]));
+  it("places only icons that UI/UX Icons publishes in that variant and weight", () => {
+    const names = new Set(catalog.icons.map((icon) => icon.name));
     const missing = plan.icons.filter(
-      ({ id, style, weight }) => !variants.get(id)?.has(`${style}-${weight}`),
+      ({ id, variant, weight }) =>
+        !names.has(id) || !catalog.variants.includes(variant) || !catalog.weights.includes(weight),
     );
     expect(missing).toEqual([]);
   });
 
   it("is deterministic", () => {
     expect(JSON.stringify(planSync(manifest))).toBe(JSON.stringify(plan));
+  });
+});
+
+describe("the duotone accent", () => {
+  it("is the theme token UI/UX Icons reads, defined in every theme mode", () => {
+    const svg = createRequire(import.meta.url).resolve(
+      "@uiuxicons/core/svg/duotone-regular/gear.svg",
+    );
+    expect(readFileSync(svg, "utf8")).toContain(
+      `var(${cssVar("color.icon.accent")}, currentColor)`,
+    );
+    const resolver = createTokenResolver(collections);
+    const theme = collections.find((collection) => collection.id === "theme");
+    expect(theme?.modes.length).toBeGreaterThan(0);
+    for (const mode of theme?.modes ?? []) {
+      expect(resolver.resolve("color.icon.accent", { theme: mode })).toBeDefined();
+    }
   });
 });

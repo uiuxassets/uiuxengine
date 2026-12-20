@@ -194,7 +194,7 @@ export interface IconProps {
   kind: "icon";
   name: string;
   visible: Visibility;
-  icon: { id: string; style: string; weight: string };
+  icon: { id: string; variant: string; weight: string };
   swap: string | null;
   size: Value;
   color: string | null;
@@ -307,8 +307,8 @@ export interface SyncPlan {
   collections: CollectionPlan[];
   styles: StylePlan[];
   componentSets: ComponentSetPlan[];
-  /** Every icon the plan places, as `id` with style and weight. */
-  icons: { id: string; style: string; weight: string }[];
+  /** Every icon the plan places, as `id` with variant and weight. */
+  icons: { id: string; variant: string; weight: string }[];
   /** Each set's limitations, by set name, and what no set syncs. */
   limitations: string[];
   /** Each set's warnings, by set name. */
