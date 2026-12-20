@@ -30,10 +30,12 @@ import {
   schemaFolder,
   siteRoot,
 } from "./scripts/build.ts";
+import { headersFor, inlineScripts, RESERVED_PATHS, scriptHash } from "./scripts/headers.ts";
 import { liveProblems } from "./scripts/live-check.ts";
 import { serveSite } from "./scripts/serve.ts";
 import { SITE_URL } from "./src/config.ts";
 import { islands } from "./src/islands/index.tsx";
+import { TOKEN_SHEET } from "./src/islands/token-store.ts";
 import { UNGROUPED } from "./src/site.ts";
 
 const released = releasedVersions();
@@ -77,6 +79,15 @@ function filesUnder(folder: string): string[] {
       ),
     )
     .sort();
+}
+
+/** Logs each content security policy violation as an error, so a page's errors include it. */
+function reportViolations(): void {
+  document.addEventListener("securitypolicyviolation", (event) =>
+    console.error(
+      `Content security policy: ${event.effectiveDirective} refused ${event.blockedURI}`,
+    ),
+  );
 }
 
 const html = (path: string) =>
@@ -249,6 +260,64 @@ describe("the built site", () => {
     }
   });
 
+  it("leaves the paths of other deployments empty", () => {
+    const files = filesUnder(out).map((file) => `/${file}`);
+    for (const reserved of RESERVED_PATHS) {
+      expect(
+        files.filter((file) => file.startsWith(reserved)),
+        reserved,
+      ).toEqual([]);
+    }
+  });
+
+  it("allows exactly the inline scripts its pages run, and no inline styles but attributes", () => {
+    const policy = headersFor("/", readFileSync(join(out, "_headers"), "utf8"))[
+      "content-security-policy"
+    ];
+    const directives = new Map(
+      (policy ?? "").split("; ").map((directive) => {
+        const [name = "", ...sources] = directive.split(" ");
+        return [name, sources];
+      }),
+    );
+    const run = new Set(
+      site.pages.flatMap(({ path }) => inlineScripts(html(path)).map(scriptHash)),
+    );
+    expect(run.size).toBeGreaterThan(0);
+    const hashes = directives.get("script-src")?.filter((source) => source.startsWith("'sha256-"));
+    expect(hashes?.sort()).toEqual([...run].sort());
+    for (const name of ["default-src", "script-src", "style-src"]) {
+      expect(directives.get(name), name).not.toContain("'unsafe-inline'");
+      expect(directives.get(name), name).not.toContain("'unsafe-eval'");
+    }
+    expect(directives.get("style-src-attr")).toEqual(["'unsafe-inline'"]);
+    expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
+  });
+
+  it("caches hashed assets and release snapshots for a year, and the rest for 5 minutes", () => {
+    const rules = readFileSync(join(out, "_headers"), "utf8");
+    const short = "public, max-age=300";
+    const year = "public, max-age=31536000, immutable";
+    const asset = filesUnder(join(out, "assets"))[0];
+    const cases: [string, string][] = [
+      ["/", short],
+      ["/docs/", short],
+      ["/r/registry.json", short],
+      [`/assets/${asset}`, year],
+      [`/r/v/${released.at(-1)}/registry.json`, year],
+    ];
+    for (const [path, cache] of cases) {
+      const headers = headersFor(path, rules);
+      expect(headers["cache-control"], path).toBe(cache);
+      expect(headers["content-security-policy"], path).toMatch(/^default-src 'self'; /);
+      expect(headers["strict-transport-security"], path).toBe("max-age=86400");
+      expect(headers["x-content-type-options"], path).toBe("nosniff");
+      expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    }
+    expect(headersFor("/a", "/*\n  X: 1\n/a\n  X: 2\n/b\n  X: 3\n")).toEqual({ x: "1, 2" });
+    expect(headersFor("/a", "/*\n  X: 1\n/a\n  ! X\n  X: 2\n")).toEqual({ x: "2" });
+  });
+
   it("writes the sitemap, robots.txt, llms.txt and CNAME", () => {
     const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
     for (const { path, hidden } of site.pages) {
@@ -364,9 +433,13 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       await server?.close();
     });
 
-    /** Opens a page and collects the errors it logs, hydration mismatches included. */
+    /**
+     * Opens a page and collects the errors it logs, hydration mismatches and content security
+     * policy violations included.
+     */
     async function open(path: string): Promise<{ page: Page; errors: string[] }> {
       const page = await context.newPage();
+      await page.addInitScript(reportViolations);
       const errors: string[] = [];
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
@@ -392,6 +465,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
     ) {
       const own = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
       const page = await own.newPage();
+      await page.addInitScript(reportViolations);
       const errors: string[] = [];
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
@@ -407,7 +481,8 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
     async function axeViolations(page: Page): Promise<string[]> {
       const axe = join(dirname(createRequire(import.meta.url).resolve("axe-core")), "axe.min.js");
-      await page.addScriptTag({ path: axe });
+      // Evaluated rather than added as a script tag, which the site's policy would refuse.
+      await page.evaluate(readFileSync(axe, "utf8"));
       return page.evaluate(async () => {
         const axe = (
           window as unknown as {
@@ -443,8 +518,10 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         const { page } = await open(path);
         // Buttons transition their colors, and axe must not measure them halfway. Firefox and
         // WebKit never settle some transitions, so they're turned off rather than awaited.
-        await page.addStyleTag({
-          content: "*, ::before, ::after { transition: none !important; }",
+        await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync("*, ::before, ::after { transition: none !important; }");
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
         });
         await page.evaluate(() => {
           document.documentElement.dataset.uiuxTheme = "dark";
@@ -643,14 +720,21 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         .toBe(1);
       await expect.poll(() => primary(page.locator("html"))).toBe("#5b3df5");
 
+      const tokenSheets = () =>
+        page.evaluate(
+          (mark) => document.adoptedStyleSheets.filter((sheet) => mark in sheet).length,
+          TOKEN_SHEET,
+        );
       await page.goto(`${origin}/docs/`, { waitUntil: "domcontentloaded" });
-      expect(await page.locator("style#token-overrides").count()).toBe(1);
+      expect(await tokenSheets()).toBe(1);
       expect(await primary(page.locator("html"))).toBe("#5b3df5");
+      await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+      expect(await tokenSheets()).toBe(1);
 
       await page.getByRole("link", { name: "Reset site tokens" }).click();
       await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
       expect(new URL(page.url()).search).toBe("");
-      expect(await page.locator("style#token-overrides").count()).toBe(0);
+      expect(await tokenSheets()).toBe(0);
       expect(await primary(page.locator("html"))).toBe(engineValue);
       expect(await page.evaluate(() => localStorage.getItem("uiuxengine.tokens.v1"))).toBeNull();
       expect(await page.getByRole("link", { name: /^Reset .* tokens$/ }).count()).toBe(0);
@@ -1283,7 +1367,9 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
     });
 
     it("answers unknown addresses with the 404 page, which links to the site from any depth", async () => {
-      const page = await context.newPage();
+      // Its base is the production origin, which the policy allows only when served from there.
+      const own = await browser.newContext({ bypassCSP: true });
+      const page = await own.newPage();
       await page.route(`${SITE_URL}/**`, (route) => route.abort());
       const response = await page.goto(`${origin}/no/such/page/`, {
         waitUntil: "domcontentloaded",
@@ -1297,7 +1383,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           .first()
           .evaluate((link) => (link as HTMLAnchorElement).href),
       ).toBe(`${SITE_URL}/docs/`);
-      await page.close();
+      await own.close();
     }, 30_000);
   },
 );

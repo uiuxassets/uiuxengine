@@ -1,7 +1,7 @@
 /**
  * Builds uiuxengine.com into `apps/site/dist` (ADR 0021): every page as static HTML with its
  * islands prerendered, the client bundle that hydrates them, the registry snapshots at `/r/`, and
- * `llms.txt`, the sitemap, `robots.txt`, `404.html` and `CNAME`.
+ * `llms.txt`, the sitemap, `robots.txt`, `404.html`, `CNAME`, and `_headers` for Cloudflare (ADR 0054).
  *
  *   pnpm site:build              from the latest release's registry snapshot
  *   pnpm site:build --preview    from registry/generated, before a release; never deployed
@@ -23,6 +23,7 @@ import { build } from "vite";
 import { SITE_URL } from "../src/config.ts";
 import type { Assets, RenderedPage } from "../src/render.tsx";
 import type { SiteData } from "../src/site.ts";
+import { siteHeaders } from "./headers.ts";
 
 export const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(siteRoot, "../..");
@@ -230,6 +231,7 @@ export async function buildSite(options: {
   );
   writeFileSync(join(dist, "CNAME"), `${new URL(SITE_URL).hostname}\n`);
   writeFileSync(join(dist, ".nojekyll"), "");
+  writeFileSync(join(dist, "_headers"), siteHeaders(pages));
   return { pages, registry: registryFolder };
 }
 

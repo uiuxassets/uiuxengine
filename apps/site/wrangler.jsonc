@@ -1,0 +1,15 @@
+// uiuxengine.com on Cloudflare Workers (ADR 0054): the built site as static assets, with no code.
+// The custom domain is attached by hand, since the deploy token can't change custom domains.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uiuxengine-site",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false
+}
