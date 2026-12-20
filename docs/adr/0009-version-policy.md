@@ -2,15 +2,16 @@
 
 ## Status
 
-Accepted
+Accepted. Amended for 0.7.1, which publishes `@uiuxengine/figma` ([ADR 0052](0052-figma-planner-package.md)).
 
 ## Context
 
-Six packages are published: `tokens`, `core`, `components`, `react`, and since Milestone 3 `cli` and `mcp`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `uiuxengine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
+Seven packages are published: `tokens`, `core`, `components`, `react`, since Milestone 3 `cli` and `mcp`, and since 0.7.1 `figma`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `uiuxengine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
 
 ## Decision
 
 - **One version for all published packages.** They are released together at the same version, and depend on each other at that exact version. A test fails when their versions differ. Private packages (`fixtures`, the apps) are not versioned.
+- **`@uiuxengine/figma` is released with the others, but unstable.** Its API can change in any release, and a change to it isn't a breaking change of the Engine until a record declares its API stable ([ADR 0052](0052-figma-planner-package.md)).
 - **`ENGINE_VERSION` comes from `package.json`.** `pnpm generate` writes it from `packages/components/package.json` into `src/generated/version.ts`, and the manifest records it as `engineVersion`. `pnpm generate:check` fails when it is stale.
 - **Package versions follow semver.** Before 1.0, a minor release may break and a patch release may not. A change is breaking when it removes or renames anything in `scripts/api-surface.txt` or in a package's `exports`, or a component id, part id, prop, prop value, slot, event, token path or CSS variable. It is also breaking when it changes a default or adds a required prop, or bumps `manifestVersion` or `SPEC_VERSION`.
 - **`manifestVersion` is an integer.** It goes up when a reader of the previous format would misread the new one: a field is removed, renamed, retyped or changes meaning. New optional fields don't change it. Readers reject versions they don't know, as the Figma plugin does. Each increase comes with a migration note.
@@ -26,4 +27,4 @@ Six packages are published: `tokens`, `core`, `components`, `react`, and since M
 - Consumers install one version of everything and never mix incompatible packages.
 - A version bump is one edit to the package versions plus `pnpm generate`. Nothing else is hand-kept.
 - Format numbers move rarely and only for real incompatibilities, so tools can rely on them.
-- A single version means a fix in one package releases all six. At this size that is cheaper than tracking compatibility between them.
+- A single version means a fix in one package releases all seven. At this size that is cheaper than tracking compatibility between them.

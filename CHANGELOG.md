@@ -1,6 +1,17 @@
 # Changelog
 
-The six published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
+The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
+
+## 0.7.1
+
+`@uiuxengine/figma`, the Figma planner, is published, so a Figma plugin outside this repository builds from npm alone ([ADR 0052](docs/adr/0052-figma-planner-package.md)). Nothing else changes.
+
+New:
+
+- `@uiuxengine/figma` on npm, at the same version as the other packages. It is unstable: its API can change in any release, so depend on the exact version.
+- `@uiuxengine/figma/testing`: besides `appliedSnapshot`, the Engine's test fixtures as data, for a plugin's tests and self-test. `fixtureRevisions` are three revisions of the fixture set that rename a token, a part, a prop, an enum value and a slot. `fixtureTokenFile` is a project's token override file, with `fixtureOverriddenPaths`, `FIXTURE_NAMESPACE` and `SCRATCH_COLLECTION`.
+
+Upgrading from 0.7.0: update every `@uiuxengine/*` package to 0.7.1.
 
 ## 0.7.0
 

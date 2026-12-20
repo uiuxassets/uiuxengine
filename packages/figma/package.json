@@ -1,10 +1,22 @@
 {
   "name": "@uiuxengine/figma",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.7.0",
   "description": "UI/UX Engine's Figma planner: the desired Figma state for a manifest, its diff against a file, and the snapshot types an applier reads into. Unstable.",
+  "keywords": [
+    "uiuxengine",
+    "design-system",
+    "figma"
+  ],
   "license": "MIT",
+  "author": {
+    "name": "UI/UX Engine",
+    "email": "hello@uiuxengine.com",
+    "url": "https://uiuxengine.com"
+  },
+  "homepage": "https://uiuxengine.com/",
+  "bugs": "https://github.com/uiuxassets/uiuxengine/issues",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "@uiuxengine/source": "./src/index.ts",
@@ -17,6 +29,13 @@
       "default": "./dist/testing.js"
     }
   },
+  "files": [
+    "dist",
+    "src",
+    "!dist/**/*.test.*",
+    "!src/**/*.test.*",
+    "!src/**/__snapshots__"
+  ],
   "dependencies": {
     "@uiuxengine/core": "workspace:*"
   },
@@ -28,5 +47,13 @@
     "@uiuxengine/registry": "workspace:*",
     "@uiuxengine/tokens": "workspace:*",
     "@uiuxicons/core": "^0.9.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uiuxassets/uiuxengine.git",
+    "directory": "packages/figma"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

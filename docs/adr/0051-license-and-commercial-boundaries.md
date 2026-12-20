@@ -20,7 +20,7 @@ The Engine is under the MIT license ([LICENSE](../../LICENSE)), its names are co
 
 **Free, under MIT, in this repository:**
 
-- the six packages, the registry format, and the standard components and blocks;
+- the published packages, the registry format, and the standard components and blocks;
 - customizing in code: token overrides, component entries and a project's own components;
 - the documentation site and its workbench, with no account, exporting `uiuxengine.tokens.json` included;
 - the Figma planner, which maps definitions to Figma.
