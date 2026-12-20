@@ -11,7 +11,7 @@ npm install --save-dev @uiuxengine/cli
 npx @uiuxengine/cli add empty-state
 ```
 
-`add` writes the block's files to `src/blocks/empty-state/` and records each file's hash in `engine.lock.json`. Commit both.
+`add` writes the block's files to `src/blocks/empty-state/` and records each file's hash in `uiuxengine.lock.json`. Commit both.
 
 It reads the registry released with your Engine version, `https://uiuxengine.com/r/v/<version>/`, where the version is the `@uiuxengine/core` your project has. A released registry never changes, so the same version always installs the same files.
 
@@ -23,11 +23,11 @@ Before writing anything, `add` checks the block's format and the Engine versions
 npx @uiuxengine/cli generate
 ```
 
-`generate` writes `src/engine/engine.css` and `src/engine/engine.manifest.json` from the Engine, your installed blocks as their files define them now, and your own definitions. Import the CSS next to the Engine's:
+`generate` writes `src/uiuxengine/uiuxengine.css` and `src/uiuxengine/uiuxengine.manifest.json` from the Engine, your installed blocks as their files define them now, and your own definitions. Import the CSS next to the Engine's:
 
 ```tsx
 import "@uiuxengine/react/styles.css";
-import "./engine/engine.css";
+import "./uiuxengine/uiuxengine.css";
 ```
 
 Run `generate` after you change a block's contract or design. `generate --check` writes nothing and fails if the files are out of date, which is useful in CI.
@@ -79,16 +79,16 @@ It exits with an error while conflicts remain. Merge the new version into your f
 
 ## Configure it
 
-Every setting is optional. Put them in `engine.config.ts` at the project root:
+Every setting is optional. Put them in `uiuxengine.config.ts` at the project root:
 
 ```ts
 import { defineConfig } from "@uiuxengine/cli";
 
 export default defineConfig({
   blocks: "src/blocks", // where add puts blocks
-  output: "src/engine", // where generate writes
+  output: "src/uiuxengine", // where generate writes
   registry: "https://example.com/r", // another registry, for add and upgrade
-  tokens: "engine.tokens.json", // your theme and density overrides
+  tokens: "uiuxengine.tokens.json", // your theme and density overrides
 });
 ```
 
@@ -102,7 +102,7 @@ A registry is a folder of JSON files that the CLI installs blocks from, served f
 - `<name>.json`, one block with its files.
 - `agents.json` and `llms.txt`, what agents need to know about each definition.
 
-The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release. To install from another, set `registry` in `engine.config.ts` or pass `--registry`.
+The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release. To install from another, set `registry` in `uiuxengine.config.ts` or pass `--registry`.
 
 ### Security
 

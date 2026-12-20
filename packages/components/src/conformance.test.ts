@@ -21,7 +21,7 @@ import { describe, expect, it } from "vitest";
 import { componentArtifacts, components } from "./index.ts";
 
 const resolver = createTokenResolver(collections);
-const definedVariables = new Set(emitTokensCSS(collections).match(/--ue-[a-z0-9-]+(?=:)/g));
+const definedVariables = new Set(emitTokensCSS(collections).match(/--uiux-[a-z0-9-]+(?=:)/g));
 const modeSelections = collections.flatMap((collection) =>
   collection.modes.map((mode) => ({ [collection.id]: mode })),
 );
@@ -119,7 +119,7 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
   it("generates CSS that is deterministic and uses only variables tokens.css defines", () => {
     const css = emitCSS(contract, design, collections, components);
     expect(emitCSS(contract, design, collections, components)).toBe(css);
-    const used = new Set(css.match(/--ue-[a-z0-9-]+/g));
+    const used = new Set(css.match(/--uiux-[a-z0-9-]+/g));
     expect([...used].filter((name) => !definedVariables.has(name))).toEqual([]);
   });
 

@@ -1,6 +1,14 @@
 import { isCompositeType } from "./composite.ts";
 import { contrastProblems } from "./contrast.ts";
-import { block, cssValue, cssVar, modeSelector, renamedTokens, systemDarkBlock } from "./css.ts";
+import {
+  block,
+  cssValue,
+  cssVar,
+  modeSelector,
+  namespaceProblem,
+  renamedTokens,
+  systemDarkBlock,
+} from "./css.ts";
 import { aliasTarget, isAlias, parseHex } from "./helpers.ts";
 import { createTokenResolver, flattenTokens, type ModeSelection } from "./resolve.ts";
 import type {
@@ -21,12 +29,9 @@ export const TOKEN_OVERRIDES_SCHEMA_URL = `https://uiuxengine.com/schema/tokens-
 /** The collections a project may override. */
 const OVERRIDABLE = ["theme", "density"];
 
-/** The Engine's collections, whose path roots no project namespace may take. */
-const ENGINE_COLLECTIONS = ["primitives", "theme", "density", "styles"];
-
 const PRIMITIVE_TYPES: readonly TokenType[] = ["color", "dimension"];
 
-const NAMESPACE = /^[a-z][a-z0-9-]*$/;
+const NAMESPACE = /^[a-z][a-z0-9]*$/;
 const SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -60,7 +65,7 @@ export interface TokenIssue {
 }
 
 export interface TokenOverridesCheck {
-  /** Problems that make the file unusable. `engine generate` fails on any. */
+  /** Problems that make the file unusable. `uiuxengine generate` fails on any. */
   issues: TokenIssue[];
   /** Renames that were followed, contrast below AA and a file newer than the Engine. */
   warnings: TokenIssue[];
@@ -171,18 +176,26 @@ export function checkTokenOverrides(
       }
     }
   }
-  const roots = new Set(["engine"]);
-  for (const [path, { collection }] of known) {
-    if (ENGINE_COLLECTIONS.includes(collection)) roots.add(path.split(".")[0] as string);
-  }
   const namespace = typeof file.namespace === "string" ? file.namespace : "";
+  const taken = namespaceProblem(namespace);
   if (!NAMESPACE.test(namespace)) {
-    issue("namespace", "Must be the project's namespace: lowercase letters, digits and hyphens.");
-  } else if (roots.has(namespace)) {
-    issue("namespace", `"${namespace}" is an Engine token root. Use the project's own namespace.`);
+    issue(
+      "namespace",
+      "Must be the project's namespace: one word of lowercase letters and digits, starting with a letter.",
+    );
+  } else if (namespace === "engine") {
+    issue("namespace", "\"engine\" is the Engine's namespace. Use the project's own namespace.");
+  } else if (taken) {
+    issue(
+      "namespace",
+      `${taken} Rename the namespace in uiuxengine.tokens.json and in the ids of the project's components.`,
+    );
   } else if (options.collections.some(({ id }) => id === projectCollectionId(namespace))) {
     issue("namespace", `A "${projectCollectionId(namespace)}" collection already exists.`);
   }
+  /** The token path each CSS variable comes from, to find two paths that make one variable. */
+  const variables = new Map<string, string>();
+  for (const path of known.keys()) variables.set(cssVar(path), path);
 
   const renames = renamedTokens(options.records ?? []);
   const removed = new Map<string, string>();
@@ -250,7 +263,11 @@ export function checkTokenOverrides(
             return;
           }
           const owner = known.get(path);
+          const variable = cssVar(path);
+          const clash = variables.get(variable);
           if (owner) issue(at, `"${path}" already exists in the "${owner.collection}" collection.`);
+          else if (clash) issue(at, `"${path}" and "${clash}" would both be ${variable}.`);
+          variables.set(variable, path);
           setAt(primitives, path, token);
           projectTypes.set(path, token.$type);
         });

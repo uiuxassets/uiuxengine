@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Six packages are published: `tokens`, `core`, `components`, `react`, and since Milestone 3 `cli` and `mcp`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `engine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
+Six packages are published: `tokens`, `core`, `components`, `react`, and since Milestone 3 `cli` and `mcp`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `uiuxengine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
 
 ## Decision
 

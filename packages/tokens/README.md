@@ -12,13 +12,13 @@ npm install @uiuxengine/tokens
 @import "@uiuxengine/tokens/tokens.css";
 
 .panel {
-  background: var(--ue-color-bg-surface);
-  color: var(--ue-color-fg-default);
-  padding: var(--ue-control-padding-x-md);
+  background: var(--uiux-color-bg-surface);
+  color: var(--uiux-color-fg-default);
+  padding: var(--uiux-control-padding-x-md);
 }
 ```
 
-- `tokens.css`: every token as a `--ue-*` variable, switched by `data-theme` and `data-density`.
+- `tokens.css`: every token as a `--uiux-*` variable, switched by `data-uiux-theme` and `data-uiux-density`.
 - `dtcg/*.json`: the same tokens in the Design Tokens Community Group format.
 - The package entry exports the collections as data, plus `token()` for design definitions.
 

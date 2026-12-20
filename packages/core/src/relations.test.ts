@@ -205,7 +205,7 @@ describe("a native radio over its root", () => {
   it("covers the root, whose focus it styles", () => {
     expect(messages(validateDesign(design, segment, standalone))).toEqual([]);
     expect(emitCSS(segment, design, collections)).toContain(
-      '.ue-test_segment:where(:is(:has(> [data-part="input"]:focus-visible), [data-focus])) {',
+      '.test-segment:where(:is(:has(> [data-uiux-part="input"]:focus-visible), [data-uiux-focus])) {',
     );
   });
 });

@@ -12,7 +12,7 @@ import {
   validateSpec,
   walkDesign,
 } from "@uiuxengine/core";
-import { collections, type TokenOverrides } from "@uiuxengine/tokens";
+import { collections, dataAttribute, type TokenOverrides } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { designs, siteComponents } from "./src/definitions.ts";
 import { destinations, destinationURL, withURLs } from "./src/destinations.ts";
@@ -100,7 +100,7 @@ describe("the workbench", () => {
     for (const { name, values } of controls.visual) {
       const on = values.at(-1) ?? true;
       const attributes = forcedAttributes(contract, design, {}, { [name]: on }, {});
-      expect(attributes[`data-${kebab(name)}`], name).toBeDefined();
+      expect(attributes[dataAttribute(kebab(name))], name).toBeDefined();
     }
   });
 
@@ -142,11 +142,11 @@ describe("the workbench", () => {
   it("holds a previewed state on only while the component doesn't hold it", () => {
     const entry = entries.find(({ design }) => design.previewState !== undefined);
     if (!entry) throw new Error("No design holds a state on in previews.");
-    const [state] = Object.keys(entry.design.previewState ?? {});
-    const closed = forcedAttributes(entry.contract, entry.design, {}, {}, { [state ?? ""]: false });
-    const open = forcedAttributes(entry.contract, entry.design, {}, {}, { [state ?? ""]: true });
-    expect(closed[`data-${state}`]).toBeDefined();
-    expect(open[`data-${state}`]).toBeUndefined();
+    const [state = ""] = Object.keys(entry.design.previewState ?? {});
+    const closed = forcedAttributes(entry.contract, entry.design, {}, {}, { [state]: false });
+    const open = forcedAttributes(entry.contract, entry.design, {}, {}, { [state]: true });
+    expect(closed[dataAttribute(state)]).toBeDefined();
+    expect(open[dataAttribute(state)]).toBeUndefined();
   });
 
   it("keeps a dimension a prop suppresses at rest", () => {
@@ -154,12 +154,12 @@ describe("the workbench", () => {
     if (!button) throw new Error("The site has no Button.");
     const { contract, design } = button;
     expect(forcedAttributes(contract, design, {}, { pointer: "hover" }, {})).toHaveProperty(
-      "data-pointer",
+      "data-uiux-pointer",
       "hover",
     );
     expect(
       forcedAttributes(contract, design, { disabled: true }, { pointer: "hover" }, {}),
-    ).not.toHaveProperty("data-pointer");
+    ).not.toHaveProperty("data-uiux-pointer");
   });
 
   it("validates every curated scenario against its contract", () => {
@@ -281,11 +281,11 @@ describe("token overrides on the site", () => {
     expect(overrideOf(pointed, "theme", "light", "color.action.primary.bg")).toBe("site.brand.600");
     expect(overrideOf(pointed, "theme", "dark", "color.action.primary.bg")).toBeUndefined();
     expect(stageProperties(pointed, { theme: "light", density: "standard" })).toEqual({
-      "--ue-site-brand-600": "#5b3df5",
-      "--ue-color-action-primary-bg": "var(--ue-site-brand-600)",
+      "--site-brand-600": "#5b3df5",
+      "--uiux-color-action-primary-bg": "var(--site-brand-600)",
     });
     expect(stageProperties(pointed, { theme: "dark", density: "standard" })).not.toHaveProperty(
-      "--ue-color-action-primary-bg",
+      "--uiux-color-action-primary-bg",
     );
     const back = valid(
       withOverride(pointed, "theme", "light", "color.action.primary.bg", undefined),
@@ -305,7 +305,7 @@ describe("token overrides on the site", () => {
   it("exports a file the check reads back unchanged, and its CSS", () => {
     expect(valid(JSON.parse(exportFile(pointed)))).toEqual(pointed);
     expect(exportFile(pointed).endsWith("}\n")).toBe(true);
-    expect(exportCSS(pointed)).toContain("--ue-site-brand-600: #5b3df5;");
+    expect(exportCSS(pointed)).toContain("--site-brand-600: #5b3df5;");
     expect(exportCSS(emptyOverrides(engine))).toBe("");
   });
 

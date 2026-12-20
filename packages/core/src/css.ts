@@ -3,6 +3,7 @@ import {
   compositeRefs,
   createTokenResolver,
   cssVar,
+  dataAttribute,
   type TokenCollection,
 } from "@uiuxengine/tokens";
 import type { ComponentContract } from "./contract.ts";
@@ -152,8 +153,8 @@ function composites(collections: readonly TokenCollection[]): Composites {
 }
 
 /** Private properties that let rules change the stroke and the shadow of one `box-shadow`. */
-const STROKE_PROPERTY = "--_ue-stroke";
-const SHADOW_PROPERTY = "--_ue-shadow";
+const STROKE_PROPERTY = "--_uiux-stroke";
+const SHADOW_PROPERTY = "--_uiux-shadow";
 const NO_SHADOW = "0 0 #0000";
 
 function strokeValue(stroke: Stroke): string {
@@ -482,13 +483,14 @@ export function emitCSS(
   const condition = (when: RuleCondition): string => {
     let selector = "";
     for (const [name, value] of Object.entries(when.props ?? {})) {
-      selector += `[data-${kebab(name)}="${value}"]`;
+      selector += `[${dataAttribute(kebab(name))}="${value}"]`;
     }
     for (const [name, value] of Object.entries(when.states ?? {})) {
       selector += stateSelector(design, name, value, partChain);
     }
-    for (const name of when.present ?? []) selector += `[data-has-${kebab(name)}]`;
-    for (const name of when.absent ?? []) selector += `:not([data-has-${kebab(name)}])`;
+    for (const name of when.present ?? []) selector += `[${dataAttribute(`has-${kebab(name)}`)}]`;
+    for (const name of when.absent ?? [])
+      selector += `:not([${dataAttribute(`has-${kebab(name)}`)}])`;
     return selector;
   };
 
@@ -525,7 +527,7 @@ export function emitCSS(
         ([, dimension]) => dimension.kind === "state" && dimension.state === node.overlay?.open,
       )?.[0];
       if (!open) throw new Error(`No state dimension follows "${node.overlay.open}".`);
-      const closed = partSelector(`${root}:where(:not([data-${kebab(open)}]))`, node.id);
+      const closed = partSelector(`${root}:where(:not([${dataAttribute(kebab(open))}]))`, node.id);
       const inPlace = inPlaceDeclarations(node.overlay, node.id, parent);
       blocks.push(...overlayBlocks(node.overlay, selector, closed, inPlace));
     }
@@ -644,9 +646,9 @@ function indented(css: string): string {
 /**
  * The web projection of an indicator (ADR 0048). The slot frame draws one layer, `::before`, with
  * the look of the item the state is on, at the box the renderer measures and sets as variables on
- * the root with `data-indicator`. While it does, that item draws no fill, stroke or shadow of its
- * own. Without `data-indicator`, before a renderer measures or without script, and under forced
- * colors, each item draws itself. The layer moves only under `data-indicator="moving"`, so its
+ * the root with `data-uiux-indicator`. While it does, that item draws no fill, stroke or shadow of its
+ * own. Without `data-uiux-indicator`, before a renderer measures or without script, and under forced
+ * colors, each item draws itself. The layer moves only under `data-uiux-indicator="moving"`, so its
  * first placement and a resize don't animate, and not at all under reduced motion.
  */
 function indicatorBlocks(
@@ -658,7 +660,7 @@ function indicatorBlocks(
 ): string[] {
   const within = (rootSelector: string) =>
     slotChain ? `${rootSelector} > ${slotChain}` : rootSelector;
-  const slot = within(`${root}[data-indicator]`);
+  const slot = within(`${root}[${dataAttribute("indicator")}]`);
   const looks: string[] = [
     block(`${slot}::before`, [
       ["content", '""'],
@@ -701,7 +703,7 @@ function indicatorBlocks(
   const fade = `background-color var(${cssVar("duration.fast")}) ease-out, box-shadow var(${cssVar("duration.fast")}) ease-out`;
   const motion = [
     block(`${slot}::before`, [["transition", fade]]),
-    block(`${within(`${root}[data-indicator="moving"]`)}::before`, [
+    block(`${within(`${root}[${dataAttribute("indicator")}="moving"]`)}::before`, [
       [
         "transition",
         `left ${duration} ease-out, top ${duration} ease-out, width ${duration} ease-out, height ${duration} ease-out, ${fade}`,

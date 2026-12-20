@@ -29,6 +29,7 @@ UI/UX Engine is a framework-independent interface SDK. One serializable definiti
 - Never hand-edit files in `generated/`. Change the source definition and run `pnpm generate`.
 - Use UI/UX Icons through `@uiuxicons/*` packages only, with per-icon imports (`@uiuxicons/react/icons/<name>`). Never import the barrel, copy SVGs, or add another icon library.
 - Icon ids must exist in `@uiuxicons/core/uiuxicons.json`. Don't guess names.
+- There are no outside users yet. Compatibility covers only what is published: npm versions, registry snapshots and released schemas. Figma files are recreated, not migrated. Docs and ADRs say what is true now, with no notes about earlier versions.
 - Don't add dependencies, packages or abstractions without a concrete need. Record significant decisions as an ADR.
 - Never push, publish to npm, tag a release, change repository settings or deploy without explicit approval.
 - Before finishing: `pnpm lint && pnpm typecheck && pnpm test`. After changing the CLI, the MCP server, a block or what packages export, also `pnpm build && pnpm pack:check && pnpm block:check`.

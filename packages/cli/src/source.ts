@@ -43,7 +43,7 @@ export function itemLocation(root: string, ref: string, registry: string | undef
   }
   if (!registry) {
     throw new Error(
-      `Where is "${ref}"? Pass --registry with a folder or URL, or set registry in engine.config.ts.`,
+      `Where is "${ref}"? Pass --registry with a folder or URL, or set registry in uiuxengine.config.ts.`,
     );
   }
   if (isUrl(registry)) return `${registry.replace(/\/$/, "")}/${ref}.json`;

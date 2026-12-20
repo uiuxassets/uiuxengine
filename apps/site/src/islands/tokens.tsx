@@ -258,8 +258,8 @@ export function TokenEditor({ guide }: TokenEditorProps) {
         </Toolbar>
         <div
           className="stage token-stage"
-          data-theme={theme === "inherit" ? undefined : theme}
-          data-density={density === "inherit" ? undefined : density}
+          data-uiux-theme={theme === "inherit" ? undefined : theme}
+          data-uiux-density={density === "inherit" ? undefined : density}
           style={properties}
         >
           <Button variant="primary" label="Save" />
@@ -527,15 +527,17 @@ export function TokenEditor({ guide }: TokenEditorProps) {
             <Button
               size="sm"
               variant="secondary"
-              label="Export engine.tokens.json"
-              onPress={() => download("engine.tokens.json", exportFile(file), "application/json")}
+              label="Export uiuxengine.tokens.json"
+              onPress={() =>
+                download("uiuxengine.tokens.json", exportFile(file), "application/json")
+              }
             />
             <Button
               size="sm"
               variant="ghost"
               label="Export CSS"
               disabled={isEmpty(file)}
-              onPress={() => download("engine.tokens.css", exportCSS(file), "text/css")}
+              onPress={() => download("uiuxengine.tokens.css", exportCSS(file), "text/css")}
             />
           </div>
           <label className="file-input">
@@ -543,7 +545,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
             <input type="file" accept=".json,application/json" onChange={importFile} />
           </label>
           <p className="inspector-note muted">
-            Set <code>tokens</code> in <code>engine.config.ts</code> to the file, and{" "}
+            Set <code>tokens</code> in <code>uiuxengine.config.ts</code> to the file, and{" "}
             <code>generate</code> adds it to your CSS, manifest and Figma sync.{" "}
             <a href={guide}>Theming and density</a>.
           </p>

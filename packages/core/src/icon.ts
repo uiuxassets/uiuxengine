@@ -7,7 +7,7 @@ export interface IconRef {
   /** The icon name in the catalog, for example `play` or `chevron-down`. */
   id: string;
   /** For UI/UX Icons: `line`, `duotone` or `solid`. Falls back to the theme default. */
-  style?: string;
+  variant?: string;
   /** For UI/UX Icons: `light`, `regular` or `bold`. Falls back to the theme default. */
   weight?: string;
 }
@@ -15,14 +15,14 @@ export interface IconRef {
 export interface ResolvedIconRef {
   type: "icon";
   id: string;
-  style: string;
+  variant: string;
   weight: string;
 }
 
 export const ICON_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const ICON_KEYS = new Set(["type", "id", "style", "weight"]);
+const ICON_KEYS = new Set(["type", "id", "variant", "weight"]);
 
-export function icon(id: string, options: { style?: string; weight?: string } = {}): IconRef {
+export function icon(id: string, options: { variant?: string; weight?: string } = {}): IconRef {
   return { type: "icon", id, ...options };
 }
 
@@ -39,7 +39,7 @@ export function iconRefProblem(value: unknown): string | undefined {
   if (typeof record.id !== "string" || !ICON_ID_PATTERN.test(record.id)) {
     return "must have an id made of lowercase letters, digits and dashes";
   }
-  for (const key of ["style", "weight"] as const) {
+  for (const key of ["variant", "weight"] as const) {
     const part = record[key];
     if (part !== undefined && (typeof part !== "string" || !ICON_ID_PATTERN.test(part))) {
       return `has an invalid ${key}`;
@@ -54,12 +54,12 @@ export function isIconRef(value: unknown): value is IconRef {
 
 export function resolveIconRef(
   ref: IconRef,
-  defaults: { style: string; weight: string },
+  defaults: { variant: string; weight: string },
 ): ResolvedIconRef {
   return {
     type: "icon",
     id: ref.id,
-    style: ref.style ?? defaults.style,
+    variant: ref.variant ?? defaults.variant,
     weight: ref.weight ?? defaults.weight,
   };
 }

@@ -1,280 +1,280 @@
 /* Generated from the engine.button design definition. Do not edit. */
 
-.ue-button {
+.uiux-button {
   display: inline-flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: var(--ue-control-gap-md);
-  padding-inline: var(--ue-control-padding-x-md);
+  gap: var(--uiux-control-gap-md);
+  padding-inline: var(--uiux-control-padding-x-md);
   padding-block: 0;
-  height: var(--ue-control-height-md);
-  background-color: var(--ue-color-action-secondary-bg);
-  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-secondary-border);
-  border-radius: var(--ue-radius-control);
-  color: var(--ue-color-action-secondary-fg);
+  height: var(--uiux-control-height-md);
+  background-color: var(--uiux-color-action-secondary-bg);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-action-secondary-border);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-action-secondary-fg);
 }
 
-.ue-button > [data-part="spinner"] {
+.uiux-button > [data-uiux-part="spinner"] {
   display: inline-flex;
   flex: none;
-  width: var(--ue-icon-size-md);
-  height: var(--ue-icon-size-md);
+  width: var(--uiux-icon-size-md);
+  height: var(--uiux-icon-size-md);
 }
 
-.ue-button > [data-part="spinner"] > svg {
+.uiux-button > [data-uiux-part="spinner"] > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.ue-button > [data-part="leading-icon"] {
+.uiux-button > [data-uiux-part="leading-icon"] {
   display: inline-flex;
   flex: none;
-  width: var(--ue-icon-size-md);
-  height: var(--ue-icon-size-md);
+  width: var(--uiux-icon-size-md);
+  height: var(--uiux-icon-size-md);
 }
 
-.ue-button > [data-part="leading-icon"] > svg {
+.uiux-button > [data-uiux-part="leading-icon"] > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.ue-button > [data-part="label"] {
+.uiux-button > [data-uiux-part="label"] {
   white-space: nowrap;
-  font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-font-size-md);
-  line-height: var(--ue-font-line-height-md);
-  font-weight: var(--ue-font-weight-control);
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-control);
 }
 
-.ue-button > [data-part="trailing-icon"] {
+.uiux-button > [data-uiux-part="trailing-icon"] {
   display: inline-flex;
   flex: none;
-  width: var(--ue-icon-size-md);
-  height: var(--ue-icon-size-md);
+  width: var(--uiux-icon-size-md);
+  height: var(--uiux-icon-size-md);
 }
 
-.ue-button > [data-part="trailing-icon"] > svg {
+.uiux-button > [data-uiux-part="trailing-icon"] > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 /* size-sm */
-.ue-button:where([data-size="sm"]) {
-  gap: var(--ue-control-gap-sm);
-  padding-inline: var(--ue-control-padding-x-sm);
-  height: var(--ue-control-height-sm);
+.uiux-button:where([data-uiux-size="sm"]) {
+  gap: var(--uiux-control-gap-sm);
+  padding-inline: var(--uiux-control-padding-x-sm);
+  height: var(--uiux-control-height-sm);
 }
 
 /* size-sm */
-.ue-button:where([data-size="sm"]) > [data-part="label"] {
-  font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-font-size-sm);
-  line-height: var(--ue-font-line-height-sm);
-  font-weight: var(--ue-font-weight-control);
+.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="label"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-control);
 }
 
 /* size-sm */
-.ue-button:where([data-size="sm"]) > [data-part="spinner"] {
-  width: var(--ue-icon-size-sm);
-  height: var(--ue-icon-size-sm);
+.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="spinner"] {
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
 }
 
 /* size-sm */
-.ue-button:where([data-size="sm"]) > [data-part="leading-icon"] {
-  width: var(--ue-icon-size-sm);
-  height: var(--ue-icon-size-sm);
+.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="leading-icon"] {
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
 }
 
 /* size-sm */
-.ue-button:where([data-size="sm"]) > [data-part="trailing-icon"] {
-  width: var(--ue-icon-size-sm);
-  height: var(--ue-icon-size-sm);
+.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="trailing-icon"] {
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
 }
 
 /* size-lg */
-.ue-button:where([data-size="lg"]) {
-  gap: var(--ue-control-gap-lg);
-  padding-inline: var(--ue-control-padding-x-lg);
-  height: var(--ue-control-height-lg);
+.uiux-button:where([data-uiux-size="lg"]) {
+  gap: var(--uiux-control-gap-lg);
+  padding-inline: var(--uiux-control-padding-x-lg);
+  height: var(--uiux-control-height-lg);
 }
 
 /* size-lg */
-.ue-button:where([data-size="lg"]) > [data-part="label"] {
-  font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-font-size-lg);
-  line-height: var(--ue-font-line-height-lg);
-  font-weight: var(--ue-font-weight-control);
+.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="label"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-lg);
+  line-height: var(--uiux-font-line-height-lg);
+  font-weight: var(--uiux-font-weight-control);
 }
 
 /* size-lg */
-.ue-button:where([data-size="lg"]) > [data-part="spinner"] {
-  width: var(--ue-icon-size-lg);
-  height: var(--ue-icon-size-lg);
+.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="spinner"] {
+  width: var(--uiux-icon-size-lg);
+  height: var(--uiux-icon-size-lg);
 }
 
 /* size-lg */
-.ue-button:where([data-size="lg"]) > [data-part="leading-icon"] {
-  width: var(--ue-icon-size-lg);
-  height: var(--ue-icon-size-lg);
+.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="leading-icon"] {
+  width: var(--uiux-icon-size-lg);
+  height: var(--uiux-icon-size-lg);
 }
 
 /* size-lg */
-.ue-button:where([data-size="lg"]) > [data-part="trailing-icon"] {
-  width: var(--ue-icon-size-lg);
-  height: var(--ue-icon-size-lg);
+.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="trailing-icon"] {
+  width: var(--uiux-icon-size-lg);
+  height: var(--uiux-icon-size-lg);
 }
 
 /* leading-icon-sm */
-.ue-button:where([data-size="sm"][data-has-leading-icon]) {
-  padding-inline-start: var(--ue-control-padding-icon-sm);
+.uiux-button:where([data-uiux-size="sm"][data-uiux-has-leading-icon]) {
+  padding-inline-start: var(--uiux-control-padding-icon-sm);
 }
 
 /* loading-sm */
-.ue-button:where([data-size="sm"][data-loading]) {
-  padding-inline-start: var(--ue-control-padding-icon-sm);
+.uiux-button:where([data-uiux-size="sm"][data-uiux-loading]) {
+  padding-inline-start: var(--uiux-control-padding-icon-sm);
 }
 
 /* trailing-icon-sm */
-.ue-button:where([data-size="sm"][data-has-trailing-icon]) {
-  padding-inline-end: var(--ue-control-padding-icon-sm);
+.uiux-button:where([data-uiux-size="sm"][data-uiux-has-trailing-icon]) {
+  padding-inline-end: var(--uiux-control-padding-icon-sm);
 }
 
 /* leading-icon-md */
-.ue-button:where([data-size="md"][data-has-leading-icon]) {
-  padding-inline-start: var(--ue-control-padding-icon-md);
+.uiux-button:where([data-uiux-size="md"][data-uiux-has-leading-icon]) {
+  padding-inline-start: var(--uiux-control-padding-icon-md);
 }
 
 /* loading-md */
-.ue-button:where([data-size="md"][data-loading]) {
-  padding-inline-start: var(--ue-control-padding-icon-md);
+.uiux-button:where([data-uiux-size="md"][data-uiux-loading]) {
+  padding-inline-start: var(--uiux-control-padding-icon-md);
 }
 
 /* trailing-icon-md */
-.ue-button:where([data-size="md"][data-has-trailing-icon]) {
-  padding-inline-end: var(--ue-control-padding-icon-md);
+.uiux-button:where([data-uiux-size="md"][data-uiux-has-trailing-icon]) {
+  padding-inline-end: var(--uiux-control-padding-icon-md);
 }
 
 /* leading-icon-lg */
-.ue-button:where([data-size="lg"][data-has-leading-icon]) {
-  padding-inline-start: var(--ue-control-padding-icon-lg);
+.uiux-button:where([data-uiux-size="lg"][data-uiux-has-leading-icon]) {
+  padding-inline-start: var(--uiux-control-padding-icon-lg);
 }
 
 /* loading-lg */
-.ue-button:where([data-size="lg"][data-loading]) {
-  padding-inline-start: var(--ue-control-padding-icon-lg);
+.uiux-button:where([data-uiux-size="lg"][data-uiux-loading]) {
+  padding-inline-start: var(--uiux-control-padding-icon-lg);
 }
 
 /* trailing-icon-lg */
-.ue-button:where([data-size="lg"][data-has-trailing-icon]) {
-  padding-inline-end: var(--ue-control-padding-icon-lg);
+.uiux-button:where([data-uiux-size="lg"][data-uiux-has-trailing-icon]) {
+  padding-inline-end: var(--uiux-control-padding-icon-lg);
 }
 
 /* icon-only-sm */
-.ue-button:where([data-size="sm"]:not([data-has-label])) {
+.uiux-button:where([data-uiux-size="sm"]:not([data-uiux-has-label])) {
   padding-inline: 0;
-  width: var(--ue-control-height-sm);
+  width: var(--uiux-control-height-sm);
 }
 
 /* icon-only-md */
-.ue-button:where([data-size="md"]:not([data-has-label])) {
+.uiux-button:where([data-uiux-size="md"]:not([data-uiux-has-label])) {
   padding-inline: 0;
-  width: var(--ue-control-height-md);
+  width: var(--uiux-control-height-md);
 }
 
 /* icon-only-lg */
-.ue-button:where([data-size="lg"]:not([data-has-label])) {
+.uiux-button:where([data-uiux-size="lg"]:not([data-uiux-has-label])) {
   padding-inline: 0;
-  width: var(--ue-control-height-lg);
+  width: var(--uiux-control-height-lg);
 }
 
 /* primary */
-.ue-button:where([data-variant="primary"]) {
-  background-color: var(--ue-color-action-primary-bg);
+.uiux-button:where([data-uiux-variant="primary"]) {
+  background-color: var(--uiux-color-action-primary-bg);
   box-shadow: none;
-  color: var(--ue-color-action-primary-fg);
+  color: var(--uiux-color-action-primary-fg);
 }
 
 /* primary-hover */
-.ue-button:where([data-variant="primary"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-primary-bg-hover);
+.uiux-button:where([data-uiux-variant="primary"]:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-primary-bg-hover);
 }
 
 /* primary-pressed */
-.ue-button:where([data-variant="primary"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-primary-bg-pressed);
+.uiux-button:where([data-uiux-variant="primary"]:is(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-primary-bg-pressed);
 }
 
 /* secondary */
-.ue-button:where([data-variant="secondary"]) {
-  background-color: var(--ue-color-action-secondary-bg);
-  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-secondary-border);
-  color: var(--ue-color-action-secondary-fg);
+.uiux-button:where([data-uiux-variant="secondary"]) {
+  background-color: var(--uiux-color-action-secondary-bg);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-action-secondary-border);
+  color: var(--uiux-color-action-secondary-fg);
 }
 
 /* secondary-hover */
-.ue-button:where([data-variant="secondary"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-secondary-bg-hover);
+.uiux-button:where([data-uiux-variant="secondary"]:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-secondary-bg-hover);
 }
 
 /* secondary-pressed */
-.ue-button:where([data-variant="secondary"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-secondary-bg-pressed);
+.uiux-button:where([data-uiux-variant="secondary"]:is(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-secondary-bg-pressed);
 }
 
 /* ghost */
-.ue-button:where([data-variant="ghost"]) {
-  background-color: var(--ue-color-action-ghost-bg);
+.uiux-button:where([data-uiux-variant="ghost"]) {
+  background-color: var(--uiux-color-action-ghost-bg);
   box-shadow: none;
-  color: var(--ue-color-action-ghost-fg);
+  color: var(--uiux-color-action-ghost-fg);
 }
 
 /* ghost-hover */
-.ue-button:where([data-variant="ghost"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-ghost-bg-hover);
+.uiux-button:where([data-uiux-variant="ghost"]:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-ghost-bg-hover);
 }
 
 /* ghost-pressed */
-.ue-button:where([data-variant="ghost"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-ghost-bg-pressed);
+.uiux-button:where([data-uiux-variant="ghost"]:is(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-ghost-bg-pressed);
 }
 
 /* danger */
-.ue-button:where([data-variant="danger"]) {
-  background-color: var(--ue-color-action-danger-bg);
+.uiux-button:where([data-uiux-variant="danger"]) {
+  background-color: var(--uiux-color-action-danger-bg);
   box-shadow: none;
-  color: var(--ue-color-action-danger-fg);
+  color: var(--uiux-color-action-danger-fg);
 }
 
 /* danger-hover */
-.ue-button:where([data-variant="danger"]:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-danger-bg-hover);
+.uiux-button:where([data-uiux-variant="danger"]:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-danger-bg-hover);
 }
 
 /* danger-pressed */
-.ue-button:where([data-variant="danger"]:is(:active, [data-pointer="pressed"]):not([data-disabled], [data-loading])) {
-  background-color: var(--ue-color-action-danger-bg-pressed);
+.uiux-button:where([data-uiux-variant="danger"]:is(:active, [data-uiux-pointer="pressed"]):not([data-uiux-disabled], [data-uiux-loading])) {
+  background-color: var(--uiux-color-action-danger-bg-pressed);
 }
 
 /* disabled */
-.ue-button:where([data-disabled]) {
-  background-color: var(--ue-color-action-disabled-bg);
-  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-disabled-border);
-  color: var(--ue-color-action-disabled-fg);
+.uiux-button:where([data-uiux-disabled]) {
+  background-color: var(--uiux-color-action-disabled-bg);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-action-disabled-border);
+  color: var(--uiux-color-action-disabled-fg);
 }
 
 /* ghost-disabled */
-.ue-button:where([data-variant="ghost"][data-disabled]) {
-  background-color: var(--ue-color-action-ghost-bg);
+.uiux-button:where([data-uiux-variant="ghost"][data-uiux-disabled]) {
+  background-color: var(--uiux-color-action-ghost-bg);
   box-shadow: none;
 }
 
 /* focus */
-.ue-button:where(:is(:focus-visible, [data-focus]):not([data-disabled])) {
-  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
-  outline-offset: var(--ue-stroke-focus-offset);
+.uiux-button:where(:is(:focus-visible, [data-uiux-focus]):not([data-uiux-disabled])) {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: var(--uiux-stroke-focus-offset);
 }

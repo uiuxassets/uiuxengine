@@ -1,55 +1,55 @@
 /* Generated from the engine.splitter design definition. Do not edit. */
 
-.ue-splitter {
+.uiux-splitter {
   display: flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  width: var(--ue-control-height-sm);
+  width: var(--uiux-control-height-sm);
   height: 100%;
   min-height: 96px;
-  border-radius: var(--ue-radius-control);
+  border-radius: var(--uiux-radius-control);
 }
 
-.ue-splitter > [data-part="line"] {
+.uiux-splitter > [data-uiux-part="line"] {
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
   align-items: flex-start;
-  width: var(--ue-stroke-control);
+  width: var(--uiux-stroke-control);
   align-self: stretch;
-  background-color: var(--ue-color-border-default);
+  background-color: var(--uiux-color-border-default);
 }
 
 /* horizontal */
-.ue-splitter:where([data-orientation="horizontal"]) {
+.uiux-splitter:where([data-uiux-orientation="horizontal"]) {
   width: 100%;
-  height: var(--ue-control-height-sm);
+  height: var(--uiux-control-height-sm);
   min-width: 96px;
-  min-height: var(--ue-control-height-sm);
+  min-height: var(--uiux-control-height-sm);
 }
 
 /* horizontal */
-.ue-splitter:where([data-orientation="horizontal"]) > [data-part="line"] {
+.uiux-splitter:where([data-uiux-orientation="horizontal"]) > [data-uiux-part="line"] {
   align-self: auto;
   flex: 1 1 0;
   min-width: 0;
-  height: var(--ue-stroke-control);
+  height: var(--uiux-stroke-control);
 }
 
 /* hover */
-.ue-splitter:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"])) > [data-part="line"] {
-  background-color: var(--ue-color-border-strong);
+.uiux-splitter:where(:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"])) > [data-uiux-part="line"] {
+  background-color: var(--uiux-color-border-strong);
 }
 
 /* pressed */
-.ue-splitter:where(:is(:active, [data-pointer="pressed"])) > [data-part="line"] {
-  background-color: var(--ue-color-item-indicator);
+.uiux-splitter:where(:is(:active, [data-uiux-pointer="pressed"])) > [data-uiux-part="line"] {
+  background-color: var(--uiux-color-item-indicator);
 }
 
 /* focus */
-.ue-splitter:where(:is(:focus-visible, [data-focus])) {
-  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
-  outline-offset: var(--ue-stroke-focus-offset);
+.uiux-splitter:where(:is(:focus-visible, [data-uiux-focus])) {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: var(--uiux-stroke-focus-offset);
 }

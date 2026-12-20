@@ -1,71 +1,71 @@
 /* Generated from the engine.link design definition. Do not edit. */
 
-.ue-link {
+.uiux-link {
   display: inline-flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
-  gap: var(--ue-control-gap-sm);
+  gap: var(--uiux-control-gap-sm);
   padding-inline: 0;
   padding-block: 0;
-  min-height: var(--ue-control-height-sm);
-  border-radius: var(--ue-radius-control);
-  color: var(--ue-color-fg-link);
+  min-height: var(--uiux-control-height-sm);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-fg-link);
 }
 
-.ue-link > [data-part="label"] {
+.uiux-link > [data-uiux-part="label"] {
   white-space: nowrap;
-  font-family: var(--ue-font-family-ui);
-  font-size: var(--ue-font-size-md);
-  line-height: var(--ue-font-line-height-md);
-  font-weight: var(--ue-font-weight-body);
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-body);
 }
 
-.ue-link > [data-part="trailing-icon"] {
+.uiux-link > [data-uiux-part="trailing-icon"] {
   display: inline-flex;
   flex: none;
-  width: var(--ue-icon-size-sm);
-  height: var(--ue-icon-size-sm);
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
 }
 
-.ue-link > [data-part="trailing-icon"] > svg {
+.uiux-link > [data-uiux-part="trailing-icon"] > svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 /* inline */
-.ue-link:where([data-inline]) {
+.uiux-link:where([data-uiux-inline]) {
   min-height: 0;
 }
 
 /* inline */
-.ue-link:where([data-inline]) > [data-part="label"] {
+.uiux-link:where([data-uiux-inline]) > [data-uiux-part="label"] {
   text-decoration-line: underline;
 }
 
 /* hover */
-.ue-link:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"])) {
-  color: var(--ue-color-fg-link-hover);
+.uiux-link:where(:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"])) {
+  color: var(--uiux-color-fg-link-hover);
 }
 
 /* hover */
-.ue-link:where(:is(:hover, [data-pointer="hover"]):not(:active, [data-pointer="pressed"])) > [data-part="label"] {
+.uiux-link:where(:is(:hover, [data-uiux-pointer="hover"]):not(:active, [data-uiux-pointer="pressed"])) > [data-uiux-part="label"] {
   text-decoration-line: underline;
 }
 
 /* pressed */
-.ue-link:where(:is(:active, [data-pointer="pressed"])) {
-  color: var(--ue-color-fg-link-hover);
+.uiux-link:where(:is(:active, [data-uiux-pointer="pressed"])) {
+  color: var(--uiux-color-fg-link-hover);
 }
 
 /* pressed */
-.ue-link:where(:is(:active, [data-pointer="pressed"])) > [data-part="label"] {
+.uiux-link:where(:is(:active, [data-uiux-pointer="pressed"])) > [data-uiux-part="label"] {
   text-decoration-line: underline;
 }
 
 /* focus */
-.ue-link:where(:is(:focus-visible, [data-focus])) {
-  outline: var(--ue-stroke-focus) solid var(--ue-color-focus-ring);
-  outline-offset: var(--ue-stroke-focus-offset);
+.uiux-link:where(:is(:focus-visible, [data-uiux-focus])) {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: var(--uiux-stroke-focus-offset);
 }

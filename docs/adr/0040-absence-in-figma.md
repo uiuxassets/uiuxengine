@@ -8,7 +8,7 @@ Accepted for 0.5.0. It is a projection decision like [ADR 0029](0029-figma-varia
 
 ## Context
 
-A design rule can apply when a prop is absent. Button's `icon-only-<size>` rules match `{ props: { size }, absent: ["label"] }` and set the width to `control.height.<size>` and the horizontal padding to 0, so a Button with only an icon is square. In CSS the rule is `:not([data-has-label])`, and it applies by itself.
+A design rule can apply when a prop is absent. Button's `icon-only-<size>` rules match `{ props: { size }, absent: ["label"] }` and set the width to `control.height.<size>` and the horizontal padding to 0, so a Button with only an icon is square. In CSS the rule is `:not([data-uiux-has-label])`, and it applies by itself.
 
 The Figma planner showed a part that depends on a prop's presence through a `show<Prop>` BOOLEAN property, `showLabel` for Button. A BOOLEAN property can only show and hide layers. It can't change a frame's width or padding, so the planner skipped these rules and listed them as limitations. Hiding the label in Figma left the padding on both sides of the icon, and the Button wasn't square.
 
@@ -19,7 +19,7 @@ Two other options were considered:
 
 ## Decision
 
-- **Presence dimensions.** A prop named in any rule's `when.absent` becomes a VARIANT property `has<Prop>`, with the values `true` and `false` and the default `true`, instead of a `show<Prop>` BOOLEAN. For Button that's `hasLabel`, matching `data-has-label` in CSS. Props that only show a part, with no rule on their absence, keep their BOOLEAN property.
+- **Presence dimensions.** A prop named in any rule's `when.absent` becomes a VARIANT property `has<Prop>`, with the values `true` and `false` and the default `true`, instead of a `show<Prop>` BOOLEAN. For Button that's `hasLabel`, matching `data-uiux-has-label` in CSS. Props that only show a part, with no rule on their absence, keep their BOOLEAN property.
 - **Rules apply as in code.** Variants are enumerated over the axes, the presence dimensions and the states, and each is resolved with `resolveDesign`, with the prop present or absent from its `has<Prop>` value. In a `hasLabel=false` variant the icon-only rule applies: width and height are bound to `control.height.<size>` and the horizontal padding is 0. The label is hidden there but keeps its TEXT property.
 - **Identity.** Node ids leave out a presence dimension at its default, so `hasLabel=true` variants keep the ids they had before it existed ([ADR 0012](0012-rename-identity.md)). Only the `hasLabel=false` variants are new, with ids such as `variant=primary,size=md,hasLabel=false,pointer=rest,disabled=false,loading=false`.
 - **What the contract requires.** A `requireOneOf` constraint whose absence props are all absent in a variant needs one of its other props, so the first one that shows a part is present there. Button needs a label or an icon, so its `hasLabel=false` variants show the leading icon, with no BOOLEAN property, and the icon can still be swapped. `showLeadingIcon` keeps its default, off, for labelled Buttons, as in code. A trailing icon alone is shown by swapping the leading one.

@@ -35,7 +35,7 @@ Every content slot, single or multiple, is a SLOT property on its component set:
 - **A frame that should be a slot is replaced**, with its items, because a frame can't become a SLOT node. The sync reads only SLOT nodes as slots, so it finds such a frame and lists it as an update.
 - **The sync owns the settings.** It writes all five slot settings, and an edit to one in Figma is a conflict like any other.
 - **No default.** A SLOT property's default content is its frame's children; Figma refuses to edit a default, so the sync never sends one.
-- **Icon slots don't change.** They stay INSTANCE_SWAP properties of UI/UX Icons ([ADR 0005](0005-icon-references-and-uiux-icons.md)).
+- **Icon slots don't change.** They stay INSTANCE_SWAP properties of UI/UX Icons ([ADR 0005](0005-icon-references-and-uiuxicons.md)).
 
 ### What Figma enforces
 

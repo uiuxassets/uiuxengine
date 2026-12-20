@@ -9,7 +9,7 @@ flowchart TD
   Tokens["@uiuxengine/tokens"] --> Components["@uiuxengine/components"]
   Core["@uiuxengine/core"] --> Components
   Components -->|generates| Css["components.css"]
-  Components -->|generates| Manifest["engine.manifest.json"]
+  Components -->|generates| Manifest["uiuxengine.manifest.json"]
   ReactPkg["@uiuxengine/react"] --> Components
   ReactPkg --> Icons["@uiuxicons/react"]
   Css --> ReactPkg
@@ -17,14 +17,15 @@ flowchart TD
   Items -->|pnpm release version| Snapshots["registry/releases/version"]
   Snapshots --> Site["apps/site: uiuxengine.com and /r/"]
   Components --> Site
-  Snapshots -->|engine add| Project["a project: Engine, installed blocks, own sets"]
+  Snapshots -->|uiuxengine add| Project["a project: Engine, installed blocks, own sets"]
   Components --> Project
-  Cli["@uiuxengine/cli"] -->|engine generate| ProjectManifest["the project's manifest and CSS"]
+  Cli["@uiuxengine/cli"] -->|uiuxengine generate| ProjectManifest["the project's manifest and CSS"]
   Project --> Cli
-  TokenFile["engine.tokens.json"] -->|overrides| Cli
+  TokenFile["uiuxengine.tokens.json"] -->|overrides| Cli
   Site -->|token editor exports| TokenFile
-  Manifest --> Figma["apps/figma-plugin"]
-  ProjectManifest -->|engine figma| Figma
+  Manifest --> Figma["@uiuxengine/figma"]
+  ProjectManifest -->|uiuxengine figma| Figma
+  Figma -->|plans for| Plugin["a Figma plugin"]
   ProjectManifest --> Mcp["@uiuxengine/mcp"]
   Items --> Mcp
   ReactPkg --> Runtime["spec renderer"]
@@ -40,16 +41,16 @@ The definitions are the source of truth. Generated artifacts (`generated/` folde
 | `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references, behavior logic             | `tokens` (types and data)                                     |
 | `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build                        | `core`, `tokens`                                              |
 | `@uiuxengine/react`      | React components and behavior bindings, icon resolution (UI/UX Icons by default), spec renderer, action registry  | `components`, `core`, `tokens`, `@uiuxicons/react`, `react`   |
-| `@uiuxengine/cli`        | `engine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index                            | `components`, `core`, `tokens`, `@uiuxicons/core`             |
+| `@uiuxengine/cli`        | `uiuxengine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index                        | `components`, `core`, `tokens`, `@uiuxicons/core`             |
 | `@uiuxengine/mcp`        | Read-only MCP server over a project's definitions, lockfile and registry                                          | `cli`, `core`, `@uiuxicons/core`, `@modelcontextprotocol/sdk` |
 
 Private, not published:
 
+- `@uiuxengine/figma` (`packages/figma`): the Figma planner. It turns a manifest into the state a Figma file should have, compares it with a file's state, and holds the types a plugin reads a file into. It depends on `core` only, makes no Figma API call, and is unstable: it is published from a later release ([ADR 0053](adr/0053-figma-planner-package.md)). **Implemented**
 - `@uiuxengine/fixtures` (`packages/fixtures`): test-only definitions that exercise the model through the conformance suites. They never ship. **Implemented**
 - `@uiuxengine/registry` (`registry/`): blocks as source, the registry `pnpm generate` writes from them, and a snapshot of it per release in `registry/releases/`. Projects install its items with the CLI; it is never published as a package. **Implemented**
 - `apps/site` (`@uiuxengine/site`): uiuxengine.com, static HTML built from the definitions, the guides and the snapshots ([ADR 0021](adr/0021-site.md)). It uses the packages through their public entry points and installs its blocks with the CLI, like any project. It is also the Engine's reference application ([ADR 0038](adr/0038-reference-application.md)): every component and block page has a workbench generated from the definitions, the token page has an editor that exports a project's token override file, and what it has to work around goes into the [gap log](GAPS.md). **Implemented**
 - `apps/playground`: Vite app that shows every registered component in every axis combination and state. **Implemented**
-- `apps/figma-plugin`: Figma plugin that syncs the manifest into a Figma file. **Implemented**
 
 ## Component lists (Implemented)
 
@@ -86,7 +87,7 @@ A contract with `specs: false` is kept out of specs, and `inSpecs(contract)` in 
 - Contracts, design definitions and tokens are pure data. They must survive `JSON.parse(JSON.stringify(x))` unchanged.
 - Renderers (React today) interpret definitions. They never redefine props, variants or styles.
 - `tokens`, `core`, `components` and `react` depend on neither the CLI nor the MCP server, and no package depends on the registry. Blocks, fixtures and the site import only public entry points, the ones in `scripts/api-surface.txt`, as a third party or Pro would. Tests enforce all three.
-- Packages are split only when a responsibility is clear. Separate `runtime`, `figma` and `agent` packages are **Planned**, not created.
+- Packages are split only when a responsibility is clear. Separate `runtime` and `agent` packages are **Planned**, not created.
 
 ## Interaction (Implemented)
 
@@ -104,24 +105,24 @@ The Engine supports the browsers in which every feature it uses is Baseline newl
 
 - ESM only. Strict TypeScript. Source files import each other with `.ts` extensions, which `tsc` rewrites to `.js`.
 - Each package exports a `@uiuxengine/source` condition that points at `src/`. The workspace (TypeScript, Vite, Vitest and Node scripts) resolves that condition, so nothing needs to be built during development.
-- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`, then the site's CSS and manifest with `engine generate`, as a project would. `pnpm build` compiles packages to `dist/`. `pnpm pack:check` proves the packed packages install and work in a project outside the workspace, and `pnpm block:check` proves the Empty State through the CLI, generation, rendering, MCP, the Figma bundle and an upgrade, and a token override file through generation and a Figma plan, in one ([DISTRIBUTION.md](DISTRIBUTION.md#checked-outside-the-workspace)).
+- `pnpm generate` writes generated artifacts, including `ENGINE_VERSION` from `package.json`, then the site's CSS and manifest with `uiuxengine generate`, as a project would. `pnpm build` compiles packages to `dist/`. `pnpm pack:check` proves the packed packages install and work in a project outside the workspace, and `pnpm block:check` proves the Empty State through the CLI, generation, rendering, MCP, the Figma bundle and an upgrade, and a token override file through generation and a Figma plan, in one ([DISTRIBUTION.md](DISTRIBUTION.md#checked-outside-the-workspace)).
 - All published packages share one version. See [ADR 0009](adr/0009-version-policy.md).
 
 ## The manifest (Implemented)
 
-`packages/components/generated/engine.manifest.json` contains:
+`packages/components/generated/uiuxengine.manifest.json` contains:
 
 - token collections and modes, with aliases and literal values;
 - icon defaults (style and weight) and the icons referenced by designs;
 - each component's contract, design definition, JSON Schema and content hash.
 
-The Figma plugin, the spec runtime and agents read this file. It contains no executable code.
+The Figma planner, the spec runtime and agents read this file. It contains no executable code.
 
-A project's manifest, which `engine generate` writes, adds its blocks and own sets, and applies its token override file ([ADR 0039](adr/0039-project-token-overrides.md)): overridden tokens carry the project's values, with the Engine's in `defaults`, and the project's primitives are a collection of their own. `manifestVersion` is 3 since rules on present props and padding per side ([ADR 0041](adr/0041-icon-side-padding.md)).
+A project's manifest, which `uiuxengine generate` writes, adds its blocks and own sets, and applies its token override file ([ADR 0039](adr/0039-project-token-overrides.md)): overridden tokens carry the project's values, with the Engine's in `defaults`, and the project's primitives are a collection of their own. `manifestVersion` is 3 since rules on present props and padding per side ([ADR 0041](adr/0041-icon-side-padding.md)).
 
 ## Figma sync (Implemented)
 
-One-way sync from the manifest to a Figma file, triggered explicitly in a plugin. Every generated variable and node stores its Engine id and the state last applied to it. Sync compares three states: the manifest, the last applied state and what is in the file now. It updates nodes in place, preserves instances and overrides, and reports manual edits as conflicts instead of overwriting them. The plugin has no migrations: a change to how sets are built shows as updates, additions and obsolete objects in the preview, as the focus ring toggle would now ([ADR 0029](adr/0029-figma-variant-budget.md)). A project's token overrides update the Engine's variables in place, by Engine id, and its primitives become a collection hidden from publishing, as the Engine's are. Removing an override is an update back to the Engine's value, and a removed primitive is reported obsolete. The planner is pure and unit-tested; only a thin layer touches the Figma API. See [COMPONENT-MODEL.md](COMPONENT-MODEL.md#figma-mapping) and [apps/figma-plugin/README.md](../apps/figma-plugin/README.md).
+One-way sync from the manifest to a Figma file, triggered explicitly in a plugin. Every generated variable and node stores its Engine id and the state last applied to it. Sync compares three states: the manifest, the last applied state and what is in the file now. It updates nodes in place, preserves instances and overrides, and reports manual edits as conflicts instead of overwriting them. The plugin has no migrations: a change to how sets are built shows as updates, additions and obsolete objects in the preview, as the focus ring toggle would now ([ADR 0029](adr/0029-figma-variant-budget.md)). A project's token overrides update the Engine's variables in place, by Engine id, and its primitives become a collection hidden from publishing, as the Engine's are. Removing an override is an update back to the Engine's value, and a removed primitive is reported obsolete. The planner, `@uiuxengine/figma`, is pure and unit-tested here. The layer that applies a plan through the Figma API is part of the official plugin, which comes with Pro ([ADR 0052](adr/0052-figma-commercial-integration.md)). See [COMPONENT-MODEL.md](COMPONENT-MODEL.md#figma-mapping).
 
 ## Runtime (Implemented)
 
@@ -136,7 +137,7 @@ One-way sync from the manifest to a Figma file, triggered explicitly in a plugin
 
 ## Blocks and the CLI (Implemented)
 
-A block is a definition plus React source that a project copies and owns ([ADR 0016](adr/0016-blocks.md)). `pnpm generate` writes a registry item per block, with its files, dependencies, Engine range, content hash, license and access ([ADR 0017](adr/0017-registry-items.md)). The CLI installs items, records them in `engine.lock.json`, upgrades them three ways, and generates the project's manifest and CSS from the Engine, the installed blocks and the project's own definition sets. The Figma plugin syncs that manifest, from a bundle file or a localhost server. See [DISTRIBUTION.md](DISTRIBUTION.md).
+A block is a definition plus React source that a project copies and owns ([ADR 0016](adr/0016-blocks.md)). `pnpm generate` writes a registry item per block, with its files, dependencies, Engine range, content hash, license and access ([ADR 0017](adr/0017-registry-items.md)). The CLI installs items, records them in `uiuxengine.lock.json`, upgrades them three ways, and generates the project's manifest and CSS from the Engine, the installed blocks and the project's own definition sets. The Figma plugin syncs that manifest, from a bundle file or a localhost server. See [DISTRIBUTION.md](DISTRIBUTION.md).
 
 ## Releases and the site (Implemented)
 

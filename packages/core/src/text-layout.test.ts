@@ -68,13 +68,13 @@ const messages = (body: TextLayout, rule?: TextLayout) =>
 
 describe("text layout", () => {
   it("keeps text on one line that hugs its content by default", () => {
-    expect(css({})).toContain('.ue-test_note > [data-part="title"] {\n  white-space: nowrap;\n');
+    expect(css({})).toContain('.test-note > [data-uiux-part="title"] {\n  white-space: nowrap;\n');
   });
 
   it("wraps words, clamps lines and fills the parent's width", () => {
     expect(css({ wrap: "words", truncate: "end", maxLines: 3, width: "fill" })).toContain(
       [
-        '.ue-test_note > [data-part="body"] {',
+        '.test-note > [data-uiux-part="body"] {',
         "  white-space: normal;",
         "  overflow-wrap: anywhere;",
         "  overflow: hidden;",
@@ -99,7 +99,7 @@ describe("text layout", () => {
     const output = css({ truncate: "end", width: "fill" }, { wrap: "words", maxLines: 2 });
     expect(output).toContain(
       [
-        '.ue-test_note:where([data-size="lg"]) > [data-part="body"] {',
+        '.test-note:where([data-uiux-size="lg"]) > [data-uiux-part="body"] {',
         "  white-space: normal;",
         "  overflow-wrap: anywhere;",
         "  display: -webkit-box;",

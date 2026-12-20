@@ -17,7 +17,7 @@ A registry is a folder of JSON files, served from disk or over HTTP. This repo's
 
 - `<name>.json`: one item per block, with its files' contents.
 - `registry.json`: the index, every item without file contents.
-- `blocks.css` and `engine.manifest.json`: the CSS and manifest of the Engine with every block, for tools in this repo.
+- `blocks.css` and `uiuxengine.manifest.json`: the CSS and manifest of the Engine with every block, for tools in this repo.
 - `agents.json` and `llms.txt`: what agents need to know about every definition, so they can see a block before a project installs it ([ADR 0018](adr/0018-agent-access.md)).
 
 Items are in item format 2, the Engine's own ([ADR 0022](adr/0022-native-registry-format.md)): the definition id, version, Engine range, license, access, content hash, npm packages, required items, icons, definition files and the files with their content, all at the top level. The hash covers only what a project installs, so metadata such as the description or the Engine range can be corrected without a new version. The JSON Schemas, `registry-item.json` and `registry.json`, are exported by `@uiuxengine/cli` and written by `pnpm generate` to `registry/schema/v2/`. A released schema never changes. The [registry format guide](../apps/site/content/docs/registry.md) specifies the fields, the hash and the validation.
@@ -49,10 +49,10 @@ npx @uiuxengine/cli figma
 npx @uiuxengine/cli figma --serve
 ```
 
-- **`add <item>`** copies the item's files into the blocks folder and records them in `engine.lock.json`. `<item>` is a name in the registry, a path to an item file, or a URL. Without `--registry` or `registry` in `engine.config.ts`, it reads `https://uiuxengine.com/r/v/<version>`, the snapshot of the project's `@uiuxengine/core` version. It refuses an item that is installed, one whose format or Engine range doesn't fit the project, and files that exist with other content.
+- **`add <item>`** copies the item's files into the blocks folder and records them in `uiuxengine.lock.json`. `<item>` is a name in the registry, a path to an item file, or a URL. Without `--registry` or `registry` in `uiuxengine.config.ts`, it reads `https://uiuxengine.com/r/v/<version>`, the snapshot of the project's `@uiuxengine/core` version. It refuses an item that is installed, one whose format or Engine range doesn't fit the project, and files that exist with other content.
 - **`upgrade <item>`** reads the new version from `--registry`, or else the item's recorded source. Items installed from uiuxengine.com move to the snapshot of the project's Engine version, so upgrading a block is: update the Engine packages, then `upgrade`. It exits with 1 while conflicts remain.
-- **`generate`** writes `engine.manifest.json` and `engine.css` to the output folder, from the Engine set, the installed blocks as the project's files now define them, and the project's own sets. `--check` writes nothing and fails when the files are stale. The Engine's own CSS stays in `@uiuxengine/react/styles.css`.
-- **`figma`** writes `engine.figma.json`, the project's manifest with the SVG of every icon it uses, which the Figma plugin imports without a network. `--serve` serves the same to the plugin on `localhost:5174` and follows edits. Either way the plugin syncs the project's own definitions and installed blocks, not just the Engine's ([apps/figma-plugin/README.md](../apps/figma-plugin/README.md)).
+- **`generate`** writes `uiuxengine.manifest.json` and `uiuxengine.css` to the output folder, from the Engine set, the installed blocks as the project's files now define them, and the project's own sets. `--check` writes nothing and fails when the files are stale. The Engine's own CSS stays in `@uiuxengine/react/styles.css`.
+- **`figma`** writes `uiuxengine.figma.json`, the project's manifest with the SVG of every icon it uses, which a Figma plugin imports without a network. `--serve` serves the same to the plugin on `localhost:5174` and follows edits. Either way the plugin syncs the project's own definitions and installed blocks, not just the Engine's ([Figma](../apps/site/content/docs/figma.md)). The official plugin comes with Pro ([ADR 0052](adr/0052-figma-commercial-integration.md)), and the bundle's format is read by the Figma planner, `@uiuxengine/figma`.
 
 An upgrade compares three states of each file: its hash in the lockfile, the file now, and the new item.
 
@@ -66,7 +66,7 @@ An upgrade compares three states of each file: its hash in the lockfile, the fil
 
 The lockfile records new hashes only for files the upgrade wrote, so a conflict stays a conflict until it is resolved.
 
-### `engine.config.ts`
+### `uiuxengine.config.ts`
 
 ```ts
 import { defineConfig } from "@uiuxengine/cli";
@@ -74,16 +74,16 @@ import { acme } from "./src/acme/index.ts";
 
 export default defineConfig({
   blocks: "src/blocks", // where add puts blocks
-  output: "src/engine", // where generate writes
+  output: "src/uiuxengine", // where generate writes
   registry: "http://localhost:4400/r", // instead of uiuxengine.com, for add and upgrade
   sets: [acme], // the project's own definitions, in their own namespace
-  tokens: "engine.tokens.json", // the project's theme and density overrides
+  tokens: "uiuxengine.tokens.json", // the project's theme and density overrides
 });
 ```
 
-Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `engine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v1/engine-tokens.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
+Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v1/engine-tokens.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
 
-### `engine.lock.json`
+### `uiuxengine.lock.json`
 
 ```json
 {
@@ -113,17 +113,17 @@ Items are keyed by definition id. `source` is where the item came from, and `eng
 { "mcpServers": { "uiuxengine": { "command": "npx", "args": ["@uiuxengine/mcp", "--cwd", "."] } } }
 ```
 
-It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)). It reads a registry only when the project names one, in `engine.config.ts` or with `--registry`, so it makes no network request by default ([ADR 0020](adr/0020-registry-snapshots.md)).
+It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)). It reads a registry only when the project names one, in `uiuxengine.config.ts` or with `--registry`, so it makes no network request by default ([ADR 0020](adr/0020-registry-snapshots.md)).
 
 ## Checked outside the workspace
 
 `pnpm block:check`, run in CI after `pnpm build` and by `pnpm release publish` on the tarballs it is about to publish, packs every package and proves the Empty State in a new project built from the tarballs. After a release, `node scripts/block-check.ts --published <version>` does the same with the packages from npm and the snapshot on uiuxengine.com, with nothing from this repository:
 
 - an item for another Engine version is refused, and writes nothing;
-- `engine add` installs it, and a duplicate id or a component outside its set's namespace fails `engine generate`, while same-named components in two namespaces get distinct classes;
-- two runs of `engine generate` write the same bytes, `--check` passes, and the project's own component is in the manifest and CSS;
+- `uiuxengine add` installs it, and a duplicate id or a component outside its set's namespace fails `uiuxengine generate`, while same-named components in two namespaces get distinct classes;
+- two runs of `uiuxengine generate` write the same bytes, `--check` passes, and the project's own component is in the manifest and CSS;
 - the installed block, the project's component and an app typecheck, bundle and render, directly and from specs by full id, and an unknown id renders nothing;
-- the MCP server reports what is installed, and `engine figma` writes a bundle with the project's components and icons;
+- the MCP server reports what is installed, and `uiuxengine figma` writes a bundle with the project's components and icons;
 - an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote;
 - from 0.5.0, a token override file with a project primitive generates the same bytes twice, the manifest resolves every overridden token to what the site's token editor shows, the CSS covers every mode including the system dark theme, a Figma plan against a file synced with the Engine updates only the overridden variables and adds only the project's collection, with nothing left after an apply, and the editor exports the file it imports unchanged.
 

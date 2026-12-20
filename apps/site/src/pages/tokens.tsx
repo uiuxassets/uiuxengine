@@ -12,14 +12,14 @@ const names = new Map(
 const INTROS: Readonly<Record<string, React.ReactNode>> = {
   theme: (
     <>
-      Colors, by meaning. Each aliases a palette primitive, and <code>data-theme</code> picks the
-      mode.
+      Colors, by meaning. Each aliases a palette primitive, and <code>data-uiux-theme</code> picks
+      the mode.
     </>
   ),
   density: (
     <>
       Sizes and spacing of controls and layout. Each aliases a size primitive, and{" "}
-      <code>data-density</code> picks the mode.
+      <code>data-uiux-density</code> picks the mode.
     </>
   ),
   styles: "Typography and shadows, made of other tokens. They become Figma text and effect styles.",

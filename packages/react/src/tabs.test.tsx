@@ -48,7 +48,7 @@ async function renderViews(props: ViewsProps = {}) {
   const screen = await render(<Views defaultValue="react" {...props} />);
   const tab = (name: string) => screen.getByRole("tab", { name }).element() as HTMLButtonElement;
   const panel = (name: string) =>
-    screen.getByText(`${name} panel`).element().closest<HTMLElement>(".ue-tab-panel");
+    screen.getByText(`${name} panel`).element().closest<HTMLElement>(".uiux-tab-panel");
   return { screen, tab, panel };
 }
 
@@ -163,7 +163,7 @@ describe("Tabs", () => {
       );
       const tab = (name: string) => screen.getByRole("tab", { name }).element();
       const panel = (name: string) =>
-        screen.getByText(`${name} panel`).element().closest<HTMLElement>(".ue-tab-panel");
+        screen.getByText(`${name} panel`).element().closest<HTMLElement>(".uiux-tab-panel");
       (screen.getByRole("button", { name: "Before" }).element() as HTMLElement).focus();
       await userEvent.tab();
       expect(document.activeElement).toBe(tab("spec"));
@@ -304,13 +304,13 @@ describe("The selected tab's sliding underline", () => {
   });
 
   const listOf = (screen: { container: HTMLElement }) =>
-    screen.container.querySelector<HTMLElement>(".ue-tab-list") as HTMLElement;
+    screen.container.querySelector<HTMLElement>(".uiux-tab-list") as HTMLElement;
   const frameOf = (list: Element) =>
-    list.querySelector<HTMLElement>('[data-part="tabs"]') as HTMLElement;
+    list.querySelector<HTMLElement>('[data-uiux-part="tabs"]') as HTMLElement;
   const layer = (list: Element) => getComputedStyle(frameOf(list), "::before");
-  const mode = (list: Element) => list.getAttribute("data-indicator");
+  const mode = (list: Element) => list.getAttribute("data-uiux-indicator");
   const underline = (tab: Element) =>
-    tab.querySelector<HTMLElement>(':scope > [data-part="indicator"]') as HTMLElement;
+    tab.querySelector<HTMLElement>(':scope > [data-uiux-part="indicator"]') as HTMLElement;
 
   /** Within a twentieth of a pixel: Firefox lays out in sixtieths. */
   const expectCovers = (list: Element, part: Element) => {
@@ -329,7 +329,7 @@ describe("The selected tab's sliding underline", () => {
     expect(mode(list)).toBe("placed");
     expectCovers(list, underline(tab("react")));
     const probe = document.createElement("span");
-    probe.style.backgroundColor = "var(--ue-color-item-indicator)";
+    probe.style.backgroundColor = "var(--uiux-color-item-indicator)";
     screen.container.append(probe);
     expect(layer(list).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
     expect(getComputedStyle(underline(tab("react"))).backgroundColor).toBe("rgba(0, 0, 0, 0)");

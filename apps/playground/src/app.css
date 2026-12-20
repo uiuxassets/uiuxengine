@@ -6,9 +6,9 @@
 
 body {
   margin: 0;
-  background: var(--ue-color-bg-canvas);
-  color: var(--ue-color-fg-default);
-  font-family: var(--ue-font-family-ui);
+  background: var(--uiux-color-bg-canvas);
+  color: var(--uiux-color-fg-default);
+  font-family: var(--uiux-font-family-ui);
   font-size: 14px;
   line-height: 20px;
 }
@@ -16,7 +16,7 @@ body {
 h1,
 h2 {
   margin: 0;
-  font-weight: var(--ue-font-weight-semibold);
+  font-weight: var(--uiux-font-weight-semibold);
 }
 
 h1 {
@@ -30,7 +30,7 @@ h2 {
 
 .muted {
   margin: 4px 0 0;
-  color: var(--ue-color-fg-muted);
+  color: var(--uiux-color-fg-muted);
 }
 
 .toolbar {
@@ -42,8 +42,8 @@ h2 {
   align-items: center;
   gap: 16px;
   padding: 12px 24px;
-  background: var(--ue-color-bg-surface);
-  box-shadow: inset 0 -1px 0 var(--ue-color-border-default);
+  background: var(--uiux-color-bg-surface);
+  box-shadow: inset 0 -1px 0 var(--uiux-color-border-default);
 }
 
 main {
@@ -58,8 +58,8 @@ main {
   gap: 12px;
   padding: 20px;
   border-radius: 12px;
-  background: var(--ue-color-bg-surface);
-  box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
+  background: var(--uiux-color-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
 }
 
 .matrix {
@@ -68,8 +68,8 @@ main {
 
 .matrix th {
   padding: 8px 12px;
-  color: var(--ue-color-fg-muted);
-  font-weight: var(--ue-font-weight-medium);
+  color: var(--uiux-color-fg-muted);
+  font-weight: var(--uiux-font-weight-medium);
   text-align: start;
 }
 
@@ -88,14 +88,14 @@ main {
   max-width: 36ch;
 }
 
-.row > :is(.ue-field, .ue-input, .ue-select) {
+.row > :is(.uiux-field, .uiux-input, .uiux-select) {
   width: 240px;
 }
 
 .split {
   display: flex;
   height: 320px;
-  border: 1px solid var(--ue-color-border-default);
+  border: 1px solid var(--uiux-color-border-default);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -111,7 +111,7 @@ main {
   flex: none;
   padding: 12px;
   overflow: auto;
-  color: var(--ue-color-fg-muted);
+  color: var(--uiux-color-fg-muted);
 }
 
 .split-fill {
@@ -134,17 +134,17 @@ main {
   padding: 12px;
   border: 0;
   border-radius: 8px;
-  background: var(--ue-color-bg-canvas);
-  color: var(--ue-color-fg-default);
-  box-shadow: inset 0 0 0 1px var(--ue-color-border-default);
-  font-family: var(--ue-font-family-mono);
+  background: var(--uiux-color-bg-canvas);
+  color: var(--uiux-color-fg-default);
+  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
+  font-family: var(--uiux-font-family-mono);
   font-size: 12px;
   line-height: 18px;
   resize: vertical;
 }
 
 .spec textarea:focus-visible {
-  outline: 2px solid var(--ue-color-focus-ring);
+  outline: 2px solid var(--uiux-color-focus-ring);
   outline-offset: 1px;
 }
 
@@ -158,16 +158,16 @@ main {
   margin: 0;
   padding: 12px 12px 12px 28px;
   border-radius: 8px;
-  background: var(--ue-color-bg-canvas);
-  color: var(--ue-color-action-danger-bg);
-  font-family: var(--ue-font-family-mono);
+  background: var(--uiux-color-bg-canvas);
+  color: var(--uiux-color-action-danger-bg);
+  font-family: var(--uiux-font-family-mono);
   font-size: 12px;
 }
 
 .log {
   margin: 0;
-  color: var(--ue-color-fg-muted);
-  font-family: var(--ue-font-family-mono);
+  color: var(--uiux-color-fg-muted);
+  font-family: var(--uiux-font-family-mono);
   font-size: 12px;
 }
 

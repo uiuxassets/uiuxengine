@@ -37,8 +37,8 @@ Figma variables can't hold composites. Text styles and effect styles can, and th
 
 - Composites emit no custom properties. `emitCSS(contract, design, collections)` expands them where they are used.
 - Typography becomes `font-family`, `font-size`, `line-height` and `font-weight`, each the `var()` of its field's token.
-- A part that uses a shadow anywhere composes it with its stroke into one `box-shadow`. The base sets two private properties, `--_ue-shadow` and `--_ue-stroke`, and `box-shadow: var(--_ue-shadow), var(--_ue-stroke)`. Rules set only the property they change, so a rule that changes the stroke keeps the shadow. Parts without a shadow keep a plain `box-shadow` for the stroke, so their CSS is unchanged.
-- A browser test checks that the card's computed font and `box-shadow` match the resolved composites under every `data-theme` and `data-density`.
+- A part that uses a shadow anywhere composes it with its stroke into one `box-shadow`. The base sets two private properties, `--_uiux-shadow` and `--_uiux-stroke`, and `box-shadow: var(--_uiux-shadow), var(--_uiux-stroke)`. Rules set only the property they change, so a rule that changes the stroke keeps the shadow. Parts without a shadow keep a plain `box-shadow` for the stroke, so their CSS is unchanged.
+- A browser test checks that the card's computed font and `box-shadow` match the resolved composites under every `data-uiux-theme` and `data-uiux-density`.
 
 ### Figma
 

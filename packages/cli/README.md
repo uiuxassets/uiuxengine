@@ -12,9 +12,9 @@ npx @uiuxengine/cli add empty-state
 npx @uiuxengine/cli generate
 ```
 
-- **`add <item>`** copies a block's files into `src/blocks/` and records their hashes in `engine.lock.json`. By default it reads the registry released with your Engine version, at `https://uiuxengine.com/r/v/<version>/`.
+- **`add <item>`** copies a block's files into `src/blocks/` and records their hashes in `uiuxengine.lock.json`. By default it reads the registry released with your Engine version, at `https://uiuxengine.com/r/v/<version>/`.
 - **`upgrade <item>`** updates untouched files, keeps your edits and reports conflicts. It never overwrites an edit silently.
-- **`generate`** writes `src/engine/engine.css` and `engine.manifest.json` from the Engine, your installed blocks and your own definition sets. `--check` fails when they are stale.
+- **`generate`** writes `src/uiuxengine/uiuxengine.css` and `uiuxengine.manifest.json` from the Engine, your installed blocks and your own definition sets. `--check` fails when they are stale.
 - **`figma`** writes a bundle the UI/UX Engine Figma plugin imports, or serves it on localhost with `--serve`.
 
 A block is source code your app runs. Install blocks from registries you trust, as you would npm packages.

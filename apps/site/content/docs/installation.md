@@ -45,7 +45,7 @@ Each component's page lists its props, slots and events: see the [Button](/compo
 Without anything set, the theme follows the system's light or dark preference and the density is standard. Set them on any element, usually `<html>`:
 
 ```html
-<html data-theme="dark" data-density="compact">
+<html data-uiux-theme="dark" data-uiux-density="compact">
 ```
 
 See [Theming and density](/docs/theming/).

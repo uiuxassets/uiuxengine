@@ -7,39 +7,39 @@
  * The browser centers a modal dialog and limits it to the viewport. The design draws its border,
  * and the body scrolls when the content doesn't fit, so the header and the actions stay in view.
  */
-.ue-dialog {
+.uiux-dialog {
   border: 0;
   overflow: hidden;
 }
 
 /* The generated root is a flex box, which would show a closed dialog. */
-.ue-dialog:not([open]) {
+.uiux-dialog:not([open]) {
   display: none;
 }
 
-.ue-dialog:focus {
+.uiux-dialog:focus {
   outline: none;
 }
 
-.ue-dialog::backdrop {
-  background: var(--ue-color-backdrop);
+.uiux-dialog::backdrop {
+  background: var(--uiux-color-backdrop);
 }
 
-:root:has(.ue-dialog:modal) {
+:root:has(.uiux-dialog:modal) {
   overflow: hidden;
 }
 
-.ue-dialog > [data-part="header"] > [data-part="title"] {
+.uiux-dialog > [data-uiux-part="header"] > [data-uiux-part="title"] {
   margin: 0;
 }
 
-.ue-dialog > [data-part="header"],
-.ue-dialog > [data-part="actions"] {
+.uiux-dialog > [data-uiux-part="header"],
+.uiux-dialog > [data-uiux-part="actions"] {
   flex-shrink: 0;
 }
 
 /* The padding keeps the focus rings of controls at its edges inside the scrolling area. */
-.ue-dialog:modal > [data-part="body"] {
+.uiux-dialog:modal > [data-uiux-part="body"] {
   flex-shrink: 1;
   min-height: 0;
   overflow-y: auto;
@@ -48,14 +48,14 @@
 }
 
 /* A forced preview is an open dialog that isn't modal, shown in place. */
-.ue-dialog[data-open]:not(:modal) {
+.uiux-dialog[data-uiux-open]:not(:modal) {
   position: static;
   margin: 0;
 }
 
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
-  .ue-dialog {
+  .uiux-dialog {
     border: 1px solid CanvasText;
   }
 }

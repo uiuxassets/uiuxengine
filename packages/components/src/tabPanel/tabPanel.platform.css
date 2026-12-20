@@ -3,6 +3,6 @@
  * Visual design belongs in tabPanel.design.ts.
  */
 
-.ue-tab-panel:where([hidden]) {
+.uiux-tab-panel:where([hidden]) {
   display: none;
 }

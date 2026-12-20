@@ -17,14 +17,14 @@ async function renderCheckbox(props: Partial<CheckboxProps> = {}) {
     <IconCatalogProvider
       resolve={(ref) => <svg data-icon={ref.id} viewBox="0 0 16 16" aria-hidden="true" />}
     >
-      <div data-theme="light" style={{ padding: 40 }}>
+      <div data-uiux-theme="light" style={{ padding: 40 }}>
         <Checkbox label="Remember me" {...props} />
       </div>
     </IconCatalogProvider>,
   );
   const checkbox = screen.getByRole("checkbox", { name: "Remember me" });
   const element = checkbox.element() as HTMLInputElement;
-  const root = element.closest<HTMLElement>(".ue-checkbox");
+  const root = element.closest<HTMLElement>(".uiux-checkbox");
   if (!root) throw new Error("Checkbox didn't render");
   return { screen, checkbox, element, root };
 }
@@ -70,7 +70,7 @@ describe("Checkbox", () => {
     expect(element.type).toBe("checkbox");
     expect(element.hasAttribute("role")).toBe(false);
     expect(element.hasAttribute("aria-checked")).toBe(false);
-    expect(element.parentElement?.dataset.part).toBe("box");
+    expect(element.parentElement?.dataset.uiuxPart).toBe("box");
     expect(element.parentElement?.lastElementChild).toBe(element);
     const results = await axe.run(screen.container);
     expect(results.violations.map(({ id }) => id)).toEqual([]);
@@ -78,7 +78,7 @@ describe("Checkbox", () => {
 
   it("covers the box with its input, so a press on the box toggles it", async () => {
     const { element, root } = await renderCheckbox();
-    const box = root.querySelector<HTMLElement>('[data-part="box"]');
+    const box = root.querySelector<HTMLElement>('[data-uiux-part="box"]');
     if (!box) throw new Error("No box");
     expect(element.getBoundingClientRect().toJSON()).toEqual(box.getBoundingClientRect().toJSON());
     expect(getComputedStyle(element).opacity).toBe("0");
@@ -91,10 +91,10 @@ describe("Checkbox", () => {
     const { screen, element, root } = await renderCheckbox({ onCheckedChange });
     await screen.getByText("Remember me").click();
     expect(element.checked).toBe(true);
-    expect(root.hasAttribute("data-checked")).toBe(true);
+    expect(root.hasAttribute("data-uiux-checked")).toBe(true);
     await screen.getByText("Remember me").click();
     expect(element.checked).toBe(false);
-    expect(root.hasAttribute("data-checked")).toBe(false);
+    expect(root.hasAttribute("data-uiux-checked")).toBe(false);
     expect(onCheckedChange.mock.calls).toEqual([[{ checked: true }], [{ checked: false }]]);
   });
 
@@ -170,7 +170,7 @@ describe("Checkbox", () => {
     expect(element.validity.valueMissing).toBe(true);
     expect(document.activeElement).toBe(element);
     // A required checkbox isn't invalid until the host says so.
-    expect(element.closest(".ue-checkbox")?.hasAttribute("data-invalid")).toBe(false);
+    expect(element.closest(".uiux-checkbox")?.hasAttribute("data-uiux-invalid")).toBe(false);
     expect(element.hasAttribute("aria-invalid")).toBe(false);
 
     await checkbox.click();
@@ -180,7 +180,7 @@ describe("Checkbox", () => {
 
   it("marks itself invalid only when the host says so", async () => {
     const { element, root } = await renderCheckbox({ invalid: true });
-    expect(root.hasAttribute("data-invalid")).toBe(true);
+    expect(root.hasAttribute("data-uiux-invalid")).toBe(true);
     expect(element.getAttribute("aria-invalid")).toBe("true");
   });
 
@@ -188,7 +188,7 @@ describe("Checkbox", () => {
     const onCheckedChange = vi.fn();
     const { screen, element, root } = await renderCheckbox({ disabled: true, onCheckedChange });
     expect(element.disabled).toBe(true);
-    expect(root.hasAttribute("data-disabled")).toBe(true);
+    expect(root.hasAttribute("data-uiux-disabled")).toBe(true);
     await screen.getByText("Remember me").click({ force: true });
     expect(element.checked).toBe(false);
     expect(onCheckedChange).not.toHaveBeenCalled();
@@ -212,15 +212,15 @@ describe("Checkbox", () => {
     );
     const screen = await render(inFieldset(true));
     const element = screen.getByRole("checkbox", { name: "Send me updates" }).element();
-    const root = element.closest<HTMLElement>(".ue-checkbox");
-    await expect.poll(() => root?.hasAttribute("data-disabled")).toBe(true);
+    const root = element.closest<HTMLElement>(".uiux-checkbox");
+    await expect.poll(() => root?.hasAttribute("data-uiux-disabled")).toBe(true);
     expect(element.hasAttribute("disabled")).toBe(false);
     expect(element.matches(":disabled")).toBe(true);
     await screen.getByRole("button", { name: "Send" }).click();
     expect((onSubmit.mock.lastCall?.[0] as FormData | undefined)?.get("updates")).toBeNull();
 
     await screen.rerender(inFieldset(false));
-    await expect.poll(() => root?.hasAttribute("data-disabled")).toBe(false);
+    await expect.poll(() => root?.hasAttribute("data-uiux-disabled")).toBe(false);
   });
 
   it("returns to its first state when its form resets, and reports it", async () => {
@@ -237,7 +237,7 @@ describe("Checkbox", () => {
     expect(element.checked).toBe(false);
     await screen.getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => element.checked).toBe(true);
-    expect(element.closest(".ue-checkbox")?.hasAttribute("data-checked")).toBe(true);
+    expect(element.closest(".uiux-checkbox")?.hasAttribute("data-uiux-checked")).toBe(true);
     expect(onCheckedChange).toHaveBeenLastCalledWith({ checked: true });
   });
 
@@ -255,18 +255,18 @@ describe("Checkbox", () => {
     await screen.getByRole("button", { name: "Reset" }).click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(element.checked).toBe(true);
-    expect(element.closest(".ue-checkbox")?.hasAttribute("data-checked")).toBe(true);
+    expect(element.closest(".uiux-checkbox")?.hasAttribute("data-uiux-checked")).toBe(true);
   });
 
   it("is named by its accessible label when it shows none", async () => {
     const screen = await render(<Checkbox accessibleLabel="Select row" />);
     const element = screen.getByRole("checkbox", { name: "Select row" }).element();
-    expect(element.closest(".ue-checkbox")?.querySelector('[data-part="label"]')).toBeNull();
+    expect(element.closest(".uiux-checkbox")?.querySelector('[data-uiux-part="label"]')).toBeNull();
   });
 
   it("shows its check only while checked", async () => {
     const { screen, root } = await renderCheckbox();
-    const check = root.querySelector<HTMLElement>('[data-part="check"]');
+    const check = root.querySelector<HTMLElement>('[data-uiux-part="check"]');
     if (!check) throw new Error("No check");
     expect(check.querySelector('[data-icon="check"]')).not.toBeNull();
     expect(getComputedStyle(check).visibility).toBe("hidden");
@@ -278,7 +278,7 @@ describe("Checkbox", () => {
     await commands.emulateMedia({ forcedColors: "active" });
     try {
       const { root } = await renderCheckbox({ invalid: true });
-      const box = root.querySelector<HTMLElement>('[data-part="box"]');
+      const box = root.querySelector<HTMLElement>('[data-uiux-part="box"]');
       expect(box && getComputedStyle(box).borderTopStyle).toBe("dashed");
     } finally {
       await commands.emulateMedia({ forcedColors: null });
@@ -297,7 +297,7 @@ describe("Checkbox", () => {
 describe("Checkbox in a Field", () => {
   it("is named by the Field's label and described by its own, then the Field's description", async () => {
     const screen = await render(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Field label="Notifications" description="You can change this later.">
           <Checkbox label="Email me about new releases" />
         </Field>
@@ -309,7 +309,7 @@ describe("Checkbox in a Field", () => {
       "Email me about new releases",
       "You can change this later.",
     ]);
-    expect(element.closest(".ue-field")?.querySelector("label[for]")).toBeNull();
+    expect(element.closest(".uiux-field")?.querySelector("label[for]")).toBeNull();
     const results = await axe.run(screen.container);
     expect(results.violations.map(({ id }) => id)).toEqual([]);
   });
@@ -342,7 +342,7 @@ describe("Checkbox in a Field", () => {
     const results = await axe.run(screen.container);
     expect(results.violations.map(({ id }) => id)).toEqual([]);
     expect(element.getAttribute("aria-invalid")).toBe("true");
-    expect(element.closest(".ue-checkbox")?.hasAttribute("data-invalid")).toBe(true);
+    expect(element.closest(".uiux-checkbox")?.hasAttribute("data-uiux-invalid")).toBe(true);
     expect(describedBy(element)).toEqual(["I agree", "Accept the terms to continue."]);
   });
 

@@ -67,8 +67,8 @@ function pageModes(): ModeSelection {
   const root = document.documentElement;
   const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   return {
-    theme: root.dataset.theme ?? (dark ? "dark" : "light"),
-    density: root.dataset.density ?? "standard",
+    theme: root.dataset.uiuxTheme ?? (dark ? "dark" : "light"),
+    density: root.dataset.uiuxDensity ?? "standard",
   };
 }
 
@@ -81,7 +81,7 @@ export function usePageModes(): ModeSelection {
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme", "data-density"],
+      attributeFilter: ["data-uiux-theme", "data-uiux-density"],
     });
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     media.addEventListener("change", update);

@@ -104,7 +104,7 @@ describe("package boundaries", () => {
 });
 
 describe("platform CSS", () => {
-  const defined = new Set(emitTokensCSS(collections).match(/--ue-[a-z0-9-]+(?=:)/g));
+  const defined = new Set(emitTokensCSS(collections).match(/--uiux-[a-z0-9-]+(?=:)/g));
   const names = components.map(({ contract }) => contract.name);
 
   it.each(names)("%s exists and references only variables that tokens.css defines", (name) => {
@@ -112,7 +112,7 @@ describe("platform CSS", () => {
       join(repoRoot, `packages/components/src/${name}/${name}.platform.css`),
       "utf8",
     );
-    const used = [...new Set(css.match(/--ue-[a-z0-9-]+/g))];
+    const used = [...new Set(css.match(/--uiux-[a-z0-9-]+/g))];
     expect(used.filter((variable) => !defined.has(variable))).toEqual([]);
   });
 });

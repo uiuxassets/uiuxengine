@@ -1,5 +1,11 @@
-import { COMPONENT_ID_PATTERN, ICON_ID_PATTERN, type JsonSchema } from "@uiuxengine/core";
-import { HASH_PATTERN, ITEM_NAME_PATTERN, PACKAGE_PATTERN, VERSION_PATTERN } from "./item-check.ts";
+import { ICON_ID_PATTERN, type JsonSchema } from "@uiuxengine/core";
+import {
+  HASH_PATTERN,
+  ITEM_ID_PATTERN,
+  ITEM_NAME_PATTERN,
+  PACKAGE_PATTERN,
+  VERSION_PATTERN,
+} from "./item-check.ts";
 import { MAX_PATH_LENGTH, PLAIN_PATH_PATTERN } from "./paths.ts";
 import { INDEX_SCHEMA_URL, ITEM_FORMAT, ITEM_SCHEMA_URL } from "./registry-item.ts";
 
@@ -63,7 +69,7 @@ function itemProperties(files: JsonSchema): Record<string, JsonSchema> {
     },
     kind: { enum: ["block"], description: "What the item installs." },
     name: matching(ITEM_NAME_PATTERN, "The item's folder name, kebab-case."),
-    id: matching(COMPONENT_ID_PATTERN, "The definition's full id: namespace.name."),
+    id: matching(ITEM_ID_PATTERN, "The definition's full id: namespace.name."),
     version: matching(
       VERSION_PATTERN,
       "The item's version, its contract's. It goes up when the content, and so the hash, changes.",

@@ -4,7 +4,7 @@
  */
 
 /* Items wrap onto another row in a narrow container, and stay one tab stop. */
-.ue-toolbar > [data-part="items"] {
+.uiux-toolbar > [data-uiux-part="items"] {
   flex-wrap: wrap;
   min-inline-size: 0;
 }

@@ -1,4 +1,4 @@
-import { COMPONENT_ID_PATTERN, ICON_ID_PATTERN } from "@uiuxengine/core";
+import { ICON_ID_PATTERN } from "@uiuxengine/core";
 import { isPlainPath } from "./paths.ts";
 import {
   INDEX_SCHEMA_URL,
@@ -15,6 +15,11 @@ export const ITEM_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const PACKAGE_PATTERN = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 export const HASH_PATTERN = /^[0-9a-f]{64}$/;
+/**
+ * A definition id as item format 2 states it. Building a manifest checks the stricter id grammar
+ * of ADR 0053 (`COMPONENT_ID_PATTERN`), so the released format stays as it was.
+ */
+export const ITEM_ID_PATTERN = /^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/;
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -55,8 +60,7 @@ function structuralProblems(value: Record<string, unknown>, content: boolean): s
   if (!isString(value.name) || !ITEM_NAME_PATTERN.test(value.name)) {
     problems.push("name isn't a kebab-case name");
   }
-  if (!isString(value.id) || !COMPONENT_ID_PATTERN.test(value.id))
-    problems.push("id isn't a full id");
+  if (!isString(value.id) || !ITEM_ID_PATTERN.test(value.id)) problems.push("id isn't a full id");
   if (!isString(value.version) || !VERSION_PATTERN.test(value.version)) {
     problems.push("version isn't a version");
   }

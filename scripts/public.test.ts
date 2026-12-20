@@ -11,14 +11,14 @@ const tracked = execFileSync("git", ["ls-files"], { cwd: repoRoot, encoding: "ut
   .filter(Boolean);
 
 describe("the public repository", () => {
-  it("tracks no secrets, keys or Figma library keys", () => {
-    const secret = /(^|\/)(\.env[^/]*|\.npmrc|icon-keys[^/]*\.json|[^/]*\.(pem|key|p12))$/;
+  it("tracks no secrets or keys", () => {
+    const secret = /(^|\/)(\.env[^/]*|\.npmrc|[^/]*\.(pem|key|p12))$/;
     expect(tracked.filter((path) => secret.test(path))).toEqual([]);
   });
 
   it("publishes only free, MIT registry items", () => {
     const items = tracked.filter((path) =>
-      /^registry\/(generated|releases\/[^/]+)\/(?!(registry|agents|hashes|engine\.manifest)\.json)[^/]+\.json$/.test(
+      /^registry\/(generated|releases\/[^/]+)\/(?!(registry|agents|hashes|uiuxengine\.manifest)\.json)[^/]+\.json$/.test(
         path,
       ),
     );

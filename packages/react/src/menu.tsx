@@ -92,7 +92,7 @@ export function Menu({
   // The trigger, a Button, shows a disabled fieldset itself. Here it only rules out open.
   const inDisabledFieldset = useInDisabledFieldset(trigger, disabled === true);
   const isDisabled = disabled === true || inDisabledFieldset;
-  const forced = (rest as Record<string, unknown>)["data-open"] !== undefined;
+  const forced = (rest as Record<string, unknown>)["data-uiux-open"] !== undefined;
 
   const [active, setActive] = useActiveKey(collection, MENU_NAVIGATION);
   const ids = useItemIds();

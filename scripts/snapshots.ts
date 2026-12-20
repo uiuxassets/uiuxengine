@@ -38,7 +38,7 @@ export function snapshotFiles(): Map<string, string> {
   for (const [path, content] of generateArtifacts()) {
     if (dirname(path) !== generated) continue;
     const name = basename(path);
-    if (name === "engine.manifest.json" || name === "blocks.css") continue;
+    if (name === "uiuxengine.manifest.json" || name === "blocks.css") continue;
     files.set(name, content);
   }
   return files;

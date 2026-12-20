@@ -11,12 +11,12 @@ exports[`toJSONSchema > describes props, slots and constraints 1`] = `
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
           "type": "string",
         },
-        "style": {
-          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "type": "string",
-        },
         "type": {
           "const": "icon",
+        },
+        "variant": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
         },
         "weight": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",

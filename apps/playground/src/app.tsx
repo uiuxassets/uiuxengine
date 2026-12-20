@@ -688,8 +688,8 @@ function DialogDemo() {
 export function App() {
   const [theme, setTheme] = useState<Theme>("system");
   const [density, setDensity] = useState<Density>("standard");
-  useRootAttribute("data-theme", theme === "system" ? undefined : theme);
-  useRootAttribute("data-density", density);
+  useRootAttribute("data-uiux-theme", theme === "system" ? undefined : theme);
+  useRootAttribute("data-uiux-density", density);
 
   return (
     <IconCatalogProvider icons={icons}>
@@ -708,7 +708,7 @@ export function App() {
           <div className="row">
             <Button variant="primary" label="Run" leadingIcon={IconPlay} />
             <Button label="Filter" leadingIcon="filter" trailingIcon="chevron-down" />
-            <Button label="Add" leadingIcon={{ type: "icon", id: "plus", style: "solid" }} />
+            <Button label="Add" leadingIcon={{ type: "icon", id: "plus", variant: "solid" }} />
             <Button
               variant="ghost"
               label="Search"

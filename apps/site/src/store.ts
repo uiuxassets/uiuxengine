@@ -218,18 +218,18 @@ export const sizeProperty = (panel: Panel) => `--${panel}-size`;
  * Applies the saved theme, density and layout to the root element before the page paints, with
  * the checks `parse` makes. Inlined into every page's head.
  */
-export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${theme.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.theme=t;if(d==="compact"||d==="comfortable")r.dataset.density=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
+export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${theme.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.uiuxTheme=t;if(d==="compact"||d==="comfortable")r.dataset.uiuxDensity=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
 
 /** Sets the root element's attributes from the store, now and whenever a setting changes. */
 export function applySettings(): void {
   const root = document.documentElement;
   const apply = () => {
     const chosenTheme = store.get(theme);
-    if (chosenTheme === "system") delete root.dataset.theme;
-    else root.dataset.theme = chosenTheme;
+    if (chosenTheme === "system") delete root.dataset.uiuxTheme;
+    else root.dataset.uiuxTheme = chosenTheme;
     const chosenDensity = store.get(density);
-    if (chosenDensity === "standard") delete root.dataset.density;
-    else root.dataset.density = chosenDensity;
+    if (chosenDensity === "standard") delete root.dataset.uiuxDensity;
+    else root.dataset.uiuxDensity = chosenDensity;
     const { panels, sizes } = store.get(layout);
     for (const panel of PANELS) {
       root.toggleAttribute(panelAttribute(panel), !panels[panel]);

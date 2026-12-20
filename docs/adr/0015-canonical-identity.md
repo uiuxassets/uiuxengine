@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Core, React and planner tests cover it, and the fixtures build as a separate set on public entry points only.
+Accepted. Core, React and planner tests cover it, and the fixtures build as a separate set on public entry points only. [ADR 0053](0053-one-brand-prefix.md) replaces the class rule and the id grammar: namespaces are one word, ids have two segments, and a class is `uiux-{name}` for the Engine and `{namespace}-{name}` otherwise.
 
 ## Context
 
@@ -31,4 +31,4 @@ Blocks, other packages, a project's own components and Pro blocks later all add 
 - The Button's CSS, Figma ids and specs are unchanged: its class is still `ue-button`, and `component: "button"` still validates.
 - Fixture classes change from `ue-card` to `ue-fixture_card`. Specs for non-Engine components must use full ids.
 - Records of component renames name ids: `{ kind: "component", from: "fixture.chip", to: "fixture.tag" }`.
-- A project's `engine.config.ts` lists sets, and a block is a set of one ([ADR 0016](0016-blocks.md)).
+- A project's `uiuxengine.config.ts` lists sets, and a block is a set of one ([ADR 0016](0016-blocks.md)).

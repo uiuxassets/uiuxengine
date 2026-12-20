@@ -1,6 +1,6 @@
 # Trademarks
 
-The [MIT License](LICENSE) is a copyright license. It covers the code in this repository, including the packages, the CLI, the MCP server, the free blocks, the Figma plugin and the code that builds uiuxengine.com. It does not grant any rights to the UI/UX Engine, UI/UX Icons or UI/UX Assets names or logos.
+The [MIT License](LICENSE) is a copyright license. It covers the code in this repository, including the packages, the CLI, the MCP server, the free blocks, the Figma planner and the code that builds uiuxengine.com. It does not grant any rights to the UI/UX Engine, UI/UX Icons or UI/UX Assets names or logos.
 
 ## Names and logos
 

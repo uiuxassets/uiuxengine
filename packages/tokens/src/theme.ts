@@ -1,4 +1,4 @@
-import { alias, text } from "./helpers.ts";
+import { alias, text, withKey } from "./helpers.ts";
 import type { primitiveTokens } from "./primitives.ts";
 import type { Token, TokenGroup, TokenPaths } from "./types.ts";
 
@@ -103,7 +103,10 @@ export const lightTheme = {
     },
   },
   icon: {
-    style: text("line", "Default UI/UX Icons style for every icon that doesn't set one."),
+    variant: withKey(
+      text("line", "Default UI/UX Icons variant for every icon that doesn't set one."),
+      "icon.style",
+    ),
     weight: text("regular", "Default UI/UX Icons weight for every icon that doesn't set one."),
   },
 } satisfies TokenGroup;
@@ -199,7 +202,10 @@ export const darkTheme = {
     },
   },
   icon: {
-    style: text("line", "Default UI/UX Icons style for every icon that doesn't set one."),
+    variant: withKey(
+      text("line", "Default UI/UX Icons variant for every icon that doesn't set one."),
+      "icon.style",
+    ),
     weight: text("regular", "Default UI/UX Icons weight for every icon that doesn't set one."),
   },
 } satisfies SameShape<typeof lightTheme>;

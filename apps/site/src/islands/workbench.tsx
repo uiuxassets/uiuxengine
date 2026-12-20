@@ -371,8 +371,8 @@ function Bench({
         </Toolbar>
         <div
           className="stage"
-          data-theme={theme === "inherit" ? undefined : theme}
-          data-density={density === "inherit" ? undefined : density}
+          data-uiux-theme={theme === "inherit" ? undefined : theme}
+          data-uiux-density={density === "inherit" ? undefined : density}
           style={
             stored?.scope === "preview"
               ? stageProperties(stored.file, {

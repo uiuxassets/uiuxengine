@@ -45,7 +45,7 @@ states: {
 
 Rules apply in list order, and later rules win. `resolveDesign` is the reference:
 
-- The generated CSS keeps every rule at the same specificity, with conditions inside `:where()`, so the cascade follows the same order. Suppression is part of each selector: a suppressed hover rule carries `:not([data-disabled])`, and the rest value matches while the suppressor is on.
+- The generated CSS keeps every rule at the same specificity, with conditions inside `:where()`, so the cascade follows the same order. Suppression is part of each selector: a suppressed hover rule carries `:not([data-uiux-disabled])`, and the rest value matches while the suppressor is on.
 - The Figma planner calls `resolveDesign` for every variant.
 - The React conformance suite renders every allowed combination with forced attributes and checks that the computed fills, colors and ring match `resolveDesign`.
 

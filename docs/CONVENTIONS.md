@@ -10,18 +10,28 @@
 
 ## Naming
 
-| Thing           | Convention                                                    | Example                               |
-| --------------- | ------------------------------------------------------------- | ------------------------------------- |
-| Component id    | `{namespace}.{name}`, `engine` for the Engine                 | `engine.button`, `acme.data-grid`     |
-| Part id         | kebab-case, stable forever                                    | `leading-icon`                        |
-| Token path      | dot-separated, kebab-case segments                            | `color.action.primary.bg-hover`       |
-| CSS variable    | `--ue-` plus the token path with dashes                       | `--ue-color-action-primary-bg-hover`  |
-| CSS class       | `ue-{name}`, or `ue-{namespace}_{name}`                       | `ue-button`, `ue-acme_data-grid`      |
-| Data attributes | `data-{prop}`, `data-{state}`, `data-part`, `data-has-{prop}` | `data-variant="primary"`, `data-open` |
-| Icon id         | the UI/UX Icons name                                          | `chevron-down`                        |
-| Event           | camelCase, what happened                                      | `press`, `valueChange`                |
-| State           | camelCase; its event is `{state}Change`                       | `value`, `open`                       |
-| Action id       | dot-separated, host-defined                                   | `analysis.run`                        |
+| Thing            | Convention                                                       | Example                                       |
+| ---------------- | ---------------------------------------------------------------- | --------------------------------------------- |
+| Namespace        | one word, `[a-z][a-z0-9]*`; not `engine`, `uiux` or a token root | `engine`, `acme`                              |
+| Component id     | `{namespace}.{name}`, the name in kebab-case                     | `engine.button`, `acme.data-grid`             |
+| Part id          | kebab-case, stable forever                                       | `leading-icon`                                |
+| Token path       | dot-separated, kebab-case segments                               | `color.action.primary.bg-hover`               |
+| CSS class        | `uiux-{name}` for the Engine, `{namespace}-{name}` otherwise     | `uiux-button`, `acme-data-grid`               |
+| CSS variable     | `--uiux-` plus a system token path, `--` plus a project's path   | `--uiux-color-fg-default`, `--acme-brand-600` |
+| Private property | `--_uiux-{name}`                                                 | `--_uiux-indicator-x`                         |
+| Keyframes        | like classes                                                     | `uiux-button-spin`                            |
+| Configuration    | `data-uiux-{prop}="{value}"`                                     | `data-uiux-variant="primary"`                 |
+| Boolean state    | `data-uiux-{state}`, present or absent                           | `data-uiux-open`                              |
+| State dimension  | `data-uiux-{dimension}="{value}"`                                | `data-uiux-pointer="hover"`                   |
+| Presence         | `data-uiux-has-{prop}`                                           | `data-uiux-has-label`                         |
+| Anatomy          | `data-uiux-part="{part}"`                                        | `data-uiux-part="label"`                      |
+| Modes            | `data-uiux-theme`, `data-uiux-density`                           | `data-uiux-theme="dark"`                      |
+| Icon id          | the UI/UX Icons name                                             | `chevron-down`                                |
+| Event            | camelCase, what happened                                         | `press`, `valueChange`                        |
+| State            | camelCase; its event is `{state}Change`                          | `value`, `open`                               |
+| Action id        | dot-separated, host-defined                                      | `analysis.run`                                |
+
+Every name starts with its owner's prefix: `uiux` for UI/UX, a project's namespace for the project ([ADR 0053](adr/0053-one-brand-prefix.md)). Inside `uiux-`, `icon` and `chart` as a first word belong to UI/UX Icons and UI/UX Charts, so no Engine component is named `icon…` or `chart…`. A project picks a distinctive namespace, since it becomes its CSS prefix. Classes are identities, attributes are configuration, state and anatomy, and variables are values. A shared attribute is read only together with an identity class.
 
 Part ids, component ids and token paths are identities for Figma sync and agents. Renaming one is a breaking change. A component's full id is its identity everywhere; specs may call an `engine` component by its short name, which is only an alias ([ADR 0015](adr/0015-canonical-identity.md)).
 
@@ -34,11 +44,11 @@ Part ids, component ids and token paths are identities for Figma sync and agents
 ## Adding a component
 
 1. Create `packages/components/src/{name}/` with the contract, the design and the platform CSS. Bind only semantic tokens, and give every text and slot part a placeholder.
-2. Add the definition to `components` in `packages/components/src/index.ts`. The manifest, `components.css`, the JSON Schema and the Figma sync read this list.
-3. Write `packages/react/src/{name}.tsx` with `useComponent` and `renderParts`. Spread the remaining props on the root element so the attributes that force pointer and focus states in previews, such as `data-pointer="hover"`, reach it. Export it from `src/index.ts` and add it to `reactComponents` in `src/registry.ts`. TypeScript checks that it accepts every prop, slot and event handler a spec can contain.
+2. Add the definition to `components` in `packages/components/src/index.ts`. The manifest, `components.css`, the JSON Schema and the Figma planner read this list.
+3. Write `packages/react/src/{name}.tsx` with `useComponent` and `renderParts`. Spread the remaining props on the root element so the attributes that force pointer and focus states in previews, such as `data-uiux-pointer="hover"`, reach it. Export it from `src/index.ts` and add it to `reactComponents` in `src/registry.ts`. TypeScript checks that it accepts every prop, slot and event handler a spec can contain.
 4. Run `pnpm generate` and commit the generated files.
 5. Write tests for what is specific to the component: contract constraints, keyboard behavior, accessible names. The conformance suites already check every definition and component in every axis combination and state (see [Tests](#tests)).
-6. Check it in the playground, which shows every registered component, then sync it into Figma.
+6. Check it in the playground, which shows every registered component. Its Figma mapping is done when the Figma planner's conformance checks pass (see [Tests](#tests)). Applying it in a Figma file is verified where the plugin is maintained.
 
 An interactive component also:
 
@@ -57,7 +67,7 @@ An interactive component also:
   - definitions: valid contract and design, plain data, placeholders for every part, tokens that resolve in every mode, deterministic CSS (`packages/components/src/conformance.test.ts`);
   - React: every preview case renders the designed parts, classes and data attributes, gives every part its designed fill or color, and makes parts that fill span their parent, in both themes, with no axe violations or console errors (`packages/react/src/conformance.test.tsx`);
   - React also checks that a forced state fires no event, opens no popover and moves no focus;
-  - Figma planner: one variant per axis combination and state, unique node ids, no variant root that fills, only icons UI/UX Icons publishes in the placed style and weight, nothing to do right after an apply, and for fixtures nothing reported as unsupported (`apps/figma-plugin/src/plan/conformance.test.ts`).
+  - Figma planner: one variant per axis combination and state, unique node ids, no variant root that fills, only icons UI/UX Icons publishes in the placed style and weight, nothing to do right after an apply, and for fixtures nothing reported as unsupported (`packages/figma/src/conformance.test.ts`).
 - Visual regression compares screenshots of every component's preview cases and a few site views with committed references, in Chromium on Linux only ([ADR 0046](adr/0046-visual-regression.md)). `pnpm test:visual` runs it in CI's `visual` job and skips on other platforms. To change references, run the Screenshots workflow on your branch, look at every image in its `visual-references` artifact, and commit the right ones into `packages/react/visual/__screenshots__/` and `apps/site/visual/__screenshots__/`. When the job fails, its `visual-diffs` artifact holds each actual and diff image.
 - The committed files in `generated/` are the golden output. `pnpm generate:check` fails when they are out of date, and review shows exactly what changed, so there are no snapshots of them.
 - Use a fixture, not a shipped component, to test a model capability that no shipped component uses yet.

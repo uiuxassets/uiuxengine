@@ -21,9 +21,9 @@ const icons = (ref: { id: string }) => <svg data-icon={ref.id} aria-hidden="true
 
 /** The block's own parts, without the parts of the Button in its action slot. */
 function parts(root: Element): string[] {
-  return [...root.querySelectorAll<HTMLElement>("[data-part]")]
-    .filter((part) => !part.closest(".ue-button"))
-    .map((part) => part.dataset.part ?? "");
+  return [...root.querySelectorAll<HTMLElement>("[data-uiux-part]")]
+    .filter((part) => !part.closest(".uiux-button"))
+    .map((part) => part.dataset.uiuxPart ?? "");
 }
 
 describe("EmptyState", () => {
@@ -31,7 +31,7 @@ describe("EmptyState", () => {
     const cases = previewCases(emptyStateContract, emptyStateDesign);
     const screen = await render(
       <IconCatalogProvider resolve={icons}>
-        <div data-theme="light">
+        <div data-uiux-theme="light">
           {cases.map((preview, index) => (
             <div key={index} data-case={index}>
               <EmptyState
@@ -46,8 +46,8 @@ describe("EmptyState", () => {
     cases.forEach((preview, index) => {
       const root = screen.container.querySelector(`[data-case="${index}"] > *`);
       if (!root) throw new Error(`Case ${index} rendered nothing`);
-      expect(root.classList.contains("ue-empty-state")).toBe(true);
-      expect(root.getAttribute("data-size")).toBe(String(preview.props.size ?? "md"));
+      expect(root.classList.contains("uiux-empty-state")).toBe(true);
+      expect(root.getAttribute("data-uiux-size")).toBe(String(preview.props.size ?? "md"));
       expect(parts(root)).toEqual(["icon", "text", "title", "description", "action"]);
     });
     const results = await axe.run(screen.container, {
@@ -58,19 +58,19 @@ describe("EmptyState", () => {
 
   it("leaves out the parts whose props are absent", async () => {
     const screen = await render(<EmptyState title="No reports yet" />);
-    const root = screen.container.querySelector(".ue-empty-state");
+    const root = screen.container.querySelector(".uiux-empty-state");
     expect(root && parts(root)).toEqual(["text", "title"]);
   });
 
   it("wraps a long description at the block's maximum width", async () => {
     const description = Array.from({ length: 40 }, (_, index) => `word${index}`).join(" ");
     const screen = await render(
-      <div data-theme="light" style={{ width: 800 }}>
+      <div data-uiux-theme="light" style={{ width: 800 }}>
         <EmptyState title="No reports yet" description={description} />
       </div>,
     );
-    const root = screen.container.querySelector<HTMLElement>(".ue-empty-state");
-    const text = root?.querySelector<HTMLElement>('[data-part="description"]');
+    const root = screen.container.querySelector<HTMLElement>(".uiux-empty-state");
+    const text = root?.querySelector<HTMLElement>('[data-uiux-part="description"]');
     if (!root || !text) throw new Error("Nothing rendered");
     expect(root.getBoundingClientRect().width).toBe(400);
     const lineHeight = Number.parseFloat(getComputedStyle(text).lineHeight);

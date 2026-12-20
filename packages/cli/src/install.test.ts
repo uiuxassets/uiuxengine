@@ -12,7 +12,7 @@ import { buildRegistryItem, fileHash, itemHash, type RegistryItem } from "./regi
 
 const config: ResolvedConfig = {
   blocks: "src/blocks",
-  output: "src/engine",
+  output: "src/uiuxengine",
   registry: "registry",
   sets: [],
   tokens: undefined,
@@ -92,7 +92,9 @@ describe("add", () => {
       design: "src/blocks/button/button.design.ts",
     });
     expect(locked?.files["src/blocks/button/button.tsx"]).toBe(fileHash(v1["button.tsx"]));
-    expect(JSON.parse(readFileSync(join(root, "engine.lock.json"), "utf8")).lockVersion).toBe(1);
+    expect(JSON.parse(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).lockVersion).toBe(
+      1,
+    );
   });
 
   it("refuses an item whose Engine range excludes the project's Engine", async () => {
@@ -180,7 +182,7 @@ describe("registry content", () => {
     tampered.files[0].path = "../../../escape.ts";
     writeFileSync(join(root, "registry/button.json"), JSON.stringify(tampered));
     await expect(add(root, config, "button")).rejects.toThrow("isn't an Engine item");
-    expect(() => readFileSync(join(root, "engine.lock.json"))).toThrow();
+    expect(() => readFileSync(join(root, "uiuxengine.lock.json"))).toThrow();
     expect(() => read("button.tsx")).toThrow();
   });
 
@@ -218,11 +220,11 @@ describe("registry content", () => {
 
   it("refuses a lockfile that lists files outside the project", async () => {
     await add(root, config, "button");
-    const lock = JSON.parse(readFileSync(join(root, "engine.lock.json"), "utf8"));
+    const lock = JSON.parse(readFileSync(join(root, "uiuxengine.lock.json"), "utf8"));
     lock.items["engine.button"].files["../outside.ts"] = "0".repeat(64);
-    writeFileSync(join(root, "engine.lock.json"), JSON.stringify(lock));
+    writeFileSync(join(root, "uiuxengine.lock.json"), JSON.stringify(lock));
     await expect(upgrade(root, config, "button")).rejects.toThrow(
-      "engine.lock.json lists ../outside.ts, which is outside the project.",
+      "uiuxengine.lock.json lists ../outside.ts, which is outside the project.",
     );
   });
 });
@@ -284,10 +286,10 @@ describe("upgrade", () => {
 
   it("refuses an Engine the new version doesn't support, and changes nothing", async () => {
     publish({ ...v1, "button.tsx": "export const view = 2;\n" }, "^0.2.0");
-    const before = readFileSync(join(root, "engine.lock.json"), "utf8");
+    const before = readFileSync(join(root, "uiuxengine.lock.json"), "utf8");
     await expect(upgrade(root, config, "button")).rejects.toThrow("needs Engine ^0.2.0");
     expect(read("button.tsx")).toBe(v1["button.tsx"]);
-    expect(readFileSync(join(root, "engine.lock.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).toBe(before);
   });
 
   it("refuses an item that isn't installed", async () => {
@@ -297,11 +299,11 @@ describe("upgrade", () => {
   it("refuses a new version that requires an item the project hasn't installed", async () => {
     publish({ ...v1, "button.tsx": "export const view = 2;\n" }, "^0.1.0", "0.2.0");
     requireItems("card");
-    const before = readFileSync(join(root, "engine.lock.json"), "utf8");
+    const before = readFileSync(join(root, "uiuxengine.lock.json"), "utf8");
     await expect(upgrade(root, config, "button")).rejects.toThrow(
       "engine.button needs card. Add them first.",
     );
     expect(read("button.tsx")).toBe(v1["button.tsx"]);
-    expect(readFileSync(join(root, "engine.lock.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).toBe(before);
   });
 });

@@ -6,12 +6,12 @@ Accepted, for Milestone 10. The roadmap asked for this decision before Milestone
 
 ## Context
 
-Milestone 10 makes the workbench the place to customize a component and take the result into a project and Figma. Its inspector separates four layers: the context, the instance, the component and the global tokens ([ROADMAP.md](../ROADMAP.md#milestone-10-the-theme-and-component-workbench)). Global customization exists: a project's token override file changes theme and density tokens, and `engine generate` takes it to CSS, the manifest and Figma ([ADR 0039](0039-project-token-overrides.md)). There is no way yet to change one component without changing every component that shares its tokens, for example a primary Button's fill without the other primary actions.
+Milestone 10 makes the workbench the place to customize a component and take the result into a project and Figma. Its inspector separates four layers: the context, the instance, the component and the global tokens ([ROADMAP.md](../ROADMAP.md#milestone-10-the-theme-and-component-workbench)). Global customization exists: a project's token override file changes theme and density tokens, and `uiuxengine generate` takes it to CSS, the manifest and Figma ([ADR 0039](0039-project-token-overrides.md)). There is no way yet to change one component without changing every component that shares its tokens, for example a primary Button's fill without the other primary actions.
 
 [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md) adds component-level tokens only when a real customization need appears, and this is that need. Two options lead:
 
 - **A component token layer.** Tokens such as `button.primary.bg`, which alias `color.action.primary.bg` by default. Every design binds to them instead of to semantic tokens, and Figma gets them as variables.
-- **Component entries in the token override file.** An entry points one binding of one component at another token or a project primitive. `engine generate` resolves it into the project's CSS and manifest, and Figma follows.
+- **Component entries in the token override file.** An entry points one binding of one component at another token or a project primitive. `uiuxengine generate` resolves it into the project's CSS and manifest, and Figma follows.
 
 ### How many bindings there are
 
@@ -79,7 +79,7 @@ An entry points at a token, never at a literal, as global overrides do. Pointing
 
 ### 4. Validation that fails closed
 
-`checkTokenOverrides` checks the `components` section against the installed definitions: the component, the part, the property, the case and the reference must exist, and the reference must have the type the property takes, as `validateDesign` checks the Engine's own bindings. Rename records are followed with a warning. Anything else is an issue, and `engine generate` fails rather than dropping the entry. Contrast is checked between tokens today. An entry changes one part, so the check also compares that part's foreground with its fill in the entry's case, and warns below the minimum, as it does for global overrides.
+`checkTokenOverrides` checks the `components` section against the installed definitions: the component, the part, the property, the case and the reference must exist, and the reference must have the type the property takes, as `validateDesign` checks the Engine's own bindings. Rename records are followed with a warning. Anything else is an issue, and `uiuxengine generate` fails rather than dropping the entry. Contrast is checked between tokens today. An entry changes one part, so the check also compares that part's foreground with its fill in the entry's case, and warns below the minimum, as it does for global overrides.
 
 ### 5. Stable identity
 
@@ -95,7 +95,7 @@ The project manifest records each customized binding with the Engine's default b
 
 ### 8. Definition sets from third parties
 
-Entries may name any installed component by its full id: the Engine's, a block's, a project's own components and Pro's. The check reads the same definitions `engine generate` already loads. A block's definition is project source, so a project can also edit it directly; an entry is the choice that survives `engine upgrade`.
+Entries may name any installed component by its full id: the Engine's, a block's, a project's own components and Pro's. The check reads the same definitions `uiuxengine generate` already loads. A block's definition is project source, so a project can also edit it directly; an entry is the choice that survives `uiuxengine upgrade`.
 
 ### 9. No token for every property
 
@@ -104,7 +104,7 @@ There is no component token for every CSS property. Every binding a design has c
 ### Applying it
 
 - **CSS.** `emitTokenOverridesCSS` also emits, for each entry, the block `emitCSS` writes for that case, with only the customized declaration. It loads after the Engine's styles with the same selectors, so it wins without raising specificity.
-- **One API.** The site's preview and `engine generate` call the same functions, as for global overrides, so the workbench and a project can't disagree.
+- **One API.** The site's preview and `uiuxengine generate` call the same functions, as for global overrides, so the workbench and a project can't disagree.
 - **The format goes up to 2.** A reader of format 1 would ignore the `components` section and misread the file, so ADR 0009's rule raises `format`, and the schema gets a new folder, `tokens-v2/`. Readers keep accepting format 1.
 
 ### Deferred
@@ -120,6 +120,6 @@ There is no component token for every CSS property. Every binding a design has c
 ## Consequences
 
 - Designs, the Engine's tokens and Figma's variables don't grow with customization.
-- A project needs `engine generate` to customize a component in a way that reaches Figma and agents, as it does for global overrides.
+- A project needs `uiuxengine generate` to customize a component in a way that reaches Figma and agents, as it does for global overrides.
 - The workbench's component layer writes component entries, and the round trip in Milestone 10's gate covers them.
 - If the maintainer chooses the component token layer instead, this record is rewritten for it before Milestone 9, because that choice changes every design.

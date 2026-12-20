@@ -1,3 +1,4 @@
+import { dataAttribute } from "@uiuxengine/tokens";
 import { ARIA_STATES, ariaStateProblem, multiselectableProblem } from "./aria.ts";
 import type {
   ComponentContract,
@@ -42,6 +43,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Attributes the Engine sets itself, which no prop, slot, state or dimension may take. */
+const RESERVED_NAMES: readonly string[] = ["part", "indicator", "theme", "density"];
+
+/**
+ * Why a prop, slot, state or dimension can't have a name, or undefined when it can. Its attribute
+ * would be one the Engine sets for parts, indicators, modes or presence (`hasLabel` would be
+ * `data-uiux-has-label`).
+ */
+export function reservedNameProblem(name: string): string | undefined {
+  if (RESERVED_NAMES.includes(name)) {
+    return `"${name}" is reserved: ${dataAttribute(name)} is set by the Engine.`;
+  }
+  if (/^has[A-Z]/.test(name)) {
+    return `"${name}" is reserved: ${dataAttribute("has-*")} attributes mark present props and slots.`;
+  }
+  return undefined;
+}
+
 /** A value counts as present unless it is undefined, null, a blank string or an empty list. */
 export function isPresent(value: unknown): boolean {
   if (value === undefined || value === null) return false;
@@ -71,6 +90,8 @@ export function validateContract(contract: ComponentContract): Issue[] {
     for (const [name, def] of Object.entries(defs)) {
       const path = `${group}.${name}`;
       if (!NAME.test(name)) problem(path, `"${name}" must be camelCase.`);
+      const reserved = reservedNameProblem(name);
+      if (reserved) problem(path, reserved);
       if (names.has(name)) problem(path, `"${name}" is declared as both a prop and a slot.`);
       names.add(name);
       if (def.kind === "enum") {
@@ -114,6 +135,8 @@ export function validateContract(contract: ComponentContract): Issue[] {
   for (const [name, def] of Object.entries(state)) {
     const path = `state.${name}`;
     if (!NAME.test(name)) problem(path, `"${name}" must be camelCase.`);
+    const reserved = reservedNameProblem(name);
+    if (reserved) problem(path, reserved);
     if (names.has(name) || Object.hasOwn(events, name)) {
       problem(path, `"${name}" is also a prop, slot or event.`);
     }

@@ -47,7 +47,7 @@ list: {
 
 ```css
 @supports (position-area: block-end) {
-  .ue-select > [data-part="list"][popover] {
+  .uiux-select > [data-uiux-part="list"][popover] {
     margin: 0;
     inset: auto;
     position-area: block-end span-inline-end;

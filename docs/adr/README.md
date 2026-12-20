@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Each record states a decision, its context and its consequences. Status is **Proposed** until the decision is reviewed and implemented for a release, then **Accepted**, noting the release when it hasn't shipped yet. Superseded records stay in place with a link to their replacement.
+Each record states a decision, its context and its consequences. Status is **Proposed** until the decision is reviewed and implemented for a release, then **Accepted**, noting the release when it hasn't shipped yet. A record that hasn't shipped in a release is rewritten in place, not superseded. Superseded records stay in place with a link to their replacement.
 
 | ADR                                                          | Decision                                                          | Status   |
 | ------------------------------------------------------------ | ----------------------------------------------------------------- | -------- |
@@ -8,7 +8,7 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0002](0002-package-boundaries.md)                           | Four packages: tokens, core, components, react                    | Accepted |
 | [0003](0003-own-contract-vocabulary.md)                      | A small, owned contract vocabulary instead of a schema library    | Accepted |
 | [0004](0004-design-definitions-generate-css.md)              | Design definitions generate component CSS                         | Accepted |
-| [0005](0005-icon-references-and-uiux-icons.md)               | Serializable icon references, UI/UX Icons by default              | Accepted |
+| [0005](0005-icon-references-and-uiuxicons.md)                | Serializable icon references, UI/UX Icons by default              | Accepted |
 | [0006](0006-dtcg-tokens-as-css-variables.md)                 | DTCG-shaped tokens emitted as CSS variables and Figma variables   | Accepted |
 | [0007](0007-npm-for-components-registry-for-compositions.md) | npm for components, source registry for compositions              | Accepted |
 | [0008](0008-one-serializable-manifest.md)                    | One serializable manifest for Figma, runtime and agents           | Accepted |
@@ -54,6 +54,8 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0048](0048-composite-navigation.md)                         | Composite navigation: a segmented control, Tabs and Toolbar       | Proposed |
 | [0049](0049-splitter.md)                                     | Splitter, and a number state                                      | Proposed |
 | [0050](0050-link.md)                                         | Link, LinkButton, and destinations in specs                       | Proposed |
-| [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, tiers, Figma assets, sign-offs   | Accepted |
+| [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, Figma as Pro, tiers, sign-offs   | Accepted |
+| [0052](0052-figma-planner-package.md)                        | The Figma planner as a package, unstable, published later         | Accepted |
+| [0053](0053-one-brand-prefix.md)                             | One brand prefix, `uiux-`, and projects use their own namespace   | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

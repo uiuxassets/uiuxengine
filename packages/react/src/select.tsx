@@ -116,7 +116,7 @@ export function Select({
   const input = useRef<HTMLInputElement | null>(null);
   const inDisabledFieldset = useInDisabledFieldset(trigger, disabled === true);
   const isDisabled = disabled === true || inDisabledFieldset;
-  const forced = (rest as Record<string, unknown>)["data-open"] !== undefined;
+  const forced = (rest as Record<string, unknown>)["data-uiux-open"] !== undefined;
 
   const [active, setActive] = useActiveKey(collection);
   const ids = useItemIds();

@@ -27,7 +27,7 @@ const sizes = ["S", "M", "L"].map((label) => (
 describe("Field", () => {
   it("takes its container's width, down to its min width", async () => {
     const screen = await render(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <div style={{ width: 600 }}>
           <Field label="Email">
             <Input type="email" />
@@ -49,14 +49,14 @@ describe("Field", () => {
       [...screen.container.querySelectorAll(selector)].map(
         (element) => element.getBoundingClientRect().width,
       );
-    expect(widths(".ue-field")).toEqual([600, 600, 160]);
-    expect(widths(".ue-input")).toEqual([600, 160]);
-    expect(widths(".ue-select")).toEqual([600]);
+    expect(widths(".uiux-field")).toEqual([600, 600, 160]);
+    expect(widths(".uiux-input")).toEqual([600, 160]);
+    expect(widths(".uiux-select")).toEqual([600]);
   });
 
   it("names its input with a label element, which focuses it, and has no axe violations", async () => {
     const screen = await render(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Field label="Email" description="We never share it.">
           <Input type="email" />
         </Field>
@@ -91,7 +91,7 @@ describe("Field", () => {
     await screen.rerender(field({ invalid: true }));
     expect(describedBy(element)).toEqual(["Work address.", "Enter an email address."]);
     expect(element.getAttribute("aria-invalid")).toBe("true");
-    expect(element.closest(".ue-input")?.hasAttribute("data-invalid")).toBe(true);
+    expect(element.closest(".uiux-input")?.hasAttribute("data-uiux-invalid")).toBe(true);
     const results = await axe.run(screen.container);
     expect(results.violations.map(({ id }) => id)).toEqual([]);
   });
@@ -112,7 +112,7 @@ describe("Field", () => {
 
   it("names a select, describes it and marks it invalid", async () => {
     const screen = await render(
-      <div data-theme="light">
+      <div data-uiux-theme="light">
         <Field label="Size" description="Sizes run small." error="Choose a size." invalid>
           <Select placeholder="Pick">{sizes}</Select>
         </Field>

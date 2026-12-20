@@ -86,10 +86,10 @@ function Grid({
   return (
     <div
       data-testid="grid"
-      data-theme={theme}
-      data-density={density}
+      data-uiux-theme={theme}
+      data-uiux-density={density}
       style={{
-        background: "var(--ue-color-bg-canvas)",
+        background: "var(--uiux-color-bg-canvas)",
         display: "flex",
         flexWrap: "wrap",
         alignItems: "flex-start",

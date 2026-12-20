@@ -124,14 +124,15 @@ describe("applyDefaults", () => {
 
 describe("icon references", () => {
   it("resolves missing style and weight to the defaults", () => {
-    expect(resolveIconRef(icon("play"), { style: "line", weight: "regular" })).toEqual({
+    expect(resolveIconRef(icon("play"), { variant: "line", weight: "regular" })).toEqual({
       type: "icon",
       id: "play",
-      style: "line",
+      variant: "line",
       weight: "regular",
     });
     expect(
-      resolveIconRef(icon("play", { weight: "bold" }), { style: "line", weight: "regular" }).weight,
+      resolveIconRef(icon("play", { weight: "bold" }), { variant: "line", weight: "regular" })
+        .weight,
     ).toBe("bold");
   });
 

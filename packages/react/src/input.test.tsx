@@ -13,13 +13,13 @@ afterEach(() => {
 
 async function renderInput(props: Partial<InputProps> = {}) {
   const screen = await render(
-    <div data-theme="light" style={{ padding: 40 }}>
+    <div data-uiux-theme="light" style={{ padding: 40 }}>
       <Input accessibleLabel="Email" {...props} />
     </div>,
   );
   const textbox = screen.getByRole("textbox", { name: "Email" });
   const element = textbox.element() as HTMLInputElement;
-  const root = element.closest<HTMLElement>(".ue-input");
+  const root = element.closest<HTMLElement>(".uiux-input");
   if (!root) throw new Error("Input didn't render");
   return { screen, textbox, element, root };
 }
@@ -75,7 +75,7 @@ describe("Input", () => {
       />,
     );
     const element = screen.getByRole("textbox", { name: "Email" }).element() as HTMLInputElement;
-    const root = element.closest<HTMLElement>(".ue-input");
+    const root = element.closest<HTMLElement>(".uiux-input");
     if (!root) throw new Error("Input didn't render");
     expect(element.tagName).toBe("INPUT");
     expect(element.type).toBe("email");
@@ -185,11 +185,11 @@ describe("Input", () => {
     );
     const textbox = screen.getByRole("textbox", { name: "Email" });
     const element = textbox.element() as HTMLInputElement;
-    const root = element.closest<HTMLElement>(".ue-input");
+    const root = element.closest<HTMLElement>(".uiux-input");
     await screen.getByRole("button", { name: "Send" }).click();
     expect(onSubmit).not.toHaveBeenCalled();
     expect(element.validity.valueMissing).toBe(true);
-    expect(root?.hasAttribute("data-invalid")).toBe(false);
+    expect(root?.hasAttribute("data-uiux-invalid")).toBe(false);
     expect(element.hasAttribute("aria-invalid")).toBe(false);
 
     await screen.rerender(
@@ -198,7 +198,7 @@ describe("Input", () => {
         <button type="submit">Send</button>
       </form>,
     );
-    expect(root?.hasAttribute("data-invalid")).toBe(true);
+    expect(root?.hasAttribute("data-uiux-invalid")).toBe(true);
     expect(element.getAttribute("aria-invalid")).toBe("true");
     expect(element.validationMessage).not.toBe("");
   });
@@ -212,12 +212,12 @@ describe("Input", () => {
     );
     const screen = await render(inFieldset(true));
     const element = screen.getByRole("textbox", { name: "Email" }).element() as HTMLInputElement;
-    const root = element.closest<HTMLElement>(".ue-input");
-    await expect.poll(() => root?.hasAttribute("data-disabled")).toBe(true);
+    const root = element.closest<HTMLElement>(".uiux-input");
+    await expect.poll(() => root?.hasAttribute("data-uiux-disabled")).toBe(true);
     expect(element.hasAttribute("disabled")).toBe(false);
     expect(element.matches(":disabled")).toBe(true);
     await screen.rerender(inFieldset(false));
-    await expect.poll(() => root?.hasAttribute("data-disabled")).toBe(false);
+    await expect.poll(() => root?.hasAttribute("data-uiux-disabled")).toBe(false);
   });
 
   it("focuses the text when a person presses its icon", async () => {
@@ -230,8 +230,8 @@ describe("Input", () => {
     );
     const element = screen.getByRole("textbox", { name: "Email" }).element() as HTMLInputElement;
     const icon = element
-      .closest(".ue-input")
-      ?.querySelector<HTMLElement>('[data-part="leading-icon"]');
+      .closest(".uiux-input")
+      ?.querySelector<HTMLElement>('[data-uiux-part="leading-icon"]');
     if (!icon) throw new Error("No icon");
     await userEvent.click(icon);
     expect(document.activeElement).toBe(element);
@@ -243,7 +243,7 @@ describe("Input", () => {
       const { screen, root } = await renderInput();
       expect(getComputedStyle(root).borderTopStyle).toBe("solid");
       await screen.rerender(
-        <div data-theme="light" style={{ padding: 40 }}>
+        <div data-uiux-theme="light" style={{ padding: 40 }}>
           <Input accessibleLabel="Email" invalid />
         </div>,
       );

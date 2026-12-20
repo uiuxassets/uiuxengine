@@ -1,3 +1,4 @@
+import { dataAttribute } from "@uiuxengine/tokens";
 import {
   type DesignDefinition,
   type StateDimension,
@@ -90,7 +91,7 @@ export function stateLabel(design: Pick<DesignDefinition, "states">, values: Sta
 
 /**
  * The attributes that force pointer, focus and state dimensions, for previews:
- * `data-<name>="hover"` and `data-<name>`. Forcing changes looks only, never behavior.
+ * `data-uiux-<name>="hover"` and `data-uiux-<name>`. Forcing changes looks only, never behavior.
  */
 export function forcedStateAttributes(
   design: Pick<DesignDefinition, "states">,
@@ -101,12 +102,12 @@ export function forcedStateAttributes(
     const value = values[name];
     if (dimension.kind === "prop" || value === undefined || value === restValue(dimension))
       continue;
-    attributes[`data-${kebab(name)}`] = typeof value === "string" ? value : "";
+    attributes[dataAttribute(kebab(name))] = typeof value === "string" ? value : "";
   }
   return attributes;
 }
 
-/** The attributes that show a component's own state dimensions, from its state: `data-<name>`. */
+/** The attributes that show a component's own state dimensions, from its state: `data-uiux-<name>`. */
 export function stateAttributes(
   design: Pick<DesignDefinition, "states">,
   state: Readonly<Record<string, unknown>>,
@@ -114,7 +115,7 @@ export function stateAttributes(
   const attributes: Record<string, string> = {};
   for (const [name, dimension] of stateDimensions(design)) {
     if (dimension.kind === "state" && state[dimension.state] === true) {
-      attributes[`data-${kebab(name)}`] = "";
+      attributes[dataAttribute(kebab(name))] = "";
     }
   }
   return attributes;

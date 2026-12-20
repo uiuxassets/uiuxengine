@@ -4,6 +4,6 @@
  */
 
 /* Tabs wrap rather than scroll, which would clip their focus rings. */
-.ue-tab-list > [data-part="tabs"] {
+.uiux-tab-list > [data-uiux-part="tabs"] {
   flex-wrap: wrap;
 }

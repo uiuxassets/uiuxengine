@@ -35,14 +35,9 @@ import {
 } from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import type { EngineManifest } from "@uiuxengine/core";
+import { type Change, diffSync, parseManifest, planSync } from "@uiuxengine/figma";
+import { appliedSnapshot } from "@uiuxengine/figma/testing";
 import { parseHex, TOKEN_OVERRIDES_FORMAT, TOKEN_OVERRIDES_SCHEMA_URL } from "@uiuxengine/tokens";
-import {
-  type Change,
-  diffSync,
-  parseManifest,
-  planSync,
-} from "../apps/figma-plugin/src/plan/index.ts";
-import { appliedSnapshot } from "../apps/figma-plugin/src/plan/testing.ts";
 import { checkFile, exportFile, previewResolver } from "../apps/site/src/workbench/overrides.ts";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
@@ -62,7 +57,7 @@ const tokensSupported = !release || releaseMajor > 0 || releaseMinor >= 5;
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
 const mcp = readJson("packages/mcp/package.json");
-const plugin = readJson("apps/figma-plugin/package.json");
+const root = readJson("package.json");
 
 /** Runs a command that may fail, with its exit code and everything it printed. */
 function attempt(command: string, args: string[], cwd: string) {
@@ -157,7 +152,7 @@ const acme: DefinitionSet = {
   components: [{ contract: noticeContract, design: noticeDesign }],
 };
 ${extra}
-export default { ${hosted ? "" : 'registry: "registry", '}sets: [acme${extra ? ", extra" : ""}]${tokens ? ', tokens: "engine.tokens.json"' : ""} };
+export default { ${hosted ? "" : 'registry: "registry", '}sets: [acme${extra ? ", extra" : ""}]${tokens ? ', tokens: "uiuxengine.tokens.json"' : ""} };
 `;
 }
 
@@ -221,10 +216,10 @@ function checkTokenLoop(project: string, engine: string, outputs: string[]): voi
     editorFile.overrides !== undefined,
     `The editor refuses the override file:\n${JSON.stringify(editorFile.issues)}`,
   );
-  write(project, "engine.tokens.json", exportFile(editorFile.overrides));
-  write(project, "engine.config.ts", config("", true));
+  write(project, "uiuxengine.tokens.json", exportFile(editorFile.overrides));
+  write(project, "uiuxengine.config.ts", config("", true));
   const overridden = () => {
-    rmSync(join(project, "src/engine"), { recursive: true, force: true });
+    rmSync(join(project, "src/uiuxengine"), { recursive: true, force: true });
     const output = run(engine, ["generate"], project);
     check(!output.includes("Warning"), `generate warned about the overrides:\n${output}`);
     return outputs.map((path) => readFileSync(join(project, path), "utf8"));
@@ -252,14 +247,14 @@ function checkTokenLoop(project: string, engine: string, outputs: string[]): voi
     }
   }
   assertIncludes("The overridden CSS", tokenCss, [
-    ":root {\n  --ue-acme-brand-600: #5b3df5;\n}",
-    '[data-theme="light"] {\n  --ue-color-action-primary-bg: var(--ue-acme-brand-600);\n}',
-    '[data-theme="dark"] {\n  --ue-color-action-primary-bg: var(--ue-palette-blue-700);\n}',
-    "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n    --ue-color-action-primary-bg: var(--ue-palette-blue-700);",
-    '[data-density="compact"] {\n  --ue-control-height-md: var(--ue-size-32);\n}',
+    ":root {\n  --acme-brand-600: #5b3df5;\n}",
+    '[data-uiux-theme="light"] {\n  --uiux-color-action-primary-bg: var(--acme-brand-600);\n}',
+    '[data-uiux-theme="dark"] {\n  --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);\n}',
+    "@media (prefers-color-scheme: dark) {\n  :root:not([data-uiux-theme]) {\n    --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
+    '[data-uiux-density="compact"] {\n  --uiux-control-height-md: var(--uiux-size-32);\n}',
   ]);
   check(
-    tokenCss.indexOf("--ue-acme-brand-600: #5b3df5") < tokenCss.indexOf(".ue-empty-state"),
+    tokenCss.indexOf("--acme-brand-600: #5b3df5") < tokenCss.indexOf(".uiux-empty-state"),
     `The overrides don't come before the components' CSS in ${cssPath}.`,
   );
 
@@ -286,7 +281,7 @@ function checkTokenLoop(project: string, engine: string, outputs: string[]): voi
   );
 
   console.log("Importing the file into the editor and exporting it again…");
-  const written = readFileSync(join(project, "engine.tokens.json"), "utf8");
+  const written = readFileSync(join(project, "uiuxengine.tokens.json"), "utf8");
   const imported = checkFile(JSON.parse(written), installedVersion).overrides;
   check(
     imported !== undefined && exportFile(imported) === written,
@@ -320,6 +315,32 @@ const extra: DefinitionSet = {
 };
 `;
 
+/** A set in UI/UX's prefix, whose classes would read as UI/UX's own. */
+const prefixNamespace = `
+const extra: DefinitionSet = {
+  namespace: "uiux",
+  components: [
+    {
+      contract: { ...noticeContract, id: "uiux.notice" },
+      design: { ...noticeDesign, component: "uiux.notice" },
+    },
+  ],
+};
+`;
+
+/** A namespace of two words, whose classes wouldn't split back into one id. */
+const twoWordNamespace = `
+const extra: DefinitionSet = {
+  namespace: "my-app",
+  components: [
+    {
+      contract: { ...noticeContract, id: "my-app.notice" },
+      design: { ...noticeDesign, component: "my-app.notice" },
+    },
+  ],
+};
+`;
+
 /** A set with a component named like the Engine's block, in its own namespace. */
 const sameName = `
 const extra: DefinitionSet = {
@@ -334,7 +355,7 @@ const extra: DefinitionSet = {
 `;
 
 const app = `import "@uiuxengine/react/styles.css";
-import "./engine/engine.css";
+import "./uiuxengine/uiuxengine.css";
 import type { Issue } from "@uiuxengine/core";
 import { Button, defineReactComponent, IconCatalogProvider } from "@uiuxengine/react";
 import { createActionRegistry, SpecRenderer } from "@uiuxengine/react/runtime";
@@ -348,7 +369,7 @@ export const components = [
   defineReactComponent({ contract: emptyStateContract, component: EmptyState }),
   defineReactComponent({
     contract: noticeContract,
-    component: ({ message }) => <p className="ue-acme_notice" role="status">{message}</p>,
+    component: ({ message }) => <p className="acme-notice" role="status">{message}</p>,
   }),
 ];
 
@@ -440,7 +461,7 @@ try {
           "@modelcontextprotocol/sdk": version(mcp.dependencies, "@modelcontextprotocol/sdk"),
           "@types/react": version(playground.devDependencies, "@types/react"),
           "@types/react-dom": version(playground.devDependencies, "@types/react-dom"),
-          esbuild: version(plugin.devDependencies, "esbuild"),
+          esbuild: version(root.devDependencies, "esbuild"),
         },
         ...(release ? {} : { overrides: files }),
       },
@@ -466,12 +487,12 @@ try {
         skipLibCheck: false,
         types: [],
       },
-      include: ["src", "engine.config.ts"],
+      include: ["src", "uiuxengine.config.ts"],
     }),
   );
   write(project, "src/acme/notice.contract.ts", noticeContract);
   write(project, "src/acme/notice.design.ts", noticeDesign);
-  write(project, "engine.config.ts", config());
+  write(project, "uiuxengine.config.ts", config());
   write(project, "src/app.tsx", app);
   write(
     project,
@@ -526,23 +547,27 @@ declare const process: { stdout: { write(text: string): void } };
 
   console.log(release ? `Installing ${release} from npm…` : "Installing the packed packages…");
   run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], project);
-  const engine = join(project, "node_modules/.bin/engine");
+  const engine = join(project, "node_modules/.bin/uiuxengine");
 
   console.log("Refusing an item for another Engine version…");
   const future = attempt(engine, ["add", "empty-state", "--registry", "registry-future"], project);
-  check(future.status === 1, `engine add accepted an item for Engine ^99.0.0:\n${future.output}`);
+  check(
+    future.status === 1,
+    `uiuxengine add accepted an item for Engine ^99.0.0:\n${future.output}`,
+  );
   assertIncludes("The refusal", future.output, ["needs Engine ^99.0.0"]);
   check(
-    !existsSync(join(project, block)) && !existsSync(join(project, "engine.lock.json")),
+    !existsSync(join(project, block)) && !existsSync(join(project, "uiuxengine.lock.json")),
     "The refused add wrote files.",
   );
 
   console.log("Adding the Empty State…");
-  assertIncludes("engine add", run(engine, ["add", "empty-state"], project), [
+  assertIncludes("uiuxengine add", run(engine, ["add", "empty-state"], project), [
     `Added engine.empty-state ${item.version}`,
     `added       ${block}/empty-state.tsx`,
   ]);
-  const lock = (): Lockfile => JSON.parse(readFileSync(join(project, "engine.lock.json"), "utf8"));
+  const lock = (): Lockfile =>
+    JSON.parse(readFileSync(join(project, "uiuxengine.lock.json"), "utf8"));
   const installed = lock().items["engine.empty-state"];
   check(installed?.hash === item.hash, "The lockfile doesn't record the item's hash.");
 
@@ -550,40 +575,42 @@ declare const process: { stdout: { write(text: string): void } };
   for (const [label, extra, expected] of [
     ["A duplicate id", duplicateId, "engine.empty-state"],
     ["A component outside its set's namespace", claimedNamespace, "not its namespace"],
+    ["The uiux namespace", prefixNamespace, "UI/UX's CSS prefix"],
+    ["A namespace of two words", twoWordNamespace, "isn't a namespace"],
   ] as const) {
-    write(project, "engine.config.ts", config(extra));
+    write(project, "uiuxengine.config.ts", config(extra));
     const result = attempt(engine, ["generate"], project);
     check(result.status === 1, `${label} was accepted:\n${result.output}`);
     assertIncludes(label, result.output, [expected]);
   }
-  write(project, "engine.config.ts", config(sameName));
+  write(project, "uiuxengine.config.ts", config(sameName));
   run(engine, ["generate"], project);
   const classes = (
-    JSON.parse(readFileSync(join(project, "src/engine/engine.manifest.json"), "utf8")) as {
+    JSON.parse(readFileSync(join(project, "src/uiuxengine/uiuxengine.manifest.json"), "utf8")) as {
       components: { id: string; className: string }[];
     }
   ).components.map(({ id, className }) => `${id} ${className}`);
   assertIncludes("Same-named components", classes.join("\n"), [
-    "engine.empty-state ue-empty-state",
-    "studio.empty-state ue-studio_empty-state",
+    "engine.empty-state uiux-empty-state",
+    "studio.empty-state studio-empty-state",
   ]);
-  write(project, "engine.config.ts", config());
-  rmSync(join(project, "src/engine"), { recursive: true });
+  write(project, "uiuxengine.config.ts", config());
+  rmSync(join(project, "src/uiuxengine"), { recursive: true });
 
   console.log("Generating deterministically, with the project's own definitions…");
-  const outputs = ["src/engine/engine.manifest.json", "src/engine/engine.css"];
+  const outputs = ["src/uiuxengine/uiuxengine.manifest.json", "src/uiuxengine/uiuxengine.css"];
   run(engine, ["generate"], project);
   const first = outputs.map((path) => readFileSync(join(project, path), "utf8"));
-  rmSync(join(project, "src/engine"), { recursive: true });
+  rmSync(join(project, "src/uiuxengine"), { recursive: true });
   run(engine, ["generate"], project);
   const second = outputs.map((path) => readFileSync(join(project, path), "utf8"));
-  check(first.join() === second.join(), "Two runs of engine generate wrote different bytes.");
+  check(first.join() === second.join(), "Two runs of uiuxengine generate wrote different bytes.");
   assertIncludes("A third run", run(engine, ["generate"], project), ["up to date"]);
   check(attempt(engine, ["generate", "--check"], project).status === 0, "generate --check failed.");
   const [manifest = "", css = ""] = first;
-  assertIncludes("The manifest", manifest, ['"acme.notice"', '"ue-acme_notice"']);
-  assertIncludes("The project's CSS", css, [".ue-empty-state", ".ue-acme_notice"]);
-  check(!css.includes(".ue-button"), "The project's CSS repeats the Engine's.");
+  assertIncludes("The manifest", manifest, ['"acme.notice"', '"acme-notice"']);
+  assertIncludes("The project's CSS", css, [".uiux-empty-state", ".acme-notice"]);
+  check(!css.includes(".uiux-button"), "The project's CSS repeats the Engine's.");
 
   const tsc = join(repoRoot, "node_modules/.bin/tsc");
   console.log("Typechecking the installed block, the project's definitions and the app…");
@@ -599,7 +626,7 @@ declare const process: { stdout: { write(text: string): void } };
   assertIncludes(
     "The bundled CSS",
     readFileSync(join(project, "out/browser/browser.css"), "utf8"),
-    [".ue-button:where([data-variant=primary])", ".ue-empty-state", ".ue-acme_notice"],
+    [".uiux-button:where([data-uiux-variant=primary])", ".uiux-empty-state", ".acme-notice"],
   );
   run(
     esbuild,
@@ -616,7 +643,7 @@ declare const process: { stdout: { write(text: string): void } };
   );
   const html = run(process.execPath, ["out/server.cjs"], project);
   assertIncludes("The rendered HTML", html, [
-    'class="ue-empty-state"',
+    'class="uiux-empty-state"',
     ">No reports yet<",
     ">Create report<",
     ">No specs yet<",
@@ -648,7 +675,7 @@ declare const process: { stdout: { write(text: string): void } };
 
   console.log("Writing the Figma bundle…");
   run(engine, ["figma"], project);
-  const bundle = JSON.parse(readFileSync(join(project, "engine.figma.json"), "utf8")) as {
+  const bundle = JSON.parse(readFileSync(join(project, "uiuxengine.figma.json"), "utf8")) as {
     figmaBundleVersion: number;
     manifest: { components: { id: string }[] };
     svgs: Record<string, string>;
@@ -706,7 +733,7 @@ declare const process: { stdout: { write(text: string): void } };
   run(engine, ["generate"], project);
   assertIncludes(
     "The regenerated manifest",
-    readFileSync(join(project, "src/engine/engine.manifest.json"), "utf8"),
+    readFileSync(join(project, "src/uiuxengine/uiuxengine.manifest.json"), "utf8"),
     ['"Nothing to show"'],
   );
 

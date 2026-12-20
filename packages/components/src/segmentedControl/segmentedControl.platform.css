@@ -5,7 +5,7 @@
 
 /* Forced colors remove box shadows, which draw the generated stroke. */
 @media (forced-colors: active) {
-  .ue-segmented-control {
+  .uiux-segmented-control {
     border: 1px solid CanvasText;
   }
 }

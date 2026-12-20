@@ -26,7 +26,7 @@ async function renderTheme(
   props: Partial<SegmentedControlProps> & { darkDisabled?: boolean } = {},
 ) {
   const screen = await render(
-    <div data-theme="light" style={{ padding: 40 }}>
+    <div data-uiux-theme="light" style={{ padding: 40 }}>
       <Theme {...props} />
     </div>,
   );
@@ -66,9 +66,9 @@ describe("SegmentedControl", () => {
     expect(light.checked).toBe(true);
     expect(light.hasAttribute("role")).toBe(false);
     expect(light.hasAttribute("aria-checked")).toBe(false);
-    expect(light.parentElement?.classList.contains("ue-segment")).toBe(true);
+    expect(light.parentElement?.classList.contains("uiux-segment")).toBe(true);
     expect(light.parentElement?.tagName).toBe("LABEL");
-    expect(light.parentElement?.hasAttribute("data-checked")).toBe(true);
+    expect(light.parentElement?.hasAttribute("data-uiux-checked")).toBe(true);
     expect(new Set([...group.querySelectorAll("input")].map((input) => input.name)).size).toBe(1);
     const results = await axe.run(screen.container);
     expect(results.violations.map(({ id }) => id)).toEqual([]);
@@ -83,7 +83,7 @@ describe("SegmentedControl", () => {
     expect(getComputedStyle(dark).opacity).toBe("0");
     await userEvent.click(segment);
     expect(dark.checked).toBe(true);
-    expect(segment.hasAttribute("data-checked")).toBe(true);
+    expect(segment.hasAttribute("data-uiux-checked")).toBe(true);
     expect(onValueChange.mock.calls).toEqual([[{ value: "dark" }]]);
   });
 
@@ -102,7 +102,7 @@ describe("SegmentedControl", () => {
     expect(radio("System").checked).toBe(true);
     expect(onValueChange.mock.calls).toEqual([[{ value: "light" }], [{ value: "system" }]]);
     expect(radio("Dark").disabled).toBe(true);
-    expect(radio("Dark").parentElement?.hasAttribute("data-disabled")).toBe(true);
+    expect(radio("Dark").parentElement?.hasAttribute("data-uiux-disabled")).toBe(true);
   });
 
   // WebKit on macOS moves Tab to radios only when the system's "Press Tab to highlight each item" is on.
@@ -176,7 +176,7 @@ describe("SegmentedControl", () => {
     expect(radio("Dark").checked).toBe(true);
     await screen.getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => radio("Light").checked).toBe(true);
-    expect(radio("Light").parentElement?.hasAttribute("data-checked")).toBe(true);
+    expect(radio("Light").parentElement?.hasAttribute("data-uiux-checked")).toBe(true);
     expect(onValueChange).toHaveBeenLastCalledWith({ value: "light" });
   });
 
@@ -186,7 +186,7 @@ describe("SegmentedControl", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     const dark = screen.getByRole("radio", { name: "Dark" }).element() as HTMLInputElement;
     expect(dark.checked).toBe(true);
-    expect(dark.parentElement?.hasAttribute("data-checked")).toBe(true);
+    expect(dark.parentElement?.hasAttribute("data-uiux-checked")).toBe(true);
   });
 
   it("disables every segment natively", async () => {
@@ -194,7 +194,7 @@ describe("SegmentedControl", () => {
     const { radio } = await renderTheme({ disabled: true, onValueChange });
     for (const name of ["System", "Light", "Dark"]) {
       expect(radio(name).disabled).toBe(true);
-      expect(radio(name).parentElement?.hasAttribute("data-disabled")).toBe(true);
+      expect(radio(name).parentElement?.hasAttribute("data-uiux-disabled")).toBe(true);
     }
     await userEvent.click(radio("Light").parentElement as HTMLElement, { force: true });
     expect(onValueChange).not.toHaveBeenCalled();
@@ -209,10 +209,10 @@ describe("SegmentedControl", () => {
     );
     const screen = await render(inFieldset(true));
     const light = screen.getByRole("radio", { name: "Light" }).element() as HTMLInputElement;
-    await expect.poll(() => light.parentElement?.hasAttribute("data-disabled")).toBe(true);
+    await expect.poll(() => light.parentElement?.hasAttribute("data-uiux-disabled")).toBe(true);
     expect(light.hasAttribute("disabled")).toBe(false);
     await screen.rerender(inFieldset(false));
-    await expect.poll(() => light.parentElement?.hasAttribute("data-disabled")).toBe(false);
+    await expect.poll(() => light.parentElement?.hasAttribute("data-uiux-disabled")).toBe(false);
   });
 
   it("keeps showing its value when segments are added, removed and reordered", async () => {
@@ -271,9 +271,9 @@ describe("SegmentedControl's sliding indicator", () => {
   });
 
   const frameOf = (group: Element) =>
-    group.querySelector<HTMLElement>('[data-part="segments"]') as HTMLElement;
+    group.querySelector<HTMLElement>('[data-uiux-part="segments"]') as HTMLElement;
   const layer = (group: Element) => getComputedStyle(frameOf(group), "::before");
-  const mode = (group: Element) => group.getAttribute("data-indicator");
+  const mode = (group: Element) => group.getAttribute("data-uiux-indicator");
 
   /** The layer's box in the frame, in CSS pixels. */
   const layerBox = (group: Element) => {
@@ -314,7 +314,7 @@ describe("SegmentedControl's sliding indicator", () => {
     expectCovers(group, light);
     const style = layer(group);
     expect(style.backgroundColor).toBe(
-      colorOf(screen.container, "var(--ue-color-action-secondary-bg)"),
+      colorOf(screen.container, "var(--uiux-color-action-secondary-bg)"),
     );
     expect(style.borderTopLeftRadius).toBe("4px");
     expect(style.transitionProperty).not.toContain("left");
@@ -343,10 +343,10 @@ describe("SegmentedControl's sliding indicator", () => {
       probe.remove();
       return color;
     };
-    expect(getComputedStyle(dark).color).toBe(textOf("var(--ue-color-fg-muted)"));
+    expect(getComputedStyle(dark).color).toBe(textOf("var(--uiux-color-fg-muted)"));
     await userEvent.hover(dark);
     await vi.waitFor(() =>
-      expect(getComputedStyle(dark).color).toBe(textOf("var(--ue-color-fg-default)")),
+      expect(getComputedStyle(dark).color).toBe(textOf("var(--uiux-color-fg-default)")),
     );
     expect(getComputedStyle(dark).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   });

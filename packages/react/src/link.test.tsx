@@ -18,11 +18,11 @@ describe("Link", () => {
     const screen = await render(<Link href="/docs/" label="Read the docs" />);
     const link = screen.getByRole("link", { name: "Read the docs" });
     await expect.element(link).toHaveAttribute("href", "/docs/");
-    await expect.element(link).toHaveClass("ue-link");
+    await expect.element(link).toHaveClass("uiux-link");
     // An earlier test can leave the pointer where the link renders, which would hover it.
     await userEvent.unhover(link);
     const element = link.element();
-    await expect.poll(() => line(element.querySelector('[data-part="label"]'))).toBe("none");
+    await expect.poll(() => line(element.querySelector('[data-uiux-part="label"]'))).toBe("none");
     expect(getComputedStyle(element).paddingInlineStart).toBe("0px");
     const results = await axe.run(screen.container);
     expect(results.violations).toEqual([]);
@@ -37,8 +37,8 @@ describe("Link", () => {
       </p>,
     );
     const link = screen.getByRole("link", { name: "release notes" }).element();
-    const label = link.querySelector('[data-part="label"]');
-    expect(link.hasAttribute("data-inline")).toBe(true);
+    const label = link.querySelector('[data-uiux-part="label"]');
+    expect(link.hasAttribute("data-uiux-inline")).toBe(true);
     expect(getComputedStyle(link).display).toBe("inline");
     expect(line(label)).toBe("underline");
     expect(line(link)).toBe("none");

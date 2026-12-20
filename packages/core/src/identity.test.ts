@@ -136,7 +136,7 @@ describe("keys", () => {
       createManifest({
         engineVersion: "1.0.0",
         collections: [primitives, modes],
-        iconDefaults: { style: "line", weight: "regular" },
+        iconDefaults: { variant: "line", weight: "regular" },
         components: [],
       }),
     ).toThrow('Token "gap" has a different key in mode "b".');

@@ -182,7 +182,8 @@ describe("the script that applies settings before paint", () => {
     const root = {
       dataset: new Proxy(attributes, {
         set: (target, key, value) => {
-          target[`data-${String(key)}`] = value;
+          target[`data-${String(key).replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`] =
+            value;
           return true;
         },
       }),
@@ -206,8 +207,8 @@ describe("the script that applies settings before paint", () => {
       [layout.key]: saved({ sidebar: false, inspector: true, bottom: false }),
     });
     expect(apply(storage)).toEqual({
-      "data-theme": "dark",
-      "data-density": "compact",
+      "data-uiux-theme": "dark",
+      "data-uiux-density": "compact",
       [panelAttribute("sidebar")]: "",
       [panelAttribute("bottom")]: "",
     });

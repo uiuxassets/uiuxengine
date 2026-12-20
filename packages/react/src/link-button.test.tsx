@@ -15,9 +15,9 @@ describe("LinkButton", () => {
     const screen = await render(<LinkButton href="/docs/" label="Read the docs" />);
     const link = screen.getByRole("link", { name: "Read the docs" });
     await expect.element(link).toHaveAttribute("href", "/docs/");
-    await expect.element(link).toHaveClass("ue-link-button");
-    await expect.element(link).toHaveAttribute("data-variant", "secondary");
-    await expect.element(link).toHaveAttribute("data-size", "md");
+    await expect.element(link).toHaveClass("uiux-link-button");
+    await expect.element(link).toHaveAttribute("data-uiux-variant", "secondary");
+    await expect.element(link).toHaveAttribute("data-uiux-size", "md");
     const results = await axe.run(screen.container);
     expect(results.violations).toEqual([]);
     await screen.unmount();

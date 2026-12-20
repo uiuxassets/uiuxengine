@@ -143,7 +143,7 @@ export function Splitter({
         id: () => "",
         host: controls === undefined ? {} : { controls },
       })}
-      {...(dragging ? { "data-pointer": "pressed" } : {})}
+      {...(dragging ? { "data-uiux-pointer": "pressed" } : {})}
       ref={ref}
       tabIndex={rest.tabIndex ?? 0}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {

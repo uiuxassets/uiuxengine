@@ -4,7 +4,7 @@ Define your own components with the same model as the Engine's: a contract and a
 
 ## The contract
 
-The contract says what the component accepts. Its id is `namespace.name`, and the namespace is yours: `acme` below. The `engine` namespace is the Engine's own.
+The contract says what the component accepts. Its id is `namespace.name`, and the namespace is yours: `acme` below. A namespace is one word of lowercase letters and digits, and it prefixes your classes and variables (`acme-notice`, `--acme-brand-600`). The `engine` namespace is the Engine's own, and `uiux` is UI/UX's prefix.
 
 ```ts
 // src/acme/notice.contract.ts
@@ -58,7 +58,7 @@ The layout vocabulary, direction, alignment, gap, padding and sizing, maps to bo
 
 ## Register the set
 
-Your components form a definition set. Add it to `engine.config.ts`:
+Your components form a definition set. Add it to `uiuxengine.config.ts`:
 
 ```ts
 import { defineConfig } from "@uiuxengine/cli";
@@ -76,7 +76,7 @@ Then generate:
 npx @uiuxengine/cli generate
 ```
 
-Your component's CSS lands in `src/engine/engine.css`, with the class `ue-acme_notice`, and its entry in `engine.manifest.json`. `generate` refuses a component outside its set's namespace and two components with the same id, so two publishers never collide.
+Your component's CSS lands in `src/uiuxengine/uiuxengine.css`, with the class `acme-notice`, and its entry in `uiuxengine.manifest.json`. `generate` refuses a component outside its set's namespace and two components with the same id, so two publishers never collide.
 
 ## The React component
 
@@ -107,4 +107,4 @@ To let specs use it, register it with `defineReactComponent` and pass it to `Spe
 
 ## Publishing components
 
-A set can live in its own npm package and be imported into `engine.config.ts` like a local one. To ship components as editable source instead, publish them as blocks in a registry of your own: see [Blocks](/docs/blocks/). Use your own namespace and name, never `engine` or the UI/UX Engine name.
+A set can live in its own npm package and be imported into `uiuxengine.config.ts` like a local one. To ship components as editable source instead, publish them as blocks in a registry of your own: see [Blocks](/docs/blocks/). Use your own namespace and name, never `engine` or the UI/UX Engine name.

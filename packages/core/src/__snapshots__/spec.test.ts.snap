@@ -13,12 +13,12 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
             "play",
           ],
         },
-        "style": {
-          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "type": "string",
-        },
         "type": {
           "const": "icon",
+        },
+        "variant": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "type": "string",
         },
         "weight": {
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -137,7 +137,7 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
       ],
     },
   },
-  "$id": "urn:uiuxengine:spec@3",
+  "$id": "urn:uiuxengine:spec@4",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One component instance or an array of them.",
   "oneOf": [

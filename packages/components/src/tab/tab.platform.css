@@ -3,7 +3,7 @@
  * Visual design belongs in tab.design.ts.
  */
 
-.ue-tab {
+.uiux-tab {
   margin: 0;
   border: 0;
   background: none;
@@ -11,32 +11,32 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--ue-duration-fast) ease-out;
+  transition: color var(--uiux-duration-fast) ease-out;
 }
 
-.ue-tab:where(:disabled) {
+.uiux-tab:where(:disabled) {
   cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ue-tab {
+  .uiux-tab {
     transition: none;
   }
 }
 
 /* Forced colors replace backgrounds, which draw the selected tab's indicator. */
 @media (forced-colors: active) {
-  .ue-tab:where([data-selected]) > [data-part="indicator"] {
+  .uiux-tab:where([data-uiux-selected]) > [data-uiux-part="indicator"] {
     forced-color-adjust: none;
     background-color: Highlight;
   }
 
-  .ue-tab:where(:focus-visible) {
+  .uiux-tab:where(:focus-visible) {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
   }
 
-  .ue-tab:where(:disabled) {
+  .uiux-tab:where(:disabled) {
     color: GrayText;
   }
 }

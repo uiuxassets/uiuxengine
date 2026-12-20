@@ -1,3 +1,4 @@
+import { dataAttribute } from "@uiuxengine/tokens";
 import type {
   DesignDefinition,
   DesignNode,
@@ -215,17 +216,48 @@ export function dataAttributes(
   const attributes: Record<string, string> = {};
   for (const axis of design.axes) {
     const value = props[axis];
-    if (typeof value === "string") attributes[`data-${kebab(axis)}`] = value;
+    if (typeof value === "string") attributes[dataAttribute(kebab(axis))] = value;
   }
   for (const state of Object.values(design.states)) {
     if (state.kind === "prop" && props[state.prop] === true) {
-      attributes[`data-${kebab(state.prop)}`] = "";
+      attributes[dataAttribute(kebab(state.prop))] = "";
     }
   }
   for (const name of presenceProps(design)) {
-    if (isPresent(props[name])) attributes[`data-has-${kebab(name)}`] = "";
+    if (isPresent(props[name])) attributes[dataAttribute(`has-${kebab(name)}`)] = "";
   }
   return { ...attributes, ...stateAttributes(design, state) };
+}
+
+/**
+ * Every data attribute a component can emit, unprefixed, with where it comes from: the parts,
+ * the indicator a renderer sets, the modes a page sets around it, axes, prop and state
+ * dimensions, held preview states and presence flags (ADR 0053).
+ */
+export function emittedAttributes(design: DesignDefinition): [name: string, source: string][] {
+  const attributes: [string, string][] = [
+    ["part", "the parts"],
+    ["indicator", "the slot indicator"],
+    ["theme", "the theme mode"],
+    ["density", "the density mode"],
+  ];
+  for (const axis of design.axes) attributes.push([kebab(axis), `the axis "${axis}"`]);
+  for (const [name, dimension] of Object.entries(design.states)) {
+    attributes.push(
+      dimension.kind === "prop"
+        ? [kebab(dimension.prop), `the prop dimension "${name}"`]
+        : [kebab(name), `the state dimension "${name}"`],
+    );
+  }
+  for (const state of Object.keys(design.previewState ?? {})) {
+    if (!(state in design.states)) {
+      attributes.push([kebab(state), `the preview state "${state}"`]);
+    }
+  }
+  for (const name of presenceProps(design)) {
+    attributes.push([`has-${kebab(name)}`, `the presence of "${name}"`]);
+  }
+  return attributes;
 }
 
 /**

@@ -121,7 +121,7 @@ describe("a part that covers a frame", () => {
     expect(messages(validateDesign(toggleDesign(), toggle(), standalone))).toEqual([]);
     const css = emitCSS(toggle(), toggleDesign(), collections);
     expect(css).toContain(
-      '.ue-test_toggle:where(:is(:has(> [data-part="box"] > [data-part="input"]:focus-visible), [data-focus])) > [data-part="box"]',
+      '.test-toggle:where(:is(:has(> [data-uiux-part="box"] > [data-uiux-part="input"]:focus-visible), [data-uiux-focus])) > [data-uiux-part="box"]',
     );
   });
 

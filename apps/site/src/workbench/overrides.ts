@@ -38,7 +38,7 @@ export interface StoredTokens {
   engine: string;
   scope: Scope;
   file: TokenOverrides;
-  /** What `engine generate` would emit, for the script that applies it before paint. */
+  /** What `uiuxengine generate` would emit, for the script that applies it before paint. */
   css: string;
 }
 

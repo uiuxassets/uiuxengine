@@ -241,9 +241,9 @@ describe("the built site", () => {
 
   it("publishes no secrets, sources or Pro files", () => {
     const files = filesUnder(out);
-    expect(
-      files.filter((file) => /icon-keys|\.env|\.npmrc|\.tsx?$|\.map$|\.pem$|\.key$/.test(file)),
-    ).toEqual([]);
+    expect(files.filter((file) => /\.env|\.npmrc|\.tsx?$|\.map$|\.pem$|\.key$/.test(file))).toEqual(
+      [],
+    );
     for (const file of files.filter((name) => name.startsWith("r/") && name.endsWith(".json"))) {
       expect(readFileSync(join(out, file), "utf8"), file).not.toMatch(/"access":\s*"pro"/);
     }
@@ -447,7 +447,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           content: "*, ::before, ::after { transition: none !important; }",
         });
         await page.evaluate(() => {
-          document.documentElement.dataset.theme = "dark";
+          document.documentElement.dataset.uiuxTheme = "dark";
         });
         expect(await axeViolations(page), path).toEqual([]);
         await page.close();
@@ -461,18 +461,18 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         page.getByRole("radiogroup", { name: group }).getByRole("radio", { name, exact: true });
       await choice("Theme", "Dark").click();
       await choice("Density", "Compact").click();
-      await expect.poll(() => root.getAttribute("data-theme")).toBe("dark");
-      expect(await root.getAttribute("data-density")).toBe("compact");
+      await expect.poll(() => root.getAttribute("data-uiux-theme")).toBe("dark");
+      expect(await root.getAttribute("data-uiux-density")).toBe("compact");
 
       await page.goto(`${origin}/docs/`);
       await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-      expect(await root.getAttribute("data-theme")).toBe("dark");
+      expect(await root.getAttribute("data-uiux-theme")).toBe("dark");
       expect(await choice("Theme", "Dark").isChecked()).toBe(true);
 
       await choice("Theme", "System").click();
       await choice("Density", "Standard").click();
-      await expect.poll(() => root.getAttribute("data-theme")).toBeNull();
-      expect(await root.getAttribute("data-density")).toBeNull();
+      await expect.poll(() => root.getAttribute("data-uiux-theme")).toBeNull();
+      expect(await root.getAttribute("data-uiux-density")).toBeNull();
       await page.close();
     });
 
@@ -549,7 +549,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
       await page.getByRole("combobox", { name: "Stage theme" }).click();
       await page.getByRole("option", { name: "dark", exact: true }).click();
-      await expect.poll(() => stage.getAttribute("data-theme")).toBe("dark");
+      await expect.poll(() => stage.getAttribute("data-uiux-theme")).toBe("dark");
 
       await label.fill("");
       await expect
@@ -558,7 +558,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
       await page.getByRole("button", { name: "Reset", exact: true }).click();
       await expect.poll(() => stage.getByRole("button").textContent()).toBe("Button");
-      expect(await stage.getAttribute("data-theme")).toBeNull();
+      expect(await stage.getAttribute("data-uiux-theme")).toBeNull();
       expect(await page.locator(".stage-issues").count()).toBe(0);
       // The Button reports the label it was left without in development, as it should.
       expect(errors.filter((error) => !error.includes("needs a label"))).toEqual([]);
@@ -593,7 +593,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       const { page, errors } = await open("/components/dialog/");
       const stage = page.locator(".stage");
       const openState = page.locator(".inspector").getByRole("checkbox", { name: "open" });
-      expect(await stage.locator("dialog[data-open]").count()).toBe(1);
+      expect(await stage.locator("dialog[data-uiux-open]").count()).toBe(1);
 
       await page.getByRole("combobox", { name: "Stage theme" }).click();
       await page.getByRole("option", { name: "dark", exact: true }).click();
@@ -603,7 +603,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       // The modal is in the top layer, and still takes the stage's theme from the DOM tree.
       const canvas = (locator: ReturnType<Page["locator"]>) =>
         locator.evaluate((element) =>
-          getComputedStyle(element).getPropertyValue("--ue-color-bg-canvas"),
+          getComputedStyle(element).getPropertyValue("--uiux-color-bg-canvas"),
         );
       expect(await canvas(dialog)).toBe(await canvas(stage));
       expect(await canvas(stage)).not.toBe(await canvas(page.locator("html")));
@@ -620,7 +620,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       const stage = page.locator(".token-stage");
       const primary = (locator: ReturnType<Page["locator"]>) =>
         locator.evaluate((element) =>
-          getComputedStyle(element).getPropertyValue("--ue-color-action-primary-bg").trim(),
+          getComputedStyle(element).getPropertyValue("--uiux-color-action-primary-bg").trim(),
         );
       const engineValue = await primary(page.locator("html"));
 
@@ -966,7 +966,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           .getByRole("radiogroup", { name: "Theme" })
           .getByRole("radio", { name: "Dark", exact: true })
           .click();
-        await expect.poll(() => page.locator("html").getAttribute("data-theme")).toBe("dark");
+        await expect.poll(() => page.locator("html").getAttribute("data-uiux-theme")).toBe("dark");
         expect(errors).toEqual([]);
         await close();
       });

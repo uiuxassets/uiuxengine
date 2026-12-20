@@ -84,7 +84,7 @@ export type VisibilityCondition =
   | { prop: string; equals: string | boolean };
 
 interface NodeBase {
-  /** The part name. Appears as `data-part` in the DOM and as the layer name in Figma. */
+  /** The part name. Appears as `data-uiux-part` in the DOM and as the layer name in Figma. */
   id: string;
   /**
    * Identity in design tools when it differs from the id. Set it to the old id when renaming
@@ -251,15 +251,15 @@ export type PointerState = "rest" | "hover" | "pressed";
  */
 export type StateDimension =
   /**
-   * Hover and press. `rest` comes first. Forced with `data-<name>="hover"`. Follows `part` when the
+   * Hover and press. `rest` comes first. Forced with `data-uiux-<name>="hover"`. Follows `part` when the
    * part, not the whole component, is what a pointer interacts with.
    */
   | { kind: "pointer"; values: readonly PointerState[]; part?: string }
-  /** Keyboard focus, `:focus-visible`, on the root or on `part`. Forced with `data-<name>`. */
+  /** Keyboard focus, `:focus-visible`, on the root or on `part`. Forced with `data-uiux-<name>`. */
   | { kind: "focus"; part?: string }
   /** A boolean prop. It can suppress the pointer, focus and state dimensions. */
   | { kind: "prop"; prop: string; suppresses?: readonly string[] }
-  /** A boolean state of the contract (ADR 0024). Renderers and previews set `data-<name>`. */
+  /** A boolean state of the contract (ADR 0024). Renderers and previews set `data-uiux-<name>`. */
   | { kind: "state"; state: string };
 
 /** A value per state dimension: a pointer state, or whether another dimension is on. */
@@ -302,7 +302,7 @@ export interface DesignDefinition {
   rules: readonly Rule[];
   /**
    * Boolean contract states that previews hold on, for a component that shows nothing without
-   * them, such as a dialog's `{ open: true }`. Previews set `data-<state>`.
+   * them, such as a dialog's `{ open: true }`. Previews set `data-uiux-<state>`.
    */
   previewState?: Readonly<Record<string, true>>;
 }

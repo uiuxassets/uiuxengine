@@ -1,19 +1,19 @@
 /* Generated from the engine.segmented-control design definition. Do not edit. */
 
-.ue-segmented-control {
+.uiux-segmented-control {
   display: inline-flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
   padding-inline: 2px;
   padding-block: 2px;
-  background-color: var(--ue-color-bg-canvas);
-  box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-border-default);
-  border-radius: var(--ue-radius-control);
-  color: var(--ue-color-fg-default);
+  background-color: var(--uiux-color-bg-canvas);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-default);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-fg-default);
 }
 
-.ue-segmented-control > [data-part="segments"] {
+.uiux-segmented-control > [data-uiux-part="segments"] {
   display: flex;
   box-sizing: border-box;
   flex-direction: row;
@@ -22,41 +22,41 @@
 }
 
 /* indicator */
-.ue-segmented-control > [data-part="segments"] {
+.uiux-segmented-control > [data-uiux-part="segments"] {
   position: relative;
   isolation: isolate;
 }
 
 @media (forced-colors: none) {
-  .ue-segmented-control[data-indicator] > [data-part="segments"]::before {
+  .uiux-segmented-control[data-uiux-indicator] > [data-uiux-part="segments"]::before {
     content: "";
     position: absolute;
     z-index: -1;
-    top: var(--_ue-indicator-y);
-    left: var(--_ue-indicator-x);
-    width: var(--_ue-indicator-width);
-    height: var(--_ue-indicator-height);
+    top: var(--_uiux-indicator-y);
+    left: var(--_uiux-indicator-x);
+    width: var(--_uiux-indicator-width);
+    height: var(--_uiux-indicator-height);
     pointer-events: none;
   }
 
-  .ue-segmented-control[data-indicator] > [data-part="segments"]:has(> .ue-segment:where([data-checked]))::before {
-    background-color: var(--ue-color-action-secondary-bg);
-    box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-secondary-border);
-    border-radius: var(--ue-radius-control-inner);
+  .uiux-segmented-control[data-uiux-indicator] > [data-uiux-part="segments"]:has(> .uiux-segment:where([data-uiux-checked]))::before {
+    background-color: var(--uiux-color-action-secondary-bg);
+    box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-action-secondary-border);
+    border-radius: var(--uiux-radius-control-inner);
   }
 
-  .ue-segmented-control[data-indicator] > [data-part="segments"] > .ue-segment:where([data-checked]) {
+  .uiux-segmented-control[data-uiux-indicator] > [data-uiux-part="segments"] > .uiux-segment:where([data-uiux-checked]) {
     background-color: transparent;
     box-shadow: none;
   }
 }
 
 @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
-  .ue-segmented-control[data-indicator] > [data-part="segments"]::before {
-    transition: background-color var(--ue-duration-fast) ease-out, box-shadow var(--ue-duration-fast) ease-out;
+  .uiux-segmented-control[data-uiux-indicator] > [data-uiux-part="segments"]::before {
+    transition: background-color var(--uiux-duration-fast) ease-out, box-shadow var(--uiux-duration-fast) ease-out;
   }
 
-  .ue-segmented-control[data-indicator="moving"] > [data-part="segments"]::before {
-    transition: left var(--ue-duration-normal) ease-out, top var(--ue-duration-normal) ease-out, width var(--ue-duration-normal) ease-out, height var(--ue-duration-normal) ease-out, background-color var(--ue-duration-fast) ease-out, box-shadow var(--ue-duration-fast) ease-out;
+  .uiux-segmented-control[data-uiux-indicator="moving"] > [data-uiux-part="segments"]::before {
+    transition: left var(--uiux-duration-normal) ease-out, top var(--uiux-duration-normal) ease-out, width var(--uiux-duration-normal) ease-out, height var(--uiux-duration-normal) ease-out, background-color var(--uiux-duration-fast) ease-out, box-shadow var(--uiux-duration-fast) ease-out;
   }
 }

@@ -37,11 +37,11 @@ describe("the Empty State from a spec", () => {
   it("renders the agent index's example, with the block's React and the nested Button", async () => {
     const { screen } = renderSpec(example);
     const view = await screen;
-    const root = view.container.querySelector(".ue-empty-state");
+    const root = view.container.querySelector(".uiux-empty-state");
     expect(root).not.toBeNull();
-    expect(root?.querySelector('[data-part="title"]')?.textContent).toBe("No items yet");
+    expect(root?.querySelector('[data-uiux-part="title"]')?.textContent).toBe("No items yet");
     await expect.element(view.getByRole("button", { name: "Create item" })).toBeVisible();
-    expect(root?.querySelector('[data-part="icon"] [data-icon="inbox"]')).not.toBeNull();
+    expect(root?.querySelector('[data-uiux-part="icon"] [data-icon="inbox"]')).not.toBeNull();
   });
 
   it("names the block by alias and wires the nested Button's events to actions", async () => {
@@ -66,7 +66,7 @@ describe("the Empty State from a spec", () => {
     const onIssues = vi.fn();
     const spec = [example, { component: "acme.chart", props: {} }];
     const view = await renderSpec(spec, onIssues).screen;
-    expect(view.container.querySelector(".ue-empty-state")).toBeNull();
+    expect(view.container.querySelector(".uiux-empty-state")).toBeNull();
     await expect.element(view.getByRole("alert")).toHaveTextContent("1.component");
     expect(onIssues).toHaveBeenCalledWith([expect.objectContaining({ code: "unknown_component" })]);
   });

@@ -10,22 +10,22 @@ To use the Engine in a project, start with the [docs](https://uiuxengine.com/doc
 
 ## What works today
 
-| Capability                                                                           | Status      |
-| ------------------------------------------------------------------------------------ | ----------- |
-| Design tokens with light/dark themes and compact/standard/comfortable density        | Implemented |
-| Framework-independent component contracts and design definitions                     | Implemented |
-| Component CSS generated from design definitions                                      | Implemented |
-| `engine.manifest.json`: one machine-readable description of tokens and components    | Implemented |
-| React Button with UI/UX Icons                                                        | Implemented |
-| Figma plugin that syncs variables and the Button component set                       | Implemented |
-| Declarative spec validation and rendering                                            | Implemented |
-| Composition, state dimensions, typography and shadow tokens, identity across renames | Implemented |
-| Namespaced definition sets, so projects and packages add their own components        | Implemented |
-| Blocks as owned source: the Empty State, a local registry and the `engine` CLI       | Implemented |
-| Figma sync of any project, from a bundle file or localhost                           | Implemented |
-| Agent index, `llms.txt` and a read-only MCP server                                   | Implemented |
-| Release tooling, immutable registry snapshots, the uiuxengine.com site               | Implemented |
-| Packages on npm, the registry and docs live on uiuxengine.com                        | Published   |
+| Capability                                                                            | Status      |
+| ------------------------------------------------------------------------------------- | ----------- |
+| Design tokens with light/dark themes and compact/standard/comfortable density         | Implemented |
+| Framework-independent component contracts and design definitions                      | Implemented |
+| Component CSS generated from design definitions                                       | Implemented |
+| `uiuxengine.manifest.json`: one machine-readable description of tokens and components | Implemented |
+| React Button with UI/UX Icons                                                         | Implemented |
+| Figma planner for variables and component sets                                        | Implemented |
+| Declarative spec validation and rendering                                             | Implemented |
+| Composition, state dimensions, typography and shadow tokens, identity across renames  | Implemented |
+| Namespaced definition sets, so projects and packages add their own components         | Implemented |
+| Blocks as owned source: the Empty State, a local registry and the `engine` CLI        | Implemented |
+| Figma sync of any project, from a bundle file or localhost                            | Implemented |
+| Agent index, `llms.txt` and a read-only MCP server                                    | Implemented |
+| Release tooling, immutable registry snapshots, the uiuxengine.com site                | Implemented |
+| Packages on npm, the registry and docs live on uiuxengine.com                         | Published   |
 
 ## Repository layout
 
@@ -37,12 +37,12 @@ packages/
   react/        @uiuxengine/react       React components and the spec renderer
   cli/          @uiuxengine/cli         the engine command: add, upgrade, generate and figma
   mcp/          @uiuxengine/mcp         read-only MCP server for coding agents
+  figma/        @uiuxengine/figma       the Figma planner: manifest to Figma plan and diff (private, unstable)
   fixtures/     test-only components that prove the model in every projection (private)
 registry/       blocks as source, the registry generated from them, and a snapshot per release
 apps/
   site/         uiuxengine.com, a static site built from the definitions
   playground/   Vite playground for the React components
-  figma-plugin/ Figma plugin that syncs the manifest into a Figma file
 docs/           architecture, conventions and decision records
 ```
 
@@ -61,7 +61,7 @@ pnpm site:serve     # serve apps/site/dist at http://localhost:4173; run site:pr
 
 Open the site through `site:serve`, not from the files: its links are relative folder links, which a browser only resolves to pages over HTTP.
 
-To sync the Engine or a project into Figma, see [apps/figma-plugin/README.md](apps/figma-plugin/README.md). To install a block in a project, see [Distribution](docs/DISTRIBUTION.md). To make a release, see [Releasing](docs/RELEASING.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+To sync a project into Figma, see [Figma](apps/site/content/docs/figma.md). To install a block in a project, see [Distribution](docs/DISTRIBUTION.md). To make a release, see [Releasing](docs/RELEASING.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 

@@ -80,7 +80,7 @@ export function generateArtifacts(): Map<string, string> {
       .join("\n")}`,
   );
   const manifest = buildManifest({ engineVersion: version, sets: blockSets });
-  files.set(join(registry, "engine.manifest.json"), json(manifest));
+  files.set(join(registry, "uiuxengine.manifest.json"), json(manifest));
   const agents = agentIndex(manifest, items);
   files.set(join(registry, "agents.json"), json(agents));
   files.set(join(registry, "llms.txt"), llmsTxt(agents));

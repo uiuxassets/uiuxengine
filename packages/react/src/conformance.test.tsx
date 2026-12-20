@@ -163,7 +163,7 @@ function isComponentRoot(element: Element): boolean {
 
 /** The parts of the component at `root`, without the parts of the components it contains. */
 function ownParts(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>("[data-part]")].filter((part) => {
+  return [...root.querySelectorAll<HTMLElement>("[data-uiux-part]")].filter((part) => {
     for (
       let parent = part.parentElement;
       parent && parent !== root;
@@ -262,17 +262,17 @@ describe("composite tokens in React", () => {
 
   for (const theme of ["light", "dark"]) {
     for (const density of ["compact", "standard", "comfortable"]) {
-      it(`follow data-theme="${theme}" and data-density="${density}"`, async () => {
+      it(`follow data-uiux-theme="${theme}" and data-uiux-density="${density}"`, async () => {
         const modes = { theme, density };
         const screen = await render(
-          <div data-theme={theme} data-density={density}>
+          <div data-uiux-theme={theme} data-uiux-density={density}>
             <Fixture definition={card} title="Title" description="Text" />
             <Fixture definition={card} title="Title" selected />
           </div>,
         );
-        const [root, selected] = screen.container.querySelectorAll<HTMLElement>(".ue-fixture_card");
-        const title = root?.querySelector<HTMLElement>('[data-part="title"]');
-        const description = root?.querySelector<HTMLElement>('[data-part="description"]');
+        const [root, selected] = screen.container.querySelectorAll<HTMLElement>(".fixture-card");
+        const title = root?.querySelector<HTMLElement>('[data-uiux-part="title"]');
+        const description = root?.querySelector<HTMLElement>('[data-uiux-part="description"]');
         if (!root || !title || !description) throw new Error("Card didn't render");
 
         for (const [element, path] of [
@@ -380,10 +380,10 @@ describe.each(entries)("$contract.id in React", (entry) => {
         >
           {/* The pointer stays where an earlier test file left it, and mustn't hover a case. */}
           <div
-            data-theme={theme}
+            data-uiux-theme={theme}
             style={{
-              background: "var(--ue-color-bg-canvas)",
-              color: "var(--ue-color-fg-default)",
+              background: "var(--uiux-color-bg-canvas)",
+              color: "var(--uiux-color-fg-default)",
               padding: 16,
               pointerEvents: "none",
             }}
@@ -435,16 +435,16 @@ describe.each(entries)("$contract.id in React", (entry) => {
           ),
         );
         const all = ownParts(root);
-        const rendered = all.filter((part) => !covering.has(part.dataset.part ?? ""));
+        const rendered = all.filter((part) => !covering.has(part.dataset.uiuxPart ?? ""));
         for (const [id, covers] of covering) {
-          const part = all.find((candidate) => candidate.dataset.part === id);
+          const part = all.find((candidate) => candidate.dataset.uiuxPart === id);
           const frame = part?.parentElement;
           if (covers === "root") expect(frame, `${name} ${id} inside the root`).toBe(root);
-          else expect(frame?.dataset.part, `${name} ${id} inside ${covers}`).toBe(covers);
+          else expect(frame?.dataset.uiuxPart, `${name} ${id} inside ${covers}`).toBe(covers);
           expect(frame?.lastElementChild, `${name} ${id} last in ${covers}`).toBe(part);
         }
         expect(
-          rendered.map((part) => part.dataset.part),
+          rendered.map((part) => part.dataset.uiuxPart),
           name,
         ).toEqual(expected.map((node) => node.id));
         expected.forEach((node, position) => {
@@ -473,7 +473,7 @@ describe.each(entries)("$contract.id in React", (entry) => {
             }
           }
         });
-        const partOf = new Map(all.map((part) => [part.dataset.part, part]));
+        const partOf = new Map(all.map((part) => [part.dataset.uiuxPart, part]));
         for (const [id, semantics] of Object.entries(contract.semantics.parts ?? {})) {
           const part = partOf.get(id);
           if (semantics.nativeElement) {
@@ -617,12 +617,12 @@ describe("text layout in React", () => {
 
   it("wraps the card's description at the card's width and stops at three lines", async () => {
     const screen = await render(
-      <div data-theme="light" style={{ width: 600 }}>
+      <div data-uiux-theme="light" style={{ width: 600 }}>
         <Fixture definition={card} title="Title" description={long} />
       </div>,
     );
-    const root = screen.container.querySelector<HTMLElement>(".ue-fixture_card");
-    const description = root?.querySelector<HTMLElement>('[data-part="description"]');
+    const root = screen.container.querySelector<HTMLElement>(".fixture-card");
+    const description = root?.querySelector<HTMLElement>('[data-uiux-part="description"]');
     if (!root || !description) throw new Error("Card didn't render");
     expect(root.getBoundingClientRect().width).toBe(320);
     const lineHeight = Number.parseFloat(getComputedStyle(description).lineHeight);
@@ -632,12 +632,12 @@ describe("text layout in React", () => {
 
   it("truncates a list item's label to one line inside its row", async () => {
     const screen = await render(
-      <div data-theme="light" style={{ width: 240 }}>
+      <div data-uiux-theme="light" style={{ width: 240 }}>
         <Fixture definition={listItem} value="long" label={long} />
       </div>,
     );
-    const root = screen.container.querySelector<HTMLElement>(".ue-fixture_list-item");
-    const label = root?.querySelector<HTMLElement>('[data-part="label"]');
+    const root = screen.container.querySelector<HTMLElement>(".fixture-list-item");
+    const label = root?.querySelector<HTMLElement>('[data-uiux-part="label"]');
     if (!root || !label) throw new Error("List item didn't render");
     const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
     expect(label.getBoundingClientRect().height).toBe(lineHeight);
@@ -723,7 +723,7 @@ describe("composed CSS", () => {
         if ((index === 0 ? sizing : size).has(property)) continue;
         values[property] = style.getPropertyValue(property);
       }
-      result[index === 0 ? "root" : (element.dataset.part ?? "")] = values;
+      result[index === 0 ? "root" : (element.dataset.uiuxPart ?? "")] = values;
     }
     return result;
   }
@@ -735,20 +735,19 @@ describe("composed CSS", () => {
     try {
       const screen = await render(
         <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-          <div data-theme="light">
+          <div data-uiux-theme="light">
             <Fixture definition={shell} heading="Folders" />
             <Fixture definition={listItem} value="inbox" label="Inbox" detail="12 unread" />
           </div>
         </IconCatalogProvider>,
       );
-      const [nested, alone] =
-        screen.container.querySelectorAll<HTMLElement>(".ue-fixture_list-item");
+      const [nested, alone] = screen.container.querySelectorAll<HTMLElement>(".fixture-list-item");
       if (!nested || !alone) throw new Error("List items didn't render");
-      expect(nested.dataset.part).toBe("item");
+      expect(nested.dataset.uiuxPart).toBe("item");
       expect(styles(nested)).toEqual(styles(alone));
-      const shellRoot = screen.container.querySelector<HTMLElement>(".ue-fixture_shell");
+      const shellRoot = screen.container.querySelector<HTMLElement>(".fixture-shell");
       const heading =
-        shellRoot && ownParts(shellRoot).find((part) => part.dataset.part === "label");
+        shellRoot && ownParts(shellRoot).find((part) => part.dataset.uiuxPart === "label");
       expect(heading && getComputedStyle(heading).fontSize).toBe("28px");
       expect(nested.getBoundingClientRect().width).toBe(480 - 48);
     } finally {

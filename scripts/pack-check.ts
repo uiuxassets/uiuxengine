@@ -1,9 +1,11 @@
+/// <reference lib="dom" />
 /**
  * Proves the six published packages work outside the workspace: packs them, installs the tarballs
  * in a new project, checks that exports and source maps resolve, that each ships its license and
  * README and no tests or secrets, that they depend on each other by the one version, and that
  * everything they install has an allowed license. Then it runs both executables, typechecks an app
- * against the shipped types, bundles it, and renders it with the built code. Run `pnpm build` first.
+ * against the shipped types, bundles it, renders it with the built code, and checks nested themes and
+ * the duotone icon accent in Chromium. Run `pnpm build` first.
  *
  *   node scripts/pack-check.ts           keeps nothing
  *   node scripts/pack-check.ts --keep    keeps the project and prints its path
@@ -19,6 +21,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
 
@@ -44,13 +48,12 @@ function allowedLicense(expression: string): boolean {
     .some((choice) => choice.split(/\s+AND\s+/).every((part) => ALLOWED_LICENSES.has(part)));
 }
 
-/** Files a package must not ship: tests, build state, secrets and the Figma library keys. */
-const UNSHIPPABLE =
-  /(^|\/)(__snapshots__|\.env[^/]*|icon-keys[^/]*\.json)$|\.test\.|\.tsbuildinfo$/;
+/** Files a package must not ship: tests, build state and secrets. */
+const UNSHIPPABLE = /(^|\/)(__snapshots__|\.env[^/]*)$|\.test\.|\.tsbuildinfo$/;
 
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
-const plugin = readJson("apps/figma-plugin/package.json");
+const root = readJson("package.json");
 
 const project = mkdtempSync(join(tmpdir(), "uiuxengine-consumer-"));
 try {
@@ -72,7 +75,7 @@ try {
         devDependencies: {
           "@types/react": version(playground.devDependencies, "@types/react"),
           "@types/react-dom": version(playground.devDependencies, "@types/react-dom"),
-          esbuild: version(plugin.devDependencies, "esbuild"),
+          esbuild: version(root.devDependencies, "esbuild"),
         },
         // The packs depend on each other by version, which no registry has yet.
         overrides: files,
@@ -114,7 +117,7 @@ try {
     join(project, "src/app.tsx"),
     `import "@uiuxengine/react/styles.css";
 import { buttonContract } from "@uiuxengine/components";
-import manifest from "@uiuxengine/components/engine.manifest.json" with { type: "json" };
+import manifest from "@uiuxengine/components/uiuxengine.manifest.json" with { type: "json" };
 import { type Issue, prop, validateProps } from "@uiuxengine/core";
 import { Button, IconCatalogProvider, Option, Select } from "@uiuxengine/react";
 import { createActionRegistry, SpecRenderer } from "@uiuxengine/react/runtime";
@@ -167,6 +170,9 @@ export function App() {
         <Option value="apple" label="Apple" />
         <Option value="pear" label="Pear" />
       </Select>
+      <span id="accent">
+        <IconPlay variant="duotone" />
+      </span>
     </IconCatalogProvider>
   );
 }
@@ -275,8 +281,10 @@ declare const process: { stdout: { write(text: string): void } };
 
   console.log("Running the CLI and the MCP server…");
   const bin = (name: string) => join(project, "node_modules/.bin", name);
-  assertIncludes("engine --help", run(bin("engine"), ["--help"], project), ["Usage: engine"]);
-  assertIncludes("engine-mcp --help", run(bin("engine-mcp"), ["--help"], project), [
+  assertIncludes("uiuxengine --help", run(bin("uiuxengine"), ["--help"], project), [
+    "Usage: uiuxengine",
+  ]);
+  assertIncludes("uiuxengine-mcp --help", run(bin("uiuxengine-mcp"), ["--help"], project), [
     "read-only MCP server",
   ]);
 
@@ -296,12 +304,57 @@ declare const process: { stdout: { write(text: string): void } };
     "The bundled CSS",
     readFileSync(join(project, "out/browser/browser.css"), "utf8"),
     [
-      "--ue-color-action-primary-bg:",
-      ".ue-button:where([data-variant=primary])",
+      "--uiux-color-action-primary-bg:",
+      ".uiux-button:where([data-uiux-variant=primary])",
       "user-select: none",
-      ".ue-select",
+      ".uiux-select",
     ],
   );
+
+  console.log("Checking nested themes and the icon accent in a browser…");
+  writeFileSync(
+    join(project, "out/browser/index.html"),
+    `<!doctype html>
+<link rel="stylesheet" href="browser.css" />
+<style>:root { --uiux-color-icon-accent: rgb(255, 0, 0); }</style>
+<section id="light" data-uiux-theme="light"><section id="dark-in-light" data-uiux-theme="dark"></section></section>
+<section id="dark" data-uiux-theme="dark"><section id="light-in-dark" data-uiux-theme="light"></section></section>
+<div id="root"></div>
+<script src="browser.js"></script>
+`,
+  );
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(join(project, "out/browser/index.html")).href);
+    const accentPath = '#accent path[fill^="var(--uiux-color-icon-accent"]';
+    await page.waitForSelector(accentPath, { state: "attached" });
+    const seen = await page.evaluate((accentPath) => {
+      const fg = (id: string) =>
+        getComputedStyle(document.getElementById(id) as Element)
+          .getPropertyValue("--uiux-color-fg-default")
+          .trim();
+      const path = document.querySelector(accentPath) as Element;
+      return {
+        light: fg("light"),
+        dark: fg("dark"),
+        darkInLight: fg("dark-in-light"),
+        lightInDark: fg("light-in-dark"),
+        accent: getComputedStyle(path).fill,
+      };
+    }, accentPath);
+    const problems = [
+      seen.light === seen.dark && "light and dark resolve --uiux-color-fg-default alike",
+      seen.darkInLight !== seen.dark && "a dark region inside a light one isn't dark",
+      seen.lightInDark !== seen.light && "a light region inside a dark one isn't light",
+      seen.accent !== "rgb(255, 0, 0)" &&
+        `the duotone accent is ${seen.accent}, not --uiux-color-icon-accent`,
+    ].filter((problem) => problem !== false);
+    if (problems.length > 0) throw new Error(`In the browser, ${problems.join("; ")}.`);
+  } finally {
+    await browser.close();
+  }
+
   run(
     esbuild,
     [
@@ -317,8 +370,8 @@ declare const process: { stdout: { write(text: string): void } };
   );
   const html = run(process.execPath, ["out/server.cjs"], project);
   assertIncludes("The rendered HTML", html, [
-    'class="ue-button"',
-    'data-variant="primary"',
+    'class="uiux-button"',
+    'data-uiux-variant="primary"',
     ">Save<",
     ">Run analysis<",
     "<svg",

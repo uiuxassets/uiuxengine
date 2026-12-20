@@ -149,17 +149,17 @@ describe("an indicator", () => {
     ]);
   });
 
-  it("draws the item's look on one layer under data-indicator, and the item draws none", () => {
+  it("draws the item's look on one layer under data-uiux-indicator, and the item draws none", () => {
     const out = css({ state: "chosen", part: "root" });
-    const slotSelector = '.ue-test_group[data-indicator] > [data-part="items"]';
+    const slotSelector = '.test-group[data-uiux-indicator] > [data-uiux-part="items"]';
     expect(out).toContain(
-      `${slotSelector}:has(> .ue-test_item:where([data-chosen]))::before {\n    background-color: var(--ue-color-action-secondary-bg);\n    box-shadow: inset 0 0 0 var(--ue-stroke-control) var(--ue-color-action-secondary-border);\n    border-radius: var(--ue-radius-control-inner);\n  }`,
+      `${slotSelector}:has(> .test-item:where([data-uiux-chosen]))::before {\n    background-color: var(--uiux-color-action-secondary-bg);\n    box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-action-secondary-border);\n    border-radius: var(--uiux-radius-control-inner);\n  }`,
     );
     expect(out).toContain(
-      `${slotSelector}:has(> .ue-test_item:where([data-chosen]:is(:hover, [data-pointer="hover"]):not([data-disabled])))::before {\n    background-color: var(--ue-color-action-secondary-bg-hover);`,
+      `${slotSelector}:has(> .test-item:where([data-uiux-chosen]:is(:hover, [data-uiux-pointer="hover"]):not([data-uiux-disabled])))::before {\n    background-color: var(--uiux-color-action-secondary-bg-hover);`,
     );
     expect(out).toContain(
-      `${slotSelector} > .ue-test_item:where([data-chosen]) {\n    background-color: transparent;\n    box-shadow: none;\n  }`,
+      `${slotSelector} > .test-item:where([data-uiux-chosen]) {\n    background-color: transparent;\n    box-shadow: none;\n  }`,
     );
     expect(out.match(/:has\(/g)).toHaveLength(2);
     expect(out).not.toContain("outline");
@@ -167,9 +167,9 @@ describe("an indicator", () => {
 
   it("takes a part's look, and the part draws none", () => {
     const out = css({ state: "chosen", part: "mark" });
-    expect(out).toContain("background-color: var(--ue-color-item-indicator);");
+    expect(out).toContain("background-color: var(--uiux-color-item-indicator);");
     expect(out).toContain(
-      '.ue-test_group[data-indicator] > [data-part="items"] > .ue-test_item:where([data-chosen]) > [data-part="mark"] {',
+      '.test-group[data-uiux-indicator] > [data-uiux-part="items"] > .test-item:where([data-uiux-chosen]) > [data-uiux-part="mark"] {',
     );
     expect(out).toContain("border-radius: 0;");
   });
@@ -178,17 +178,17 @@ describe("an indicator", () => {
     const out = css({ state: "chosen", part: "root", duration: { token: "duration.fast" } });
     const [, looks = "", motion = ""] = out.split("@media");
     expect(looks.startsWith(" (forced-colors: none) {")).toBe(true);
-    expect(looks).toContain("top: var(--_ue-indicator-y);\n    left: var(--_ue-indicator-x);");
+    expect(looks).toContain("top: var(--_uiux-indicator-y);\n    left: var(--_uiux-indicator-x);");
     expect(looks).not.toContain("translate");
     expect(looks).not.toContain("transition");
     expect(
       motion.startsWith(" (forced-colors: none) and (prefers-reduced-motion: no-preference) {"),
     ).toBe(true);
     expect(motion).toContain(
-      '.ue-test_group[data-indicator="moving"] > [data-part="items"]::before {\n    transition: left var(--ue-duration-fast) ease-out, top var(--ue-duration-fast) ease-out, width var(--ue-duration-fast) ease-out, height var(--ue-duration-fast) ease-out,',
+      '.test-group[data-uiux-indicator="moving"] > [data-uiux-part="items"]::before {\n    transition: left var(--uiux-duration-fast) ease-out, top var(--uiux-duration-fast) ease-out, width var(--uiux-duration-fast) ease-out, height var(--uiux-duration-fast) ease-out,',
     );
     expect(out).toContain(
-      '/* indicator */\n.ue-test_group > [data-part="items"] {\n  position: relative;\n  isolation: isolate;\n}',
+      '/* indicator */\n.test-group > [data-uiux-part="items"] {\n  position: relative;\n  isolation: isolate;\n}',
     );
   });
 
@@ -202,8 +202,10 @@ describe("an indicator", () => {
     expect(
       indicatorSelectors(group(), groupDesign({ state: "chosen", part: "mark" }), definitions),
     ).toEqual({
-      slot: '[data-part="items"]',
-      items: [{ selector: ".ue-test_item:where([data-chosen])", part: '[data-part="mark"]' }],
+      slot: '[data-uiux-part="items"]',
+      items: [
+        { selector: ".test-item:where([data-uiux-chosen])", part: '[data-uiux-part="mark"]' },
+      ],
     });
     expect(indicatorSelectors(item, itemDesign, definitions)).toBeUndefined();
   });
