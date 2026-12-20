@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for the next release. The package is built and tested in this repository from that release, and published from a later one, when [ADR 0009](0009-version-policy.md) is amended.
+Accepted, for 0.7.0. The package is built and tested in this repository from that release, and published from a later one, when [ADR 0009](0009-version-policy.md) is amended.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for the next release. UI/UX Icons adopts the same names in its 0.9.0 release, and the Engine reads them from the release that depends on it.
+Accepted, for 0.7.0. UI/UX Icons adopts the same names in its 0.9.0 release, which 0.7.0 depends on.
 
 ## Context
 
@@ -101,7 +101,7 @@ Product identifiers are one word, `uiuxengine` and `uiuxicons`, and independent 
 ## Compatibility
 
 - **The Engine's CSS.** Every class, variable and data attribute changes. Projects regenerate and update their own CSS.
-- **Project files and commands.** `uiuxengine.config.ts`, `uiuxengine.lock.json`, `uiuxengine.manifest.json`, `uiuxengine.css`, `uiuxengine.figma.json`, `uiuxengine.tokens.json`, `src/uiuxengine` and the `engine` and `uiuxengine-mcp` commands become `uiuxengine.*`, `src/uiuxengine`, `uiuxengine` and `uiuxengine-mcp`.
+- **Project files and commands.** `engine.config.ts`, `engine.lock.json`, `engine.manifest.json`, `engine.css`, `engine.figma.json`, `engine.tokens.json`, `src/engine` and the `engine` and `engine-mcp` commands become `uiuxengine.*`, `src/uiuxengine`, `uiuxengine` and `uiuxengine-mcp`.
 - **Format versions** ([ADR 0009](0009-version-policy.md)). The manifest's icon defaults say `variant`, so `MANIFEST_VERSION` is 4. An icon reference with `style` is invalid, so `SPEC_VERSION` is 4. The token `icon.style` is renamed to `icon.variant` with a rename record ([ADR 0012](0012-rename-identity.md)).
 - **Released snapshots and schemas** keep the names they were released with.
 - **Mixed versions.** The 0.8 icon font's glyph classes are `uiux-{glyph}`, so its `uiux-menu` and `uiux-link` match Engine components. A page with Engine CSS uses UI/UX Icons 0.9 or later.

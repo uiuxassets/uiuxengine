@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for the next release, which is the first without the Figma plugin. It changes no license file or package license. The terms of the Pro license aren't decided here: [COMMERCIAL.md](../COMMERCIAL.md) lists what they have to cover, and they are subject to legal review.
+Accepted, for 0.7.0, the first release without the Figma plugin. It changes no license file or package license. The terms of the Pro license aren't decided here: [COMMERCIAL.md](../COMMERCIAL.md) lists what they have to cover, and they are subject to legal review.
 
 ## Context
 
