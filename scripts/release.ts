@@ -108,15 +108,31 @@ function git(...args: string[]): string {
   return run("git", args, repoRoot).trim();
 }
 
-/** Whether npm has the version already. Fails on anything but "not found". */
+/**
+ * The version `npm view <spec> version` prints, empty when npm has the package but not the
+ * version, or undefined when npm has no such package. Fails on anything else.
+ */
+function npmVersion(spec: string): string | undefined {
+  const result = spawnSync("npm", ["view", spec, "version"], { cwd: repoRoot, encoding: "utf8" });
+  if (result.status === 0) return result.stdout.trim();
+  if (/E404|404 Not Found/.test(result.stderr)) return undefined;
+  fail(`npm view ${spec} failed:\n${result.stderr}`);
+}
+
+/** Whether npm has the version already. */
 function onNpm(name: string, version: string): boolean {
-  const result = spawnSync("npm", ["view", `${name}@${version}`, "version"], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
-  if (result.status === 0) return result.stdout.trim() === version;
-  if (/E404|404 Not Found/.test(result.stderr)) return false;
-  fail(`npm view ${name}@${version} failed:\n${result.stderr}`);
+  return npmVersion(`${name}@${version}`) === version;
+}
+
+/**
+ * The packages to publish that npm has never seen. Trusted publishing can't create a package,
+ * so the workflow refuses to start while there are any, rather than stopping halfway.
+ */
+export function newPackages(
+  pending: readonly string[],
+  latest: (name: string) => string | undefined,
+): string[] {
+  return pending.filter((name) => latest(name) === undefined);
 }
 
 function publish(dryRun: boolean, only: string | undefined): void {
@@ -151,6 +167,13 @@ function publish(dryRun: boolean, only: string | undefined): void {
   if (pending.length === 0) {
     console.log(`Every package of ${version} to publish is on npm.`);
     return;
+  }
+  if (process.env.GITHUB_ACTIONS) {
+    const first = newPackages(pending, (name) => npmVersion(`@uiuxengine/${name}`));
+    if (first.length > 0) {
+      fail(`npm has no ${first.map((name) => `@uiuxengine/${name}`).join(", ")} yet, so trusted publishing can't publish ${first.length === 1 ? "it" : "them"}. Nothing was published.
+Publish the first version by hand and add the trusted publisher, as docs/RELEASING.md says under "A new package", then run the failed job again.`);
+    }
   }
 
   step("pnpm", ["build"]);

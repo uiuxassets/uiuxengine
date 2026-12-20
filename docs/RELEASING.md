@@ -64,6 +64,8 @@ A package published for the first time has no trusted publisher yet, so the work
 3. Add the package's trusted publisher with the values above, and set its publishing access.
 4. Approve the `publish` environment. The workflow skips the package npm has, and publishes the others with provenance.
 
+If the workflow runs before step 2, it stops before publishing anything and names the new package. Do steps 2 and 3, then run the failed job again.
+
 ## Repository settings
 
 Set once, before the first push:
