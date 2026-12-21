@@ -2,6 +2,10 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.7.2
+
+uiuxengine.com and its registry snapshots are served by Cloudflare, with a content security policy, HSTS and caching headers ([ADR 0054](docs/adr/0054-site-on-cloudflare.md)). Their URLs don't change. The packages are those of 0.7.1 apart from their version, so upgrading is optional.
+
 ## 0.7.1
 
 `@uiuxengine/figma`, the Figma planner, is published, so a Figma plugin outside this repository builds from npm alone ([ADR 0052](docs/adr/0052-figma-planner-package.md)). Nothing else changes.
