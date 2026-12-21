@@ -4,8 +4,8 @@
  */
 import { createHash } from "node:crypto";
 
-/** One day while the move to Cloudflare settles. ADR 0054 raises it to a year once it has held. */
-const HSTS_MAX_AGE = 86_400;
+/** A year, without `preload` (ADR 0054). */
+const HSTS_MAX_AGE = 31_536_000;
 
 const SHORT = "public, max-age=300";
 const IMMUTABLE = "public, max-age=31536000, immutable";

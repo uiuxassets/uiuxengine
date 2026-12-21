@@ -310,7 +310,7 @@ describe("the built site", () => {
       const headers = headersFor(path, rules);
       expect(headers["cache-control"], path).toBe(cache);
       expect(headers["content-security-policy"], path).toMatch(/^default-src 'self'; /);
-      expect(headers["strict-transport-security"], path).toBe("max-age=86400");
+      expect(headers["strict-transport-security"], path).toBe("max-age=31536000");
       expect(headers["x-content-type-options"], path).toBe("nosniff");
       expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
     }
@@ -318,7 +318,7 @@ describe("the built site", () => {
     expect(headersFor("/a", "/*\n  X: 1\n/a\n  ! X\n  X: 2\n")).toEqual({ x: "2" });
   });
 
-  it("writes the sitemap, robots.txt, llms.txt and CNAME", () => {
+  it("writes the sitemap, robots.txt and llms.txt, and no file for GitHub Pages", () => {
     const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
     for (const { path, hidden } of site.pages) {
       expect(sitemap.includes(`<loc>${SITE_URL}${path}</loc>`), path).toBe(!hidden);
@@ -326,7 +326,8 @@ describe("the built site", () => {
     expect(readFileSync(join(out, "robots.txt"), "utf8")).toContain(
       `Sitemap: ${SITE_URL}/sitemap.xml`,
     );
-    expect(readFileSync(join(out, "CNAME"), "utf8")).toBe(`${new URL(SITE_URL).hostname}\n`);
+    expect(existsSync(join(out, "CNAME"))).toBe(false);
+    expect(existsSync(join(out, ".nojekyll"))).toBe(false);
     const llms = readFileSync(join(out, "llms.txt"), "utf8");
     expect(llms.startsWith(readFileSync(join(site.registry, "llms.txt"), "utf8").trimEnd())).toBe(
       true,

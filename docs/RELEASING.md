@@ -74,13 +74,12 @@ Set once, before the first push:
 - Actions: the default token is read-only and can't approve pull requests, and workflows from outside contributors wait for approval.
 - A ruleset on `main` that blocks force pushes and deletion and requires CI, and one on `v*` tags that blocks updates and deletion.
 - An environment `publish` with a required reviewer, limited to `v*` tags.
-- The `github-pages` environment allows `main` and `v*` tags, since releases deploy from their tag.
 - Two-factor authentication required for the organization.
 
-Set when the site moves to Cloudflare ([ADR 0054](adr/0054-site-on-cloudflare.md)):
+Set once the `uiuxengine-site` Worker exists, with its custom domain ([ADR 0054](adr/0054-site-on-cloudflare.md)):
 
-- An environment `cloudflare` that allows `main` and `v*` tags, with no reviewer. Its secret `CLOUDFLARE_API_TOKEN` is an account API token with the Editor role on the `uiuxengine-site` Worker only.
-- The repository variable `CLOUDFLARE_ACCOUNT_ID`. Setting it turns on the Cloudflare deploy in `pages.yml`.
+- An environment `cloudflare` that allows `main` and `v*` tags, since releases deploy from their tag, with no reviewer. Its secret `CLOUDFLARE_API_TOKEN` is an account API token with the Editor role on the `uiuxengine-site` Worker only.
+- The repository variable `CLOUDFLARE_ACCOUNT_ID`. Setting it turns on the deploy in `pages.yml`.
 
 ## After a release
 
