@@ -8,8 +8,8 @@ const workflows = readdirSync(folder)
   .filter((file) => file.endsWith(".yml"))
   .map((file) => ({ file, text: readFileSync(join(folder, file), "utf8") }));
 
-/** Workflows that need an OIDC token: npm trusted publishing and GitHub Pages. */
-const minting = new Set(["publish.yml", "pages.yml"]);
+/** Workflows that need an OIDC token: npm trusted publishing. */
+const minting = new Set(["publish.yml"]);
 
 describe("workflows", () => {
   it.each(workflows)("$file pins every action by commit", ({ text }) => {

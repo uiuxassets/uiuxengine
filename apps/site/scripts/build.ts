@@ -1,7 +1,7 @@
 /**
  * Builds uiuxengine.com into `apps/site/dist` (ADR 0021): every page as static HTML with its
  * islands prerendered, the client bundle that hydrates them, the registry snapshots at `/r/`, and
- * `llms.txt`, the sitemap, `robots.txt`, `404.html`, `CNAME`, and `_headers` for Cloudflare (ADR 0054).
+ * `llms.txt`, the sitemap, `robots.txt`, `404.html`, and `_headers` for Cloudflare (ADR 0054).
  *
  *   pnpm site:build              from the latest release's registry snapshot
  *   pnpm site:build --preview    from registry/generated, before a release; never deployed
@@ -229,8 +229,6 @@ export async function buildSite(options: {
     join(dist, "robots.txt"),
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
-  writeFileSync(join(dist, "CNAME"), `${new URL(SITE_URL).hostname}\n`);
-  writeFileSync(join(dist, ".nojekyll"), "");
   writeFileSync(join(dist, "_headers"), siteHeaders(pages));
   return { pages, registry: registryFolder };
 }

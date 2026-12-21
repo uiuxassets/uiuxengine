@@ -1,8 +1,7 @@
 name: Pages
 
-# Builds and deploys uiuxengine.com (ADR 0021) to GitHub Pages and, once the repository variable
-# CLOUDFLARE_ACCOUNT_ID is set, to Cloudflare Workers (ADR 0054). A release calls this after
-# publishing. Between releases, main deploys only while packages/ and registry/ are as the latest
+# Builds uiuxengine.com (ADR 0021) and deploys it to Cloudflare Workers (ADR 0054), once the
+# repository variable CLOUDFLARE_ACCOUNT_ID is set. A release calls this after publishing. Between releases, main deploys only while packages/ and registry/ are as the latest
 # release tag has them, so the site never documents code that isn't on npm.
 on:
   workflow_call:
@@ -55,10 +54,6 @@ jobs:
         name: Check that released snapshots are the ones uiuxengine.com serves
         run: pnpm site:live-check
       - if: steps.release.outputs.deploy == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: apps/site/dist
-      - if: steps.release.outputs.deploy == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -95,17 +90,3 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-
-  deploy:
-    needs: build
-    if: needs.build.outputs.deploy == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

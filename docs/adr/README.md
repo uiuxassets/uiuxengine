@@ -57,6 +57,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, Figma as Pro, tiers, sign-offs   | Accepted |
 | [0052](0052-figma-planner-package.md)                        | The Figma planner as a package, unstable, published from 0.7.1    | Accepted |
 | [0053](0053-one-brand-prefix.md)                             | One brand prefix, `uiux-`, and projects use their own namespace   | Accepted |
-| [0054](0054-site-on-cloudflare.md)                           | uiuxengine.com on Cloudflare Workers: headers, reserved paths     | Proposed |
+| [0054](0054-site-on-cloudflare.md)                           | uiuxengine.com on Cloudflare Workers: headers, reserved paths     | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.
