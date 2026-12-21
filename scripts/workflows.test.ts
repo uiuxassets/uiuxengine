@@ -48,6 +48,14 @@ describe("workflows", () => {
     expect(deploying[0]).toMatch(/\n {4}permissions:\n {6}contents: read\n {4}\S/);
   });
 
+  it.each(workflows)(
+    "$file passes the deploy token's environment on when it calls pages.yml",
+    ({ text }) => {
+      const calls = text.split(/^ {2}(?=\S)/m).filter((job) => job.includes("workflows/pages.yml"));
+      for (const call of calls) expect(call).toMatch(/\n {4}secrets: inherit\n/);
+    },
+  );
+
   it.each(workflows)("$file doesn't leave the token in the checkout", ({ text }) => {
     const checkouts = text.match(/actions\/checkout@/g)?.length ?? 0;
     expect(text.match(/persist-credentials: false/g)?.length ?? 0).toBe(checkouts);

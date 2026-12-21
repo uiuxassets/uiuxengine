@@ -51,6 +51,9 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    # A called workflow sees its environments' secrets only when the caller inherits them. This job
+    # has none of its own, so only the cloudflare environment's token reaches the deploy.
+    secrets: inherit
 
   verify:
     needs: site
