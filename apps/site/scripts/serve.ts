@@ -16,10 +16,11 @@ const types: Record<string, string> = {
 /**
  * Serves a built site on a free local port for tests, as Cloudflare does: a folder's
  * `index.html`, the 404 page, and the headers of its `_headers` file, which isn't served itself.
+ * With a `session`, `/api/session` answers it, as the account service would (ADR 0056).
  */
 export async function serveSite(
   folder: string,
-  { headers = true }: { headers?: boolean } = {},
+  { headers = true, session }: { headers?: boolean; session?: object } = {},
 ): Promise<{ origin: string; close(): Promise<void> }> {
   const rules =
     headers && existsSync(join(folder, "_headers"))
@@ -27,6 +28,11 @@ export async function serveSite(
       : "";
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+    if (session && path === "/api/session") {
+      response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      response.end(JSON.stringify(session));
+      return;
+    }
     const file = join(folder, path.endsWith("/") ? `${path}index.html` : path);
     const found = file.startsWith(folder) && path !== "/_headers" && existsSync(file);
     response.writeHead(found ? 200 : 404, {

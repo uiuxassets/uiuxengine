@@ -6,6 +6,7 @@ import { Matrix } from "./matrix.tsx";
 import { PanelSplitter } from "./panel-sizes.tsx";
 import { Settings } from "./settings.tsx";
 import { Showcase } from "./showcase.tsx";
+import { SignIn } from "./sign-in.tsx";
 import { SpecDemo } from "./spec.tsx";
 import { TokenEditor } from "./tokens.tsx";
 import { Workbench } from "./workbench.tsx";
@@ -20,6 +21,7 @@ export const islands = {
   panelSplitter: PanelSplitter,
   settings: Settings,
   showcase: Showcase,
+  signIn: SignIn,
   spec: SpecDemo,
   tokenEditor: TokenEditor,
   workbench: Workbench,

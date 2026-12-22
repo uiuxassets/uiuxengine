@@ -236,6 +236,7 @@ export function Document({
               props={{ panels: panelsOf(page, hasSidebar) }}
               className="site-settings"
             />
+            {data.accounts ? <Island name="signIn" props={{}} /> : null}
           </header>
           <div className="navigation" id="navigation" popover="auto">
             <Rail page={page} link={link} />

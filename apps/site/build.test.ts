@@ -57,13 +57,19 @@ function isSnapshot(version: string): boolean {
 const latest = released.at(-1);
 const preview = latest !== ENGINE_VERSION || !isSnapshot(latest);
 const out = mkdtempSync(join(tmpdir(), "uiuxengine-site-"));
+/** The same site with accounts switched on (ADR 0056). */
+const withAccounts = mkdtempSync(join(tmpdir(), "uiuxengine-site-accounts-"));
 let site: BuiltSite;
 
 beforeAll(async () => {
-  site = await buildSite({ preview, outDir: out });
+  site = await buildSite({ preview, outDir: out, accounts: false });
+  await buildSite({ preview, outDir: withAccounts, accounts: true });
 }, 120_000);
 
-afterAll(() => rmSync(out, { recursive: true, force: true }));
+afterAll(() => {
+  rmSync(out, { recursive: true, force: true });
+  rmSync(withAccounts, { recursive: true, force: true });
+});
 
 /** Every file in a folder, relative to it, with `/` separators. */
 function filesUnder(folder: string): string[] {
@@ -268,6 +274,18 @@ describe("the built site", () => {
         reserved,
       ).toEqual([]);
     }
+  });
+
+  it("links to accounts only when they're switched on, from the same files", () => {
+    for (const { path } of site.pages) {
+      const file = path.endsWith("/") ? `${path}index.html` : path;
+      const page = readFileSync(join(withAccounts, file), "utf8");
+      const island = page.match(/<div data-island="signIn".*?<\/a><\/div>/s)?.[0] ?? "";
+      expect(island, path).toMatch(/<a [^>]*href="\/account\/"/);
+      expect(island, path).toContain("Sign in");
+      expect(html(path), path).not.toContain("/account/");
+    }
+    expect(filesUnder(withAccounts)).toEqual(filesUnder(out));
   });
 
   it("allows exactly the inline scripts its pages run, and no inline styles but attributes", () => {
@@ -1363,6 +1381,89 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await page.setViewportSize({ width: 1280, height: 720 });
         expect(await position("#inspector")).toBe("sticky");
         expect(await position("#bottom-panel")).toBe("static");
+        await close();
+      });
+    });
+
+    describe("with accounts on", () => {
+      const signedIn = { signedIn: true, member: false, size: null, paidThrough: null };
+      let accounts: Awaited<ReturnType<typeof serveSite>> | undefined;
+
+      beforeAll(async () => {
+        accounts = await serveSite(withAccounts, { session: signedIn });
+      });
+      afterAll(() => accounts?.close());
+
+      /** Opens a page. A browser logs a failed request for the session itself, which isn't an error of the page. */
+      async function visit(
+        answer?: Parameters<Page["route"]>[1],
+        options: Parameters<Browser["newContext"]>[0] = {},
+      ) {
+        const own = await browser.newContext(options);
+        const page = await own.newPage();
+        await page.addInitScript(reportViolations);
+        const errors: string[] = [];
+        page.on("console", (message) => {
+          const ofSession = message.location().url.endsWith("/api/session");
+          if (message.type() === "error" && !ofSession) errors.push(message.text());
+        });
+        page.on("pageerror", (error) => errors.push(error.message));
+        if (answer) await page.route("**/api/session", answer);
+        const asked = page.waitForRequest("**/api/session").catch(() => undefined);
+        await page.goto(`${accounts?.origin}/docs/`);
+        const link = page.getByRole("banner").locator('a[href="/account/"]');
+        return { page, link, asked, errors, close: () => own.close() };
+      }
+
+      it("says Account to someone signed in, without moving the bar", async () => {
+        let answer = () => {};
+        const held = new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+        const { page, link, errors, close } = await visit(async (route) => {
+          await held;
+          await route.continue();
+        });
+        const settings = page.locator(".site-settings");
+        expect(await link.textContent()).toBe("Sign in");
+        const before = await settings.boundingBox();
+        answer();
+        await expect.poll(() => link.textContent()).toBe("Account");
+        expect(await settings.boundingBox()).toEqual(before);
+        expect(await axeViolations(page)).toEqual([]);
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it.each<[string, Parameters<Page["route"]>[1]]>([
+        ["the visitor is signed out", (route) => route.fulfill({ json: { signedIn: false } })],
+        ["the service is down", (route) => route.fulfill({ status: 503, body: "Unavailable" })],
+        ["nothing answers", (route) => route.abort()],
+        [
+          "a page answers instead",
+          (route) => route.fulfill({ contentType: "text/html", body: "<p>Not found</p>" }),
+        ],
+      ])("says Sign in when %s", async (_case, answer) => {
+        const { page, link, asked, errors, close } = await visit(answer);
+        await asked;
+        await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+        await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+        expect(await link.textContent()).toBe("Sign in");
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("works without JavaScript, and fits a screen 320 px wide", async () => {
+        const { page, link, close } = await visit(undefined, {
+          javaScriptEnabled: false,
+          viewport: { width: 320, height: 640 },
+        });
+        expect(await link.textContent()).toBe("Sign in");
+        expect(await link.isVisible()).toBe(true);
+        const box = await link.boundingBox();
+        expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(320);
+        await link.click();
+        expect(new URL(page.url()).pathname).toBe("/account/");
         await close();
       });
     });

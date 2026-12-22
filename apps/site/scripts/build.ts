@@ -5,6 +5,8 @@
  *
  *   pnpm site:build              from the latest release's registry snapshot
  *   pnpm site:build --preview    from registry/generated, before a release; never deployed
+ *
+ * With `SITE_ACCOUNTS=on`, the top bar links to accounts (ADR 0056).
  */
 import {
   cpSync,
@@ -20,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { readItem, readRegistryAgents, readRegistryIndex } from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import { build } from "vite";
-import { SITE_URL } from "../src/config.ts";
+import { SITE_ACCOUNTS, SITE_URL } from "../src/config.ts";
 import type { Assets, RenderedPage } from "../src/render.tsx";
 import type { SiteData } from "../src/site.ts";
 import { siteHeaders } from "./headers.ts";
@@ -139,6 +141,8 @@ export interface BuiltSite {
 export async function buildSite(options: {
   preview: boolean;
   outDir?: string;
+  /** Links to accounts from the top bar. `SITE_ACCOUNTS=on` by default. */
+  accounts?: boolean;
 }): Promise<BuiltSite> {
   const dist = options.outDir ?? defaultDist;
   const released = releasedVersions();
@@ -159,6 +163,7 @@ export async function buildSite(options: {
     registry: await readRegistry(registryFolder),
     content: readContent(),
     preview: options.preview,
+    accounts: options.accounts ?? SITE_ACCOUNTS,
   };
 
   const configFile = join(siteRoot, "vite.config.ts");
