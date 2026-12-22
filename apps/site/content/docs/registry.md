@@ -9,6 +9,7 @@ A registry is served from disk or over HTTP:
 - `registry.json`, the index: every item, without file contents.
 - `<name>.json`, one item with its files.
 - `agents.json` and `llms.txt`, what agents need to know about each definition.
+- `auth.json`, how to [sign in](#sign-in), if the registry asks for it.
 
 The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release.
 
@@ -116,6 +117,36 @@ The CLI checks every item and index before it uses any of it, because a registry
 - **Meaning**: what a schema can't express. `engine` parses as a range, no two files share a destination, `definition` names files the item ships, and the hash matches the content.
 
 Before `add` writes a file, it also checks that the destination is inside the item's folder.
+
+An item can't be named `registry`, `agents` or `auth`, which are the registry's own files.
+
+## Sign-in
+
+A registry served over HTTPS can check who may read its items. It publishes `auth.json`, which anyone can read:
+
+```json
+{
+  "device_authorization_endpoint": "https://example.com/r/device/code",
+  "token_endpoint": "https://example.com/r/device/token",
+  "revocation_endpoint": "https://example.com/r/device/revoke",
+  "client_id": "uiuxengine-cli"
+}
+```
+
+`npx @uiuxengine/cli login https://example.com/r` then runs a device authorization ([RFC 8628](https://www.rfc-editor.org/rfc/rfc8628)):
+
+1. It posts `client_id` to `device_authorization_endpoint`, as a form, and gets a `device_code`, a `user_code` and a `verification_uri`. A `verification_uri_complete`, `expires_in` and `interval` are optional.
+2. The person approves the code on that page, which must be on the registry's origin.
+3. The CLI polls `token_endpoint` until it answers with an `access_token` whose `token_type` is `Bearer`. It also sends `device_name`, the computer's name, which you can show where people manage their devices.
+
+`logout` posts the `token` to `revocation_endpoint` ([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)).
+
+The CLI sends the token as `Authorization: Bearer` with each item it reads, under these rules:
+
+- **Only below the registry's URL.** A token for `https://example.com/r` goes to `https://example.com/r/...` and nowhere else, so every endpoint in `auth.json` must be there too.
+- **Redirects stay there.** The CLI follows up to 3, and refuses one that leaves. A request without a token may be redirected to another host.
+
+Answer an item with `401` when the token is missing or no longer valid, and the CLI tells the person to log in. Answer `403` with `{ "error": "…" }` when they may not have the item, and it shows your text. The CLI sends no token for `registry.json` and `agents.json`, and the MCP server never sends one.
 
 ## JSON Schemas
 

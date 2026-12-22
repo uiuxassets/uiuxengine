@@ -58,5 +58,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0052](0052-figma-planner-package.md)                        | The Figma planner as a package, unstable, published from 0.7.1    | Accepted |
 | [0053](0053-one-brand-prefix.md)                             | One brand prefix, `uiux-`, and projects use their own namespace   | Accepted |
 | [0054](0054-site-on-cloudflare.md)                           | uiuxengine.com on Cloudflare Workers: headers, reserved paths     | Accepted |
+| [0055](0055-registry-credentials.md)                         | Signing in to a registry: credentials in the CLI, and their scope | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

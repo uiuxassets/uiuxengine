@@ -12,6 +12,8 @@ import { satisfies } from "./semver.ts";
 
 /** Item and block folder names. */
 export const ITEM_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** A registry's own files, beside its items: the index, the agent index and how to sign in. */
+const RESERVED_NAMES = new Set(["registry", "agents", "auth"]);
 export const PACKAGE_PATTERN = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 export const HASH_PATTERN = /^[0-9a-f]{64}$/;
@@ -113,6 +115,9 @@ function structuralProblems(value: Record<string, unknown>, content: boolean): s
 /** What only the CLI checks, on an item that is structurally valid. */
 function semanticProblems(item: RegistryItem, content: boolean): string[] {
   const problems: string[] = [];
+  if (RESERVED_NAMES.has(item.name)) {
+    problems.push(`name "${item.name}" is taken by the registry's own ${item.name}.json`);
+  }
   if (!isRange(item.engine)) problems.push(`engine "${item.engine}" isn't a version range`);
   const paths = item.files.map(({ path }) => path);
   const destinations = new Set(paths.map((path) => path.toLowerCase()));
