@@ -289,6 +289,9 @@ export function Document({
                 <a href={link("/pro/")}>Pro</a>
               </li>
               <li>
+                <a href={link("/privacy/")}>Privacy</a>
+              </li>
+              <li>
                 <a href={REPOSITORY_URL}>GitHub</a>
               </li>
             </ul>
