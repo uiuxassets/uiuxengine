@@ -47,12 +47,15 @@ npx @uiuxengine/cli generate
 npx @uiuxengine/cli generate --check
 npx @uiuxengine/cli figma
 npx @uiuxengine/cli figma --serve
+npx @uiuxengine/cli login
+npx @uiuxengine/cli logout
 ```
 
 - **`add <item>`** copies the item's files into the blocks folder and records them in `uiuxengine.lock.json`. `<item>` is a name in the registry, a path to an item file, or a URL. Without `--registry` or `registry` in `uiuxengine.config.ts`, it reads `https://uiuxengine.com/r/v/<version>`, the snapshot of the project's `@uiuxengine/core` version. It refuses an item that is installed, one whose format or Engine range doesn't fit the project, and files that exist with other content.
-- **`upgrade <item>`** reads the new version from `--registry`, or else the item's recorded source. Items installed from uiuxengine.com move to the snapshot of the project's Engine version, so upgrading a block is: update the Engine packages, then `upgrade`. It exits with 1 while conflicts remain.
+- **`upgrade <item>`** reads the new version from `--registry`, or else `registry` in the config, or else the item's recorded source. So a project that sets `registry` passes `--registry` to upgrade an item from another one. Items installed from uiuxengine.com move to the snapshot of the project's Engine version, so upgrading a block is: update the Engine packages, then `upgrade`. It exits with 1 while conflicts remain.
 - **`generate`** writes `uiuxengine.manifest.json` and `uiuxengine.css` to the output folder, from the Engine set, the installed blocks as the project's files now define them, and the project's own sets. `--check` writes nothing and fails when the files are stale. The Engine's own CSS stays in `@uiuxengine/react/styles.css`.
 - **`figma`** writes `uiuxengine.figma.json`, the project's manifest with the SVG of every icon it uses, which a Figma plugin imports without a network. `--serve` serves the same to the plugin on `localhost:5174` and follows edits. Either way the plugin syncs the project's own definitions and installed blocks, not just the Engine's ([Figma](../apps/site/content/docs/figma.md)). The official plugin comes with Pro ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)), and the bundle's format is read by the Figma planner, `@uiuxengine/figma`.
+- **`login [registry]`** and **`logout [registry]`** sign in to a registry that asks for it, by default `https://uiuxengine.com/api/r` ([below](#signing-in-to-a-registry)).
 
 An upgrade compares three states of each file: its hash in the lockfile, the file now, and the new item.
 
@@ -65,6 +68,17 @@ An upgrade compares three states of each file: its hash in the lockfile, the fil
 | yes           | removed it          | `kept`, and no longer tracked                       |
 
 The lockfile records new hashes only for files the upgrade wrote, so a conflict stays a conflict until it is resolved.
+
+### Signing in to a registry
+
+Any registry can ask for a credential by publishing an `auth.json` ([ADR 0055](adr/0055-registry-credentials.md)); the [registry format guide](../apps/site/content/docs/registry.md#sign-in) specifies it.
+
+- **`login`** prints a page and a code, opens the page unless `--no-browser` is passed, and saves the registry's token once the person approves. Logging in again replaces the token.
+- **The token is kept** in `credentials.json` in the user's configuration folder, never in the project, and only its owner can read it.
+- **It is sent only by `add` and `upgrade`,** and only to URLs below the registry's base URL. A redirect that leaves the base fails. The MCP server never reads or sends it.
+- **`UIUXENGINE_TOKEN`** is used instead of the file, for `https://uiuxengine.com/api/r/` only, which is how CI signs in.
+- **`logout`** revokes the token and deletes it. When revoking fails, it still deletes it and says so.
+- **The lockfile** never holds a credential: `add` and `upgrade` refuse a URL that carries one.
 
 ### `uiuxengine.config.ts`
 

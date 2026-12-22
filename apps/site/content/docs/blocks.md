@@ -102,7 +102,22 @@ A registry is a folder of JSON files that the CLI installs blocks from, served f
 - `<name>.json`, one block with its files.
 - `agents.json` and `llms.txt`, what agents need to know about each definition.
 
-The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release. To install from another, set `registry` in `uiuxengine.config.ts` or pass `--registry`.
+The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<version>/` for each release. To install from another, set `registry` in `uiuxengine.config.ts` or pass `--registry`. `upgrade` uses the same setting before the place a block came from, so pass `--registry` to upgrade a block from a registry other than the one in your config.
+
+### Sign in to a registry
+
+Some registries check who may install from them. Sign in once, on each computer:
+
+```sh
+npx @uiuxengine/cli login https://example.com/r
+```
+
+`login` shows a page and a code, and opens the page in your browser. Approve the code there, and `add` and `upgrade` can install from that registry. Pass `--no-browser` to open the page yourself, for example on another device. Without a URL, `login` signs in to `https://uiuxengine.com/api/r`.
+
+- **Your token stays out of your projects.** It is in `credentials.json` in your user configuration folder: `~/.config/uiuxengine/` on macOS and Linux, `%APPDATA%\uiuxengine\` on Windows. The CLI sends it only to URLs below the registry you signed in to.
+- **`logout`** revokes the token and deletes it from your computer. If the registry can't be reached, it is only deleted, and `logout` tells you.
+- **In CI,** set `UIUXENGINE_TOKEN` as a secret. It works for `https://uiuxengine.com/api/r` only, and the CLI uses it before a saved sign-in.
+- **A URL with a token in it is refused,** since `uiuxengine.lock.json` records where each block came from.
 
 ### Security
 
