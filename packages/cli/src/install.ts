@@ -1,11 +1,19 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { ResolvedConfig } from "./config.ts";
+import { findCredential } from "./credentials.ts";
 import { type LockedItem, readLockfile, writeLockfile } from "./lockfile.ts";
 import { isInside } from "./paths.ts";
 import { fileHash, type RegistryItem } from "./registry-item.ts";
 import { satisfies } from "./semver.ts";
-import { ENGINE_REGISTRY, itemLocation, readItem, releaseRegistry, sourceOf } from "./source.ts";
+import {
+  checkSource,
+  ENGINE_REGISTRY,
+  itemLocation,
+  readItem,
+  releaseRegistry,
+  sourceOf,
+} from "./source.ts";
 
 /**
  * What happened to one file:
@@ -159,7 +167,8 @@ export async function add(
   const engine = installedEngine(root);
   const registry = options.registry ?? config.registry ?? releaseRegistry(engine);
   const location = itemLocation(root, ref, registry);
-  const item = await readItem(location);
+  checkSource(location);
+  const item = await readItem(location, findCredential(location));
   checkEngine(item, engine);
   const lock = readLockfile(root);
   if (lock.items[item.id]) {
@@ -223,7 +232,8 @@ export async function upgrade(
   const location = registry
     ? itemLocation(root, installed.name, registry)
     : itemLocation(root, installed.source, undefined);
-  const item = await readItem(location);
+  checkSource(location);
+  const item = await readItem(location, findCredential(location));
   if (item.id !== id) throw new Error(`${location} is ${item.id}, not ${id}.`);
   checkEngine(item, engine);
   checkRequires(root, item);

@@ -16,6 +16,7 @@ npx @uiuxengine/cli generate
 - **`upgrade <item>`** updates untouched files, keeps your edits and reports conflicts. It never overwrites an edit silently.
 - **`generate`** writes `src/uiuxengine/uiuxengine.css` and `uiuxengine.manifest.json` from the Engine, your installed blocks and your own definition sets. `--check` fails when they are stale.
 - **`figma`** writes a bundle the UI/UX Engine Figma plugin imports, or serves it on localhost with `--serve`.
+- **`login [registry]`** and **`logout [registry]`** sign in to a registry that asks for it. The token stays in your user configuration folder, never in the project. In CI, set `UIUXENGINE_TOKEN` for uiuxengine.com.
 
 A block is source code your app runs. Install blocks from registries you trust, as you would npm packages.
 
