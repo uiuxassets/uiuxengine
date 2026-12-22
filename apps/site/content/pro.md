@@ -34,6 +34,6 @@ Pro will be a membership. When it ends, you keep the source you've installed, to
 
 ## Status
 
-Pro isn't for sale yet, and there are no accounts or purchases. It becomes available when it's ready, and this page will then say what a membership includes. See the [roadmap](https://github.com/uiuxassets/uiuxengine/blob/main/docs/ROADMAP.md) and the [changelog](/changelog/).
+Pro isn't for sale yet. It becomes available when it's ready, and this page will then say what a membership includes. See the [roadmap](https://github.com/uiuxassets/uiuxengine/blob/main/docs/ROADMAP.md) and the [changelog](/changelog/).
 
 Questions about Pro: [hello@uiuxengine.com](mailto:hello@uiuxengine.com).

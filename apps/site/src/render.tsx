@@ -3,7 +3,7 @@ import { type Assets, Document } from "./document.tsx";
 import { definitionPages } from "./pages/definitions.tsx";
 import { guidePages } from "./pages/docs.tsx";
 import { homePage } from "./pages/home.tsx";
-import { changelogPage, notFoundPage, proPage } from "./pages/other.tsx";
+import { changelogPage, notFoundPage, privacyPage, proPage } from "./pages/other.tsx";
 import { tokensPage } from "./pages/tokens.tsx";
 import { navigation, type Page, type SiteData } from "./site.ts";
 
@@ -19,6 +19,7 @@ export function sitePages(data: SiteData): Page[] {
     tokensPage(),
     changelogPage(data),
     proPage(data),
+    privacyPage(data),
     notFoundPage(),
   ];
 }

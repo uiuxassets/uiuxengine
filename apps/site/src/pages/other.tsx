@@ -28,6 +28,10 @@ export function proPage(data: SiteData): Page {
   return markdownPage(data, "pro", "/pro/");
 }
 
+export function privacyPage(data: SiteData): Page {
+  return markdownPage(data, "privacy", "/privacy/");
+}
+
 export function notFoundPage(): Page {
   const link = (to: string) => href("/", to);
   return {

@@ -119,6 +119,7 @@ describe("the built site", () => {
         "/blocks/empty-state/",
         "/changelog/",
         "/pro/",
+        "/privacy/",
         "/404.html",
       ]),
     );
