@@ -12,6 +12,8 @@ export interface SiteData {
   content: Readonly<Record<string, string>>;
   /** True for a build from definitions that aren't released. Such a build is never deployed. */
   preview: boolean;
+  /** Whether the top bar links to accounts (ADR 0056). */
+  accounts: boolean;
 }
 
 /** The sections that have a sidebar of their own. */

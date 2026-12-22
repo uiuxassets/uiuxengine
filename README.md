@@ -61,6 +61,8 @@ pnpm site:serve     # serve apps/site/dist at http://localhost:4173; run site:pr
 
 Open the site through `site:serve`, not from the files: its links are relative folder links, which a browser only resolves to pages over HTTP.
 
+`SITE_ACCOUNTS=on` builds the site with its "Sign in" link, which is off by default, and `SITE_SERVICE=http://localhost:8787 pnpm site:serve` sends `/api/` and `/account/` to an account service on that address ([ADR 0056](docs/adr/0056-sign-in-on-the-site.md)).
+
 To sync a project into Figma, see [Figma](apps/site/content/docs/figma.md). To install a block in a project, see [Distribution](docs/DISTRIBUTION.md). To make a release, see [Releasing](docs/RELEASING.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation

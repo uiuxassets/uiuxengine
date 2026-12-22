@@ -258,6 +258,11 @@ img {
   margin-inline-start: auto;
 }
 
+/* Wide enough for "Sign in" and "Account", so the bar doesn't move when one replaces the other */
+.sign-in-link {
+  min-width: 5.5rem;
+}
+
 /* The rail and the sidebar share one element, a popover that opens over the page where they don't
    fit. Where they do, the popover's own styles are reset and it is laid out in the shell. */
 .navigation {
