@@ -84,6 +84,7 @@ function readContent(): Record<string, string> {
   const content: Record<string, string> = {
     changelog: readFileSync(join(repoRoot, "CHANGELOG.md"), "utf8"),
     pro: readFileSync(join(siteRoot, "content/pro.md"), "utf8"),
+    privacy: readFileSync(join(siteRoot, "content/privacy.md"), "utf8"),
   };
   for (const file of readdirSync(join(siteRoot, "content/docs"))) {
     if (file.endsWith(".md")) {
