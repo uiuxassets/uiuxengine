@@ -107,7 +107,7 @@ Planned, for when Pro is available:
 
 ## How Pro is delivered
 
-Planned. Delivery uses the existing item model: a Pro block is installed and upgraded by the same CLI and lockfile as a free one, from a registry that checks access. What the CLI needs for that, such as signing in, is decided in a public ADR when it is built.
+Planned. Delivery uses the existing item model: a Pro block is installed and upgraded by the same CLI and lockfile as a free one, from a registry that checks access. The CLI signs in to such a registry with `uiuxengine login`, as it does to any that asks for it ([ADR 0055](adr/0055-registry-credentials.md)).
 
 ## The reference application and Pro
 

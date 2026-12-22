@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer as createHttpServer, type IncomingHttpHeaders } from "node:http";
+import type { AddressInfo } from "node:net";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { add, itemHash, loadConfig, type RegistryItem, registryIndex } from "@uiuxengine/cli";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readProject } from "./project.ts";
 import { createServer } from "./server.ts";
 import { tools } from "./tools.ts";
@@ -181,6 +183,41 @@ describe("registry items", () => {
         upgradeAvailable: false,
       }),
     ]);
+  });
+
+  it("are read without a credential, even when the person is signed in to the registry", async () => {
+    const seen: IncomingHttpHeaders[] = [];
+    const server = createHttpServer((request, response) => {
+      seen.push(request.headers);
+      response.end(readFileSync(join(registry, (request.url ?? "").replace("/r/", ""))));
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const location = `http://127.0.0.1:${(server.address() as AddressInfo).port}/r`;
+    const home = join(fresh, "home");
+    const file = join(home, "uiuxengine", "credentials.json");
+    vi.stubEnv("XDG_CONFIG_HOME", home);
+    vi.stubEnv("APPDATA", home);
+    vi.stubEnv("UIUXENGINE_TOKEN", "ci-key");
+    mkdirSync(dirname(file), { recursive: true });
+    try {
+      // The second file is one the CLI refuses to read, so reading it at all would fail.
+      for (const content of [
+        JSON.stringify({ credentialsVersion: 1, registries: { [`${location}/`]: { token: "t" } } }),
+        "not a credentials file",
+      ]) {
+        writeFileSync(file, content);
+        const state = await readProject(fresh, { registry: location });
+        expect(state.registryProblem).toBeUndefined();
+        expect(state.registry?.index.items).toHaveLength(1);
+      }
+      expect(seen).toHaveLength(4);
+      for (const headers of seen) expect(headers.authorization).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(home, { recursive: true, force: true });
+      server.closeAllConnections();
+      server.close();
+    }
   });
 
   it("gets an item's files and metadata", async () => {

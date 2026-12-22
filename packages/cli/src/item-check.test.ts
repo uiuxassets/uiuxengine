@@ -91,6 +91,15 @@ describe("checkItem", () => {
     expect(problem(hostile(change))).toMatch("isn't an Engine item this CLI reads");
   });
 
+  it("rejects the names of a registry's own files", () => {
+    for (const name of ["registry", "agents", "auth"]) {
+      const value = hostile((copy) => {
+        copy.name = name;
+      });
+      expect(problem(value)).toMatch(`name "${name}" is taken by the registry's own ${name}.json`);
+    }
+  });
+
   it("rejects content that doesn't match the hash", () => {
     const value = structuredClone(item);
     const [first] = value.files;

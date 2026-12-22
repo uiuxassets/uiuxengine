@@ -6,6 +6,7 @@ import { loadConfig } from "./config.ts";
 import { figmaBundle, serveFigma, serverSecret } from "./figma.ts";
 import { generate, projectArtifacts } from "./generate.ts";
 import { add, type InstallReport, upgrade } from "./install.ts";
+import { login, logout, openBrowser, opensBrowser } from "./login.ts";
 
 const usage = `Usage: uiuxengine <command> [options]
 
@@ -14,6 +15,8 @@ Commands:
   upgrade <item>    Update an installed block, keeping your edits and reporting conflicts
   generate          Write the project's CSS and uiuxengine.manifest.json from its definitions
   figma             Write a bundle the Figma plugin imports, or serve the project to it
+  login [registry]  Sign in to a registry (default: uiuxengine.com/api/r), for add and upgrade
+  logout [registry] Revoke and delete the sign-in
 
 Options:
   --registry <dir|url>   Registry to read items from (default: registry in uiuxengine.config.ts,
@@ -23,6 +26,7 @@ Options:
   --out <file>           With figma: where to write the bundle (default: uiuxengine.figma.json)
   --serve                With figma: serve the plugin on localhost instead of writing a file
   --port <number>        With figma --serve: the port (default: 5174, the plugin's default)
+  --no-browser           With login: print the page to approve on without opening it
   --cwd <dir>            Project root (default: the current directory)`;
 
 function print(report: InstallReport, verb: string): void {
@@ -44,6 +48,7 @@ async function main(): Promise<number> {
       out: { type: "string" },
       serve: { type: "boolean" },
       port: { type: "string" },
+      "no-browser": { type: "boolean" },
       cwd: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
@@ -52,6 +57,16 @@ async function main(): Promise<number> {
   if (values.help || !command) {
     console.log(usage);
     return command || values.help ? 0 : 1;
+  }
+  // These need nothing from the project, so a config that fails to load doesn't stop them.
+  if (command === "login" || command === "logout") {
+    const registry = ref ?? values.registry;
+    if (command === "logout") await logout(registry);
+    else {
+      const opens = opensBrowser(values["no-browser"], process.stdout.isTTY);
+      await login(registry, opens ? { open: openBrowser } : {});
+    }
+    return 0;
   }
   const root = resolve(values.cwd ?? process.cwd());
   const config = await loadConfig(root);

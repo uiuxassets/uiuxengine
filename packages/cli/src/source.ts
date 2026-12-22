@@ -2,16 +2,10 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { COMPONENT_ID_PATTERN } from "@uiuxengine/core";
 import { AGENT_INDEX_VERSION, type AgentIndex } from "./agents.ts";
+import { type Credential, LOGIN_REGISTRY, TOKEN_VARIABLE } from "./credentials.ts";
 import { checkIndex, checkItem, ITEM_NAME_PATTERN } from "./item-check.ts";
 import type { RegistryIndex, RegistryItem } from "./registry-item.ts";
-
-const isUrl = (location: string) => /^https?:\/\//.test(location);
-
-/** Registries answer within this time. */
-const TIMEOUT_MS = 30_000;
-/** The largest item or index the CLI reads. */
-const MAX_BYTES = 5_000_000;
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+import { isInBase, isUrl, printable, request } from "./request.ts";
 
 /** The Engine's hosted registry. `/r/` serves the latest release. */
 export const ENGINE_REGISTRY = "https://uiuxengine.com/r";
@@ -22,14 +16,6 @@ export const ENGINE_REGISTRY = "https://uiuxengine.com/r";
  */
 export function releaseRegistry(version: string): string {
   return `${ENGINE_REGISTRY}/v/${version}`;
-}
-
-/** Remote registries use HTTPS, except on this machine. */
-function checkUrl(location: string): void {
-  const url = new URL(location);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && LOCAL_HOSTS.has(url.hostname))) {
-    throw new Error(`${location} isn't HTTPS. Registries on other machines must use HTTPS.`);
-  }
 }
 
 /**
@@ -56,28 +42,94 @@ export function sourceOf(root: string, location: string): string {
   return relative(root, location).split(sep).join("/");
 }
 
-async function readText(location: string): Promise<string> {
+/** Words that name a credential in a query parameter, such as `access_token` or `X-Amz-Signature`. */
+const CREDENTIAL_WORDS = new Set([
+  "apikey",
+  "auth",
+  "credential",
+  "key",
+  "password",
+  "secret",
+  "sig",
+  "signature",
+  "token",
+]);
+
+/**
+ * Refuses a URL that carries a credential, since the lockfile records where an item came from and
+ * is committed. Runs before anything is requested or written.
+ */
+export function checkSource(location: string): void {
+  if (!isUrl(location) || !URL.canParse(location)) return;
+  const url = new URL(location);
+  const words = (name: string) =>
+    name
+      .replace(/([a-z])([A-Z])/g, "$1-$2")
+      .toLowerCase()
+      .split(/[^a-z]+/);
+  const found =
+    url.username || url.password
+      ? "a user name or password"
+      : [...url.searchParams.keys()].some((name) =>
+            words(name).some((word) => CREDENTIAL_WORDS.has(word)),
+          )
+        ? "a query parameter that looks like a credential"
+        : undefined;
+  if (found) {
+    throw new Error(
+      `The item's URL on ${url.host} has ${found}, which uiuxengine.lock.json would record. Use a URL without it, and npx @uiuxengine/cli login if the registry needs you to sign in.`,
+    );
+  }
+}
+
+/** The command that signs in to the registry an item's URL is in. */
+function loginCommand(location: string): string {
+  if (isInBase(LOGIN_REGISTRY, location)) return "npx @uiuxengine/cli login";
+  const folder = new URL(".", location);
+  const registry = `${folder.origin}${folder.pathname}`;
+  // The URL can come from a lockfile, so nothing in it that a shell reads goes into a command.
+  return `npx @uiuxengine/cli login ${/^[\w.:/~%-]+$/.test(registry) ? registry : "<registry>"}`;
+}
+
+/** Why a registry refused an item, for the answers that are about the person's credential. */
+function refusal(
+  location: string,
+  status: number,
+  text: string,
+  credential: Credential | undefined,
+): string | undefined {
+  if (status === 401) {
+    return credential?.from === "variable"
+      ? `${location} refused the token in ${TOKEN_VARIABLE}. It may have expired or been revoked.`
+      : `${location} needs you to sign in. Run ${loginCommand(location)}.`;
+  }
+  if (status === 403) {
+    try {
+      const { error } = JSON.parse(text);
+      if (typeof error === "string") return `${location} was refused: ${printable(error)}`;
+    } catch {
+      // Not the registry's own answer.
+    }
+  }
+  return undefined;
+}
+
+async function readText(location: string, credential?: Credential): Promise<string> {
   if (!isUrl(location)) return readFileSync(location, "utf8");
-  checkUrl(location);
-  let response: Response;
-  try {
-    response = await fetch(location, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  } catch (error) {
-    const reason = error instanceof Error && error.name === "TimeoutError" ? "timed out" : "failed";
-    throw new Error(`Reading ${location} ${reason}.`);
+  const { status, text } = await request(
+    location,
+    credential ? { base: credential.base, token: credential.token } : {},
+  );
+  if (status < 200 || status > 299) {
+    throw new Error(
+      refusal(location, status, text, credential) ?? `${location} answered ${status}.`,
+    );
   }
-  if (response.url) checkUrl(response.url);
-  if (!response.ok) throw new Error(`${location} answered ${response.status}.`);
-  if (Number(response.headers.get("content-length") ?? 0) > MAX_BYTES) {
-    throw new Error(`${location} is larger than ${MAX_BYTES} bytes.`);
-  }
-  const text = await response.text();
-  if (text.length > MAX_BYTES) throw new Error(`${location} is larger than ${MAX_BYTES} bytes.`);
   return text;
 }
 
-async function readJson(location: string): Promise<unknown> {
-  const text = await readText(location);
+async function readJson(location: string, credential?: Credential): Promise<unknown> {
+  const text = await readText(location, credential);
   try {
     return JSON.parse(text);
   } catch {
@@ -123,7 +175,10 @@ export async function readRegistryAgents(
   };
 }
 
-/** Reads an item from a path or an HTTP URL, and checks all of it before anything uses it. */
-export async function readItem(location: string): Promise<RegistryItem> {
-  return checkItem(await readJson(location), location);
+/**
+ * Reads an item from a path or an HTTP URL, and checks all of it before anything uses it. Only
+ * `add` and `upgrade` pass a credential, so nothing else sends one (ADR 0055).
+ */
+export async function readItem(location: string, credential?: Credential): Promise<RegistryItem> {
+  return checkItem(await readJson(location, credential), location);
 }
