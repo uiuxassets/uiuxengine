@@ -2,6 +2,23 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.8.0
+
+The CLI signs in to registries that check who may install from them ([ADR 0055](docs/adr/0055-registry-credentials.md)). The Engine's own registry stays public and needs no account. No component, token or design changes.
+
+New:
+
+- **`uiuxengine login [registry]` and `uiuxengine logout [registry]`.** `login` shows a page and a code to approve in the browser, and `add` and `upgrade` can then install from that registry. `logout` revokes the token and deletes it. Any registry can offer this by publishing an `auth.json`. Without a URL, both use `https://uiuxengine.com/api/r`, which has no items yet.
+- **The token stays out of the project,** in a file in your user configuration folder that only you can read. It is sent only to URLs below the registry it belongs to.
+- **`UIUXENGINE_TOKEN`** signs in to `https://uiuxengine.com/api/r` in CI.
+
+Breaking changes:
+
+- **`add` and `upgrade` refuse an item URL with a credential in it,** such as a password or a `token` parameter, since `uiuxengine.lock.json` records the URL. Use `login` instead.
+- **An item can't be named `registry`, `agents` or `auth`,** which are a registry's own files.
+
+Upgrading from 0.7.2: update every `@uiuxengine/*` package to 0.8.0.
+
 ## 0.7.2
 
 uiuxengine.com and its registry snapshots are served by Cloudflare, with a content security policy, HSTS and caching headers ([ADR 0054](docs/adr/0054-site-on-cloudflare.md)). Their URLs don't change. The packages are those of 0.7.1 apart from their version, so upgrading is optional.
