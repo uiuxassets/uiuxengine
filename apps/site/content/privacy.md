@@ -2,7 +2,7 @@
 
 What UI/UX Engine stores about you, why, and for how long. This site, the packages, the CLI and the free registry need no account.
 
-Basic Atom SASU, a company registered in France, makes UI/UX Engine and is responsible for this data. Write to [hello@uiuxengine.com](mailto:hello@uiuxengine.com) about anything here.
+Basic Atom, a company registered in France, makes UI/UX Engine and is responsible for this data. Write to [hello@uiuxengine.com](mailto:hello@uiuxengine.com) about anything here.
 
 ## When you visit
 
