@@ -27,7 +27,7 @@ Three things limit how:
 ### The switch
 
 - **`SITE_ACCOUNTS=on` when the site is built,** beside `SITE_URL`. It is off by default. Off, no page has the link or asks for a session. The client bundle is the same either way.
-- **`pages.yml` doesn't set it,** so uiuxengine.com has no link until a change to that workflow adds it.
+- **The deploy doesn't set it,** so uiuxengine.com has no link until it does.
 
 ### Trying it locally
 

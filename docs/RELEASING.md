@@ -25,8 +25,8 @@ The seven packages in `packages/` (all but `fixtures`) share one version and are
 5. The tag starts [publish.yml](../.github/workflows/publish.yml). After a reviewer approves the `publish` environment:
    - `pnpm release gate` checks that a CI run from a push to `main` passed the required `check` and `visual` jobs on exactly the tagged commit, and waits while that run is still going. A pull request's run doesn't count, because merging can make a new commit.
    - It runs every check, then `pnpm release publish`.
-   - It deploys the site with [pages.yml](../.github/workflows/pages.yml).
    - Its `verify` job checks the release from outside, as described under [After a release](#after-a-release).
+6. Once the packages are on npm, a maintainer [deploys the site](#the-site). The `verify` job waits up to ten minutes for it. If the site was deployed later, run that job again.
 
 The gate exists because 0.5.0 and 0.5.1 were tagged on commits CI had never run, and their tests failed on the release runner. 0.5.0's Figma identity test took longer than its timeout on Linux. 0.5.1's site tests failed in WebKit on Linux: the bottom panel docked over the stage at 1280 by 720, so axe's `target-size` rule failed on the Empty State's Button, and the token page scrolled sideways at 320 px.
 
@@ -41,7 +41,7 @@ npm adds a trusted publisher only to a package that exists, so a person publishe
 1. Sign in to npm with two-factor authentication as a member of the `uiuxengine` organization: `npm login`.
 2. Make the release commit and the tag as above, without pushing.
 3. Run `pnpm release publish --dry-run`, then `pnpm release publish`. npm asks for a one-time password.
-4. Push `main` and the tag. The workflow finds every package on npm, publishes nothing and deploys the site.
+4. Push `main` and the tag. The workflow finds every package on npm and publishes nothing. Then [deploy the site](#the-site).
 
 npm drops a trusted publisher that hasn't published within two days, so add them on the day of the second release, for each package, under **Settings → Trusted publishing** on npmjs.com:
 
@@ -76,10 +76,14 @@ Set once, before the first push:
 - An environment `publish` with a required reviewer, limited to `v*` tags.
 - Two-factor authentication required for the organization.
 
-Set once the `uiuxengine-site` Worker exists, with its custom domain ([ADR 0054](adr/0054-site-on-cloudflare.md)):
+## The site
 
-- An environment `cloudflare` that allows `main` and `v*` tags, since releases deploy from their tag, with no reviewer. Its secret `CLOUDFLARE_API_TOKEN` is an account API token with the Editor role on the `uiuxengine-site` Worker only.
-- The repository variable `CLOUDFLARE_ACCOUNT_ID`. Setting it turns on the deploy in `pages.yml`.
+uiuxengine.com is deployed by a maintainer, from outside this repository, which holds no Cloudflare credential ([ADR 0054](adr/0054-site-on-cloudflare.md#the-deploy)). It is deployed from `main`:
+
+- after each release, once its packages are on npm;
+- between releases, for a change to `apps/site` or `docs`, only while `packages/` and `registry/` are as the latest release tag has them.
+
+`pnpm site:live-check` passes before each deploy: no released snapshot or schema that uiuxengine.com serves would change.
 
 ## After a release
 

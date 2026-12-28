@@ -38,9 +38,9 @@ The build writes `_headers` into `dist/`:
 
 ### The deploy
 
-- **`pages.yml` keeps its rule:** it deploys from a release, or from `main` while `packages/` and `registry/` match the last release tag ([ADR 0019](0019-releases.md)).
-- **It deploys with `wrangler deploy`,** in a `cloudflare` environment limited to `main` and `v*` tags, since a release deploys from its tag. It has no reviewer, so a release's only approval is the one to publish. The environment's token has the Editor role on `uiuxengine-site` only, so it can't change any other Worker or read its secrets ([Workers authorization](https://developers.cloudflare.com/workers/authorization/workers/)).
-- **The deploy runs only while the repository variable `CLOUDFLARE_ACCOUNT_ID` is set,** so a fork or a repository without the Worker builds the site and deploys nothing.
+- **A maintainer deploys the site, from outside this repository.** The hostname is shared with other deployments, so no credential for it is kept where anyone can propose a workflow or a dependency. This repository's workflows use no stored secret, and a test checks it.
+- **It deploys after a release,** once its packages are on npm, or from `main` while `packages/` and `registry/` match the last release tag ([ADR 0019](0019-releases.md)). The live check passes first.
+- **Anyone can build the site** with `pnpm site:build`, and serve `apps/site/dist` themselves.
 - **The Worker and its custom domain are created by hand,** once, since a token for one Worker can't create one or attach a domain.
 - **The release's live check** (`pnpm site:live-check --deployed`) reads `SITE_URL` as before, so it checks whichever host serves the domain.
 
@@ -51,7 +51,8 @@ URLs don't change: every page, `/r/`, `/r/v/<version>/` and `/schema/` stay wher
 ## Consequences
 
 - The site stays static files that build alone. Only its host, its headers and its deploy change. ADR 0021's "no server, accounts or analytics" stays true of the site.
-- `wrangler` is a dev dependency of `apps/site`, used only to deploy.
+- `apps/site` keeps the Worker's configuration, but not `wrangler`, since nothing here deploys.
+- A release has one more step, and its `verify` job waits for that deploy.
 - `_headers` is Cloudflare's format, which some other static hosts read too. Moving to a host that doesn't means setting the same headers there.
 - A request to a reserved path is another deployment's to answer. The site's tests check only that the site leaves those paths empty.
 - The site's browser tests serve it with its `_headers`, in all three engines, and fail on any policy violation. The visual tests frame the site, so they serve it without them.

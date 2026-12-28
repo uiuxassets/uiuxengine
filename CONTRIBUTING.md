@@ -28,7 +28,7 @@ New components and blocks follow [docs/CONVENTIONS.md](docs/CONVENTIONS.md). Ico
 
 ## Releases
 
-Maintainers release with the steps in [docs/RELEASING.md](docs/RELEASING.md). A pushed `v*` tag publishes the packages and deploys the site and registry.
+Maintainers release with the steps in [docs/RELEASING.md](docs/RELEASING.md). A pushed `v*` tag publishes the packages, and a maintainer then deploys the site and registry.
 
 ## License
 

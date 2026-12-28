@@ -141,7 +141,7 @@ A block is a definition plus React source that a project copies and owns ([ADR 0
 
 ## Releases and the site (Implemented)
 
-A release is a commit tagged `v<version>` ([ADR 0019](adr/0019-releases.md), [RELEASING.md](RELEASING.md)). `pnpm release version` sets the version, regenerates, records the identity baseline and writes the registry snapshot ([ADR 0020](adr/0020-registry-snapshots.md)). The tag runs every check, publishes the seven packages from tarballs that `pack:check` and `block:check` have just proven, and deploys uiuxengine.com, which serves each snapshot at `/r/v/<version>/` and the latest at `/r/`. The CLI reads the snapshot of the project's Engine version by default. Between releases, `main` deploys the site only while `packages/` and `registry/` match the latest release tag.
+A release is a commit tagged `v<version>` ([ADR 0019](adr/0019-releases.md), [RELEASING.md](RELEASING.md)). `pnpm release version` sets the version, regenerates, records the identity baseline and writes the registry snapshot ([ADR 0020](adr/0020-registry-snapshots.md)). The tag runs every check, publishes the seven packages from tarballs that `pack:check` and `block:check` have just proven. A maintainer then deploys uiuxengine.com ([ADR 0054](adr/0054-site-on-cloudflare.md)), which serves each snapshot at `/r/v/<version>/` and the latest at `/r/`. The CLI reads the snapshot of the project's Engine version by default. Between releases, the site is deployed from `main` only while `packages/` and `registry/` match the latest release tag.
 
 ## Agents (Implemented)
 

@@ -17,8 +17,8 @@ npm's rules, read from its documentation on 28 November 2026: a trusted publishe
 - **What is checked is what is published.** It packs the packages once, runs `pack:check` and `block:check` against those tarballs, and publishes the same files, in dependency order.
 - **Publishing skips what npm has.** Each package version on npm already is skipped. A partial failure is fixed by running again, and a tag pushed after a person published the version publishes nothing.
 - **The first version is published by a person** with two-factor authentication, from the tagged commit. Trusted publishers are added on the day of the second release, so they don't expire unused, and the packages then refuse tokens.
-- **The workflow needs approval.** `publish.yml` runs on `v*` tags in the `publish` environment, which needs a reviewer. Only its publish job can mint an OIDC token, besides the Pages deployment, and a test checks every workflow for pinned actions, read-only defaults and that rule.
-- **The site deploys with the release** ([ADR 0021](0021-site.md)), after the packages are on npm, so the docs and the registry describe what can be installed.
+- **The workflow needs approval.** `publish.yml` runs on `v*` tags in the `publish` environment, which needs a reviewer. Only its publish job can mint an OIDC token, and a test checks every workflow for pinned actions, read-only defaults and that rule.
+- **The site deploys with the release** ([ADR 0021](0021-site.md)), by a maintainer once the packages are on npm ([ADR 0054](0054-site-on-cloudflare.md)), so the docs and the registry describe what can be installed.
 - **`CHANGELOG.md` has one entry per version**, for all the packages. The site shows it.
 
 ## Consequences
