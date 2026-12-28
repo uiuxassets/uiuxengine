@@ -4,7 +4,7 @@ import { token } from "@uiuxengine/tokens";
 // The root is the hit area, at least 24 px across in every density (WCAG 2.5.8), and the line is
 // all it draws. A host lays the root over the panes' shared edge.
 export const splitterDesign = defineDesign({
-  component: "engine.splitter",
+  component: "uiux.splitter",
   axes: ["orientation"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },

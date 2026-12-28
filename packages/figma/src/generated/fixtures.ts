@@ -546,7 +546,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
               {
                 "id": "action",
                 "kind": "instance",
-                "component": "engine.button",
+                "component": "uiux.button",
                 "visibleWhen": [
                   {
                     "prop": "actionLabel",
@@ -1808,7 +1808,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
               {
                 "id": "action",
                 "kind": "instance",
-                "component": "engine.button",
+                "component": "uiux.button",
                 "visibleWhen": [
                   {
                     "prop": "actionLabel",
@@ -3137,7 +3137,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
               {
                 "id": "action",
                 "kind": "instance",
-                "component": "engine.button",
+                "component": "uiux.button",
                 "visibleWhen": [
                   {
                     "prop": "actionLabel",

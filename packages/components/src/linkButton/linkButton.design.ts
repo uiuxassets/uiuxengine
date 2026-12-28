@@ -30,7 +30,7 @@ function withoutSpinner(rule: Rule): Rule {
  * loading and disabled, so the two stay alike (ADR 0050).
  */
 export const linkButtonDesign = defineDesign({
-  component: "engine.link-button",
+  component: "uiux.link-button",
   axes: ["variant", "size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },

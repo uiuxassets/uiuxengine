@@ -18,7 +18,7 @@ A project names one JSON file in `uiuxengine.config.ts`, as `tokens: "uiuxengine
 
 ```json
 {
-  "$schema": "https://uiuxengine.com/schema/tokens-v1/engine-tokens.json",
+  "$schema": "https://uiuxengine.com/schema/tokens-v1/token-overrides.json",
   "format": 1,
   "engine": "0.5.0",
   "namespace": "acme",
@@ -56,7 +56,7 @@ A project names one JSON file in `uiuxengine.config.ts`, as `tokens: "uiuxengine
 
 - **The envelope.** `format` is an integer that goes up under the rules of [ADR 0009](0009-version-policy.md): when a reader of the previous format would misread the new one. `engine` is the Engine version the file was written for, which the check compares with the installed one. `namespace` follows the definition-set rule (`NAMESPACE_PATTERN`). `$schema` is optional.
 - **DTCG inside.** `primitives`, and each mode section of `overrides`, is a DTCG group shaped like the files `emitDtcgFiles` writes, with `$type`, `$value`, `{alias}`, `$description` and `$extensions.uiuxengine.key`. Values use the same objects: a color is `{colorSpace: "srgb", components, alpha, hex}`, and a dimension is `{value, unit: "px"}`. The file as a whole isn't a DTCG theming document. If DTCG's work on themes and modes becomes the standard, an adapter can read and write it.
-- **A JSON Schema per format.** `@uiuxengine/tokens` exports `tokenOverridesSchema`, and `pnpm generate` writes it to `registry/schema/tokens-v1/engine-tokens.json`, which the site serves at `/schema/tokens-v1/`. It's a new folder: released schemas are never edited, and the item format's `v<n>` folders stay what they are. A later format gets `tokens-v2/`.
+- **A JSON Schema per format.** `@uiuxengine/tokens` exports `tokenOverridesSchema`, and `pnpm generate` writes it to `registry/schema/tokens-v1/token-overrides.json`, which the site serves at `/schema/tokens-v1/`. It's a new folder: released schemas are never edited, and the item format's `v<n>` folders stay what they are. A later format gets `tokens-v2/`.
 
 ### Terms
 
@@ -77,7 +77,7 @@ The API, the CLI and the site's editor use the same words:
 ### Project primitives
 
 - **Literal colors and dimensions.** Colors go through `parseHex`: sRGB, with alpha, and the components must match the hex. Dimensions are px and can't be negative. Primitives never alias, so a file has no cycles by construction, and the merged collections are resolved again anyway.
-- **Under the namespace.** `primitives` has one group, named after the namespace, so every path starts with `<namespace>.`. A namespace that is the first segment of a system token path (`palette`, `color`, `size` and the others), `uiux` or `engine` is rejected, and so is any path that already exists in any collection, including those of added sets.
+- **Under the namespace.** `primitives` has one group, named after the namespace, so every path starts with `<namespace>.`. A namespace that is the first segment of a system token path (`palette`, `color`, `size` and the others) or `uiux` is rejected, and so is any path that already exists in any collection, including those of added sets.
 - **A collection the project owns.** The primitives become a single-mode collection with the id `<namespace>.primitives`, and its CSS variables start with the namespace (`--acme-brand-600`, [ADR 0053](0053-one-brand-prefix.md)). Figma treats any collection whose id is `primitives` or ends in `.primitives` as primitives: hidden from publishing, with no scopes.
 - **Identity is the path.** A rename keeps `$extensions.uiuxengine.key` with the old path, as Engine tokens do ([ADR 0012](0012-rename-identity.md)), so the Figma variable is renamed instead of replaced.
 

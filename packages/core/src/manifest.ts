@@ -14,6 +14,7 @@ import {
   type TokenType,
   type TokenValueByType,
   tokenKey,
+  UIUX_NAMESPACE,
 } from "@uiuxengine/tokens";
 import { dependencies, orderByDependency } from "./composition.ts";
 import type { ComponentContract } from "./contract.ts";
@@ -22,13 +23,7 @@ import { walkDesign } from "./design.ts";
 import { validateDesign } from "./design-validate.ts";
 import { contentHash, stableStringify } from "./hash.ts";
 import { type IdentityRecord, identityEntries, identityIssues } from "./identity.ts";
-import {
-  componentClass,
-  ENGINE_NAMESPACE,
-  NAMESPACE_PATTERN,
-  namespaceOf,
-  reservedWordProblem,
-} from "./ids.ts";
+import { componentClass, NAMESPACE_PATTERN, namespaceOf } from "./ids.ts";
 import { type JsonSchema, toJSONSchema } from "./json-schema.ts";
 import { validateContract } from "./validate.ts";
 
@@ -116,9 +111,9 @@ export interface EngineManifest {
 
 /**
  * Definitions from one publisher: components whose ids start with the namespace, the token
- * collections they add, and records for their own renames. The Engine's components are the
- * `engine` set; each block, other package and a project's own components are sets of their own.
- * Sets may share a namespace, as the Engine's components and blocks do, and ids stay unique.
+ * collections they add, and records for their own renames. The Engine's components,
+ * each block, another package's and a project's own components are sets of their own. Sets may
+ * share a namespace, as every official UI/UX set shares `uiux`, and ids stay unique.
  */
 export interface DefinitionSet {
   namespace: string;
@@ -159,7 +154,7 @@ export function mergeDefinitionSets(
         );
       }
       collections.set(collection.id, set.namespace);
-      if (set.namespace === ENGINE_NAMESPACE) continue;
+      if (set.namespace === UIUX_NAMESPACE) continue;
       const outside = new Set<string>();
       for (const mode of collection.modes) {
         for (const { path } of flattenTokens(collection.tokens[mode] ?? {})) {
@@ -305,10 +300,6 @@ export function createManifest(input: ManifestInput): EngineManifest {
     else if (owner)
       problems.push(`${contract.id} and ${owner} both have the class "${className}".`);
     classes.set(className, contract.id);
-    const reserved =
-      namespaceOf(contract.id) === ENGINE_NAMESPACE &&
-      reservedWordProblem(contract.id.slice(ENGINE_NAMESPACE.length + 1));
-    if (reserved) problems.push(`${contract.id}: ${reserved}`);
   }
   const tokenRecords = (input.records ?? []).filter(
     (record): record is TokenRecord => record.kind === "token",

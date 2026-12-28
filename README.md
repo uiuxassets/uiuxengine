@@ -21,7 +21,7 @@ To use the Engine in a project, start with the [docs](https://uiuxengine.com/doc
 | Declarative spec validation and rendering                                             | Implemented |
 | Composition, state dimensions, typography and shadow tokens, identity across renames  | Implemented |
 | Namespaced definition sets, so projects and packages add their own components         | Implemented |
-| Blocks as owned source: the Empty State, a local registry and the `engine` CLI        | Implemented |
+| Blocks as owned source: the Empty State, a local registry and the `uiuxengine` CLI    | Implemented |
 | Figma sync of any project, from a bundle file or localhost                            | Implemented |
 | Agent index, `llms.txt` and a read-only MCP server                                    | Implemented |
 | Release tooling, immutable registry snapshots, the uiuxengine.com site                | Implemented |

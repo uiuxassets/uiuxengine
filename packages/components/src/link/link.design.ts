@@ -16,7 +16,7 @@ const pointerRule = (pointer: "hover" | "pressed"): Rule => ({
  * can toggle it (ADR 0050).
  */
 export const linkDesign = defineDesign({
-  component: "engine.link",
+  component: "uiux.link",
   axes: [],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },

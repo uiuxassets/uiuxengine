@@ -1,7 +1,7 @@
 import { defineContract, prop, slot } from "@uiuxengine/core";
 
 export const fieldContract = defineContract({
-  id: "engine.field",
+  id: "uiux.field",
   name: "field",
   version: "0.1.1",
   description:
@@ -25,7 +25,7 @@ export const fieldContract = defineContract({
   },
   slots: {
     control: slot.content({
-      accepts: ["engine.input", "engine.select", "engine.checkbox"],
+      accepts: ["uiux.input", "uiux.select", "uiux.checkbox"],
       required: true,
       description: "The control the field names.",
     }),

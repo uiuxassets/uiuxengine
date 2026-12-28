@@ -224,7 +224,7 @@ export type NodeProps = FrameProps | TextProps | IconProps | InstanceProps | Rin
 export interface NodePlan {
   /**
    * Engine id, unique in the document and built from keys, so it survives renames:
-   * `engine.button/variant=primary,size=md,state=default/label`.
+   * `uiux.button/variant=primary,size=md,state=default/label`.
    */
   id: string;
   props: NodeProps;

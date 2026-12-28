@@ -239,12 +239,7 @@
     "variant": {
       "$type": "string",
       "$value": "line",
-      "$description": "Default UI/UX Icons variant for every icon that doesn't set one.",
-      "$extensions": {
-        "uiuxengine": {
-          "key": "icon.style"
-        }
-      }
+      "$description": "Default UI/UX Icons variant for every icon that doesn't set one."
     },
     "weight": {
       "$type": "string",

@@ -82,7 +82,7 @@ describe("EmptyState", () => {
     const screen = await render(
       <EmptyState
         title="No reports yet"
-        action={{ component: "engine.button", props: { variant: "primary", label: "Create" } }}
+        action={{ component: "uiux.button", props: { variant: "primary", label: "Create" } }}
       />,
     );
     await expect.element(screen.getByRole("button", { name: "Create" })).toBeVisible();

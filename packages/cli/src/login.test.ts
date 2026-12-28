@@ -523,7 +523,7 @@ describe("add and upgrade", () => {
     await upgrade(root, config, "button", { registry: `${origin}/api/r` });
     expect(sent("/api/r/button.json")[0]?.headers.authorization).toBe("Bearer token-1");
     const lock = readFileSync(join(root, "uiuxengine.lock.json"), "utf8");
-    expect(readLockfile(root).items["engine.button"]?.source).toBe(`${base}button.json`);
+    expect(readLockfile(root).items["uiux.button"]?.source).toBe(`${base}button.json`);
     expect(lock).not.toContain("token-1");
 
     await upgrade(root, config, "button"); // from the source the lockfile records
@@ -576,7 +576,7 @@ describe("add and upgrade", () => {
 
     await add(root, config, `${origin}/r/button.json?keyword=a&ref=main`);
     const lock = JSON.parse(readFileSync(join(root, "uiuxengine.lock.json"), "utf8"));
-    lock.items["engine.button"].source = urls[0];
+    lock.items["uiux.button"].source = urls[0];
     writeFileSync(join(root, "uiuxengine.lock.json"), JSON.stringify(lock));
     seen = [];
     await expect(upgrade(root, config, "button")).rejects.toThrow("would record");

@@ -2,6 +2,25 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.9.0
+
+`uiux` is the brand's one namespace ([ADR 0057](docs/adr/0057-uiux-namespace.md)). Component ids, classes, variables and attributes now start with the same word. This is a clean break, without aliases for the old names. No component changes how it looks or behaves, and no class or data attribute changes.
+
+Breaking changes:
+
+- **Official component ids start with `uiux.`.** `engine.button` is `uiux.button`, in specs, manifests, lockfiles, the registry and the MCP server. Short names in specs, such as `"component": "button"`, stay.
+- **Spec 5.** `SPEC_VERSION` is 5, and the spec schema's id is `urn:uiuxengine:spec@5`.
+- **Empty State 0.2.0** is `uiux.empty-state`. An installed `engine.empty-state` can't be upgraded to it: delete the block and its lockfile entry, and add it again.
+- **`UIUX_NAMESPACE`** in `@uiuxengine/tokens` replaces `CSS_PREFIX` there and `ENGINE_NAMESPACE` in `@uiuxengine/core`.
+- **The names from before 0.5.0 and 0.7.0 are gone:** the variables `--uiux-control-font-size-*`, `--uiux-control-line-height-*` and `--uiux-icon-style`, and the token paths `control.font-size.*`, `control.line-height.*` and `icon.style` in override files. Use `font.size.*`, `font.line-height.*` and `icon.variant`.
+- **Figma libraries are created again.** Component sets and seven variables have new identities, so sync into a new file.
+
+Changed:
+
+- **`createManifest` accepts any name in the `uiux` namespace,** so official products can share it. `icon` and `chart` still belong to UI/UX Icons and UI/UX Charts.
+- **The token override schema** is at `https://uiuxengine.com/schema/tokens-v1/token-overrides.json`. The format is still 1, and `engine-tokens.json` stays where it is.
+- **The registry index's `name`** is `uiuxengine`.
+
 ## 0.8.0
 
 The CLI signs in to registries that check who may install from them ([ADR 0055](docs/adr/0055-registry-credentials.md)). The Engine's own registry stays public and needs no account. No component, token or design changes.

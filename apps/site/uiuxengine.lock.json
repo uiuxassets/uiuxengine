@@ -1,17 +1,17 @@
 {
   "lockVersion": 1,
   "items": {
-    "engine.empty-state": {
+    "uiux.empty-state": {
       "name": "empty-state",
-      "version": "0.1.1",
-      "hash": "aa482b7b1406cd8192858129c2bf9e8e590db055ef17351d7289ce16e222fc24",
+      "version": "0.2.0",
+      "hash": "0306a03ce00a22a3a2f551c4cccb7319f9895dd9e599b2ea72e7bc426fea43aa",
       "source": "../../registry/generated/empty-state.json",
-      "engine": "0.5.0",
+      "engine": "0.8.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": {
-        "src/blocks/empty-state/empty-state.contract.ts": "f13d238357aa4126ea760def47f2a5e272eb18c498ace8bcf6e145a021f7344d",
-        "src/blocks/empty-state/empty-state.design.ts": "6da1e65e3df9c94314c6dbf55692626105fd36fd204a57e34bc029b6ea4a5b8c",
+        "src/blocks/empty-state/empty-state.contract.ts": "e11ad0be7cfff6a5766f8082c6f428b09d9570cbf16187ec8d61d132ab310bfb",
+        "src/blocks/empty-state/empty-state.design.ts": "deb96c0ba584ed76587d6e999bb19b79065b005e0d60ebf34898fd3d971234ab",
         "src/blocks/empty-state/empty-state.tsx": "db5ac0fc930cec2e05d450dbf75453627b46e28696b6989dc5cb53571693864a"
       }
     }

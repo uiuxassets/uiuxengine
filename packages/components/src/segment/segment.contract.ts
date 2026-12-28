@@ -1,7 +1,7 @@
 import { defineContract, prop, state } from "@uiuxengine/core";
 
 export const segmentContract = defineContract({
-  id: "engine.segment",
+  id: "uiux.segment",
   name: "segment",
   version: "0.1.0",
   description: "One choice in a segmented control.",

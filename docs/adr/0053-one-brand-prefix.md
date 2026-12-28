@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for 0.7.0. UI/UX Icons adopts the same names in its 0.9.0 release, which 0.7.0 depends on.
+Accepted. UI/UX Icons uses the same names from its 0.9.0 release. [ADR 0057](0057-uiux-namespace.md) makes `uiux` the namespace of official definitions too.
 
 ## Context
 
@@ -50,13 +50,13 @@ The first word of a name has one owner, matched as a whole word:
 - `chart` belongs to UI/UX Charts, by the same rule.
 - Every other word belongs to the Engine, including its blocks and Pro blocks.
 
-`createManifest` rejects an `engine` component named `icon` or `chart`, or starting with `icon-` or `chart-`, so the rule covers every place a manifest is built. Variables are a separate CSS name space, so `--uiux-icon-size-md` (Engine) can't collide with `.uiux-icon-gear` (Icons).
+A test checks the Engine's components and blocks against these words ([ADR 0057](0057-uiux-namespace.md)). Variables are a separate CSS name space, so `--uiux-icon-size-md` (Engine) can't collide with `.uiux-icon-gear` (Icons).
 
 ### Projects use their own prefix
 
-A project's component `acme.data-grid` has the class `acme-data-grid`. Under `uiux-` it would collide: a project with namespace `data` and the Engine's future `data-grid` would both be `uiux-data-grid`. With its own prefix, a project can't collide with UI/UX names by construction, because `uiux` can't be a namespace. It still shares the vocabulary: `data-uiux-*` attributes and `--uiux-*` system tokens.
+A project's component `acme.data-grid` has the class `acme-data-grid`. Under `uiux-` it would collide: a project with namespace `data` and the Engine's future `data-grid` would both be `uiux-data-grid`. With its own prefix, a project can't collide with UI/UX names, because `uiux` is UI/UX's own namespace. It still shares the vocabulary: `data-uiux-*` attributes and `--uiux-*` system tokens.
 
-For the class to parse back to its id, namespaces are one word (`[a-z][a-z0-9]*`) and ids are `{namespace}.{name}`, with the name in kebab-case. `acme-data-grid` is `acme.data-grid` and nothing else. A namespace can't be `engine`, `uiux` or a system token root. Several sets may still share a namespace, as the Engine, its free blocks and its Pro blocks share `engine`.
+For the class to parse back to its id, namespaces are one word (`[a-z][a-z0-9]*`) and ids are `{namespace}.{name}`, with the name in kebab-case. `acme-data-grid` is `acme.data-grid` and nothing else. A namespace can't be a system token root, and `uiux` is UI/UX's. Several sets may still share a namespace, as the Engine, its free blocks and its Pro blocks share `uiux`.
 
 A project picks a distinctive namespace, since it becomes its CSS prefix.
 
@@ -65,7 +65,7 @@ A project picks a distinctive namespace, since it becomes its CSS prefix.
 A variable is `--uiux-{path}` when the path's root is a system token root (the first segment of an Engine token: `palette`, `color`, `size` and the others), and `--{path}` otherwise. Validation makes sure every other root is the namespace of the set or project that defines it:
 
 - a namespace can't be a system token root;
-- a set other than `engine` defines tokens only under its own namespace;
+- a set outside `uiux` defines tokens only under its own namespace;
 - a project's primitives sit in one group named after its namespace ([ADR 0039](0039-project-token-overrides.md)).
 
 So an unknown root is an error, never a new owner. A new system root that equals a project's namespace fails that project's generation with a message that names it; it can't silently change the project's variables. Adding a system root is a breaking change.
@@ -96,13 +96,13 @@ UI/UX Icons reads `--uiux-color-icon-accent`, with `currentColor` as the fallbac
 
 ### What doesn't change
 
-Product identifiers are one word, `uiuxengine` and `uiuxicons`, and independent of the CSS prefix: repositories, npm scopes, project files (`uiuxengine.config.ts`), commands (`uiuxengine`, `uiuxengine-mcp`), Figma plugin ids and plugin-data namespaces. Spec aliases (`button` for `engine.button`), the `engine` namespace, the token architecture and canonical identities stay as they are.
+Product identifiers are one word, `uiuxengine` and `uiuxicons`, and independent of the CSS prefix: repositories, npm scopes, project files (`uiuxengine.config.ts`), commands (`uiuxengine`, `uiuxengine-mcp`), Figma plugin ids and plugin-data namespaces. Spec aliases (`button` for `uiux.button`) and the token architecture stay as they are.
 
 ## Compatibility
 
 - **The Engine's CSS.** Every class, variable and data attribute changes. Projects regenerate and update their own CSS.
-- **Project files and commands.** `engine.config.ts`, `engine.lock.json`, `engine.manifest.json`, `engine.css`, `engine.figma.json`, `engine.tokens.json`, `src/engine` and the `engine` and `engine-mcp` commands become `uiuxengine.*`, `src/uiuxengine`, `uiuxengine` and `uiuxengine-mcp`.
-- **Format versions** ([ADR 0009](0009-version-policy.md)). The manifest's icon defaults say `variant`, so `MANIFEST_VERSION` is 4. An icon reference with `style` is invalid, so `SPEC_VERSION` is 4. The token `icon.style` is renamed to `icon.variant` with a rename record ([ADR 0012](0012-rename-identity.md)).
+- **Project files and commands** are named after the product: `uiuxengine.*`, `src/uiuxengine`, `uiuxengine` and `uiuxengine-mcp`.
+- **Format versions** ([ADR 0009](0009-version-policy.md)). The manifest's icon defaults say `variant`, so `MANIFEST_VERSION` is 4. An icon reference with `style` is invalid, so `SPEC_VERSION` goes up. The token is `icon.variant`.
 - **Released snapshots and schemas** keep the names they were released with.
 - **Mixed versions.** The 0.8 icon font's glyph classes are `uiux-{glyph}`, so its `uiux-menu` and `uiux-link` match Engine components. A page with Engine CSS uses UI/UX Icons 0.9 or later.
 
@@ -117,4 +117,4 @@ Product identifiers are one word, `uiuxengine` and `uiuxicons`, and independent 
 - One prefix on a page for everything UI/UX makes, with names that say who owns them.
 - A project's classes and variables read as its own and can't collide with the Engine's, Icons' or Charts'.
 - Engine and Icons share one attribute vocabulary and one accent variable.
-- An Engine component can never be called `icon…` or `chart…`.
+- No Engine component is called `icon…` or `chart…`.

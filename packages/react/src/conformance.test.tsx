@@ -326,9 +326,9 @@ describe.each(entries)("$contract.id in React", (entry) => {
   // A tab panel is one only inside Tabs with a tab list, which comes after it in its case. An
   // inline link is one only inside a sentence, which exempts it from the target size.
   const within = (props: AnyProps, element: ReactNode): ReactNode =>
-    contract.id === "engine.link" && props.inline === true ? (
+    contract.id === "uiux.link" && props.inline === true ? (
       <>Read the {element} first.</>
-    ) : contract.id === "engine.tab-panel" ? (
+    ) : contract.id === "uiux.tab-panel" ? (
       <Tabs value={String(props.value)}>
         {element}
         <TabList accessibleLabel="Views">

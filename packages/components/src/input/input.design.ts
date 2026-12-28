@@ -2,7 +2,7 @@ import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const inputDesign = defineDesign({
-  component: "engine.input",
+  component: "uiux.input",
   axes: [],
   states: {
     focus: { kind: "focus", part: "input" },

@@ -1,7 +1,7 @@
 import { defineContract, prop, slot } from "@uiuxengine/core";
 
 export const toolbarContract = defineContract({
-  id: "engine.toolbar",
+  id: "uiux.toolbar",
   name: "toolbar",
   version: "0.1.0",
   description:
@@ -20,7 +20,7 @@ export const toolbarContract = defineContract({
   },
   slots: {
     items: slot.content({
-      accepts: ["engine.button", "engine.select", "engine.menu", "engine.field"],
+      accepts: ["uiux.button", "uiux.select", "uiux.menu", "uiux.field"],
       multiple: true,
       required: true,
       description: "The controls, in order.",

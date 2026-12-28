@@ -26,7 +26,7 @@ export const tokenOverridesSchema = {
     },
     namespace: {
       type: "string",
-      pattern: "^[a-z][a-z0-9-]*$",
+      pattern: "^[a-z][a-z0-9]*$",
       description: "The project's namespace. Every project primitive's path starts with it.",
     },
     primitives: {

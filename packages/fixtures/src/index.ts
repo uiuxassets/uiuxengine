@@ -35,7 +35,7 @@ export { fixtureOverriddenPaths, fixtureTokenFile } from "./tokens.ts";
  * uses parts of the model the shipped components don't: nested and vertical frames, fill sizing,
  * several text parts, boolean-toggled parts, state dimensions, components with no axes,
  * composition, keyed items with owner-set state, multiple selection and an overlay. The card owns
- * an `engine.button`, so the set depends on the Engine set.
+ * an `uiux.button`, so the set depends on the Engine set.
  */
 export const fixtures = [
   { contract: badgeContract, design: badgeDesign },

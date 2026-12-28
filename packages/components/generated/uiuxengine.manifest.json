@@ -1,8 +1,8 @@
 {
   "manifestVersion": 4,
-  "engineVersion": "0.8.0",
+  "engineVersion": "0.9.0",
   "tokens": {
-    "hash": "07c56fe9d43707",
+    "hash": "0729820f55ddfc",
     "collections": [
       {
         "id": "primitives",
@@ -1481,7 +1481,6 @@
               "light": "line",
               "dark": "line"
             },
-            "key": "icon.style",
             "description": "Default UI/UX Icons variant for every icon that doesn't set one."
           },
           {
@@ -1729,8 +1728,7 @@
               "comfortable": {
                 "alias": "size.14"
               }
-            },
-            "key": "control.font-size.sm"
+            }
           },
           {
             "path": "font.size.md",
@@ -1746,8 +1744,7 @@
               "comfortable": {
                 "alias": "size.16"
               }
-            },
-            "key": "control.font-size.md"
+            }
           },
           {
             "path": "font.size.lg",
@@ -1763,8 +1760,7 @@
               "comfortable": {
                 "alias": "size.18"
               }
-            },
-            "key": "control.font-size.lg"
+            }
           },
           {
             "path": "font.size.xl",
@@ -1844,8 +1840,7 @@
               "comfortable": {
                 "alias": "size.20"
               }
-            },
-            "key": "control.line-height.sm"
+            }
           },
           {
             "path": "font.line-height.md",
@@ -1861,8 +1856,7 @@
               "comfortable": {
                 "alias": "size.24"
               }
-            },
-            "key": "control.line-height.md"
+            }
           },
           {
             "path": "font.line-height.lg",
@@ -1878,8 +1872,7 @@
               "comfortable": {
                 "alias": "size.24"
               }
-            },
-            "key": "control.line-height.lg"
+            }
           },
           {
             "path": "font.line-height.xl",
@@ -2360,14 +2353,14 @@
   },
   "components": [
     {
-      "id": "engine.button",
-      "namespace": "engine",
+      "id": "uiux.button",
+      "namespace": "uiux",
       "name": "button",
       "version": "0.1.0",
-      "hash": "08d3b79a20539c",
+      "hash": "09000d57e89022",
       "className": "uiux-button",
       "contract": {
-        "id": "engine.button",
+        "id": "uiux.button",
         "name": "button",
         "version": "0.1.0",
         "description": "Triggers an action. Renders a native button.",
@@ -2464,7 +2457,7 @@
         ]
       },
       "design": {
-        "component": "engine.button",
+        "component": "uiux.button",
         "axes": [
           "variant",
           "size"
@@ -3344,7 +3337,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.button@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.button@0.1.0",
         "title": "button",
         "description": "Triggers an action. Renders a native button.",
         "type": "object",
@@ -3466,14 +3459,14 @@
       }
     },
     {
-      "id": "engine.input",
-      "namespace": "engine",
+      "id": "uiux.input",
+      "namespace": "uiux",
       "name": "input",
       "version": "0.1.1",
-      "hash": "0cd6ab6021294e",
+      "hash": "05bea1d6003ec0",
       "className": "uiux-input",
       "contract": {
-        "id": "engine.input",
+        "id": "uiux.input",
         "name": "input",
         "version": "0.1.1",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
@@ -3600,7 +3593,7 @@
         }
       },
       "design": {
-        "component": "engine.input",
+        "component": "uiux.input",
         "axes": [],
         "states": {
           "focus": {
@@ -3821,7 +3814,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.input@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.input@0.1.1",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
@@ -3924,14 +3917,14 @@
       }
     },
     {
-      "id": "engine.menu-item",
-      "namespace": "engine",
+      "id": "uiux.menu-item",
+      "namespace": "uiux",
       "name": "menuItem",
       "version": "0.1.0",
-      "hash": "14b8622af817ed",
+      "hash": "08bd5ee9551c43",
       "className": "uiux-menu-item",
       "contract": {
-        "id": "engine.menu-item",
+        "id": "uiux.menu-item",
         "name": "menuItem",
         "version": "0.1.0",
         "description": "One command in a menu.",
@@ -3980,7 +3973,7 @@
         }
       },
       "design": {
-        "component": "engine.menu-item",
+        "component": "uiux.menu-item",
         "axes": [],
         "states": {
           "active": {
@@ -4078,7 +4071,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.menu-item@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.menu-item@0.1.0",
         "title": "menuItem",
         "description": "One command in a menu.",
         "type": "object",
@@ -4135,14 +4128,14 @@
       }
     },
     {
-      "id": "engine.menu",
-      "namespace": "engine",
+      "id": "uiux.menu",
+      "namespace": "uiux",
       "name": "menu",
       "version": "0.1.1",
-      "hash": "0b823a99c346f9",
+      "hash": "1fe19b0b8f984b",
       "className": "uiux-menu",
       "contract": {
-        "id": "engine.menu",
+        "id": "uiux.menu",
         "name": "menu",
         "version": "0.1.1",
         "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
@@ -4198,7 +4191,7 @@
           "items": {
             "kind": "content",
             "accepts": [
-              "engine.menu-item"
+              "uiux.menu-item"
             ],
             "multiple": true,
             "required": true,
@@ -4271,7 +4264,7 @@
         }
       },
       "design": {
-        "component": "engine.menu",
+        "component": "uiux.menu",
         "axes": [],
         "states": {
           "open": {
@@ -4290,7 +4283,7 @@
             {
               "id": "trigger",
               "kind": "instance",
-              "component": "engine.button",
+              "component": "uiux.button",
               "props": {
                 "variant": {
                   "prop": "variant"
@@ -4375,21 +4368,21 @@
                   },
                   "placeholder": [
                     {
-                      "component": "engine.menu-item",
+                      "component": "uiux.menu-item",
                       "props": {
                         "value": "duplicate",
                         "label": "Duplicate"
                       }
                     },
                     {
-                      "component": "engine.menu-item",
+                      "component": "uiux.menu-item",
                       "props": {
                         "value": "rename",
                         "label": "Rename…"
                       }
                     },
                     {
-                      "component": "engine.menu-item",
+                      "component": "uiux.menu-item",
                       "props": {
                         "value": "archive",
                         "label": "Archive"
@@ -4405,7 +4398,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.menu@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.menu@0.1.1",
         "title": "menu",
         "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
         "type": "object",
@@ -4458,7 +4451,7 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.menu-item"
+                    "uiux.menu-item"
                   ]
                 },
                 "props": {
@@ -4538,14 +4531,14 @@
       }
     },
     {
-      "id": "engine.option",
-      "namespace": "engine",
+      "id": "uiux.option",
+      "namespace": "uiux",
       "name": "option",
       "version": "0.3.0",
-      "hash": "064fbce5e400e3",
+      "hash": "01d2dc5e5545d7",
       "className": "uiux-option",
       "contract": {
-        "id": "engine.option",
+        "id": "uiux.option",
         "name": "option",
         "version": "0.3.0",
         "description": "One choice in a select's list.",
@@ -4598,7 +4591,7 @@
         }
       },
       "design": {
-        "component": "engine.option",
+        "component": "uiux.option",
         "axes": [],
         "states": {
           "active": {
@@ -4755,7 +4748,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.option@0.3.0",
+        "$id": "urn:uiuxengine:component:uiux.option@0.3.0",
         "title": "option",
         "description": "One choice in a select's list.",
         "type": "object",
@@ -4812,14 +4805,14 @@
       }
     },
     {
-      "id": "engine.select",
-      "namespace": "engine",
+      "id": "uiux.select",
+      "namespace": "uiux",
       "name": "select",
       "version": "0.4.1",
-      "hash": "1d3939c1e30d94",
+      "hash": "1ed272f0cad8d1",
       "className": "uiux-select",
       "contract": {
-        "id": "engine.select",
+        "id": "uiux.select",
         "name": "select",
         "version": "0.4.1",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
@@ -4866,7 +4859,7 @@
           "options": {
             "kind": "content",
             "accepts": [
-              "engine.option"
+              "uiux.option"
             ],
             "multiple": true,
             "required": true,
@@ -4939,7 +4932,7 @@
         }
       },
       "design": {
-        "component": "engine.select",
+        "component": "uiux.select",
         "axes": [],
         "states": {
           "pointer": {
@@ -5124,21 +5117,21 @@
                   },
                   "placeholder": [
                     {
-                      "component": "engine.option",
+                      "component": "uiux.option",
                       "props": {
                         "value": "apple",
                         "label": "Apple"
                       }
                     },
                     {
-                      "component": "engine.option",
+                      "component": "uiux.option",
                       "props": {
                         "value": "banana",
                         "label": "Banana"
                       }
                     },
                     {
-                      "component": "engine.option",
+                      "component": "uiux.option",
                       "props": {
                         "value": "cherry",
                         "label": "Cherry"
@@ -5254,7 +5247,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.select@0.4.1",
+        "$id": "urn:uiuxengine:component:uiux.select@0.4.1",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
@@ -5297,7 +5290,7 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.option"
+                    "uiux.option"
                   ]
                 },
                 "props": {
@@ -5347,14 +5340,14 @@
       }
     },
     {
-      "id": "engine.checkbox",
-      "namespace": "engine",
+      "id": "uiux.checkbox",
+      "namespace": "uiux",
       "name": "checkbox",
       "version": "0.1.0",
-      "hash": "017db31510153a",
+      "hash": "1d5a4ec8d9db7c",
       "className": "uiux-checkbox",
       "contract": {
-        "id": "engine.checkbox",
+        "id": "uiux.checkbox",
         "name": "checkbox",
         "version": "0.1.0",
         "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
@@ -5440,7 +5433,7 @@
         }
       },
       "design": {
-        "component": "engine.checkbox",
+        "component": "uiux.checkbox",
         "axes": [],
         "states": {
           "pointer": {
@@ -5754,7 +5747,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.checkbox@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.checkbox@0.1.0",
         "title": "checkbox",
         "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
         "type": "object",
@@ -5828,14 +5821,14 @@
       }
     },
     {
-      "id": "engine.segment",
-      "namespace": "engine",
+      "id": "uiux.segment",
+      "namespace": "uiux",
       "name": "segment",
       "version": "0.1.0",
-      "hash": "07dbb21ed9ab6d",
+      "hash": "0b3771b2322a4e",
       "className": "uiux-segment",
       "contract": {
-        "id": "engine.segment",
+        "id": "uiux.segment",
         "name": "segment",
         "version": "0.1.0",
         "description": "One choice in a segmented control.",
@@ -5891,7 +5884,7 @@
         }
       },
       "design": {
-        "component": "engine.segment",
+        "component": "uiux.segment",
         "axes": [],
         "states": {
           "pointer": {
@@ -6058,7 +6051,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.segment@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.segment@0.1.0",
         "title": "segment",
         "description": "One choice in a segmented control.",
         "type": "object",
@@ -6115,14 +6108,14 @@
       }
     },
     {
-      "id": "engine.segmented-control",
-      "namespace": "engine",
+      "id": "uiux.segmented-control",
+      "namespace": "uiux",
       "name": "segmentedControl",
       "version": "0.1.0",
-      "hash": "1260cdb159aa35",
+      "hash": "0eab7d06057c47",
       "className": "uiux-segmented-control",
       "contract": {
-        "id": "engine.segmented-control",
+        "id": "uiux.segmented-control",
         "name": "segmentedControl",
         "version": "0.1.0",
         "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
@@ -6158,7 +6151,7 @@
           "segments": {
             "kind": "content",
             "accepts": [
-              "engine.segment"
+              "uiux.segment"
             ],
             "multiple": true,
             "required": true,
@@ -6202,7 +6195,7 @@
         }
       },
       "design": {
-        "component": "engine.segmented-control",
+        "component": "uiux.segmented-control",
         "axes": [],
         "states": {},
         "root": {
@@ -6254,21 +6247,21 @@
               },
               "placeholder": [
                 {
-                  "component": "engine.segment",
+                  "component": "uiux.segment",
                   "props": {
                     "value": "system",
                     "label": "System"
                   }
                 },
                 {
-                  "component": "engine.segment",
+                  "component": "uiux.segment",
                   "props": {
                     "value": "light",
                     "label": "Light"
                   }
                 },
                 {
-                  "component": "engine.segment",
+                  "component": "uiux.segment",
                   "props": {
                     "value": "dark",
                     "label": "Dark"
@@ -6282,7 +6275,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.segmented-control@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.segmented-control@0.1.0",
         "title": "segmentedControl",
         "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
         "type": "object",
@@ -6315,7 +6308,7 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.segment"
+                    "uiux.segment"
                   ]
                 },
                 "props": {
@@ -6365,14 +6358,14 @@
       }
     },
     {
-      "id": "engine.tab",
-      "namespace": "engine",
+      "id": "uiux.tab",
+      "namespace": "uiux",
       "name": "tab",
       "version": "0.1.0",
-      "hash": "138e444036a836",
+      "hash": "074a21d22b4f69",
       "className": "uiux-tab",
       "contract": {
-        "id": "engine.tab",
+        "id": "uiux.tab",
         "name": "tab",
         "version": "0.1.0",
         "description": "One tab in a tab list, which shows the panel with the same value.",
@@ -6424,7 +6417,7 @@
         "specs": false
       },
       "design": {
-        "component": "engine.tab",
+        "component": "uiux.tab",
         "axes": [],
         "states": {
           "pointer": {
@@ -6613,7 +6606,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.tab@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.tab@0.1.0",
         "title": "tab",
         "description": "One tab in a tab list, which shows the panel with the same value.",
         "type": "object",
@@ -6670,14 +6663,14 @@
       }
     },
     {
-      "id": "engine.tab-list",
-      "namespace": "engine",
+      "id": "uiux.tab-list",
+      "namespace": "uiux",
       "name": "tabList",
       "version": "0.1.0",
-      "hash": "033cf36a8b9dee",
+      "hash": "026beca36bde5b",
       "className": "uiux-tab-list",
       "contract": {
-        "id": "engine.tab-list",
+        "id": "uiux.tab-list",
         "name": "tabList",
         "version": "0.1.0",
         "description": "The tabs that switch between panels. Arrow keys move between tabs and show each one's panel.",
@@ -6698,7 +6691,7 @@
           "tabs": {
             "kind": "content",
             "accepts": [
-              "engine.tab"
+              "uiux.tab"
             ],
             "multiple": true,
             "required": true,
@@ -6740,7 +6733,7 @@
         "specs": false
       },
       "design": {
-        "component": "engine.tab-list",
+        "component": "uiux.tab-list",
         "axes": [],
         "states": {},
         "root": {
@@ -6776,21 +6769,21 @@
               },
               "placeholder": [
                 {
-                  "component": "engine.tab",
+                  "component": "uiux.tab",
                   "props": {
                     "value": "react",
                     "label": "React"
                   }
                 },
                 {
-                  "component": "engine.tab",
+                  "component": "uiux.tab",
                   "props": {
                     "value": "spec",
                     "label": "Spec"
                   }
                 },
                 {
-                  "component": "engine.tab",
+                  "component": "uiux.tab",
                   "props": {
                     "value": "events",
                     "label": "Events"
@@ -6804,7 +6797,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.tab-list@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.tab-list@0.1.0",
         "title": "tabList",
         "description": "The tabs that switch between panels. Arrow keys move between tabs and show each one's panel.",
         "type": "object",
@@ -6822,7 +6815,7 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.tab"
+                    "uiux.tab"
                   ]
                 },
                 "props": {
@@ -6872,14 +6865,14 @@
       }
     },
     {
-      "id": "engine.field",
-      "namespace": "engine",
+      "id": "uiux.field",
+      "namespace": "uiux",
       "name": "field",
       "version": "0.1.1",
-      "hash": "119b6f66a88522",
+      "hash": "0b6ea40e17c3d5",
       "className": "uiux-field",
       "contract": {
-        "id": "engine.field",
+        "id": "uiux.field",
         "name": "field",
         "version": "0.1.1",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
@@ -6915,9 +6908,9 @@
           "control": {
             "kind": "content",
             "accepts": [
-              "engine.input",
-              "engine.select",
-              "engine.checkbox"
+              "uiux.input",
+              "uiux.select",
+              "uiux.checkbox"
             ],
             "required": true,
             "description": "The control the field names."
@@ -6947,7 +6940,7 @@
         }
       },
       "design": {
-        "component": "engine.field",
+        "component": "uiux.field",
         "axes": [],
         "states": {
           "invalid": {
@@ -7004,7 +6997,7 @@
               },
               "placeholder": [
                 {
-                  "component": "engine.input",
+                  "component": "uiux.input",
                   "props": {
                     "placeholder": "Placeholder"
                   }
@@ -7073,7 +7066,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.field@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.field@0.1.1",
         "title": "field",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
         "type": "object",
@@ -7104,9 +7097,9 @@
             "properties": {
               "component": {
                 "enum": [
-                  "engine.input",
-                  "engine.select",
-                  "engine.checkbox"
+                  "uiux.input",
+                  "uiux.select",
+                  "uiux.checkbox"
                 ]
               },
               "props": {
@@ -7155,14 +7148,14 @@
       }
     },
     {
-      "id": "engine.toolbar",
-      "namespace": "engine",
+      "id": "uiux.toolbar",
+      "namespace": "uiux",
       "name": "toolbar",
       "version": "0.1.0",
-      "hash": "1ea2ec4e3eb9d9",
+      "hash": "1c47f076e41986",
       "className": "uiux-toolbar",
       "contract": {
-        "id": "engine.toolbar",
+        "id": "uiux.toolbar",
         "name": "toolbar",
         "version": "0.1.0",
         "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
@@ -7183,10 +7176,10 @@
           "items": {
             "kind": "content",
             "accepts": [
-              "engine.button",
-              "engine.select",
-              "engine.menu",
-              "engine.field"
+              "uiux.button",
+              "uiux.select",
+              "uiux.menu",
+              "uiux.field"
             ],
             "multiple": true,
             "required": true,
@@ -7201,7 +7194,7 @@
         "specs": false
       },
       "design": {
-        "component": "engine.toolbar",
+        "component": "uiux.toolbar",
         "axes": [],
         "states": {},
         "root": {
@@ -7233,14 +7226,14 @@
               },
               "placeholder": [
                 {
-                  "component": "engine.button",
+                  "component": "uiux.button",
                   "props": {
                     "variant": "secondary",
                     "label": "Run"
                   }
                 },
                 {
-                  "component": "engine.button",
+                  "component": "uiux.button",
                   "props": {
                     "variant": "ghost",
                     "label": "Reset"
@@ -7254,7 +7247,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.toolbar@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.toolbar@0.1.0",
         "title": "toolbar",
         "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
         "type": "object",
@@ -7272,10 +7265,10 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.button",
-                    "engine.select",
-                    "engine.menu",
-                    "engine.field"
+                    "uiux.button",
+                    "uiux.select",
+                    "uiux.menu",
+                    "uiux.field"
                   ]
                 },
                 "props": {
@@ -7325,14 +7318,14 @@
       }
     },
     {
-      "id": "engine.tab-panel",
-      "namespace": "engine",
+      "id": "uiux.tab-panel",
+      "namespace": "uiux",
       "name": "tabPanel",
       "version": "0.1.0",
-      "hash": "0246f098fb7a90",
+      "hash": "1296b26258a68d",
       "className": "uiux-tab-panel",
       "contract": {
-        "id": "engine.tab-panel",
+        "id": "uiux.tab-panel",
         "name": "tabPanel",
         "version": "0.1.0",
         "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
@@ -7353,14 +7346,14 @@
           "content": {
             "kind": "content",
             "accepts": [
-              "engine.field",
-              "engine.input",
-              "engine.select",
-              "engine.checkbox",
-              "engine.segmented-control",
-              "engine.menu",
-              "engine.button",
-              "engine.toolbar"
+              "uiux.field",
+              "uiux.input",
+              "uiux.select",
+              "uiux.checkbox",
+              "uiux.segmented-control",
+              "uiux.menu",
+              "uiux.button",
+              "uiux.toolbar"
             ],
             "multiple": true,
             "description": "What the panel holds."
@@ -7376,7 +7369,7 @@
         "specs": false
       },
       "design": {
-        "component": "engine.tab-panel",
+        "component": "uiux.tab-panel",
         "axes": [],
         "states": {
           "focus": {
@@ -7417,11 +7410,11 @@
               },
               "placeholder": [
                 {
-                  "component": "engine.field",
+                  "component": "uiux.field",
                   "props": {
                     "label": "Name",
                     "control": {
-                      "component": "engine.input",
+                      "component": "uiux.input",
                       "props": {
                         "placeholder": "Placeholder"
                       }
@@ -7462,7 +7455,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.tab-panel@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.tab-panel@0.1.0",
         "title": "tabPanel",
         "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
         "type": "object",
@@ -7480,14 +7473,14 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.field",
-                    "engine.input",
-                    "engine.select",
-                    "engine.checkbox",
-                    "engine.segmented-control",
-                    "engine.menu",
-                    "engine.button",
-                    "engine.toolbar"
+                    "uiux.field",
+                    "uiux.input",
+                    "uiux.select",
+                    "uiux.checkbox",
+                    "uiux.segmented-control",
+                    "uiux.menu",
+                    "uiux.button",
+                    "uiux.toolbar"
                   ]
                 },
                 "props": {
@@ -7536,14 +7529,14 @@
       }
     },
     {
-      "id": "engine.dialog",
-      "namespace": "engine",
+      "id": "uiux.dialog",
+      "namespace": "uiux",
       "name": "dialog",
       "version": "0.1.1",
-      "hash": "1a7e6677239d3b",
+      "hash": "1a1b9aa26d83c2",
       "className": "uiux-dialog",
       "contract": {
-        "id": "engine.dialog",
+        "id": "uiux.dialog",
         "name": "dialog",
         "version": "0.1.1",
         "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
@@ -7591,11 +7584,11 @@
           "content": {
             "kind": "content",
             "accepts": [
-              "engine.field",
-              "engine.input",
-              "engine.select",
-              "engine.menu",
-              "engine.button"
+              "uiux.field",
+              "uiux.input",
+              "uiux.select",
+              "uiux.menu",
+              "uiux.button"
             ],
             "multiple": true,
             "description": "What the dialog holds."
@@ -7603,7 +7596,7 @@
           "actions": {
             "kind": "content",
             "accepts": [
-              "engine.button"
+              "uiux.button"
             ],
             "multiple": true,
             "description": "The actions, in reading order."
@@ -7648,7 +7641,7 @@
         "specs": false
       },
       "design": {
-        "component": "engine.dialog",
+        "component": "uiux.dialog",
         "axes": [
           "size"
         ],
@@ -7723,7 +7716,7 @@
                 {
                   "id": "close",
                   "kind": "instance",
-                  "component": "engine.button",
+                  "component": "uiux.button",
                   "visibleWhen": [
                     {
                       "prop": "dismissible",
@@ -7795,11 +7788,11 @@
                   },
                   "placeholder": [
                     {
-                      "component": "engine.field",
+                      "component": "uiux.field",
                       "props": {
                         "label": "Name",
                         "control": {
-                          "component": "engine.input",
+                          "component": "uiux.input",
                           "props": {
                             "placeholder": "Placeholder"
                           }
@@ -7830,14 +7823,14 @@
               },
               "placeholder": [
                 {
-                  "component": "engine.button",
+                  "component": "uiux.button",
                   "props": {
                     "variant": "secondary",
                     "label": "Cancel"
                   }
                 },
                 {
-                  "component": "engine.button",
+                  "component": "uiux.button",
                   "props": {
                     "variant": "primary",
                     "label": "Confirm"
@@ -7886,7 +7879,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.dialog@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.dialog@0.1.1",
         "title": "dialog",
         "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
         "type": "object",
@@ -7930,11 +7923,11 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.field",
-                    "engine.input",
-                    "engine.select",
-                    "engine.menu",
-                    "engine.button"
+                    "uiux.field",
+                    "uiux.input",
+                    "uiux.select",
+                    "uiux.menu",
+                    "uiux.button"
                   ]
                 },
                 "props": {
@@ -7955,7 +7948,7 @@
               "properties": {
                 "component": {
                   "enum": [
-                    "engine.button"
+                    "uiux.button"
                   ]
                 },
                 "props": {
@@ -8004,14 +7997,14 @@
       }
     },
     {
-      "id": "engine.splitter",
-      "namespace": "engine",
+      "id": "uiux.splitter",
+      "namespace": "uiux",
       "name": "splitter",
       "version": "0.1.0",
-      "hash": "0fcdd89b9e1c2c",
+      "hash": "0e4f57b290a871",
       "className": "uiux-splitter",
       "contract": {
-        "id": "engine.splitter",
+        "id": "uiux.splitter",
         "name": "splitter",
         "version": "0.1.0",
         "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
@@ -8105,7 +8098,7 @@
         "specs": false
       },
       "design": {
-        "component": "engine.splitter",
+        "component": "uiux.splitter",
         "axes": [
           "orientation"
         ],
@@ -8262,7 +8255,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.splitter@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.splitter@0.1.0",
         "title": "splitter",
         "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
         "type": "object",
@@ -8344,14 +8337,14 @@
       }
     },
     {
-      "id": "engine.link",
-      "namespace": "engine",
+      "id": "uiux.link",
+      "namespace": "uiux",
       "name": "link",
       "version": "0.1.0",
-      "hash": "0872d57f0b57b8",
+      "hash": "067658f69266e9",
       "className": "uiux-link",
       "contract": {
-        "id": "engine.link",
+        "id": "uiux.link",
         "name": "link",
         "version": "0.1.0",
         "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
@@ -8392,7 +8385,7 @@
         }
       },
       "design": {
-        "component": "engine.link",
+        "component": "uiux.link",
         "axes": [],
         "states": {
           "pointer": {
@@ -8575,7 +8568,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.link@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.link@0.1.0",
         "title": "link",
         "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
         "type": "object",
@@ -8636,14 +8629,14 @@
       }
     },
     {
-      "id": "engine.link-button",
-      "namespace": "engine",
+      "id": "uiux.link-button",
+      "namespace": "uiux",
       "name": "linkButton",
       "version": "0.1.0",
-      "hash": "1deef30343de69",
+      "hash": "1ae2b53679930d",
       "className": "uiux-link-button",
       "contract": {
-        "id": "engine.link-button",
+        "id": "uiux.link-button",
         "name": "linkButton",
         "version": "0.1.0",
         "description": "A link that looks like a Button. Renders a native link.",
@@ -8727,7 +8720,7 @@
         ]
       },
       "design": {
-        "component": "engine.link-button",
+        "component": "uiux.link-button",
         "axes": [
           "variant",
           "size"
@@ -9438,7 +9431,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:engine.link-button@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.link-button@0.1.0",
         "title": "linkButton",
         "description": "A link that looks like a Button. Renders a native link.",
         "type": "object",
@@ -9558,48 +9551,5 @@
       }
     }
   ],
-  "records": [
-    {
-      "kind": "token",
-      "from": "control.font-size.sm",
-      "to": "font.size.sm",
-      "since": "0.5.0"
-    },
-    {
-      "kind": "token",
-      "from": "control.line-height.sm",
-      "to": "font.line-height.sm",
-      "since": "0.5.0"
-    },
-    {
-      "kind": "token",
-      "from": "control.font-size.md",
-      "to": "font.size.md",
-      "since": "0.5.0"
-    },
-    {
-      "kind": "token",
-      "from": "control.line-height.md",
-      "to": "font.line-height.md",
-      "since": "0.5.0"
-    },
-    {
-      "kind": "token",
-      "from": "control.font-size.lg",
-      "to": "font.size.lg",
-      "since": "0.5.0"
-    },
-    {
-      "kind": "token",
-      "from": "control.line-height.lg",
-      "to": "font.line-height.lg",
-      "since": "0.5.0"
-    },
-    {
-      "kind": "token",
-      "from": "icon.style",
-      "to": "icon.variant",
-      "since": "0.7.0"
-    }
-  ]
+  "records": []
 }

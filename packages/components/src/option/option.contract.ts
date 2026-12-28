@@ -1,7 +1,7 @@
 import { defineContract, prop, state } from "@uiuxengine/core";
 
 export const optionContract = defineContract({
-  id: "engine.option",
+  id: "uiux.option",
   name: "option",
   version: "0.3.0",
   description: "One choice in a select's list.",

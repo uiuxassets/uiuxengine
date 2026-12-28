@@ -10,30 +10,30 @@
 
 ## Naming
 
-| Thing            | Convention                                                       | Example                                       |
-| ---------------- | ---------------------------------------------------------------- | --------------------------------------------- |
-| Namespace        | one word, `[a-z][a-z0-9]*`; not `engine`, `uiux` or a token root | `engine`, `acme`                              |
-| Component id     | `{namespace}.{name}`, the name in kebab-case                     | `engine.button`, `acme.data-grid`             |
-| Part id          | kebab-case, stable forever                                       | `leading-icon`                                |
-| Token path       | dot-separated, kebab-case segments                               | `color.action.primary.bg-hover`               |
-| CSS class        | `uiux-{name}` for the Engine, `{namespace}-{name}` otherwise     | `uiux-button`, `acme-data-grid`               |
-| CSS variable     | `--uiux-` plus a system token path, `--` plus a project's path   | `--uiux-color-fg-default`, `--acme-brand-600` |
-| Private property | `--_uiux-{name}`                                                 | `--_uiux-indicator-x`                         |
-| Keyframes        | like classes                                                     | `uiux-button-spin`                            |
-| Configuration    | `data-uiux-{prop}="{value}"`                                     | `data-uiux-variant="primary"`                 |
-| Boolean state    | `data-uiux-{state}`, present or absent                           | `data-uiux-open`                              |
-| State dimension  | `data-uiux-{dimension}="{value}"`                                | `data-uiux-pointer="hover"`                   |
-| Presence         | `data-uiux-has-{prop}`                                           | `data-uiux-has-label`                         |
-| Anatomy          | `data-uiux-part="{part}"`                                        | `data-uiux-part="label"`                      |
-| Modes            | `data-uiux-theme`, `data-uiux-density`                           | `data-uiux-theme="dark"`                      |
-| Icon id          | the UI/UX Icons name                                             | `chevron-down`                                |
-| Event            | camelCase, what happened                                         | `press`, `valueChange`                        |
-| State            | camelCase; its event is `{state}Change`                          | `value`, `open`                               |
-| Action id        | dot-separated, host-defined                                      | `analysis.run`                                |
+| Thing            | Convention                                                      | Example                                       |
+| ---------------- | --------------------------------------------------------------- | --------------------------------------------- |
+| Namespace        | one word, `[a-z][a-z0-9]*`; `uiux` is UI/UX's; not a token root | `uiux`, `acme`                                |
+| Component id     | `{namespace}.{name}`, the name in kebab-case                    | `uiux.button`, `acme.data-grid`               |
+| Part id          | kebab-case, stable forever                                      | `leading-icon`                                |
+| Token path       | dot-separated, kebab-case segments                              | `color.action.primary.bg-hover`               |
+| CSS class        | `{namespace}-{name}`                                            | `uiux-button`, `acme-data-grid`               |
+| CSS variable     | `--uiux-` plus a system token path, `--` plus a project's path  | `--uiux-color-fg-default`, `--acme-brand-600` |
+| Private property | `--_uiux-{name}`                                                | `--_uiux-indicator-x`                         |
+| Keyframes        | like classes                                                    | `uiux-button-spin`                            |
+| Configuration    | `data-uiux-{prop}="{value}"`                                    | `data-uiux-variant="primary"`                 |
+| Boolean state    | `data-uiux-{state}`, present or absent                          | `data-uiux-open`                              |
+| State dimension  | `data-uiux-{dimension}="{value}"`                               | `data-uiux-pointer="hover"`                   |
+| Presence         | `data-uiux-has-{prop}`                                          | `data-uiux-has-label`                         |
+| Anatomy          | `data-uiux-part="{part}"`                                       | `data-uiux-part="label"`                      |
+| Modes            | `data-uiux-theme`, `data-uiux-density`                          | `data-uiux-theme="dark"`                      |
+| Icon id          | the UI/UX Icons name                                            | `chevron-down`                                |
+| Event            | camelCase, what happened                                        | `press`, `valueChange`                        |
+| State            | camelCase; its event is `{state}Change`                         | `value`, `open`                               |
+| Action id        | dot-separated, host-defined                                     | `analysis.run`                                |
 
-Every name starts with its owner's prefix: `uiux` for UI/UX, a project's namespace for the project ([ADR 0053](adr/0053-one-brand-prefix.md)). Inside `uiux-`, `icon` and `chart` as a first word belong to UI/UX Icons and UI/UX Charts, so no Engine component is named `icon…` or `chart…`. A project picks a distinctive namespace, since it becomes its CSS prefix. Classes are identities, attributes are configuration, state and anatomy, and variables are values. A shared attribute is read only together with an identity class.
+Every name starts with its owner's prefix: `uiux` for UI/UX, a project's namespace for the project ([ADR 0053](adr/0053-one-brand-prefix.md)). `uiux` is the brand, in ids, classes, variables and attributes. `uiux<product>`, such as `uiuxengine`, is a product: npm scopes, project files, commands, repositories and domains ([ADR 0057](adr/0057-uiux-namespace.md)). Inside `uiux`, `icon` and `chart` as a first word belong to UI/UX Icons and UI/UX Charts, so no Engine component is named `icon…` or `chart…`. A project picks a distinctive namespace, since it becomes its CSS prefix. Classes are identities, attributes are configuration, state and anatomy, and variables are values. A shared attribute is read only together with an identity class.
 
-Part ids, component ids and token paths are identities for Figma sync and agents. Renaming one is a breaking change. A component's full id is its identity everywhere; specs may call an `engine` component by its short name, which is only an alias ([ADR 0015](adr/0015-canonical-identity.md)).
+Part ids, component ids and token paths are identities for Figma sync and agents. Renaming one is a breaking change. A component's full id is its identity everywhere; specs may call a `uiux` component by its short name, which is only an alias ([ADR 0015](adr/0015-canonical-identity.md)).
 
 ## Definitions
 

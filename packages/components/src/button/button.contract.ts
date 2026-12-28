@@ -1,7 +1,7 @@
 import { defineContract, event, prop, requireOneOf, slot } from "@uiuxengine/core";
 
 export const buttonContract = defineContract({
-  id: "engine.button",
+  id: "uiux.button",
   name: "button",
   version: "0.1.0",
   description: "Triggers an action. Renders a native button.",

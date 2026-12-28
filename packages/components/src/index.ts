@@ -1,7 +1,6 @@
 import {
   createManifest,
   type DefinitionSet,
-  ENGINE_NAMESPACE,
   type EngineManifest,
   type IdentityRecord,
   mergeDefinitionSets,
@@ -13,6 +12,7 @@ import {
   iconDefaults,
   type TokenOverrides,
   tokenRecords,
+  UIUX_NAMESPACE,
 } from "@uiuxengine/tokens";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
@@ -114,7 +114,6 @@ export const components = [
 
 /**
  * Renamed and removed components, parts, props, values and slots, oldest first (ADR 0012).
- * Nothing has been published yet, so there are none.
  */
 export const componentRecords: readonly IdentityRecord[] = [];
 
@@ -123,7 +122,7 @@ export const records: readonly IdentityRecord[] = [...tokenRecords, ...component
 
 /** The Engine's definitions: its components, its token collections and their records. */
 export const engineSet: DefinitionSet = {
-  namespace: ENGINE_NAMESPACE,
+  namespace: UIUX_NAMESPACE,
   components,
   collections,
   records,

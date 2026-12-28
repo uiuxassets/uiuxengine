@@ -1,7 +1,7 @@
 import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/core";
 
 export const segmentedControlContract = defineContract({
-  id: "engine.segmented-control",
+  id: "uiux.segmented-control",
   name: "segmentedControl",
   version: "0.1.0",
   description:
@@ -26,7 +26,7 @@ export const segmentedControlContract = defineContract({
   },
   slots: {
     segments: slot.content({
-      accepts: ["engine.segment"],
+      accepts: ["uiux.segment"],
       multiple: true,
       required: true,
       description: "The choices, in order.",

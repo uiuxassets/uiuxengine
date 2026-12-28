@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const fieldDesign = defineDesign({
-  component: "engine.field",
+  component: "uiux.field",
   axes: [],
   states: {
     invalid: { kind: "prop", prop: "invalid" },
@@ -32,7 +32,7 @@ export const fieldDesign = defineDesign({
         source: { slot: "control" },
         layout: { direction: "vertical", width: "fill" },
         items: { width: "fill" },
-        placeholder: [{ component: "engine.input", props: { placeholder: "Placeholder" } }],
+        placeholder: [{ component: "uiux.input", props: { placeholder: "Placeholder" } }],
       },
       {
         id: "description",

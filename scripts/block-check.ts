@@ -292,11 +292,11 @@ function checkTokenLoop(project: string, engine: string, outputs: string[]): voi
 
 const duplicateId = `
 const extra: DefinitionSet = {
-  namespace: "engine",
+  namespace: "uiux",
   components: [
     {
-      contract: { ...noticeContract, id: "engine.empty-state" },
-      design: { ...noticeDesign, component: "engine.empty-state" },
+      contract: { ...noticeContract, id: "uiux.empty-state" },
+      design: { ...noticeDesign, component: "uiux.empty-state" },
     },
   ],
 };
@@ -306,19 +306,6 @@ const extra: DefinitionSet = {
 const claimedNamespace = `
 const extra: DefinitionSet = {
   namespace: "studio",
-  components: [
-    {
-      contract: { ...noticeContract, id: "engine.notice" },
-      design: { ...noticeDesign, component: "engine.notice" },
-    },
-  ],
-};
-`;
-
-/** A set in UI/UX's prefix, whose classes would read as UI/UX's own. */
-const prefixNamespace = `
-const extra: DefinitionSet = {
-  namespace: "uiux",
   components: [
     {
       contract: { ...noticeContract, id: "uiux.notice" },
@@ -379,12 +366,12 @@ export const actions = createActionRegistry({
 
 export const spec = [
   {
-    component: "engine.empty-state",
+    component: "uiux.empty-state",
     props: { title: "No specs yet", description: "Specs agents write appear here." },
     slots: {
       icon: { type: "icon", id: "inbox" },
       action: {
-        component: "engine.button",
+        component: "uiux.button",
         props: { variant: "primary", label: "Write a spec" },
         events: { press: { action: "reports.create" } },
       },
@@ -536,10 +523,10 @@ declare const process: { stdout: { write(text: string): void } };
   const designPath = "empty-state.design.ts";
   const revision = revise(
     item,
-    { version: "0.2.0" },
+    { version: "0.3.0" },
     {
       [contractPath]: (content) =>
-        content.replace(`version: "${item.version}"`, 'version: "0.2.0"'),
+        content.replace(`version: "${item.version}"`, 'version: "0.3.0"'),
       [designPath]: (content) => content.replace('"No items yet"', '"Nothing here yet"'),
     },
   );
@@ -563,19 +550,18 @@ declare const process: { stdout: { write(text: string): void } };
 
   console.log("Adding the Empty State…");
   assertIncludes("uiuxengine add", run(engine, ["add", "empty-state"], project), [
-    `Added engine.empty-state ${item.version}`,
+    `Added uiux.empty-state ${item.version}`,
     `added       ${block}/empty-state.tsx`,
   ]);
   const lock = (): Lockfile =>
     JSON.parse(readFileSync(join(project, "uiuxengine.lock.json"), "utf8"));
-  const installed = lock().items["engine.empty-state"];
+  const installed = lock().items["uiux.empty-state"];
   check(installed?.hash === item.hash, "The lockfile doesn't record the item's hash.");
 
   console.log("Rejecting namespace collisions…");
   for (const [label, extra, expected] of [
-    ["A duplicate id", duplicateId, "engine.empty-state"],
+    ["A duplicate id", duplicateId, "uiux.empty-state"],
     ["A component outside its set's namespace", claimedNamespace, "not its namespace"],
-    ["The uiux namespace", prefixNamespace, "UI/UX's CSS prefix"],
     ["A namespace of two words", twoWordNamespace, "isn't a namespace"],
   ] as const) {
     write(project, "uiuxengine.config.ts", config(extra));
@@ -591,7 +577,7 @@ declare const process: { stdout: { write(text: string): void } };
     }
   ).components.map(({ id, className }) => `${id} ${className}`);
   assertIncludes("Same-named components", classes.join("\n"), [
-    "engine.empty-state uiux-empty-state",
+    "uiux.empty-state uiux-empty-state",
     "studio.empty-state studio-empty-state",
   ]);
   write(project, "uiuxengine.config.ts", config());
@@ -663,8 +649,8 @@ declare const process: { stdout: { write(text: string): void } };
   };
   check(answers.tools.length === 5 && answers.tools.every(({ readOnly }) => readOnly), "MCP tools");
   assertIncludes("MCP definitions", JSON.stringify(answers.definitions), [
-    '{"id":"engine.button","source":"npm","status":"installed"}',
-    '{"id":"engine.empty-state","source":"registry","status":"installed"}',
+    '{"id":"uiux.button","source":"npm","status":"installed"}',
+    '{"id":"uiux.empty-state","source":"registry","status":"installed"}',
     '{"id":"acme.notice","source":"project","status":"installed"}',
   ]);
   assertIncludes("MCP registry items", JSON.stringify(answers.items), [
@@ -684,7 +670,7 @@ declare const process: { stdout: { write(text: string): void } };
   assertIncludes(
     "The Figma bundle",
     `${bundle.manifest.components.map(({ id }) => id)} ${Object.keys(bundle.svgs)}`,
-    ["engine.button", "engine.empty-state", "acme.notice", "inbox/"],
+    ["uiux.button", "uiux.empty-state", "acme.notice", "inbox/"],
   );
 
   console.log("Upgrading over the project's edits…");
@@ -701,7 +687,7 @@ declare const process: { stdout: { write(text: string): void } };
   );
   check(upgrade.status === 1, `The conflicting upgrade succeeded:\n${upgrade.output}`);
   assertIncludes("The upgrade report", upgrade.output, [
-    `Upgraded engine.empty-state 0.2.0 (from ${item.version})`,
+    `Upgraded uiux.empty-state 0.3.0 (from ${item.version})`,
     `updated     ${contract}`,
     `conflict    ${design}`,
     `kept        ${tsx}`,
@@ -709,12 +695,12 @@ declare const process: { stdout: { write(text: string): void } };
   check(readFileSync(join(project, design), "utf8") === edited, "The upgrade overwrote an edit.");
   assertIncludes("The edited React", readFileSync(join(project, tsx), "utf8"), ["// Our copy."]);
   assertIncludes("The upgraded contract", readFileSync(join(project, contract), "utf8"), [
-    'version: "0.2.0"',
+    'version: "0.3.0"',
   ]);
-  const upgraded = lock().items["engine.empty-state"];
+  const upgraded = lock().items["uiux.empty-state"];
   const fileOf = (path: string) => revision.files.find((file) => `${block}/${file.path}` === path);
   check(
-    upgraded?.version === "0.2.0" && upgraded.hash === revision.hash,
+    upgraded?.version === "0.3.0" && upgraded.hash === revision.hash,
     "The lockfile doesn't record the new revision.",
   );
   check(

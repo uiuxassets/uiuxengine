@@ -70,28 +70,28 @@ describe("list_definitions", () => {
   it("separates what the project has from what only its registry has", async () => {
     const before = (await run(fresh, "list_definitions")).definitions;
     expect(before).toEqual([
-      expect.objectContaining({ id: "engine.button", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.input", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.menu-item", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.menu", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.option", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.select", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.checkbox", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.segment", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.button", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.input", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.menu-item", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.menu", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.option", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.select", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.checkbox", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.segment", source: "npm", status: "installed" }),
       expect.objectContaining({
-        id: "engine.segmented-control",
+        id: "uiux.segmented-control",
         source: "npm",
         status: "installed",
       }),
-      expect.objectContaining({ id: "engine.field", source: "npm", status: "installed" }),
-      expect.objectContaining({ id: "engine.link", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.field", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.link", source: "npm", status: "installed" }),
       expect.objectContaining({
-        id: "engine.link-button",
+        id: "uiux.link-button",
         source: "npm",
         status: "installed",
       }),
       expect.objectContaining({
-        id: "engine.empty-state",
+        id: "uiux.empty-state",
         source: "registry",
         status: "available",
         access: "free",
@@ -100,20 +100,20 @@ describe("list_definitions", () => {
     ]);
     const after = (await run(installed, "list_definitions")).definitions;
     expect(after).toEqual([
-      expect.objectContaining({ id: "engine.button", status: "installed" }),
-      expect.objectContaining({ id: "engine.input", status: "installed" }),
-      expect.objectContaining({ id: "engine.menu-item", status: "installed" }),
-      expect.objectContaining({ id: "engine.menu", status: "installed" }),
-      expect.objectContaining({ id: "engine.option", status: "installed" }),
-      expect.objectContaining({ id: "engine.select", status: "installed" }),
-      expect.objectContaining({ id: "engine.checkbox", status: "installed" }),
-      expect.objectContaining({ id: "engine.segment", status: "installed" }),
-      expect.objectContaining({ id: "engine.segmented-control", status: "installed" }),
-      expect.objectContaining({ id: "engine.field", status: "installed" }),
-      expect.objectContaining({ id: "engine.link", status: "installed" }),
-      expect.objectContaining({ id: "engine.link-button", status: "installed" }),
+      expect.objectContaining({ id: "uiux.button", status: "installed" }),
+      expect.objectContaining({ id: "uiux.input", status: "installed" }),
+      expect.objectContaining({ id: "uiux.menu-item", status: "installed" }),
+      expect.objectContaining({ id: "uiux.menu", status: "installed" }),
+      expect.objectContaining({ id: "uiux.option", status: "installed" }),
+      expect.objectContaining({ id: "uiux.select", status: "installed" }),
+      expect.objectContaining({ id: "uiux.checkbox", status: "installed" }),
+      expect.objectContaining({ id: "uiux.segment", status: "installed" }),
+      expect.objectContaining({ id: "uiux.segmented-control", status: "installed" }),
+      expect.objectContaining({ id: "uiux.field", status: "installed" }),
+      expect.objectContaining({ id: "uiux.link", status: "installed" }),
+      expect.objectContaining({ id: "uiux.link-button", status: "installed" }),
       expect.objectContaining({
-        id: "engine.empty-state",
+        id: "uiux.empty-state",
         source: "registry",
         status: "installed",
       }),
@@ -125,17 +125,17 @@ describe("get_definition", () => {
   it("returns the installed definition by alias, with its edits", async () => {
     const definition = await run(installed, "get_definition", { id: "empty-state" });
     expect(definition).toMatchObject({
-      id: "engine.empty-state",
+      id: "uiux.empty-state",
       status: "installed",
       className: "uiux-empty-state",
-      installedVersion: "0.1.1",
+      installedVersion: "0.2.0",
       editedFiles: [],
     });
     const file = join(installed, "src/blocks/empty-state/empty-state.tsx");
     const original = readFileSync(file, "utf8");
     writeFileSync(file, `${original}// edited\n`);
     try {
-      expect(await run(installed, "get_definition", { id: "engine.empty-state" })).toMatchObject({
+      expect(await run(installed, "get_definition", { id: "uiux.empty-state" })).toMatchObject({
         editedFiles: ["src/blocks/empty-state/empty-state.tsx"],
       });
     } finally {
@@ -144,11 +144,11 @@ describe("get_definition", () => {
   });
 
   it("describes an available definition from the registry's agent index, and says to install it", async () => {
-    const definition = await run(fresh, "get_definition", { id: "engine.empty-state" });
+    const definition = await run(fresh, "get_definition", { id: "uiux.empty-state" });
     expect(definition).toMatchObject({
-      id: "engine.empty-state",
+      id: "uiux.empty-state",
       status: "available",
-      example: { component: "engine.empty-state" },
+      example: { component: "uiux.empty-state" },
       install: `npx @uiuxengine/cli add empty-state --registry ${registry}`,
     });
     expect(definition.note).toContain("Install it");
@@ -157,12 +157,12 @@ describe("get_definition", () => {
   it("gives a component's events with their payloads and the state a spec may set", async () => {
     const definition = await run(fresh, "get_definition", { id: "select" });
     expect(definition).toMatchObject({
-      id: "engine.select",
+      id: "uiux.select",
       events: [{ name: "valueChange" }, { name: "openChange" }],
       state: { properties: { value: {}, open: {} } },
     });
     const list = (await run(fresh, "list_definitions")).definitions as Record<string, unknown>[];
-    expect(list.find((entry) => entry.id === "engine.select")).not.toHaveProperty("events");
+    expect(list.find((entry) => entry.id === "uiux.select")).not.toHaveProperty("events");
   });
 
   it("rejects an id neither has", async () => {
@@ -179,7 +179,7 @@ describe("registry items", () => {
       expect.objectContaining({
         name: "empty-state",
         status: "installed",
-        installedVersion: "0.1.1",
+        installedVersion: "0.2.0",
         upgradeAvailable: false,
       }),
     ]);
@@ -224,7 +224,7 @@ describe("registry items", () => {
     const item = await run(installed, "get_registry_item", { name: "empty-state" });
     expect(item).toMatchObject({
       name: "empty-state",
-      id: "engine.empty-state",
+      id: "uiux.empty-state",
       license: "MIT",
       access: "free",
       status: "installed",
@@ -257,16 +257,16 @@ describe("registry items", () => {
 
 describe("validate_spec", () => {
   it("accepts a valid spec, by full id or alias", async () => {
-    const definition = await run(installed, "get_definition", { id: "engine.empty-state" });
+    const definition = await run(installed, "get_definition", { id: "uiux.empty-state" });
     expect(await run(installed, "validate_spec", { spec: definition.example })).toEqual({
       ok: true,
-      components: ["engine.empty-state"],
+      components: ["uiux.empty-state"],
     });
     expect(
       await run(installed, "validate_spec", {
         spec: { component: "button", props: { label: "Go" } },
       }),
-    ).toEqual({ ok: true, components: ["engine.button"] });
+    ).toEqual({ ok: true, components: ["uiux.button"] });
   });
 
   it("accepts a menu and an input, and rejects a dialog, which its contract keeps out of specs", async () => {
@@ -281,13 +281,13 @@ describe("validate_spec", () => {
     });
     expect(result).toMatchObject({
       ok: false,
-      issues: [{ code: "unknown_component", message: '"engine.dialog" can\'t be used in specs.' }],
+      issues: [{ code: "unknown_component", message: '"uiux.dialog" can\'t be used in specs.' }],
     });
   });
 
   it("rejects unknown icons, and actions the host doesn't register", async () => {
     const spec = {
-      component: "engine.button",
+      component: "uiux.button",
       props: { label: "Go" },
       slots: { leadingIcon: { type: "icon", id: "not-an-icon" } },
       events: { press: { action: "analysis.run" } },
@@ -367,7 +367,7 @@ describe("validate_spec", () => {
 
   it("rejects a definition the project hasn't installed, and says how to get it", async () => {
     const result = await run(fresh, "validate_spec", {
-      spec: { component: "engine.empty-state", props: { title: "Nothing yet" } },
+      spec: { component: "uiux.empty-state", props: { title: "Nothing yet" } },
     });
     expect(result).toMatchObject({
       ok: false,
@@ -406,7 +406,7 @@ describe("the server", () => {
       name: "validate_spec",
       arguments: { spec: { component: "button", props: { label: "Go" } } },
     });
-    expect(result.structuredContent).toEqual({ ok: true, components: ["engine.button"] });
+    expect(result.structuredContent).toEqual({ ok: true, components: ["uiux.button"] });
     const missing = await client.callTool({ name: "get_registry_item", arguments: { name: "x" } });
     expect(missing.isError).toBe(true);
     await client.close();
@@ -417,10 +417,10 @@ describe("the server", () => {
     const client = await connect(installed);
     const calls: Record<string, Record<string, unknown>> = {
       list_definitions: {},
-      get_definition: { id: "engine.empty-state" },
+      get_definition: { id: "uiux.empty-state" },
       list_registry_items: {},
       get_registry_item: { name: "empty-state" },
-      validate_spec: { spec: { component: "engine.empty-state", props: { title: "Hi" } } },
+      validate_spec: { spec: { component: "uiux.empty-state", props: { title: "Hi" } } },
     };
     for (const { name } of tools) {
       const result = await client.callTool({ name, arguments: calls[name] ?? {} });

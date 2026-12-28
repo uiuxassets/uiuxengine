@@ -1,7 +1,7 @@
 import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/core";
 
 export const selectContract = defineContract({
-  id: "engine.select",
+  id: "uiux.select",
   name: "select",
   version: "0.4.1",
   description:
@@ -29,7 +29,7 @@ export const selectContract = defineContract({
   },
   slots: {
     options: slot.content({
-      accepts: ["engine.option"],
+      accepts: ["uiux.option"],
       multiple: true,
       required: true,
       description: "The options, in order.",

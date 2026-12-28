@@ -56,28 +56,28 @@ Private, not published:
 
 `components` in `@uiuxengine/components` is the one list of definitions, and this table is the one inventory of it that other docs point to:
 
-| Component        | Id                         | In specs                                                                                         |
-| ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------ |
-| Button           | `engine.button`            | Yes                                                                                              |
-| Input            | `engine.input`             | Yes                                                                                              |
-| MenuItem         | `engine.menu-item`         | Yes                                                                                              |
-| Menu             | `engine.menu`              | Yes                                                                                              |
-| Option           | `engine.option`            | Yes                                                                                              |
-| Select           | `engine.select`            | Yes                                                                                              |
-| Checkbox         | `engine.checkbox`          | Yes                                                                                              |
-| Segment          | `engine.segment`           | Yes                                                                                              |
-| SegmentedControl | `engine.segmented-control` | Yes                                                                                              |
-| Tab              | `engine.tab`               | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
-| TabList          | `engine.tab-list`          | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
-| Field            | `engine.field`             | Yes                                                                                              |
-| Toolbar          | `engine.toolbar`           | No, until a spec can hold other components in one ([ADR 0048](adr/0048-composite-navigation.md)) |
-| TabPanel         | `engine.tab-panel`         | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
-| Dialog           | `engine.dialog`            | No: its contract sets `specs: false` ([ADR 0036](adr/0036-spec-eligibility.md))                  |
-| Splitter         | `engine.splitter`          | No: its contract sets `specs: false` ([ADR 0049](adr/0049-splitter.md))                          |
-| Link             | `engine.link`              | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
-| LinkButton       | `engine.link-button`       | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
+| Component        | Id                       | In specs                                                                                         |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------ |
+| Button           | `uiux.button`            | Yes                                                                                              |
+| Input            | `uiux.input`             | Yes                                                                                              |
+| MenuItem         | `uiux.menu-item`         | Yes                                                                                              |
+| Menu             | `uiux.menu`              | Yes                                                                                              |
+| Option           | `uiux.option`            | Yes                                                                                              |
+| Select           | `uiux.select`            | Yes                                                                                              |
+| Checkbox         | `uiux.checkbox`          | Yes                                                                                              |
+| Segment          | `uiux.segment`           | Yes                                                                                              |
+| SegmentedControl | `uiux.segmented-control` | Yes                                                                                              |
+| Tab              | `uiux.tab`               | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
+| TabList          | `uiux.tab-list`          | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
+| Field            | `uiux.field`             | Yes                                                                                              |
+| Toolbar          | `uiux.toolbar`           | No, until a spec can hold other components in one ([ADR 0048](adr/0048-composite-navigation.md)) |
+| TabPanel         | `uiux.tab-panel`         | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
+| Dialog           | `uiux.dialog`            | No: its contract sets `specs: false` ([ADR 0036](adr/0036-spec-eligibility.md))                  |
+| Splitter         | `uiux.splitter`          | No: its contract sets `specs: false` ([ADR 0049](adr/0049-splitter.md))                          |
+| Link             | `uiux.link`              | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
+| LinkButton       | `uiux.link-button`       | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
 
-The registry's one block, the Empty State (`engine.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
+The registry's one block, the Empty State (`uiux.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
 
 A contract with `specs: false` is kept out of specs, and `inSpecs(contract)` in core is the one check every spec consumer uses. The manifest, `components.css` (generated CSS plus platform CSS for every component) and the Figma sync are built from it. `reactComponents` in `@uiuxengine/react` pairs each contract with its React component; the spec renderer and `describeRuntime` read it, and a test fails when the two lists differ. `previewCases` (core) expands a definition into every axis combination and state, which the playground, the conformance suites and design tools share.
 

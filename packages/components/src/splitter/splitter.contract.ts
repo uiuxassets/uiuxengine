@@ -1,7 +1,7 @@
 import { defineContract, event, prop, state } from "@uiuxengine/core";
 
 export const splitterContract = defineContract({
-  id: "engine.splitter",
+  id: "uiux.splitter",
   name: "splitter",
   version: "0.1.0",
   description:

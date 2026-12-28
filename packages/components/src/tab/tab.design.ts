@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const tabDesign = defineDesign({
-  component: "engine.tab",
+  component: "uiux.tab",
   axes: [],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover"] },

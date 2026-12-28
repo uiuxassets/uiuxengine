@@ -57,14 +57,14 @@ The conclusions:
 
 ### Components
 
-- **`engine.input`** is a single-line text field.
+- **`uiux.input`** is a single-line text field.
   - **Props:** `type`, one of `text`, `email`, `url` and `tel`; `placeholder`, `name`, `autocomplete`, `required`, `disabled`, `readOnly`, `invalid`, `minLength`, `maxLength` and `accessibleLabel`.
   - **Slots:** an optional `leadingIcon`.
   - **State:** `value`, a controllable text state with `valueChange` and `initial: ""`.
   - **Events:** `valueChange`, with `{ value: prop.text({ nullable: true }) }` as every text state's event has, and `valueCommit`, with `{ value: prop.text() }`. The Input reports text in both.
-- **`engine.field`** gives one control a visible label, a description and an error message.
+- **`uiux.field`** gives one control a visible label, a description and an error message.
   - **Props:** `label`, which is required, `description`, `error` and `invalid`.
-  - **Slot:** `control`, which takes one `engine.input` or `engine.select`.
+  - **Slot:** `control`, which takes one `uiux.input` or `uiux.select`.
   - **No state or events.** A Field holds nothing. The error shows while `invalid` is set and `error` has text.
 - **Not in this ADR.** Multiline text, numbers, dates, passwords and search fields; masks, counters, prefixes and clear buttons; groups of checkboxes or radios; form-level validation. Each is its own pattern. Passwords wait for [ADR 0031](0031-action-provenance-and-binding.md), because an agent-authored password field is a credential prompt. Search waits for Dialog, because of the Escape difference above.
 
@@ -97,7 +97,7 @@ A person's edit is a request to change `value`, as for Select ([ADR 0024](0024-c
 A Field relates its own parts to its control. The control is a slot item, so this is a new kind of relationship: the owner names the slot, and the item says which of its parts receives it.
 
 ```ts
-// engine.field
+// uiux.field
 semantics: {
   role: "generic",
   parts: {
@@ -114,7 +114,7 @@ semantics: {
   },
 }
 
-// engine.input and engine.select
+// uiux.input and uiux.select
 semantics: { labelable: "input" }   // Select: "trigger"
 ```
 

@@ -67,11 +67,11 @@ The conclusions:
 
 ### Component
 
-- **`engine.dialog`** is a modal dialog.
+- **`uiux.dialog`** is a modal dialog.
   - **Props:** `title`, which is required; `description`; `size`, one of `sm`, `md` and `lg`, default `md`; `dismissible`, default `true`; and `closeLabel`, the close button's accessible name, default `"Close"`.
   - **State:** `open`, a controllable boolean with `openChange` and `initial: false`.
   - **Event:** `openChange`, with `{ open: prop.boolean() }`.
-  - **Slots:** `content`, a list, and `actions`, a list that takes `engine.button`.
+  - **Slots:** `content`, a list, and `actions`, a list that takes `uiux.button`.
   - **Parts:** a header with the title and the close button, the description, the content, and a footer with the actions. The content scrolls when the dialog is taller than the viewport; the header and footer don't.
 - **No trigger.** A dialog opens from a Button, a Menu item, a table row or a host's own logic. The host sets `open`, and gives its own button `aria-haspopup="dialog"` when it opens one.
 - **Not in this ADR.** Alert dialogs, non-modal dialogs, drawers and sheets, backdrop dismissal, open and close animations, invoker commands, and a trigger part. Each can be added without changing what this ADR decides. Alert dialogs wait for [ADR 0031](0031-action-provenance-and-binding.md), because an agent-authored alert dialog can imitate a system prompt.
@@ -112,7 +112,7 @@ The platform returns focus to the element that was focused when the dialog opene
 ### Semantics
 
 ```ts
-// engine.dialog
+// uiux.dialog
 semantics: {
   role: "dialog",
   nativeElement: "dialog",
@@ -127,7 +127,7 @@ semantics: {
 
 - **Root relations.** `labelledBy` and `describedBy` move to every element's semantics, the root included. Today `labelledBy` is only on parts, and `describedBy` only on slots ([ADR 0033](0033-input-and-field.md)). A description that isn't shown isn't referenced, as with a Field.
 - **No `aria-modal`.** A modal `<dialog>` is exposed as modal by the browser.
-- **The close button** is an owned `engine.button` instance with a ghost appearance and an `x` icon, given as a literal icon reference in the instance's props. Its `accessibleLabel` is bound to `closeLabel` through the instance's prop bindings. Its semantics entry restates its own role and element, as Menu's trigger does ([ADR 0032](0032-menu.md)).
+- **The close button** is an owned `uiux.button` instance with a ghost appearance and an `x` icon, given as a literal icon reference in the instance's props. Its `accessibleLabel` is bound to `closeLabel` through the instance's prop bindings. Its semantics entry restates its own role and element, as Menu's trigger does ([ADR 0032](0032-menu.md)).
 
 ### Open content
 

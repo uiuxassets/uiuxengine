@@ -1,9 +1,9 @@
 import { defineContract, prop, slot } from "@uiuxengine/core";
 
 export const emptyStateContract = defineContract({
-  id: "engine.empty-state",
+  id: "uiux.empty-state",
   name: "emptyState",
-  version: "0.1.1",
+  version: "0.2.0",
   description: "Says that a view has nothing to show yet, and offers the action that fills it.",
   guidelines: [
     "Use it in place of a list, table or result that is empty, not for errors or loading.",
@@ -25,7 +25,7 @@ export const emptyStateContract = defineContract({
   slots: {
     icon: slot.icon({ description: "An icon for what is missing." }),
     action: slot.content({
-      accepts: ["engine.button"],
+      accepts: ["uiux.button"],
       description: "The action that fills the view.",
     }),
   },

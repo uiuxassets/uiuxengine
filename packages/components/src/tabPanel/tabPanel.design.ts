@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const tabPanelDesign = defineDesign({
-  component: "engine.tab-panel",
+  component: "uiux.tab-panel",
   axes: [],
   // A panel takes the tab stop after its tab list, so it can be reached without focusable content.
   states: {
@@ -22,10 +22,10 @@ export const tabPanelDesign = defineDesign({
         items: { width: "fill" },
         placeholder: [
           {
-            component: "engine.field",
+            component: "uiux.field",
             props: {
               label: "Name",
-              control: { component: "engine.input", props: { placeholder: "Placeholder" } },
+              control: { component: "uiux.input", props: { placeholder: "Placeholder" } },
             },
           },
         ],

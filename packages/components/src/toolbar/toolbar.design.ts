@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const toolbarDesign = defineDesign({
-  component: "engine.toolbar",
+  component: "uiux.toolbar",
   axes: [],
   // Each item draws its own states. The bar a toolbar sits in is the host's.
   states: {},
@@ -18,8 +18,8 @@ export const toolbarDesign = defineDesign({
         source: { slot: "items" },
         layout: { direction: "horizontal", align: "end", gap: token("control.gap.lg") },
         placeholder: [
-          { component: "engine.button", props: { variant: "secondary", label: "Run" } },
-          { component: "engine.button", props: { variant: "ghost", label: "Reset" } },
+          { component: "uiux.button", props: { variant: "secondary", label: "Run" } },
+          { component: "uiux.button", props: { variant: "ghost", label: "Reset" } },
         ],
       },
     ],

@@ -1,7 +1,7 @@
 import { defineContract, prop, state } from "@uiuxengine/core";
 
 export const tabContract = defineContract({
-  id: "engine.tab",
+  id: "uiux.tab",
   name: "tab",
   version: "0.1.0",
   description: "One tab in a tab list, which shows the panel with the same value.",

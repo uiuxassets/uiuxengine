@@ -8,6 +8,7 @@ import {
   namespaceProblem,
   renamedTokens,
   systemDarkBlock,
+  UIUX_NAMESPACE,
 } from "./css.ts";
 import { aliasTarget, isAlias, parseHex } from "./helpers.ts";
 import { createTokenResolver, flattenTokens, type ModeSelection } from "./resolve.ts";
@@ -24,7 +25,7 @@ import type {
 /** The version of the token override file format (ADR 0039). */
 export const TOKEN_OVERRIDES_FORMAT = 1;
 
-export const TOKEN_OVERRIDES_SCHEMA_URL = `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/engine-tokens.json`;
+export const TOKEN_OVERRIDES_SCHEMA_URL = `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/token-overrides.json`;
 
 /** The collections a project may override. */
 const OVERRIDABLE = ["theme", "density"];
@@ -183,8 +184,8 @@ export function checkTokenOverrides(
       "namespace",
       "Must be the project's namespace: one word of lowercase letters and digits, starting with a letter.",
     );
-  } else if (namespace === "engine") {
-    issue("namespace", "\"engine\" is the Engine's namespace. Use the project's own namespace.");
+  } else if (namespace === UIUX_NAMESPACE) {
+    issue("namespace", `"${namespace}" is UI/UX's namespace. Use the project's own namespace.`);
   } else if (taken) {
     issue(
       "namespace",

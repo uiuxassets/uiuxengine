@@ -21,7 +21,7 @@ The model lives in core. React, Figma and specs are projections of it, and none 
 
 ### Two kinds of composition, both plain data
 
-- **Owned parts.** A design node `{ kind: "instance", id, component: "engine.button", props }` renders another component as a fixed part, such as the card's action button. Each prop is a literal or a binding to a parent prop, `{ prop: "actionLabel", placeholder: "Open" }`. The placeholder is what design tools and previews show when the parent prop has no value. An instance may set only its own `layout.width` and `layout.height`. Rules may override those two and nothing else.
+- **Owned parts.** A design node `{ kind: "instance", id, component: "uiux.button", props }` renders another component as a fixed part, such as the card's action button. Each prop is a literal or a binding to a parent prop, `{ prop: "actionLabel", placeholder: "Open" }`. The placeholder is what design tools and previews show when the parent prop has no value. An instance may set only its own `layout.width` and `layout.height`. Rules may override those two and nothing else.
 - **Content slots.** `slot.content({ accepts: ["fixture.list-item"], multiple: true, required: true })` in the contract, rendered by a design node `{ kind: "slot", id, source: { slot }, layout, items?, placeholder? }`. The consumer fills it. `layout` lays out the items, `items` sets their sizing, and `placeholder` holds sample items (`{ component, props }`) for previews and design tools.
 
 ### Validation

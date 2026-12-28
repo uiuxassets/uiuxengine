@@ -15,12 +15,12 @@ function contractExcerpt(): string {
 }
 
 const emptyStateSpec = {
-  component: "engine.empty-state",
+  component: "uiux.empty-state",
   props: { title: "No reports yet", description: "Reports you create appear here." },
   slots: {
     icon: { type: "icon", id: "inbox" },
     action: {
-      component: "engine.button",
+      component: "uiux.button",
       props: { variant: "primary", label: "Create report" },
       slots: { leadingIcon: { type: "icon", id: "plus" } },
       events: { press: { action: "reports.create" } },

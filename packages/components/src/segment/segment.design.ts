@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const segmentDesign = defineDesign({
-  component: "engine.segment",
+  component: "uiux.segment",
   axes: [],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover"] },

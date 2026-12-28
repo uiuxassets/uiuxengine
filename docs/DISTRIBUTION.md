@@ -37,7 +37,7 @@ Snapshots hold free items only. Pro items will come from their own registry ([CO
 
 ## Engine CLI
 
-`@uiuxengine/cli` installs blocks into a project and generates the project's CSS and manifest. Its command is `engine`; outside a project that has it installed, run it as `npx @uiuxengine/cli`, because `engine` on npm is someone else's package. It installs no npm packages and reports the ones a block imports that the project lacks.
+`@uiuxengine/cli` installs blocks into a project and generates the project's CSS and manifest. Its command is `uiuxengine`; outside a project that has it installed, run it as `npx @uiuxengine/cli`. It installs no npm packages and reports the ones a block imports that the project lacks.
 
 ```sh
 npx @uiuxengine/cli add empty-state
@@ -95,7 +95,7 @@ export default defineConfig({
 });
 ```
 
-Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v1/engine-tokens.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
+Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v1/token-overrides.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
 
 ### `uiuxengine.lock.json`
 
@@ -103,7 +103,7 @@ Every field is optional. `tokens` names a token override file ([ADR 0039](adr/00
 {
   "lockVersion": 1,
   "items": {
-    "engine.empty-state": {
+    "uiux.empty-state": {
       "name": "empty-state",
       "version": "0.1.0",
       "hash": "501888…",

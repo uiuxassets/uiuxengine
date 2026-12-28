@@ -80,10 +80,10 @@ describe("the published JSON Schemas", () => {
 
   it("include the token override schema for the current format, at the URL it names", () => {
     const folder = join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`);
-    expect(readJson(join(folder, "engine-tokens.json"))).toEqual(tokenOverridesSchema);
+    expect(readJson(join(folder, "token-overrides.json"))).toEqual(tokenOverridesSchema);
     expect(tokenOverridesSchema.$id).toBe(TOKEN_OVERRIDES_SCHEMA_URL);
     expect(TOKEN_OVERRIDES_SCHEMA_URL).toBe(
-      `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/engine-tokens.json`,
+      `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/token-overrides.json`,
     );
   });
 
@@ -92,9 +92,10 @@ describe("the published JSON Schemas", () => {
       ...["registry-item.json", "registry.json"].flatMap((file) =>
         Array.from({ length: ITEM_FORMAT }, (_, index) => `registry/schema/v${index + 1}/${file}`),
       ),
+      "registry/schema/tokens-v1/engine-tokens.json",
       ...Array.from(
         { length: TOKEN_OVERRIDES_FORMAT },
-        (_, index) => `registry/schema/tokens-v${index + 1}/engine-tokens.json`,
+        (_, index) => `registry/schema/tokens-v${index + 1}/token-overrides.json`,
       ),
     ];
     for (const path of paths) {

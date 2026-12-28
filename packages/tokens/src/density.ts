@@ -1,4 +1,4 @@
-import { alias, withKey } from "./helpers.ts";
+import { alias } from "./helpers.ts";
 import type { PrimitiveTokenPath, SameShape } from "./theme.ts";
 import type { TokenGroup } from "./types.ts";
 
@@ -21,9 +21,6 @@ export const typeRamp: readonly (readonly [Size, Size])[] = [
 
 export const typeSteps = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 
-/** Steps that were `control.font-size` and `control.line-height` before 0.5.0. */
-const renamed = new Set<string>(["sm", "md", "lg"]);
-
 interface Scale {
   height: [Size, Size, Size];
   paddingX: [Size, Size, Size];
@@ -39,16 +36,15 @@ type Steps = Record<(typeof typeSteps)[number], ReturnType<typeof d>>;
 
 /** The density's font sizes and line heights: `typeRamp` from its offset. */
 function fonts(offset: number) {
-  const step = (field: 0 | 1, old: string) =>
+  const step = (field: 0 | 1) =>
     Object.fromEntries(
       typeSteps.map((name, index) => {
         const pair = typeRamp[offset + index];
         if (!pair) throw new Error(`The type ramp has no step ${offset + index}.`);
-        const token = d(pair[field]);
-        return [name, renamed.has(name) ? withKey(token, `control.${old}.${name}`) : token];
+        return [name, d(pair[field])];
       }),
     ) as Steps;
-  return { size: step(0, "font-size"), "line-height": step(1, "line-height") };
+  return { size: step(0), "line-height": step(1) };
 }
 
 /** Builds the density tokens for the `sm`, `md` and `lg` control sizes, and the type ramp. */

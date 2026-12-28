@@ -150,7 +150,7 @@ describe("the workbench", () => {
   });
 
   it("keeps a dimension a prop suppresses at rest", () => {
-    const button = entries.find(({ contract }) => contract.id === "engine.button");
+    const button = entries.find(({ contract }) => contract.id === "uiux.button");
     if (!button) throw new Error("The site has no Button.");
     const { contract, design } = button;
     expect(forcedAttributes(contract, design, {}, { pointer: "hover" }, {})).toHaveProperty(
@@ -195,11 +195,11 @@ describe("the workbench", () => {
     expect(reference).toMatch(/^palette\./);
     const reached = dependentsOf(index, reference ?? "");
     expect(reached.tokens).toContain("color.action.primary.bg");
-    expect(reached.components).toContain("engine.button");
+    expect(reached.components).toContain("uiux.button");
   });
 
   it("attributes each part's tokens to the rule that last set them", () => {
-    const button = entries.find(({ contract }) => contract.id === "engine.button");
+    const button = entries.find(({ contract }) => contract.id === "uiux.button");
     if (!button) throw new Error("The site has no Button.");
     const fill = (states: Record<string, string>) =>
       partTokens(button.design, {
@@ -221,12 +221,12 @@ describe("the workbench", () => {
   it("writes React with per-icon imports and initial state as default props", () => {
     const code = reactExample(
       {
-        component: "engine.select",
+        component: "uiux.select",
         props: { accessibleLabel: "Fruit" },
         slots: {
           options: [
-            { component: "engine.option", props: { value: "pear", label: "Pear" } },
-            { component: "engine.option", props: { value: "fig", label: "Fig" } },
+            { component: "uiux.option", props: { value: "pear", label: "Pear" } },
+            { component: "uiux.option", props: { value: "fig", label: "Fig" } },
           ],
         },
         state: { value: "fig" },
@@ -238,7 +238,7 @@ describe("the workbench", () => {
     expect(code).toContain('\n          <Option value="fig" label="Fig" />\n');
     expect(
       reactExample(
-        { component: "engine.empty-state", slots: { icon: { type: "icon", id: "inbox" } } },
+        { component: "uiux.empty-state", slots: { icon: { type: "icon", id: "inbox" } } },
         () => "./blocks/empty-state/empty-state.tsx",
       ),
     ).toContain('import { IconInbox } from "@uiuxicons/react/icons/inbox";');

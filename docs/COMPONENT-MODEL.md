@@ -15,7 +15,7 @@ Behavior that components share, such as collections, selection, keyboard navigat
 
 ```ts
 export const buttonContract = defineContract({
-  id: "engine.button",
+  id: "uiux.button",
   name: "button",
   version: "0.1.0",
   props: {
@@ -59,7 +59,7 @@ Select shows the rest of the vocabulary:
 
 ```ts
 export const selectContract = defineContract({
-  id: "engine.select",
+  id: "uiux.select",
   props: {
     accessibleLabel: prop.text(),
     placeholder: prop.text(),
@@ -70,7 +70,7 @@ export const selectContract = defineContract({
   },
   slots: {
     options: slot.content({
-      accepts: ["engine.option"],
+      accepts: ["uiux.option"],
       multiple: true,
       required: true,
     }),
@@ -110,7 +110,7 @@ export const selectContract = defineContract({
 - **Items.** An item contract names its key, text and disabled props: Option has `item: { key: "value", text: "label", disabled: "disabled" }`. `createCollection` builds ordered, keyed data from slot items without a DOM, and duplicate keys are an issue. `keyOf("value", "options")` requires a state value to be the key of one of a slot's items. Keys are compared in a `Map`, so `__proto__` is an ordinary key, and no id or selector is built from one ([ADR 0025](adr/0025-collections-and-selection.md)).
 - **Part semantics** give parts their own role, element, label and ARIA states, and relationships to other parts by part id. `controls` becomes `aria-controls`, resolved to the id the renderer generates for that part. `activeDescendant` names the part that holds the collection, and becomes `aria-activedescendant` with the id of that collection's active item, which the renderer gives; it is absent while no item is active. A combobox or button part that controls a `menu`, `listbox`, `tree`, `grid` or `dialog` part also gets `aria-haspopup` with that role. `partAriaAttributes` gives renderers a part's attributes ([ADR 0026](adr/0026-semantics-forms-focus-keyboard.md)).
 - **Native inputs.** `nativeType` gives a native input its type, such as `checkbox`. A typed input takes its role from the type and states nothing the browser already says: Checkbox's `checked` is the input's own checked state, never `aria-checked`. A part that `covers` a design frame isn't drawn. The renderer puts it inside that frame, after the frame's children, and makes it cover the frame and draw nothing, so it takes the presses and the focus while the design draws what's under it. Its focus styles the frame it covers, and Figma has no layer for it ([ADR 0047](adr/0047-checkbox.md)). A Segment's radio, `nativeType: "radio"`, covers the Segment's root, whose CSS is then the radio alone ([ADR 0048](adr/0048-composite-navigation.md)).
-- **Semantics on an owned instance.** A part can be an `instance` node, such as Menu's trigger, which is an `engine.button`. Its entry repeats the instance's own role and element, and adds only relationships and states: `trigger: { role: "button", nativeElement: "button", controls: "list", states: { open: "aria-expanded" } }`. Validation rejects an entry that changes the instance's role or element, or that labels it, because the instance names itself ([ADR 0032](adr/0032-menu.md)).
+- **Semantics on an owned instance.** A part can be an `instance` node, such as Menu's trigger, which is an `uiux.button`. Its entry repeats the instance's own role and element, and adds only relationships and states: `trigger: { role: "button", nativeElement: "button", controls: "list", states: { open: "aria-expanded" } }`. Validation rejects an entry that changes the instance's role or element, or that labels it, because the instance names itself ([ADR 0032](adr/0032-menu.md)).
 - **Labelling.** A Select or an Input is named by `accessibleLabel`, by a Field, or by the host's `<label for>` or `aria-labelledby`. A spec names one with `accessibleLabel` or a Field. A Checkbox is also named by its own `label`, unless a Field names it; then its label describes it. A Select's list is named from the same source and never by the trigger, which would give it the chosen value as its name. `validateContract` rejects a part labelled by a combobox or listbox part.
 - **Slot semantics.** A component names the element another component is labelled by with `semantics.labelable`: Input's is its `input` part, and Select's is its `trigger`. An owner relates itself to the item of one of its content slots with `semantics.slots`: Field's `control: { labelledBy: "label", describedBy: ["description", "error"], states: { invalid: "aria-invalid" } }`. The slot must take one item, and every contract it accepts must declare `labelable`. `slotAriaAttributes` gives the item's attributes. A label part rendered as `<label>` names a native labelable element with `for`, so a click on it focuses the control; any other label is `aria-labelledby`, and so is the owner's label for an item whose root is already a `<label>`, such as Checkbox, so the input has one label element ([ADR 0047](adr/0047-checkbox.md)). A part that isn't shown describes nothing. In a spec, an item an owner labels needs no label prop of its own ([ADR 0033](adr/0033-input-and-field.md)).
 - **Root relations.** A root can be named and described by its own parts: Dialog's `labelledBy: "title", describedBy: ["description"]`. `labelledBy` must be a semantic part, and each `describedBy` part must be in the design. `rootRelationAttributes` gives the root's `aria-labelledby` and `aria-describedby`, and leaves out a part that isn't shown ([ADR 0034](adr/0034-dialog.md)).
@@ -120,17 +120,17 @@ export const selectContract = defineContract({
 
 ## Identity and definition sets
 
-- A definition's `id` is canonical: `namespace.name`, such as `engine.button` or `acme.notice`. The namespace says who publishes it. Specs, the manifest, Figma plugin data and the lockfile all use the full id.
-- Engine definitions also have an alias, their name without `engine.`, so `button` in a spec means `engine.button`. Other namespaces have no aliases.
-- The CSS class is one-to-one with the id and starts with its owner's prefix: `uiux-button` for `engine.button`, and `acme-notice` for `acme.notice` ([ADR 0053](adr/0053-one-brand-prefix.md)). Namespaces are one word and can't be `uiux`, so a class splits back into exactly one id, and two definitions with the same name in different namespaces never share a class.
+- A definition's `id` is canonical: `namespace.name`, such as `uiux.button` or `acme.notice`. The namespace says who publishes it. Specs, the manifest, Figma plugin data and the lockfile all use the full id.
+- Official definitions also have an alias, their name without `uiux.`, so `button` in a spec means `uiux.button`. Other namespaces have no aliases.
+- The CSS class is the id with its dot replaced by a hyphen: `uiux-button` for `uiux.button`, and `acme-notice` for `acme.notice` ([ADR 0057](adr/0057-uiux-namespace.md)). Namespaces are one word, so a class splits back into exactly one id, and two definitions with the same name in different namespaces never share a class.
 - An Engine name can't start with the word `icon` or `chart`, whose `uiux-` classes belong to UI/UX Icons and UI/UX Charts. Props, slots and states can't be named `part`, `indicator`, `theme`, `density` or `has…`, because the Engine sets those attributes, and no two sources in a component may emit the same `data-uiux-*` attribute.
-- A `DefinitionSet` is one publisher's definitions: `{ namespace, components, collections?, records? }`. The Engine's components are the `engine` set, each block is a set of one, and a project or another package adds its own. `buildManifest({ sets })` merges them, and rejects a component outside its set's namespace, a duplicate id or class, a collection two sets define, and a component that contains one no set defines. `SpecRenderer` and `describeRuntime` take the host's React components for its sets. See [ADR 0015](adr/0015-canonical-identity.md).
+- A `DefinitionSet` is one publisher's definitions: `{ namespace, components, collections?, records? }`. The Engine's components are one set, each block is a set of one, and a project or another package adds its own. `buildManifest({ sets })` merges them, and rejects a component outside its set's namespace, a duplicate id or class, a collection two sets define, and a component that contains one no set defines. `SpecRenderer` and `describeRuntime` take the host's React components for its sets. See [ADR 0015](adr/0015-canonical-identity.md).
 
 ## Design definition
 
 ```ts
 export const buttonDesign = defineDesign({
-  component: "engine.button",
+  component: "uiux.button",
   axes: ["variant", "size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },
@@ -163,7 +163,7 @@ export const buttonDesign = defineDesign({
 
 `emitCSS(design)` produces plain CSS from the design definition:
 
-- the root class is `uiux-{name}` for the Engine and `{namespace}-{name}` otherwise, and parts are selected with `[data-uiux-part="…"]`;
+- the root class is `{namespace}-{name}`, and parts are selected with `[data-uiux-part="…"]`;
 - axis props become attributes (`data-uiux-variant="primary"`), boolean state props become `data-uiux-disabled` and `data-uiux-loading`, component state becomes `data-uiux-open` or `data-uiux-selected` from `stateAttributes`, and props used in `present` or `absent` conditions get `data-uiux-has-{prop}` when present;
 - `hover` is `:hover` and `pressed` is `:active`, and focus is `:focus-visible`. Each is off while a prop that suppresses it is set. Previews force them with `data-uiux-pointer="hover"` and `data-uiux-focus`, which change looks only;
 - a ring is an `outline` with `outline-offset`, so it coexists with strokes and shadows. Typography expands to the variables of its fields, and a shadow and a stroke compose into one `box-shadow`, so a rule that changes one keeps the other;

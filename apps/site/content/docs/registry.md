@@ -21,7 +21,7 @@ The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<v
   "itemFormat": 2,
   "kind": "block",
   "name": "empty-state",
-  "id": "engine.empty-state",
+  "id": "uiux.empty-state",
   "version": "0.1.0",
   "title": "Empty State",
   "description": "Says that a view has nothing to show yet, and offers the action that fills it.",

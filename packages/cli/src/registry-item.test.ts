@@ -81,7 +81,7 @@ describe("buildRegistryItem", () => {
       itemFormat: 2,
       kind: "block",
       name: "button",
-      id: "engine.button",
+      id: "uiux.button",
       version: buttonContract.version,
       description: buttonContract.description,
       definition: { contract: "button.contract.ts", design: "button.design.ts" },
@@ -103,8 +103,8 @@ describe("buildRegistryItem", () => {
   });
 
   it("rejects a design for another component", () => {
-    expect(() => build({ design: { ...buttonDesign, component: "engine.other" } })).toThrow(
-      "The button design is for engine.other, not engine.button.",
+    expect(() => build({ design: { ...buttonDesign, component: "uiux.other" } })).toThrow(
+      "The button design is for uiux.other, not uiux.button.",
     );
   });
 });
@@ -156,7 +156,7 @@ describe("itemHash", () => {
 
 describe("registryIndex", () => {
   it("lists items without file contents or their own $schema", () => {
-    const index = registryIndex("engine", "https://example.com", [build()]);
+    const index = registryIndex("uiuxengine", "https://example.com", [build()]);
     expect(index.$schema).toBe(INDEX_SCHEMA_URL);
     expect(index.items[0]?.files[0]).toEqual({ path: "button.contract.ts" });
     expect(index.items[0]).not.toHaveProperty("$schema");

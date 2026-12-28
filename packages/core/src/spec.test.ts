@@ -61,18 +61,18 @@ describe("validateSpec", () => {
   });
 
   it("takes ids, and short names only as aliases of Engine components", () => {
-    const engineChip = { ...chip, id: "engine.chip" };
+    const engineChip = { ...chip, id: "uiux.chip" };
     const both: SpecRegistry = { ...registry, components: [chip, engineChip] };
     const result = validateSpec(
       [
         { ...validNode, component: "chip" },
-        { ...validNode, component: "engine.chip" },
+        { ...validNode, component: "uiux.chip" },
       ],
       both,
     );
     expect(result.ok && result.value.map((node) => node.component)).toEqual([
-      "engine.chip",
-      "engine.chip",
+      "uiux.chip",
+      "uiux.chip",
     ]);
     expect(codes({ ...validNode, component: "chip" })).toEqual(["unknown_component component"]);
   });
@@ -283,8 +283,8 @@ describe("toSpecSchema", () => {
   });
 
   it("accepts an Engine component's alias wherever it accepts the id", () => {
-    const engineChip = { ...chip, id: "engine.chip" };
+    const engineChip = { ...chip, id: "uiux.chip" };
     const schema = JSON.stringify(toSpecSchema({ components: [engineChip] }));
-    expect(schema).toContain('"component":{"enum":["engine.chip","chip"]}');
+    expect(schema).toContain('"component":{"enum":["uiux.chip","chip"]}');
   });
 });

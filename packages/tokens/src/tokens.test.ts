@@ -17,7 +17,6 @@ import {
   shadow,
   styles,
   type TokenGroup,
-  tokenRecords,
   typography,
 } from "./index.ts";
 
@@ -276,27 +275,6 @@ describe("type ramp", () => {
       expect(heading.fontSize).toBeGreaterThan(body.fontSize);
       expect(heading.fontWeight).toBeGreaterThan(body.fontWeight);
     }
-  });
-
-  it("keeps the identity of the control font tokens it renamed", () => {
-    for (const size of ["sm", "md", "lg"]) {
-      for (const [path, old] of [
-        [`font.size.${size}`, `control.font-size.${size}`],
-        [`font.line-height.${size}`, `control.line-height.${size}`],
-      ] as const) {
-        expect(resolver.get(path)?.$extensions?.uiuxengine?.key).toBe(old);
-        expect(emitTokensCSS(collections, { records: tokenRecords })).toContain(
-          `--uiux-${old.replaceAll(".", "-")}: var(--uiux-${path.replaceAll(".", "-")});`,
-        );
-      }
-    }
-  });
-
-  it("keeps the identity of the icon style token it renamed", () => {
-    expect(resolver.get("icon.variant")?.$extensions?.uiuxengine?.key).toBe("icon.style");
-    expect(emitTokensCSS(collections, { records: tokenRecords })).toContain(
-      "--uiux-icon-style: var(--uiux-icon-variant);",
-    );
   });
 });
 

@@ -32,7 +32,6 @@ export {
   contrastRatio,
 } from "./contrast.ts";
 export {
-  CSS_PREFIX,
   cssValue,
   cssVar,
   dataAttribute,
@@ -40,6 +39,7 @@ export {
   namespaceProblem,
   renamedTokens,
   type TokensCSSOptions,
+  UIUX_NAMESPACE,
 } from "./css.ts";
 export { emitDtcgFiles } from "./dtcg.ts";
 export {

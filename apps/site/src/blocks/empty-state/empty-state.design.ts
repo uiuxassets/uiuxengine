@@ -2,7 +2,7 @@ import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const emptyStateDesign = defineDesign({
-  component: "engine.empty-state",
+  component: "uiux.empty-state",
   axes: ["size"],
   states: {},
   root: {
@@ -56,7 +56,7 @@ export const emptyStateDesign = defineDesign({
         visibleWhen: [{ prop: "action", present: true }],
         layout: { direction: "horizontal" },
         placeholder: [
-          { component: "engine.button", props: { variant: "primary", label: "Create item" } },
+          { component: "uiux.button", props: { variant: "primary", label: "Create item" } },
         ],
       },
     ],

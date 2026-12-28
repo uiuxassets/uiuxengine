@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const menuDesign = defineDesign({
-  component: "engine.menu",
+  component: "uiux.menu",
   axes: [],
   // The trigger draws its own pointer, focus and disabled states.
   states: {
@@ -16,7 +16,7 @@ export const menuDesign = defineDesign({
       {
         id: "trigger",
         kind: "instance",
-        component: "engine.button",
+        component: "uiux.button",
         props: {
           variant: { prop: "variant" },
           size: { prop: "size" },
@@ -60,9 +60,9 @@ export const menuDesign = defineDesign({
             layout: { direction: "vertical", width: "fill" },
             items: { width: "fill" },
             placeholder: [
-              { component: "engine.menu-item", props: { value: "duplicate", label: "Duplicate" } },
-              { component: "engine.menu-item", props: { value: "rename", label: "Rename…" } },
-              { component: "engine.menu-item", props: { value: "archive", label: "Archive" } },
+              { component: "uiux.menu-item", props: { value: "duplicate", label: "Duplicate" } },
+              { component: "uiux.menu-item", props: { value: "rename", label: "Rename…" } },
+              { component: "uiux.menu-item", props: { value: "archive", label: "Archive" } },
             ],
           },
         ],

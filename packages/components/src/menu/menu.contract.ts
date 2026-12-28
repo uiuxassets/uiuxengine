@@ -1,7 +1,7 @@
 import { defineContract, event, prop, requireOneOf, slot, state } from "@uiuxengine/core";
 
 export const menuContract = defineContract({
-  id: "engine.menu",
+  id: "uiux.menu",
   name: "menu",
   version: "0.1.1",
   description:
@@ -31,7 +31,7 @@ export const menuContract = defineContract({
   slots: {
     icon: slot.icon({ description: "Icon before the trigger's label." }),
     items: slot.content({
-      accepts: ["engine.menu-item"],
+      accepts: ["uiux.menu-item"],
       multiple: true,
       required: true,
       description: "The commands, in order.",

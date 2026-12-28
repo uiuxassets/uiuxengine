@@ -92,7 +92,7 @@ function variantRules(variant: (typeof variants)[number]): Rule[] {
 }
 
 export const buttonDesign = defineDesign({
-  component: "engine.button",
+  component: "uiux.button",
   axes: ["variant", "size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },

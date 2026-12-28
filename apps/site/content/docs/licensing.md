@@ -34,7 +34,7 @@ Icons that a sync places come from UI/UX Icons, under its license, and so do the
 "UI/UX Engine", "UI/UX Icons" and "UI/UX Assets" are trademarks of UI/UX Assets. The MIT license covers the code, not the names or logos.
 
 - You can say your project is built with UI/UX Engine, and publish your own components and blocks under your own name and namespace.
-- A fork, or a product built from the code, needs its own name and logo, and can't present itself as official or use the `engine` namespace.
+- A fork, or a product built from the code, needs its own name and logo, and can't present itself as official or use the `uiux` namespace.
 
 The [trademark policy](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md) has the details. Questions: [hello@uiuxengine.com](mailto:hello@uiuxengine.com).
 

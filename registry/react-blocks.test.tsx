@@ -12,8 +12,7 @@ const icons = (ref: { id: string }) => <svg data-icon={ref.id} aria-hidden="true
 const hasIcon = (id: string) => ["inbox", "plus", "chevron-down"].includes(id);
 
 /** The example spec agents get for the Empty State, from the generated agent index. */
-const example = agents.definitions.find(({ id }) => id === "engine.empty-state")
-  ?.example as SpecNode;
+const example = agents.definitions.find(({ id }) => id === "uiux.empty-state")?.example as SpecNode;
 
 function renderSpec(spec: unknown, onIssues?: (issues: Issue[]) => void) {
   const create = vi.fn();

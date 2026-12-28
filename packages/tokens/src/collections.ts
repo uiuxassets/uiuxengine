@@ -61,18 +61,7 @@ export const SYSTEM_TOKEN_ROOTS: readonly string[] = [
 ].sort();
 
 /** Renamed and removed tokens, oldest first. Keep each record for the deprecation window in ADR 0012. */
-export const tokenRecords: readonly TokenRecord[] = [
-  ...(["sm", "md", "lg"] as const).flatMap((size): TokenRecord[] => [
-    { kind: "token", from: `control.font-size.${size}`, to: `font.size.${size}`, since: "0.5.0" },
-    {
-      kind: "token",
-      from: `control.line-height.${size}`,
-      to: `font.line-height.${size}`,
-      since: "0.5.0",
-    },
-  ]),
-  { kind: "token", from: "icon.style", to: "icon.variant", since: "0.7.0" },
-];
+export const tokenRecords: readonly TokenRecord[] = [];
 
 export type ThemeTokenPath = TokenPaths<typeof lightTheme>;
 export type DensityTokenPath = TokenPaths<typeof standardDensity>;
