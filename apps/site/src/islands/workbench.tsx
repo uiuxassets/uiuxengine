@@ -312,7 +312,7 @@ function Bench({
   } else {
     const Component = byId.get(contract.id)?.component;
     preview = Component ? <Component {...own} /> : null;
-    if (contract.id === "engine.tab-panel") {
+    if (contract.id === "uiux.tab-panel") {
       const value = typeof own.value === "string" ? own.value : "";
       preview = (
         <Tabs value={value}>

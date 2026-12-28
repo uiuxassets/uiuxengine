@@ -114,7 +114,7 @@ export const cardDesign = defineDesign({
       {
         id: "action",
         kind: "instance",
-        component: "engine.button",
+        component: "uiux.button",
         visibleWhen: [{ prop: "actionLabel", present: true }],
         props: {
           variant: "secondary",

@@ -17,18 +17,18 @@ Milestone 10 makes the workbench the place to customize a component and take the
 
 A read-only count over the shipped designs, the Engine's eight and the Empty State block, with `collectTokenRefs` and a walk of each design's root and rules:
 
-| Design             | Rules | Distinct tokens | Binding sites (part and property) | Part, property and token |
-| ------------------ | ----- | --------------- | --------------------------------- | ------------------------ |
-| engine.button      | 29    | 43              | 18                                | 55                       |
-| engine.input       | 4     | 20              | 14                                | 22                       |
-| engine.menu-item   | 2     | 8               | 7                                 | 8                        |
-| engine.menu        | 0     | 6               | 6                                 | 6                        |
-| engine.option      | 4     | 9               | 8                                 | 10                       |
-| engine.select      | 4     | 21              | 20                                | 27                       |
-| engine.field       | 0     | 6               | 7                                 | 7                        |
-| engine.dialog      | 2     | 9               | 9                                 | 9                        |
-| engine.empty-state | 1     | 12              | 10                                | 15                       |
-| **Total**          | 46    | 58              | 99                                | 159                      |
+| Design           | Rules | Distinct tokens | Binding sites (part and property) | Part, property and token |
+| ---------------- | ----- | --------------- | --------------------------------- | ------------------------ |
+| uiux.button      | 29    | 43              | 18                                | 55                       |
+| uiux.input       | 4     | 20              | 14                                | 22                       |
+| uiux.menu-item   | 2     | 8               | 7                                 | 8                        |
+| uiux.menu        | 0     | 6               | 6                                 | 6                        |
+| uiux.option      | 4     | 9               | 8                                 | 10                       |
+| uiux.select      | 4     | 21              | 20                                | 27                       |
+| uiux.field       | 0     | 6               | 7                                 | 7                        |
+| uiux.dialog      | 2     | 9               | 9                                 | 9                        |
+| uiux.empty-state | 1     | 12              | 10                                | 15                       |
+| **Total**        | 46    | 58              | 99                                | 159                      |
 
 The Engine has 259 tokens: 58 primitives, 100 in `theme`, 87 in `density` and 14 composites in `styles`.
 
@@ -52,7 +52,7 @@ A component entry changes which token one binding points at:
   },
   "overrides": {},
   "components": {
-    "engine.button": [
+    "uiux.button": [
       {
         "part": "root",
         "property": "style.fill",

@@ -1,7 +1,7 @@
 import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/core";
 
 export const tabListContract = defineContract({
-  id: "engine.tab-list",
+  id: "uiux.tab-list",
   name: "tabList",
   version: "0.1.0",
   description:
@@ -20,7 +20,7 @@ export const tabListContract = defineContract({
   },
   slots: {
     tabs: slot.content({
-      accepts: ["engine.tab"],
+      accepts: ["uiux.tab"],
       multiple: true,
       required: true,
       description: "The tabs, in order.",

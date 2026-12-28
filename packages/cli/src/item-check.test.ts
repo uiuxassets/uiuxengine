@@ -121,7 +121,7 @@ describe("checkItem", () => {
 
 describe("checkIndex", () => {
   it("accepts an index of items without content, and checks every entry", () => {
-    const index = registryIndex("engine", "https://uiuxengine.com", [item]);
+    const index = registryIndex("uiuxengine", "https://uiuxengine.com", [item]);
     expect(checkIndex(index, "registry.json")).toEqual(index);
     const bad = { ...index, items: [{ ...index.items[0], name: "$(rm -rf ~)" }] };
     expect(() => checkIndex(bad, "registry.json")).toThrow("items.0: name isn't a kebab-case name");
@@ -129,7 +129,7 @@ describe("checkIndex", () => {
   });
 
   it("rejects two items with the same name", () => {
-    const index = registryIndex("engine", "https://uiuxengine.com", [item, item]);
+    const index = registryIndex("uiuxengine", "https://uiuxengine.com", [item, item]);
     expect(() => checkIndex(index, "registry.json")).toThrow("two items have the same name");
   });
 });

@@ -139,7 +139,7 @@ describe("component set", () => {
   it("names variants by the content away from its default, so existing Buttons keep their ids", () => {
     const labelled = variant("variant=primary, size=md");
     expect(labelled.root.id).toBe(
-      "engine.button/variant=primary,size=md,pointer=rest,disabled=false,loading=false",
+      "uiux.button/variant=primary,size=md,pointer=rest,disabled=false,loading=false",
     );
     expect(variant("variant=primary, size=md", "hasLeadingIcon=true").root.id).toBe(
       labelled.root.id.replace(",pointer", ",hasLeadingIcon=true,pointer"),
@@ -194,7 +194,7 @@ describe("component set", () => {
   });
 
   it("uses the square variant for a Button part without a label, such as Dialog's close", () => {
-    const root = plan.componentSets.find((set) => set.id === "engine.dialog")?.variants[0]?.root;
+    const root = plan.componentSets.find((set) => set.id === "uiux.dialog")?.variants[0]?.root;
     if (!root) throw new Error("Expected a Dialog variant.");
     const close = flattenNodes(root).find((node) => node.props.name === "close");
     const component = close?.props.kind === "instance" ? close.props.component : undefined;
@@ -228,7 +228,7 @@ describe("component set", () => {
           {
             id: "more",
             kind: "instance",
-            component: "engine.button",
+            component: "uiux.button",
             props: { accessibleLabel: "More", trailingIcon: { type: "icon", id: "chevron-down" } },
           },
         ],
@@ -389,7 +389,7 @@ describe("component set", () => {
 });
 
 describe("Checkbox in Figma", () => {
-  const checkbox = plan.componentSets.find((set) => set.id === "engine.checkbox");
+  const checkbox = plan.componentSets.find((set) => set.id === "uiux.checkbox");
   if (!checkbox) throw new Error("Expected a Checkbox component set.");
 
   it("plans pointer, checked, invalid and disabled as variants, with focus as a ring toggle", () => {
@@ -415,9 +415,9 @@ describe("composites in Figma", () => {
   };
 
   it("plans a segment's and a tab's states as variants, with focus as a ring toggle", () => {
-    expect(set("engine.segment").columns).toEqual(["pointer", "checked", "disabled"]);
-    expect(set("engine.tab").columns).toEqual(["pointer", "selected", "disabled"]);
-    for (const id of ["engine.segment", "engine.tab"]) {
+    expect(set("uiux.segment").columns).toEqual(["pointer", "checked", "disabled"]);
+    expect(set("uiux.tab").columns).toEqual(["pointer", "selected", "disabled"]);
+    for (const id of ["uiux.segment", "uiux.tab"]) {
       expect(set(id).toggles, id).toEqual(["focus"]);
       // Disabled suppresses the pointer: 2 × 2 enabled, and 2 disabled.
       expect(set(id).variants, id).toHaveLength(4 + 2);
@@ -425,7 +425,7 @@ describe("composites in Figma", () => {
   });
 
   it("draws a segment without a layer for its native radio", () => {
-    for (const variant of set("engine.segment").variants) {
+    for (const variant of set("uiux.segment").variants) {
       const names = variant.root.children.map((child) => child.props.name);
       expect(names[0], variant.name).toBe("label");
       expect(names, variant.name).not.toContain("input");
@@ -433,32 +433,32 @@ describe("composites in Figma", () => {
   });
 
   it("plans the containers as one variant each, and a panel with its focus ring", () => {
-    for (const id of ["engine.segmented-control", "engine.tab-list", "engine.toolbar"]) {
+    for (const id of ["uiux.segmented-control", "uiux.tab-list", "uiux.toolbar"]) {
       expect(set(id).variants, id).toHaveLength(1);
       expect(set(id).toggles ?? [], id).toEqual([]);
     }
-    expect(set("engine.tab-panel").variants).toHaveLength(1);
-    expect(set("engine.tab-panel").toggles).toEqual(["focus"]);
+    expect(set("uiux.tab-panel").variants).toHaveLength(1);
+    expect(set("uiux.tab-panel").toggles).toEqual(["focus"]);
   });
 
   it("keeps a segment's checked look on its variants, rounded inside the track", () => {
-    for (const variant of set("engine.segment").variants) {
+    for (const variant of set("uiux.segment").variants) {
       expect(variant.root.props, variant.name).toMatchObject({
         radius: { variable: "radius.control-inner" },
       });
     }
-    const checked = set("engine.segment").variants.find(
+    const checked = set("uiux.segment").variants.find(
       (variant) => variant.name === "pointer=rest, checked=true, disabled=false",
     );
     expect(checked?.root.props).toMatchObject({ fill: "color.action.secondary.bg" });
-    expect(set("engine.segmented-control").limitations).toContain(
+    expect(set("uiux.segmented-control").limitations).toContain(
       `The "checked" look slides between "segments" in code, which Figma doesn't model. Each item's variant shows it.`,
     );
   });
 
   it("brightens only a segment's text on hover", () => {
     const variant = (name: string) => {
-      const found = set("engine.segment").variants.find((candidate) => candidate.name === name);
+      const found = set("uiux.segment").variants.find((candidate) => candidate.name === name);
       if (found?.root.props.kind !== "frame")
         throw new Error(`Expected the segment variant ${name}.`);
       return found.root.props;
@@ -474,14 +474,14 @@ describe("composites in Figma", () => {
   });
 
   it("notes that the selected tab's underline slides in code", () => {
-    expect(set("engine.tab-list").limitations).toContain(
+    expect(set("uiux.tab-list").limitations).toContain(
       `The "selected" look slides between "tabs" in code, which Figma doesn't model. Each item's variant shows it.`,
     );
   });
 });
 
 describe("Splitter in Figma", () => {
-  const splitter = plan.componentSets.find((set) => set.id === "engine.splitter");
+  const splitter = plan.componentSets.find((set) => set.id === "uiux.splitter");
   if (!splitter) throw new Error("Expected a Splitter component set.");
 
   it("plans two orientations by three pointer states, with focus as a ring toggle", () => {
@@ -502,7 +502,7 @@ describe("Splitter in Figma", () => {
 });
 
 describe("Link in Figma", () => {
-  const link = plan.componentSets.find((set) => set.id === "engine.link");
+  const link = plan.componentSets.find((set) => set.id === "uiux.link");
   if (!link) throw new Error("Expected a Link component set.");
   const part = (variant: VariantPlan, name: string) =>
     variant.root.children.find((child) => child.props.name === name)?.props;
@@ -561,8 +561,8 @@ describe("Link in Figma", () => {
 });
 
 describe("LinkButton in Figma", () => {
-  const linkButton = plan.componentSets.find((set) => set.id === "engine.link-button");
-  const button = plan.componentSets.find((set) => set.id === "engine.button");
+  const linkButton = plan.componentSets.find((set) => set.id === "uiux.link-button");
+  const button = plan.componentSets.find((set) => set.id === "uiux.button");
   if (!linkButton || !button) throw new Error("Expected LinkButton and Button component sets.");
 
   it("plans Button's variants, sizes and content by three pointer states, with focus as a ring toggle", () => {
@@ -585,8 +585,8 @@ describe("LinkButton in Figma", () => {
 });
 
 describe("Select in Figma", () => {
-  const select = plan.componentSets.find((set) => set.id === "engine.select");
-  const option = plan.componentSets.find((set) => set.id === "engine.option");
+  const select = plan.componentSets.find((set) => set.id === "uiux.select");
+  const option = plan.componentSets.find((set) => set.id === "uiux.option");
   if (!select || !option) throw new Error("Expected Select and Option component sets.");
   const list = (variant: VariantPlan) => {
     const found = variant.root.children.find((child) => child.props.name === "list");
@@ -625,9 +625,9 @@ describe("Select in Figma", () => {
 });
 
 describe("Menu in Figma", () => {
-  const menu = plan.componentSets.find((set) => set.id === "engine.menu");
-  const item = plan.componentSets.find((set) => set.id === "engine.menu-item");
-  const button = plan.componentSets.find((set) => set.id === "engine.button");
+  const menu = plan.componentSets.find((set) => set.id === "uiux.menu");
+  const item = plan.componentSets.find((set) => set.id === "uiux.menu-item");
+  const button = plan.componentSets.find((set) => set.id === "uiux.button");
   if (!menu || !item || !button) throw new Error("Expected Menu, MenuItem and Button sets.");
   const open = menu.variants.find((variant) => variant.values.open === "true");
   if (!open) throw new Error("No open variant");
@@ -725,7 +725,7 @@ describe("layouts beyond the Button", () => {
 
   it("hugs a root that fills without a warning when every slot that takes it makes it fill", () => {
     const engine = planSync(manifest);
-    for (const id of ["engine.option", "engine.menu-item"]) {
+    for (const id of ["uiux.option", "uiux.menu-item"]) {
       const set = setOf(id, engine);
       expect(set.variants[0]?.root.props).toMatchObject({ width: "hug" });
       expect(set.warnings).toEqual([]);
@@ -748,8 +748,8 @@ describe("layouts beyond the Button", () => {
       name: "text/body/md",
       description: "Text that reads as prose and may wrap, such as a description.",
       fontFamily: "font.family.ui",
-      fontSize: "control.font-size.md",
-      lineHeight: "control.line-height.md",
+      fontSize: "font.size.md",
+      lineHeight: "font.line-height.md",
       fontWeight: "font.weight.body",
       literal: { fontFamily: "Inter", fontStyle: "Regular", fontSize: 14, lineHeight: 20 },
     });
@@ -927,13 +927,13 @@ describe("composition in Figma", () => {
     const order = fixturePlan.componentSets.map((set) => set.id);
     const before = (child: string, parent: string) =>
       expect(order.indexOf(child), `${child} before ${parent}`).toBeLessThan(order.indexOf(parent));
-    before("engine.button", "fixture.card");
+    before("uiux.button", "fixture.card");
     before("fixture.list", "fixture.card");
     before("fixture.list-item", "fixture.list");
   });
 
   it("makes an owned part an instance of the child's variant, with its properties set", () => {
-    const button = variantOf("engine.button", {
+    const button = variantOf("uiux.button", {
       variant: "secondary",
       size: "sm",
       pointer: "rest",
@@ -994,7 +994,7 @@ describe("composition in Figma", () => {
     expect(setOf("fixture.card").properties).toContainEqual(
       expect.objectContaining({ name: "showContent", type: "BOOLEAN", default: true }),
     );
-    const dialog = plan.componentSets.find((set) => set.id === "engine.dialog");
+    const dialog = plan.componentSets.find((set) => set.id === "uiux.dialog");
     expect(dialog?.properties).toContainEqual(
       expect.objectContaining({ name: "showActions", type: "BOOLEAN", default: true }),
     );
@@ -1126,11 +1126,11 @@ describe("diffSync", () => {
 
   it("lists Engine objects the plan no longer contains", () => {
     const snapshot = appliedSnapshot(plan);
-    snapshot.nodes["engine.button/variant=huge,size=md,state=default"] = {
+    snapshot.nodes["uiux.button/variant=huge,size=md,state=default"] = {
       actual: plan.componentSets[0]?.variants[0]?.root.props as never,
     };
     expect(summarize(diffSync(plan, snapshot), snapshot).obsolete).toEqual([
-      "engine.button/variant=huge,size=md,state=default",
+      "uiux.button/variant=huge,size=md,state=default",
     ]);
   });
 });
@@ -1197,7 +1197,7 @@ describe("parseManifest", () => {
   it("rejects a manifest that is missing parts the plugin reads", () => {
     const { icons: _icons, ...withoutIcons } = manifest;
     expect(() => parseManifest(withoutIcons)).toThrow(/no icon defaults/);
-    expect(() => parseManifest({ ...manifest, components: [{ id: "engine.button" }] })).toThrow(
+    expect(() => parseManifest({ ...manifest, components: [{ id: "uiux.button" }] })).toThrow(
       /Component 0 in the manifest has no contract or design/,
     );
   });

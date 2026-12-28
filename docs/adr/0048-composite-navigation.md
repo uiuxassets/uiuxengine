@@ -65,7 +65,7 @@ A part can relate to an element its host owns, by an id the host passes. `semant
 
 ### Segmented control: native radios
 
-`engine.segmented-control` holds one choice among a few, with items `engine.segment`.
+`uiux.segmented-control` holds one choice among a few, with items `uiux.segment`.
 
 **The spike.** A group of `<input type="radio">` with a shared name, in Chromium, Firefox and WebKit through Playwright, before this ADR settled:
 
@@ -84,8 +84,8 @@ A part can relate to an element its host owns, by an id the host passes. `semant
 
 **Contract.**
 
-- `engine.segmented-control`: `accessibleLabel`, `name`, `required` and `disabled`; a `value: state.text({ event: "valueChange" })` that is the key of one of its segments or empty; a `segments` slot of `engine.segment`. Role `radiogroup` on a `<div>`, named by `accessibleLabel` or the host's `aria-labelledby`. Specs are eligible, as for Select.
-- `engine.segment`: `value`, `label` and `disabled`, with an owner-set `checked` state, as Option's `selected` is. Its root is a `<label>`, and its `input` part is the radio, `nativeType: "radio"`, which `covers` the root. A covering part may cover the root, whose CSS chain is then the part alone.
+- `uiux.segmented-control`: `accessibleLabel`, `name`, `required` and `disabled`; a `value: state.text({ event: "valueChange" })` that is the key of one of its segments or empty; a `segments` slot of `uiux.segment`. Role `radiogroup` on a `<div>`, named by `accessibleLabel` or the host's `aria-labelledby`. Specs are eligible, as for Select.
+- `uiux.segment`: `value`, `label` and `disabled`, with an owner-set `checked` state, as Option's `selected` is. Its root is a `<label>`, and its `input` part is the radio, `nativeType: "radio"`, which `covers` the root. A covering part may cover the root, whose CSS chain is then the part alone.
 
 **Forms.** The radios share the control's `name`, or a generated one, so the browser groups them. The checked segment submits `name=value`; with none checked nothing is submitted. `required` is on every radio, as HTML requires, so a group with none checked blocks submission. On a form reset, an uncontrolled control goes back to `defaultValue` and a controlled one requests its initial value, which its host may refuse.
 
@@ -96,9 +96,9 @@ A part can relate to an element its host owns, by an id the host passes. `semant
 The site needs panels placed anywhere: on the narrow tier they are the shell's inspector and bottom panel, which main's grid places. So Tabs are compound:
 
 - **`Tabs`** owns the selected value and the ids that relate tabs to panels. It isn't a contract: it draws nothing, so it has no design, CSS or Figma component. In React it's a context provider with `value`, `defaultValue` and `onValueChange`.
-- **`engine.tab-list`**, role `tablist`, holds `engine.tab` items in a `tabs` slot. It declares the `value` state, which its Tabs root holds.
-- **`engine.tab`**, role `tab` on a `<button>`: `value`, `label` and `disabled`, with an owner-set `selected` state (`aria-selected`). It `controls` its panel through the host relationship.
-- **`engine.tab-panel`**, role `tabpanel`: a `value` that names its tab, and a `content` slot. It's named by its tab through the host relationship, and takes the tab stop after the tab list, with `tabindex="0"`, so a panel without focusable content can be reached. A panel whose content starts with a focusable element passes `tabIndex={-1}`, so Tab doesn't stop twice; the site's panels do.
+- **`uiux.tab-list`**, role `tablist`, holds `uiux.tab` items in a `tabs` slot. It declares the `value` state, which its Tabs root holds.
+- **`uiux.tab`**, role `tab` on a `<button>`: `value`, `label` and `disabled`, with an owner-set `selected` state (`aria-selected`). It `controls` its panel through the host relationship.
+- **`uiux.tab-panel`**, role `tabpanel`: a `value` that names its tab, and a `content` slot. It's named by its tab through the host relationship, and takes the tab stop after the tab list, with `tabindex="0"`, so a panel without focusable content can be reached. A panel whose content starts with a focusable element passes `tabIndex={-1}`, so Tab doesn't stop twice; the site's panels do.
 
 The model expresses this without a core change beyond the host relationships, so the fallback, a TabList relating to panels the host owns, isn't needed.
 
@@ -112,7 +112,7 @@ The model expresses this without a core change beyond the host relationships, so
 
 ### Toolbar
 
-`engine.toolbar`, role `toolbar`, named by `accessibleLabel` or the host's `aria-labelledby`, holds an `items` slot of `engine.button`, `engine.select` and `engine.menu`. A Field around a Select counts as the Select: its visible label stays, and the Select is the item. Segmented controls, Tabs and toolbars aren't items. A child it can't take logs an error in development.
+`uiux.toolbar`, role `toolbar`, named by `accessibleLabel` or the host's `aria-labelledby`, holds an `items` slot of `uiux.button`, `uiux.select` and `uiux.menu`. A Field around a Select counts as the Select: its visible label stays, and the Select is the item. Segmented controls, Tabs and toolbars aren't items. A child it can't take logs an error in development.
 
 - **Roving tab stop.** Each item's focusable element is the first one inside it, outside any popover. The tab stop is the last focused item, else the first enabled one. A disabled Button can't take focus, so it's skipped.
 - **Changes while focused.** When the item with focus is removed, focus moves to the item now at its place, else the previous one, as `repairActive` hands over an active key. Added and reordered items keep the tab stop where it was.

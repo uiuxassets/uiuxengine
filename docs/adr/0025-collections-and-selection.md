@@ -27,7 +27,7 @@ item: { key: "value", text: "label", disabled: "disabled" },
 ### Collections are data, built without a DOM
 
 - `createCollection(items, contracts)` in core takes slot items, `{ component, props }` in order, and returns the ordered keys and, for each key, its index, text, whether it is disabled and its props. It returns issues instead of throwing: an empty key, a duplicate key, or an item whose contract has no descriptor.
-- React reads the same data from direct children: `<Select><Option value="a" label="Apple" /></Select>` is read as `[{ component: "engine.option", props: { value: "a", label: "Apple" } }]` from the element tree during render. Nothing registers itself after mounting, so server rendering and the first client render agree.
+- React reads the same data from direct children: `<Select><Option value="a" label="Apple" /></Select>` is read as `[{ component: "uiux.option", props: { value: "a", label: "Apple" } }]` from the element tree during render. Nothing registers itself after mounting, so server rendering and the first client render agree.
 - Slot items whose contract has a descriptor are rendered with their key as the React key, instead of their position.
 - Specs validate keys the same way: a duplicate option value in a spec is an issue at its path, and `__proto__` and other reserved names are ordinary strings, because collections use `Map`, never object keys.
 

@@ -10,7 +10,7 @@ const sizeRules: Rule[] = Object.entries(widths).map(([size, width]) => ({
 }));
 
 export const dialogDesign = defineDesign({
-  component: "engine.dialog",
+  component: "uiux.dialog",
   axes: ["size"],
   // The close button and the actions draw their own pointer, focus and disabled states.
   states: {},
@@ -49,7 +49,7 @@ export const dialogDesign = defineDesign({
           {
             id: "close",
             kind: "instance",
-            component: "engine.button",
+            component: "uiux.button",
             visibleWhen: [{ prop: "dismissible", equals: true }],
             props: {
               variant: "ghost",
@@ -82,10 +82,10 @@ export const dialogDesign = defineDesign({
             items: { width: "fill" },
             placeholder: [
               {
-                component: "engine.field",
+                component: "uiux.field",
                 props: {
                   label: "Name",
-                  control: { component: "engine.input", props: { placeholder: "Placeholder" } },
+                  control: { component: "uiux.input", props: { placeholder: "Placeholder" } },
                 },
               },
             ],
@@ -99,8 +99,8 @@ export const dialogDesign = defineDesign({
         visibleWhen: [{ prop: "actions", present: true }],
         layout: { direction: "horizontal", justify: "end", gap: 8, width: "fill" },
         placeholder: [
-          { component: "engine.button", props: { variant: "secondary", label: "Cancel" } },
-          { component: "engine.button", props: { variant: "primary", label: "Confirm" } },
+          { component: "uiux.button", props: { variant: "secondary", label: "Cancel" } },
+          { component: "uiux.button", props: { variant: "primary", label: "Confirm" } },
         ],
       },
     ],

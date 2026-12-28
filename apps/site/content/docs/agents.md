@@ -51,12 +51,12 @@ A spec is JSON that describes an interface with your installed components:
 
 ```json
 {
-  "component": "engine.empty-state",
+  "component": "uiux.empty-state",
   "props": { "title": "No reports yet", "description": "Reports you create appear here." },
   "slots": {
     "icon": { "type": "icon", "id": "inbox" },
     "action": {
-      "component": "engine.button",
+      "component": "uiux.button",
       "props": { "variant": "primary", "label": "Create report" },
       "events": { "press": { "action": "reports.create" } }
     }

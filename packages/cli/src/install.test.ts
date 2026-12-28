@@ -82,7 +82,7 @@ describe("add", () => {
     });
     expect(report.missingDependencies).toEqual(["@uiuxengine/react"]);
     expect(read("button.tsx")).toBe(v1["button.tsx"]);
-    const locked = readLockfile(root).items["engine.button"];
+    const locked = readLockfile(root).items["uiux.button"];
     expect(locked).toMatchObject({
       name: "button",
       version: "0.1.0",
@@ -100,7 +100,7 @@ describe("add", () => {
   it("refuses an item whose Engine range excludes the project's Engine", async () => {
     publish(v1, "^0.2.0");
     await expect(add(root, config, "button")).rejects.toThrow(
-      "engine.button 0.1.0 needs Engine ^0.2.0; this project has 0.1.2.",
+      "uiux.button 0.1.0 needs Engine ^0.2.0; this project has 0.1.2.",
     );
     expect(readLockfile(root).items).toEqual({});
   });
@@ -108,7 +108,7 @@ describe("add", () => {
   it("refuses an item that requires an item the project hasn't installed", async () => {
     requireItems("card");
     await expect(add(root, config, "button")).rejects.toThrow(
-      "engine.button needs card. Add them first.",
+      "uiux.button needs card. Add them first.",
     );
     expect(readLockfile(root).items).toEqual({});
   });
@@ -143,7 +143,7 @@ describe("add", () => {
     try {
       const registry = `http://127.0.0.1:${port}/r`;
       await add(root, config, "button", { registry });
-      expect(readLockfile(root).items["engine.button"]?.source).toBe(`${registry}/button.json`);
+      expect(readLockfile(root).items["uiux.button"]?.source).toBe(`${registry}/button.json`);
     } finally {
       server.close();
     }
@@ -221,7 +221,7 @@ describe("registry content", () => {
   it("refuses a lockfile that lists files outside the project", async () => {
     await add(root, config, "button");
     const lock = JSON.parse(readFileSync(join(root, "uiuxengine.lock.json"), "utf8"));
-    lock.items["engine.button"].files["../outside.ts"] = "0".repeat(64);
+    lock.items["uiux.button"].files["../outside.ts"] = "0".repeat(64);
     writeFileSync(join(root, "uiuxengine.lock.json"), JSON.stringify(lock));
     await expect(upgrade(root, config, "button")).rejects.toThrow(
       "uiuxengine.lock.json lists ../outside.ts, which is outside the project.",
@@ -257,14 +257,14 @@ describe("upgrade", () => {
     expect(read("button.contract.ts")).toBe("export const contract = 2;\n");
     expect(read("button.design.ts")).toBe("export const design = 'mine';\n");
     expect(read("button.tsx")).toBe("export const view = 'mine';\n");
-    const locked = readLockfile(root).items["engine.button"];
+    const locked = readLockfile(root).items["uiux.button"];
     expect(locked?.version).toBe("0.2.0");
     expect(locked?.files["src/blocks/button/button.contract.ts"]).toBe(
       fileHash("export const contract = 2;\n"),
     );
     expect(locked?.files["src/blocks/button/button.tsx"]).toBe(fileHash(v1["button.tsx"]));
 
-    const again = await upgrade(root, config, "engine.button");
+    const again = await upgrade(root, config, "uiux.button");
     expect(statuses(again)["button.tsx"]).toBe("conflict");
     const resolved = await upgrade(root, config, "button", {
       overwrite: ["src/blocks/button/button.tsx"],
@@ -279,7 +279,7 @@ describe("upgrade", () => {
     const report = await upgrade(root, config, "button");
     expect(statuses(report)).toMatchObject({ "button.view.tsx": "added", "button.tsx": "removed" });
     expect(() => read("button.tsx")).toThrow();
-    expect(Object.keys(readLockfile(root).items["engine.button"]?.files ?? {})).not.toContain(
+    expect(Object.keys(readLockfile(root).items["uiux.button"]?.files ?? {})).not.toContain(
       "src/blocks/button/button.tsx",
     );
   });
@@ -301,7 +301,7 @@ describe("upgrade", () => {
     requireItems("card");
     const before = readFileSync(join(root, "uiuxengine.lock.json"), "utf8");
     await expect(upgrade(root, config, "button")).rejects.toThrow(
-      "engine.button needs card. Add them first.",
+      "uiux.button needs card. Add them first.",
     );
     expect(read("button.tsx")).toBe(v1["button.tsx"]);
     expect(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).toBe(before);

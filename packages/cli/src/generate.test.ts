@@ -73,25 +73,25 @@ describe("generate", () => {
   it("builds the manifest from the Engine, the installed copies of blocks and the project's sets", async () => {
     const { manifest } = await projectArtifacts(root, config);
     expect(manifest.components.map(({ id }) => id)).toEqual([
-      "engine.button",
-      "engine.input",
-      "engine.menu-item",
-      "engine.menu",
-      "engine.option",
-      "engine.select",
-      "engine.checkbox",
-      "engine.segment",
-      "engine.segmented-control",
-      "engine.tab",
-      "engine.tab-list",
-      "engine.field",
-      "engine.toolbar",
-      "engine.tab-panel",
-      "engine.dialog",
-      "engine.splitter",
-      "engine.link",
-      "engine.link-button",
-      "engine.empty-state",
+      "uiux.button",
+      "uiux.input",
+      "uiux.menu-item",
+      "uiux.menu",
+      "uiux.option",
+      "uiux.select",
+      "uiux.checkbox",
+      "uiux.segment",
+      "uiux.segmented-control",
+      "uiux.tab",
+      "uiux.tab-list",
+      "uiux.field",
+      "uiux.toolbar",
+      "uiux.tab-panel",
+      "uiux.dialog",
+      "uiux.splitter",
+      "uiux.link",
+      "uiux.link-button",
+      "uiux.empty-state",
       "acme.notice",
     ]);
   });
@@ -110,7 +110,7 @@ describe("generate", () => {
     writeFileSync(contract, original.replace("maxLength: 60", "maxLength: 80"));
     try {
       const { manifest } = await projectArtifacts(root, config);
-      const block = manifest.components.find(({ id }) => id === "engine.empty-state");
+      const block = manifest.components.find(({ id }) => id === "uiux.empty-state");
       expect(block?.contract.props.title).toMatchObject({ maxLength: 80 });
     } finally {
       writeFileSync(contract, original);
@@ -215,14 +215,14 @@ describe("generate", () => {
 
   it("rejects a project set that redefines an installed block's id", async () => {
     const clash: DefinitionSet = {
-      namespace: "engine",
+      namespace: "uiux",
       components: acme.components.map(({ design }) => ({
-        contract: { ...noticeContract, id: "engine.empty-state" },
-        design: { ...design, component: "engine.empty-state" },
+        contract: { ...noticeContract, id: "uiux.empty-state" },
+        design: { ...design, component: "uiux.empty-state" },
       })),
     };
     await expect(projectArtifacts(root, { ...config, sets: [clash] })).rejects.toThrow(
-      "engine.empty-state",
+      "uiux.empty-state",
     );
   });
 });

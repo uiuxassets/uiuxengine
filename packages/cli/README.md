@@ -1,6 +1,6 @@
 # @uiuxengine/cli
 
-The `engine` command of [UI/UX Engine](https://uiuxengine.com). It installs blocks into your project as source you own, upgrades them without overwriting your edits, and generates your project's CSS, manifest and Figma bundle.
+The `uiuxengine` command of [UI/UX Engine](https://uiuxengine.com). It installs blocks into your project as source you own, upgrades them without overwriting your edits, and generates your project's CSS, manifest and Figma bundle.
 
 > Early preview. APIs may change before 1.0.
 

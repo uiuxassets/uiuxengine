@@ -245,6 +245,7 @@ describe("the built site", () => {
     expect(schemaFiles()).toEqual(
       expect.arrayContaining([
         "tokens-v1/engine-tokens.json",
+        "tokens-v1/token-overrides.json",
         "v2/registry-item.json",
         "v2/registry.json",
       ]),
@@ -365,7 +366,7 @@ describe("the live check", () => {
   const releases = mkdtempSync(join(tmpdir(), "uiuxengine-releases-"));
   const schemas = mkdtempSync(join(tmpdir(), "uiuxengine-schemas-"));
   const hashes = { version: "1.2.3", files: { "registry.json": "a".repeat(64) } };
-  const index = '{ "name": "engine", "items": [] }\n';
+  const index = '{ "name": "uiuxengine", "items": [] }\n';
   const schema = { $id: "https://uiuxengine.com/schema/v9/registry.json" };
   mkdirSync(join(releases, "1.2.3"));
   writeFileSync(join(releases, "1.2.3/hashes.json"), JSON.stringify(hashes, null, 2));
@@ -595,7 +596,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         .poll(() => demo.locator(".spec-log").textContent())
         .toBe("reports.create ran, from human.");
 
-      await input.fill('{ "component": "engine.empty-state", "props": {} }');
+      await input.fill('{ "component": "uiux.empty-state", "props": {} }');
       await expect.poll(() => demo.locator(".issues").count()).toBe(1);
       expect(await demo.getByRole("button", { name: "Create report" }).count()).toBe(0);
 
@@ -636,7 +637,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       expect(await code.textContent()).toContain('label="Save"');
       await page.locator("#bottom-panel").getByRole("tab", { name: "Spec" }).click();
       expect(JSON.parse((await code.textContent()) ?? "")).toMatchObject({
-        component: "engine.button",
+        component: "uiux.button",
         props: { label: "Save" },
       });
 

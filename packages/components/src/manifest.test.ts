@@ -29,24 +29,24 @@ describe("manifest", () => {
   it("adds other sets after the Engine's, each in its namespace", () => {
     const merged = buildManifest({ sets: [fixtureSet] });
     expect(merged.components.map(({ id, namespace }) => `${namespace} ${id}`)).toEqual([
-      "engine engine.button",
-      "engine engine.input",
-      "engine engine.menu-item",
-      "engine engine.menu",
-      "engine engine.option",
-      "engine engine.select",
-      "engine engine.checkbox",
-      "engine engine.segment",
-      "engine engine.segmented-control",
-      "engine engine.tab",
-      "engine engine.tab-list",
-      "engine engine.field",
-      "engine engine.toolbar",
-      "engine engine.tab-panel",
-      "engine engine.dialog",
-      "engine engine.splitter",
-      "engine engine.link",
-      "engine engine.link-button",
+      "uiux uiux.button",
+      "uiux uiux.input",
+      "uiux uiux.menu-item",
+      "uiux uiux.menu",
+      "uiux uiux.option",
+      "uiux uiux.select",
+      "uiux uiux.checkbox",
+      "uiux uiux.segment",
+      "uiux uiux.segmented-control",
+      "uiux uiux.tab",
+      "uiux uiux.tab-list",
+      "uiux uiux.field",
+      "uiux uiux.toolbar",
+      "uiux uiux.tab-panel",
+      "uiux uiux.dialog",
+      "uiux uiux.splitter",
+      "uiux uiux.link",
+      "uiux uiux.link-button",
       "fixture fixture.badge",
       "fixture fixture.list-item",
       "fixture fixture.list",
@@ -58,12 +58,12 @@ describe("manifest", () => {
   it("rejects a set whose components need a set that isn't there", () => {
     expect(() =>
       buildManifest({ engine: { ...engineSet, components: [] }, sets: [fixtureSet] }),
-    ).toThrow('fixture.card nodes.action: Unknown component "engine.button".');
+    ).toThrow('fixture.card nodes.action: Unknown component "uiux.button".');
   });
 
   it("rejects a set that redefines another set's component", () => {
     expect(() =>
       buildManifest({ sets: [{ namespace: "acme", components: [...components] }] }),
-    ).toThrow('engine.button is in the "acme" set but not its namespace.');
+    ).toThrow('uiux.button is in the "acme" set but not its namespace.');
   });
 });

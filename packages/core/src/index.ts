@@ -142,7 +142,6 @@ export {
   COMPONENT_ID_PATTERN,
   componentAlias,
   componentClass,
-  ENGINE_NAMESPACE,
   namespaceOf,
   resolveComponentId,
 } from "./ids.ts";

@@ -15,24 +15,24 @@ describe("React registry", () => {
   it("is what the spec runtime renders, and specs use all but Tabs, Toolbar and Dialog", () => {
     expect([...componentsById().values()]).toEqual(reactComponents);
     expect(specComponents.map((contract) => contract.id)).toEqual([
-      "engine.button",
-      "engine.input",
-      "engine.menu-item",
-      "engine.menu",
-      "engine.option",
-      "engine.select",
-      "engine.checkbox",
-      "engine.segment",
-      "engine.segmented-control",
-      "engine.field",
-      "engine.link",
-      "engine.link-button",
+      "uiux.button",
+      "uiux.input",
+      "uiux.menu-item",
+      "uiux.menu",
+      "uiux.option",
+      "uiux.select",
+      "uiux.checkbox",
+      "uiux.segment",
+      "uiux.segmented-control",
+      "uiux.field",
+      "uiux.link",
+      "uiux.link-button",
     ]);
   });
 
   it("refuses a host component with an Engine component's id", () => {
     expect(() => componentsById([{ contract: dialogContract, component: () => null }])).toThrow(
-      "engine.dialog is registered twice.",
+      "uiux.dialog is registered twice.",
     );
   });
 

@@ -2,11 +2,11 @@
 
 > Framework-independent interface components. One serializable definition per component drives React, Figma and declarative specs.
 
-Engine 0.8.0. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
+Engine 0.9.0. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
 
 ## Components
 
-### engine.button (alias `button`)
+### uiux.button (alias `button`)
 
 Triggers an action. Renders a native button.
 
@@ -23,10 +23,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.button","props":{"label":"Button"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
+{"component":"uiux.button","props":{"label":"Button"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
 ```
 
-### engine.input (alias `input`)
+### uiux.input (alias `input`)
 
 A single line of text that a person types. Takes part in forms like a native input.
 
@@ -44,10 +44,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"leadingIcon":{"type":"icon","id":"envelope"}}}
+{"component":"uiux.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"leadingIcon":{"type":"icon","id":"envelope"}}}
 ```
 
-### engine.menu-item (alias `menu-item`)
+### uiux.menu-item (alias `menu-item`)
 
 One command in a menu.
 
@@ -61,10 +61,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.menu-item","props":{"label":"Menu item","value":"value"}}
+{"component":"uiux.menu-item","props":{"label":"Menu item","value":"value"}}
 ```
 
-### engine.menu (alias `menu`)
+### uiux.menu (alias `menu`)
 
 A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.
 
@@ -82,10 +82,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.menu","props":{"label":"Actions"},"slots":{"items":[{"component":"engine.menu-item","props":{"value":"duplicate","label":"Duplicate"}},{"component":"engine.menu-item","props":{"value":"rename","label":"Rename…"}},{"component":"engine.menu-item","props":{"value":"archive","label":"Archive"}}]}}
+{"component":"uiux.menu","props":{"label":"Actions"},"slots":{"items":[{"component":"uiux.menu-item","props":{"value":"duplicate","label":"Duplicate"}},{"component":"uiux.menu-item","props":{"value":"rename","label":"Rename…"}},{"component":"uiux.menu-item","props":{"value":"archive","label":"Archive"}}]}}
 ```
 
-### engine.option (alias `option`)
+### uiux.option (alias `option`)
 
 One choice in a select's list.
 
@@ -98,10 +98,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.option","props":{"label":"Option","value":"value"}}
+{"component":"uiux.option","props":{"label":"Option","value":"value"}}
 ```
 
-### engine.select (alias `select`)
+### uiux.select (alias `select`)
 
 Chooses one option from a list that opens below a button. Takes part in forms like a native select.
 
@@ -120,10 +120,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.select","props":{"placeholder":"Choose an option","accessibleLabel":"Select"},"slots":{"options":[{"component":"engine.option","props":{"value":"apple","label":"Apple"}},{"component":"engine.option","props":{"value":"banana","label":"Banana"}},{"component":"engine.option","props":{"value":"cherry","label":"Cherry"}}]}}
+{"component":"uiux.select","props":{"placeholder":"Choose an option","accessibleLabel":"Select"},"slots":{"options":[{"component":"uiux.option","props":{"value":"apple","label":"Apple"}},{"component":"uiux.option","props":{"value":"banana","label":"Banana"}},{"component":"uiux.option","props":{"value":"cherry","label":"Cherry"}}]}}
 ```
 
-### engine.checkbox (alias `checkbox`)
+### uiux.checkbox (alias `checkbox`)
 
 Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.
 
@@ -141,10 +141,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.checkbox","props":{"label":"Label","accessibleLabel":"Checkbox"}}
+{"component":"uiux.checkbox","props":{"label":"Label","accessibleLabel":"Checkbox"}}
 ```
 
-### engine.segment (alias `segment`)
+### uiux.segment (alias `segment`)
 
 One choice in a segmented control.
 
@@ -157,10 +157,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.segment","props":{"label":"Segment","value":"value"}}
+{"component":"uiux.segment","props":{"label":"Segment","value":"value"}}
 ```
 
-### engine.segmented-control (alias `segmented-control`)
+### uiux.segmented-control (alias `segmented-control`)
 
 Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.
 
@@ -178,10 +178,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.segmented-control","props":{"accessibleLabel":"SegmentedControl"},"slots":{"segments":[{"component":"engine.segment","props":{"value":"system","label":"System"}},{"component":"engine.segment","props":{"value":"light","label":"Light"}},{"component":"engine.segment","props":{"value":"dark","label":"Dark"}}]}}
+{"component":"uiux.segmented-control","props":{"accessibleLabel":"SegmentedControl"},"slots":{"segments":[{"component":"uiux.segment","props":{"value":"system","label":"System"}},{"component":"uiux.segment","props":{"value":"light","label":"Light"}},{"component":"uiux.segment","props":{"value":"dark","label":"Dark"}}]}}
 ```
 
-### engine.field (alias `field`)
+### uiux.field (alias `field`)
 
 Gives one control a visible label, a description and an error message, and relates them to it.
 
@@ -194,10 +194,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"engine.input","props":{"placeholder":"Placeholder"}}}}
+{"component":"uiux.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}
 ```
 
-### engine.link (alias `link`)
+### uiux.link (alias `link`)
 
 A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.
 
@@ -212,10 +212,10 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.link","props":{"label":"Link","href":"home"},"slots":{"trailingIcon":{"type":"icon","id":"arrow-right"}}}
+{"component":"uiux.link","props":{"label":"Link","href":"home"},"slots":{"trailingIcon":{"type":"icon","id":"arrow-right"}}}
 ```
 
-### engine.link-button (alias `link-button`)
+### uiux.link-button (alias `link-button`)
 
 A link that looks like a Button. Renders a native link.
 
@@ -230,12 +230,12 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"engine.link-button","props":{"label":"Link","href":"home"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
+{"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
 ```
 
 ## Blocks
 
-### engine.empty-state (alias `empty-state`)
+### uiux.empty-state (alias `empty-state`)
 
 Says that a view has nothing to show yet, and offers the action that fills it.
 
@@ -249,5 +249,5 @@ Install: `npx @uiuxengine/cli add empty-state`
 Example spec:
 
 ```json
-{"component":"engine.empty-state","props":{"title":"No items yet","description":"Items you create appear here."},"slots":{"icon":{"type":"icon","id":"inbox"},"action":{"component":"engine.button","props":{"variant":"primary","label":"Create item"}}}}
+{"component":"uiux.empty-state","props":{"title":"No items yet","description":"Items you create appear here."},"slots":{"icon":{"type":"icon","id":"inbox"},"action":{"component":"uiux.button","props":{"variant":"primary","label":"Create item"}}}}
 ```

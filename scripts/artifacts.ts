@@ -77,7 +77,7 @@ export function generateArtifacts(): Map<string, string> {
   for (const item of items) files.set(join(registry, `${item.name}.json`), json(item));
   files.set(
     join(registry, "registry.json"),
-    json(registryIndex("engine", "https://uiuxengine.com", items)),
+    json(registryIndex("uiuxengine", "https://uiuxengine.com", items)),
   );
   files.set(
     join(registry, "blocks.css"),
@@ -96,7 +96,7 @@ export function generateArtifacts(): Map<string, string> {
   files.set(join(schemas, "registry-item.json"), json(registryItemSchema));
   files.set(join(schemas, "registry.json"), json(registryIndexSchema));
   files.set(
-    join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`, "engine-tokens.json"),
+    join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`, "token-overrides.json"),
     json(tokenOverridesSchema),
   );
   return files;

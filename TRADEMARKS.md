@@ -17,7 +17,7 @@ The [MIT License](LICENSE) is a copyright license. It covers the code in this re
 ## What you cannot do
 
 - Publish a fork, mirror or derivative under the UI/UX Engine or UI/UX Assets name or logo.
-- Use the `engine` namespace for your own definitions, or present your blocks as official.
+- Use the `uiux` namespace for your own definitions, or present your blocks as official.
 - Host a copy of uiuxengine.com that keeps the name or logo, or present any copy as the official site.
 - Use the names or logos in a way that suggests endorsement by, or affiliation with, UI/UX Engine or UI/UX Assets.
 

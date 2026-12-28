@@ -1,7 +1,7 @@
 import { defineContract, prop, slot } from "@uiuxengine/core";
 
 export const linkContract = defineContract({
-  id: "engine.link",
+  id: "uiux.link",
   name: "link",
   version: "0.1.0",
   description:

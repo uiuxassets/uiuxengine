@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { CONTROL_TRACK_INSET, token } from "@uiuxengine/tokens";
 
 export const segmentedControlDesign = defineDesign({
-  component: "engine.segmented-control",
+  component: "uiux.segmented-control",
   axes: [],
   // Each segment draws its own states. A disabled control disables every segment.
   states: {},
@@ -33,9 +33,9 @@ export const segmentedControlDesign = defineDesign({
         // The checked segment's look slides between segments on the web (ADR 0048).
         indicator: { state: "checked", part: "root" },
         placeholder: [
-          { component: "engine.segment", props: { value: "system", label: "System" } },
-          { component: "engine.segment", props: { value: "light", label: "Light" } },
-          { component: "engine.segment", props: { value: "dark", label: "Dark" } },
+          { component: "uiux.segment", props: { value: "system", label: "System" } },
+          { component: "uiux.segment", props: { value: "light", label: "Light" } },
+          { component: "uiux.segment", props: { value: "dark", label: "Dark" } },
         ],
       },
     ],

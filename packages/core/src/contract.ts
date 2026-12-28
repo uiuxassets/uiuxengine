@@ -280,7 +280,7 @@ export interface Semantics extends ElementSemantics {
 }
 
 export interface ComponentContract {
-  /** Globally unique id, for example `engine.button`. */
+  /** Globally unique id, for example `uiux.button`. */
   id: string;
   /** Identity in design tools when it differs from the id. Set it to the old id when renaming. */
   key?: string;

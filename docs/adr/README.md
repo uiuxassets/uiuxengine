@@ -60,5 +60,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0054](0054-site-on-cloudflare.md)                           | uiuxengine.com on Cloudflare Workers: headers, reserved paths     | Accepted |
 | [0055](0055-registry-credentials.md)                         | Signing in to a registry: credentials in the CLI, and their scope | Accepted |
 | [0056](0056-sign-in-on-the-site.md)                          | A "Sign in" link in the top bar, switched on by the build         | Accepted |
+| [0057](0057-uiux-namespace.md)                               | `uiux` is the brand's namespace, shared by official products      | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

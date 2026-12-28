@@ -2,7 +2,7 @@ import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const selectDesign = defineDesign({
-  component: "engine.select",
+  component: "uiux.select",
   axes: [],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover"], part: "trigger" },
@@ -85,9 +85,9 @@ export const selectDesign = defineDesign({
             layout: { direction: "vertical", width: "fill" },
             items: { width: "fill" },
             placeholder: [
-              { component: "engine.option", props: { value: "apple", label: "Apple" } },
-              { component: "engine.option", props: { value: "banana", label: "Banana" } },
-              { component: "engine.option", props: { value: "cherry", label: "Cherry" } },
+              { component: "uiux.option", props: { value: "apple", label: "Apple" } },
+              { component: "uiux.option", props: { value: "banana", label: "Banana" } },
+              { component: "uiux.option", props: { value: "cherry", label: "Cherry" } },
             ],
           },
         ],

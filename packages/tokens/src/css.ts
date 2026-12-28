@@ -4,8 +4,11 @@ import { aliasTarget, isAlias } from "./helpers.ts";
 import { flattenTokens } from "./resolve.ts";
 import type { Token, TokenCollection, TokenRecord } from "./types.ts";
 
-/** UI/UX's prefix, for classes, variables and data attributes (ADR 0053). */
-export const CSS_PREFIX = "uiux";
+/**
+ * The namespace every official UI/UX product shares (ADR 0057), and so its prefix for classes,
+ * variables and data attributes (ADR 0053).
+ */
+export const UIUX_NAMESPACE = "uiux";
 
 /**
  * The CSS custom property for a token path. A system token gets the prefix: `color.fg.default`
@@ -16,17 +19,14 @@ export const CSS_PREFIX = "uiux";
 export function cssVar(path: string): string {
   const name = path.replaceAll(".", "-");
   const root = path.split(".")[0] as string;
-  return SYSTEM_TOKEN_ROOTS.includes(root) ? `--${CSS_PREFIX}-${name}` : `--${name}`;
+  return SYSTEM_TOKEN_ROOTS.includes(root) ? `--${UIUX_NAMESPACE}-${name}` : `--${name}`;
 }
 
 /**
- * Why a namespace is taken, or undefined when it isn't: `uiux` is UI/UX's prefix, and a system
- * token root would give the namespace's tokens UI/UX's variables.
+ * Why a word can't be a namespace, or undefined when it can: a system token root would give the
+ * namespace's tokens UI/UX's variables.
  */
 export function namespaceProblem(namespace: string): string | undefined {
-  if (namespace === CSS_PREFIX) {
-    return `"${namespace}" is UI/UX's CSS prefix, so it can't be a namespace.`;
-  }
   if (SYSTEM_TOKEN_ROOTS.includes(namespace)) {
     return `"${namespace}" is a system token root, so it can't be a namespace.`;
   }
@@ -35,7 +35,7 @@ export function namespaceProblem(namespace: string): string | undefined {
 
 /** A data attribute of the shared vocabulary: `variant` becomes `data-uiux-variant`. */
 export function dataAttribute(name: string): string {
-  return `data-${CSS_PREFIX}-${name}`;
+  return `data-${UIUX_NAMESPACE}-${name}`;
 }
 
 export function cssValue(token: Token): string {

@@ -1,7 +1,7 @@
 import { defineContract, event, prop, state } from "@uiuxengine/core";
 
 export const checkboxContract = defineContract({
-  id: "engine.checkbox",
+  id: "uiux.checkbox",
   name: "checkbox",
   version: "0.1.0",
   description:

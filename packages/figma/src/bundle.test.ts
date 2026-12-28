@@ -16,7 +16,7 @@ describe("bundles", () => {
       expect(file.svgs?.[iconVariantId({ id, variant, weight })]).toMatch(/^<svg/);
     }
     expect(planSync(file.manifest as typeof manifest).componentSets.map(({ id }) => id)).toContain(
-      "engine.empty-state",
+      "uiux.empty-state",
     );
   });
 

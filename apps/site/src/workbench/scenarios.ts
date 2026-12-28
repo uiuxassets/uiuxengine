@@ -13,13 +13,13 @@ export interface Scenario {
 }
 
 const button = (label: string, variant: string) => ({
-  component: "engine.button",
+  component: "uiux.button",
   props: { label, variant },
 });
 
 /** Scenarios by definition id. A definition without any starts from its example alone. */
 export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
-  "engine.button": [
+  "uiux.button": [
     { title: "With an icon", props: { label: "New report" }, slots: { leadingIcon: icon("plus") } },
     {
       title: "Icon only",
@@ -28,7 +28,7 @@ export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
     },
     { title: "Loading", props: { label: "Saving", loading: true } },
   ],
-  "engine.input": [
+  "uiux.input": [
     {
       title: "Email with an icon",
       props: { type: "email", placeholder: "name@example.com", accessibleLabel: "Email" },
@@ -36,12 +36,12 @@ export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
     },
     { title: "Invalid", props: { invalid: true }, state: { value: "Not an email" } },
   ],
-  "engine.field": [
+  "uiux.field": [
     {
       title: "With an error",
       props: { label: "Email", error: "Enter an email address.", invalid: true },
       slots: {
-        control: { component: "engine.input", props: { type: "email", invalid: true } },
+        control: { component: "uiux.input", props: { type: "email", invalid: true } },
       },
     },
     {
@@ -49,19 +49,19 @@ export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
       props: { label: "Fruit", description: "We'll bring some to the meeting." },
       slots: {
         control: {
-          component: "engine.select",
+          component: "uiux.select",
           props: {
             placeholder: "Choose a fruit",
             options: [
-              { component: "engine.option", props: { value: "apple", label: "Apple" } },
-              { component: "engine.option", props: { value: "pear", label: "Pear" } },
+              { component: "uiux.option", props: { value: "apple", label: "Apple" } },
+              { component: "uiux.option", props: { value: "pear", label: "Pear" } },
             ],
           },
         },
       },
     },
   ],
-  "engine.dialog": [
+  "uiux.dialog": [
     {
       title: "Confirm a deletion",
       props: {
@@ -75,7 +75,7 @@ export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
       },
     },
   ],
-  "engine.empty-state": [
+  "uiux.empty-state": [
     {
       title: "In a panel",
       props: {

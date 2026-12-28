@@ -376,7 +376,7 @@ describe("spec state lifecycle", () => {
         name: id.split(".")[1] ?? id,
         version: "1.0.0",
         props: {},
-        slots: { body: slot.content({ accepts: ["engine.select"] }) },
+        slots: { body: slot.content({ accepts: ["uiux.select"] }) },
         semantics: { role: "group" },
       }),
       component: ({ body }) => <section>{body}</section>,
@@ -750,7 +750,7 @@ describe("action outcomes (ADR 0030)", () => {
       dispatch: 2,
       action: "order.setSize",
       event: "valueChange",
-      node: { id: expect.any(String), component: "engine.select", key: "size" },
+      node: { id: expect.any(String), component: "uiux.select", key: "size" },
       result: { ok: true },
     });
     expect(second).toMatchObject({ dispatch: 1, node: first.node, result: { ok: true } });
@@ -865,25 +865,25 @@ describe("host components", () => {
       expect.objectContaining({ code: "unknown_component", path: "component" }),
     ]);
     const copy = defineReactComponent({ contract: buttonContract, component: () => null });
-    expect(() => componentsById([copy])).toThrow("engine.button is registered twice.");
+    expect(() => componentsById([copy])).toThrow("uiux.button is registered twice.");
   });
 
   it("are described with their ids, and Engine components with their aliases", () => {
     const { actions } = setup();
     const description = describeRuntime({ actions, icons: [], components: hosted });
     expect(description.components.map(({ id, alias }) => [id, alias])).toEqual([
-      ["engine.button", "button"],
-      ["engine.input", "input"],
-      ["engine.menu-item", "menu-item"],
-      ["engine.menu", "menu"],
-      ["engine.option", "option"],
-      ["engine.select", "select"],
-      ["engine.checkbox", "checkbox"],
-      ["engine.segment", "segment"],
-      ["engine.segmented-control", "segmented-control"],
-      ["engine.field", "field"],
-      ["engine.link", "link"],
-      ["engine.link-button", "link-button"],
+      ["uiux.button", "button"],
+      ["uiux.input", "input"],
+      ["uiux.menu-item", "menu-item"],
+      ["uiux.menu", "menu"],
+      ["uiux.option", "option"],
+      ["uiux.select", "select"],
+      ["uiux.checkbox", "checkbox"],
+      ["uiux.segment", "segment"],
+      ["uiux.segmented-control", "segmented-control"],
+      ["uiux.field", "field"],
+      ["uiux.link", "link"],
+      ["uiux.link-button", "link-button"],
       ["acme.notice", undefined],
     ]);
   });

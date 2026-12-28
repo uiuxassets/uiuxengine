@@ -47,7 +47,7 @@ Nothing makes bounds part of every number state.
 
 ### Contract
 
-`engine.splitter` is only the separator. The consumer owns the layout and the panes.
+`uiux.splitter` is only the separator. The consumer owns the layout and the panes.
 
 - **Props:** `orientation`, `vertical` or `horizontal`, `vertical` by default; `primary`, `start` or `end`, `start` by default; `min`, `max` and `step`, numbers, 0, 100 and 1 by default; `accessibleLabel`; and `valueText`.
 - **State:** `value: state.number({ event: "valueChange" })`, the primary pane's size.

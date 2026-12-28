@@ -59,26 +59,26 @@ const manifestOf = (sets: DefinitionSet[]) =>
   createManifest({
     engineVersion: "1.0.0",
     iconDefaults: { variant: "line", weight: "regular" },
-    ...mergeDefinitionSets([{ namespace: "engine", components: [], collections }, ...sets]),
+    ...mergeDefinitionSets([{ namespace: "uiux", components: [], collections }, ...sets]),
   });
 
 describe("component ids", () => {
-  it("give Engine components short aliases and uiux- classes, and every other id its own prefix", () => {
-    expect(componentAlias("engine.button")).toBe("button");
+  it("give official components short aliases, and make every class from its id", () => {
+    expect(componentAlias("uiux.button")).toBe("button");
     expect(componentAlias("acme.button")).toBeUndefined();
-    expect(resolveComponentId("button")).toBe("engine.button");
+    expect(resolveComponentId("button")).toBe("uiux.button");
     expect(resolveComponentId("acme.button")).toBe("acme.button");
     expect(namespaceOf("acme.data-grid")).toBe("acme");
-    expect(componentClass({ id: "engine.button" })).toBe("uiux-button");
+    expect(componentClass({ id: "uiux.button" })).toBe("uiux-button");
     expect(componentClass({ id: "acme.data-grid" })).toBe("acme-data-grid");
   });
 
   it("are a one-word namespace and a kebab-case name", () => {
-    for (const id of ["engine.button", "acme.data-grid", "studio2.x1", "acme.button-2"]) {
+    for (const id of ["uiux.button", "acme.data-grid", "studio2.x1", "acme.button-2"]) {
       expect(COMPONENT_ID_PATTERN.test(id), id).toBe(true);
     }
     for (const id of [
-      "engine.forms.input",
+      "uiux.forms.input",
       "acme-corp.button",
       "acme.data--grid",
       "acme.data-",
@@ -93,23 +93,19 @@ describe("component ids", () => {
 
   it("map to classes one to one, and each class back to its id", () => {
     const ids = [
-      "engine.button",
-      "engine.acme-button",
-      "engine.data-grid",
+      "uiux.button",
+      "uiux.acme-button",
+      "uiux.data-grid",
       "acme.button",
       "acme.button-x",
       "acme.data-grid",
       "data.grid",
-      "engine.engine",
-      "engine.uiux",
+      "uiux.engine",
+      "uiux.uiux",
     ];
     const classes = ids.map((id) => componentClass({ id }));
     expect(new Set(classes).size).toBe(ids.length);
-    const parse = (className: string) => {
-      const [prefix, ...rest] = className.split("-");
-      return `${prefix === "uiux" ? "engine" : prefix}.${rest.join("-")}`;
-    };
-    expect(classes.map(parse)).toEqual(ids);
+    expect(classes.map((className) => className.replace("-", "."))).toEqual(ids);
   });
 });
 
@@ -152,7 +148,7 @@ describe("definition sets", () => {
     );
   });
 
-  it("reject namespaces that are UI/UX's prefix or a system token root, and words of two", () => {
+  it("reject namespaces that are a system token root, and words of two", () => {
     const message = (namespace: string) => {
       try {
         mergeDefinitionSets([{ namespace, components: [] }]);
@@ -161,9 +157,6 @@ describe("definition sets", () => {
         return (error as Error).message.split("\n")[1];
       }
     };
-    expect(message("uiux")).toBe(
-      "\"uiux\" is UI/UX's CSS prefix, so it can't be a namespace. Give the set and its component ids a namespace of their own.",
-    );
     expect(message("color")).toMatch(/^"color" is a system token root, so it can't be a namespace/);
     expect(message("acme-corp")).toMatch(/isn't a namespace: one word/);
     expect(message("acme")).toBe("");
@@ -184,26 +177,21 @@ describe("definition sets", () => {
 The "acme.loose" collection of the "acme" set has "palette.x", outside its namespace. Its tokens start with "acme.".`);
   });
 
+  it("let another official product define its own components and tokens under uiux", () => {
+    const charts = collection("uiux.chart", { uiux: { chart: { axis: dimension } } });
+    const manifest = manifestOf([
+      { namespace: "uiux", components: [definition("uiux.chart-bar")], collections: [charts] },
+    ]);
+    expect(manifest.components[0]?.className).toBe("uiux-chart-bar");
+    expect(manifest.tokens.collections.at(-1)?.tokens[0]?.cssVar).toBe("--uiux-chart-axis");
+  });
+
   it("reject a component defined twice", () => {
     expect(() =>
       manifestOf([
         { namespace: "acme", components: [definition("acme.box"), definition("acme.box")] },
       ]),
     ).toThrow("acme.box is defined twice.");
-  });
-
-  it("keep icon and chart as first words for UI/UX Icons and UI/UX Charts", () => {
-    const engine = (...ids: string[]) =>
-      manifestOf([{ namespace: "engine", components: ids.map(definition) }]);
-    for (const id of ["engine.icon", "engine.icon-button", "engine.chart", "engine.chart-bar"]) {
-      expect(() => engine(id), id).toThrow(`${id}: "${id.slice(7).split("-")[0]}" as a first word`);
-    }
-    expect(() =>
-      engine("engine.iconography", "engine.charter", "engine.button-icon"),
-    ).not.toThrow();
-    expect(() =>
-      manifestOf([{ namespace: "acme", components: [definition("acme.icon")] }]),
-    ).not.toThrow();
   });
 });
 

@@ -17,7 +17,7 @@ A native `<input type="checkbox">` already does what a checkbox needs: Space tog
 
 ### Contract
 
-`engine.checkbox`, version 0.1.0:
+`uiux.checkbox`, version 0.1.0:
 
 - **Props:** `label` (what the box chooses, next to it), `accessibleLabel`, `name`, `value` (what a checked box submits, `"on"` by default, as natively), `required`, `disabled` and `invalid`.
 - **State:** `checked: state.boolean({ event: "checkedChange" })`, with a `checked` payload. A change is a request, which a controlled host accepts by passing it back ([ADR 0030](0030-runtime-state-lifecycle.md)).
@@ -58,7 +58,7 @@ The alternatives were a zero-size input layer, which Figma can't create, and dra
 
 ### Labels and Field
 
-The root is a `<label>`, so a press on the box or the label text toggles the box natively. `labelable` is `input`, and Field's `control` slot accepts `engine.checkbox`.
+The root is a `<label>`, so a press on the box or the label text toggles the box natively. `labelable` is `input`, and Field's `control` slot accepts `uiux.checkbox`.
 
 When both a Field and the Checkbox's own `label` exist, **the Field's label names the Checkbox.** A native input inside its own `<label>` that a Field's `<label for>` also pointed at would have two labels, and engines join them differently. So:
 

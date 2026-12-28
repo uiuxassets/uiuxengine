@@ -1,7 +1,7 @@
 import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 
 export const dialogContract = defineContract({
-  id: "engine.dialog",
+  id: "uiux.dialog",
   name: "dialog",
   version: "0.1.1",
   description:
@@ -35,12 +35,12 @@ export const dialogContract = defineContract({
   },
   slots: {
     content: slot.content({
-      accepts: ["engine.field", "engine.input", "engine.select", "engine.menu", "engine.button"],
+      accepts: ["uiux.field", "uiux.input", "uiux.select", "uiux.menu", "uiux.button"],
       multiple: true,
       description: "What the dialog holds.",
     }),
     actions: slot.content({
-      accepts: ["engine.button"],
+      accepts: ["uiux.button"],
       multiple: true,
       description: "The actions, in reading order.",
     }),

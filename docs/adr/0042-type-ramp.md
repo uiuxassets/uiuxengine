@@ -80,10 +80,6 @@ In standard, headings are 14, 16, 20 and 24 px. A heading is always a step large
 
 The theme gains `font.weight.heading` (semibold) and `font.family.code` (the mono family), in both themes.
 
-### Renames
-
-`control.font-size.{sm,md,lg}` and `control.line-height.{sm,md,lg}` become `font.size.{sm,md,lg}` and `font.line-height.{sm,md,lg}`. They keep their old keys, and `tokenRecords` has a rename record for each, `since: "0.5.0"` ([ADR 0012](0012-rename-identity.md)).
-
 ### Components
 
 Dialog's title is `text.heading.md`. Empty State's title is `text.heading.md`, and `text.heading.sm` at its `sm` size. Every other part keeps its style.
@@ -95,11 +91,10 @@ Dialog's title is `text.heading.md`. Empty State's title is `text.heading.md`, a
 
 ## Compatibility
 
-- **CSS.** `--uiux-font-size-*` and `--uiux-font-line-height-*` are new. `--uiux-control-font-size-*` and `--uiux-control-line-height-*` stay as aliases of the new variables, marked deprecated, for the window ADR 0012 gives.
+- **CSS.** The ramp's variables are `--uiux-font-size-*` and `--uiux-font-line-height-*`.
 - **Control text.** Standard is unchanged. Compact `lg` goes from 13/18 to 14/20, and comfortable `lg` from 16/24 to 18/24, so a large control's text is larger than a medium one's in every density.
 - **Titles.** Dialog and Empty State titles are semibold and a step larger in every density: in standard, the Dialog's title goes from 16/24 medium to 16/24 semibold, and in compact from 13/18 to 14/20.
-- **Token override files.** An override of a renamed token is followed to its new path with a warning, as for any rename.
-- **Figma files.** The first sync renames the six font variables in place, because their keys don't change, so text bound to them stays bound. It adds the new variables and the caption, body, heading and code text styles. `text.code` needs JetBrains Mono, which Figma's Google Fonts include.
+- **Figma files.** A sync adds the ramp's variables and the caption, body, heading and code text styles. `text.code` needs JetBrains Mono, which Figma's Google Fonts include.
 
 ## Consequences
 

@@ -90,7 +90,7 @@ const rename = (from: string, to: string): TokenRecord => ({
 describe("checkTokenOverrides", () => {
   it("accepts a file and returns it in canonical form", () => {
     const result = checked();
-    expect(result.$schema).toBe("https://uiuxengine.com/schema/tokens-v1/engine-tokens.json");
+    expect(result.$schema).toBe("https://uiuxengine.com/schema/tokens-v1/token-overrides.json");
     expect(Object.keys(result.overrides)).toEqual(["density", "theme"]);
     expect(Object.keys(result.overrides.theme ?? {})).toEqual(["dark", "light"]);
     expect(Object.keys(result.primitives.acme ?? {})).toEqual(["brand", "tap-target"]);
@@ -129,13 +129,12 @@ describe("checkTokenOverrides", () => {
     expect(check(file(), { engineVersion: "0.5.0" }).warnings).toEqual([]);
   });
 
-  it("rejects a namespace that is UI/UX's prefix, a system token root or the Engine's", () => {
+  it("rejects a namespace that is UI/UX's or a system token root", () => {
     for (const [namespace, reason] of [
-      ["uiux", /UI\/UX's CSS prefix/],
+      ["uiux", /UI\/UX's namespace/],
       ["palette", /system token root/],
       ["color", /system token root/],
       ["size", /system token root/],
-      ["engine", /Engine's namespace/],
     ] as const) {
       const value = file({ namespace, primitives: {}, overrides: {} });
       expect(messages(value)[0], namespace).toMatch(reason);

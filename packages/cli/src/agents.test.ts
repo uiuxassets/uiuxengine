@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { agentIndex, type IndexedItem, llmsTxt } from "./agents.ts";
 
 const manifest = buildManifest();
-const item: IndexedItem = { name: "button", id: "engine.button", access: "pro" };
+const item: IndexedItem = { name: "button", id: "uiux.button", access: "pro" };
 
 describe("agentIndex", () => {
   it("gives every definition an example spec that validates", () => {
@@ -22,20 +22,18 @@ describe("agentIndex", () => {
 
   it("has Menu, MenuItem and Input, and leaves out the components their contracts keep out of specs", () => {
     const ids = agentIndex(manifest).definitions.map((definition) => definition.id);
-    expect(ids).toEqual(
-      expect.arrayContaining(["engine.menu", "engine.menu-item", "engine.input"]),
-    );
-    expect(manifest.components.map(({ id }) => id)).toContain("engine.dialog");
-    expect(ids).not.toContain("engine.dialog");
-    expect(llmsTxt(agentIndex(manifest))).not.toContain("engine.dialog");
+    expect(ids).toEqual(expect.arrayContaining(["uiux.menu", "uiux.menu-item", "uiux.input"]));
+    expect(manifest.components.map(({ id }) => id)).toContain("uiux.dialog");
+    expect(ids).not.toContain("uiux.dialog");
+    expect(llmsTxt(agentIndex(manifest))).not.toContain("uiux.dialog");
   });
 
   it("gives Menu and Field examples that use the components they contain", () => {
     const examples = new Map(agentIndex(manifest).definitions.map((d) => [d.id, d.example]));
-    const menu = examples.get("engine.menu")?.slots as { items: { component: string }[] };
-    expect(menu.items.map(({ component }) => component)).toContain("engine.menu-item");
-    const field = examples.get("engine.field")?.slots as { control: { component: string } };
-    expect(field.control.component).toBe("engine.input");
+    const menu = examples.get("uiux.menu")?.slots as { items: { component: string }[] };
+    expect(menu.items.map(({ component }) => component)).toContain("uiux.menu-item");
+    const field = examples.get("uiux.field")?.slots as { control: { component: string } };
+    expect(field.control.component).toBe("uiux.input");
   });
 
   // ADR 0033: the design previews a field with an input. Here, its contract keeps Input out.
@@ -43,15 +41,15 @@ describe("agentIndex", () => {
     const withoutInput = {
       ...manifest,
       components: manifest.components.map((component) =>
-        component.id === "engine.input"
+        component.id === "uiux.input"
           ? { ...component, contract: { ...component.contract, specs: false as const } }
           : component,
       ),
     };
-    const field = agentIndex(withoutInput).definitions.find(({ id }) => id === "engine.field");
+    const field = agentIndex(withoutInput).definitions.find(({ id }) => id === "uiux.field");
     if (!field) throw new Error("No field in the index");
     const { control } = field.example.slots as { control: { component: string; props?: object } };
-    expect(control.component).toBe("engine.select");
+    expect(control.component).toBe("uiux.select");
     expect(control.props).not.toHaveProperty("accessibleLabel");
   });
 
@@ -59,7 +57,7 @@ describe("agentIndex", () => {
     const [button] = agentIndex(manifest).definitions;
     const [component] = manifest.components;
     expect(button).toMatchObject({
-      id: "engine.button",
+      id: "uiux.button",
       alias: "button",
       source: "npm",
       version: component?.version,
@@ -73,7 +71,7 @@ describe("agentIndex", () => {
 
   it("lists each component's events with their payloads, and the state a spec may set", () => {
     const definitions = agentIndex(manifest).definitions;
-    const select = definitions.find((definition) => definition.id === "engine.select");
+    const select = definitions.find((definition) => definition.id === "uiux.select");
     expect(select?.events).toEqual([
       expect.objectContaining({
         name: "valueChange",
@@ -92,7 +90,7 @@ describe("agentIndex", () => {
       expect.objectContaining({ name: "openChange" }),
     ]);
     expect(Object.keys(select?.state?.properties ?? {})).toEqual(["value", "open"]);
-    const option = definitions.find((definition) => definition.id === "engine.option");
+    const option = definitions.find((definition) => definition.id === "uiux.option");
     expect(option?.events).toEqual([]);
     expect(option).not.toHaveProperty("state");
     expect(llmsTxt({ ...agentIndex(manifest) })).toContain(
@@ -112,10 +110,10 @@ describe("agentIndex", () => {
   it("writes an llms.txt with every definition, its guidelines and its example", () => {
     const text = llmsTxt(agentIndex(manifest));
     expect(text).toMatch(/^# UI\/UX Engine\n\n> /);
-    expect(text).toContain("### engine.button (alias `button`)");
+    expect(text).toContain("### uiux.button (alias `button`)");
     for (const guideline of manifest.components[0]?.contract.guidelines ?? []) {
       expect(text).toContain(`- ${guideline}`);
     }
-    expect(text).toContain('{"component":"engine.button"');
+    expect(text).toContain('{"component":"uiux.button"');
   });
 });

@@ -1,9 +1,10 @@
+import { components } from "@uiuxengine/components";
 import { checkIdentity, identityEntries } from "@uiuxengine/core";
 import { fixtureRevisions } from "@uiuxengine/fixtures";
+import { blocks } from "@uiuxengine/registry";
 import { describe, expect, it } from "vitest";
 
-// No release exists yet, so the guard in `pnpm generate` has no baseline. These use fixture
-// revisions as baselines instead.
+// The fixture revisions stand in for releases, so the guard's cases don't depend on real renames.
 const [first, second, third] = fixtureRevisions;
 if (!first || !second || !third) throw new Error("Expected three fixture revisions.");
 
@@ -32,5 +33,14 @@ describe("the identity baseline guard", () => {
       'token "fixture.highlight" is now "fixture.outline" but has no rename record.',
       'slot "icon" is now "glyph" but has no rename record.',
     ]);
+  });
+});
+
+describe("the Engine's names", () => {
+  it("leave the first words that belong to other official products (ADR 0057)", () => {
+    const owned = new Set(["icon", "chart"]);
+    const names = [...components, ...blocks].map(({ contract }) => contract.id);
+    expect(names.length).toBeGreaterThan(components.length);
+    expect(names.filter((id) => owned.has(id.split(/[.-]/)[1] ?? ""))).toEqual([]);
   });
 });

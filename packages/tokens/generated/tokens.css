@@ -114,7 +114,6 @@
   --uiux-font-weight-heading: var(--uiux-font-weight-semibold);
   --uiux-icon-variant: line;
   --uiux-icon-weight: regular;
-  --uiux-icon-style: var(--uiux-icon-variant); /* Deprecated: use icon.variant. */
 }
 
 [data-uiux-theme="dark"] {
@@ -170,7 +169,6 @@
   --uiux-font-weight-heading: var(--uiux-font-weight-semibold);
   --uiux-icon-variant: line;
   --uiux-icon-weight: regular;
-  --uiux-icon-style: var(--uiux-icon-variant); /* Deprecated: use icon.variant. */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -227,7 +225,6 @@
     --uiux-font-weight-heading: var(--uiux-font-weight-semibold);
     --uiux-icon-variant: line;
     --uiux-icon-weight: regular;
-    --uiux-icon-style: var(--uiux-icon-variant); /* Deprecated: use icon.variant. */
   }
 }
 
@@ -261,12 +258,6 @@
   --uiux-icon-size-sm: var(--uiux-size-14);
   --uiux-icon-size-md: var(--uiux-size-16);
   --uiux-icon-size-lg: var(--uiux-size-16);
-  --uiux-control-font-size-sm: var(--uiux-font-size-sm); /* Deprecated: use font.size.sm. */
-  --uiux-control-line-height-sm: var(--uiux-font-line-height-sm); /* Deprecated: use font.line-height.sm. */
-  --uiux-control-font-size-md: var(--uiux-font-size-md); /* Deprecated: use font.size.md. */
-  --uiux-control-line-height-md: var(--uiux-font-line-height-md); /* Deprecated: use font.line-height.md. */
-  --uiux-control-font-size-lg: var(--uiux-font-size-lg); /* Deprecated: use font.size.lg. */
-  --uiux-control-line-height-lg: var(--uiux-font-line-height-lg); /* Deprecated: use font.line-height.lg. */
 }
 
 :where(:root), [data-uiux-density="standard"] {
@@ -299,12 +290,6 @@
   --uiux-icon-size-sm: var(--uiux-size-16);
   --uiux-icon-size-md: var(--uiux-size-16);
   --uiux-icon-size-lg: var(--uiux-size-20);
-  --uiux-control-font-size-sm: var(--uiux-font-size-sm); /* Deprecated: use font.size.sm. */
-  --uiux-control-line-height-sm: var(--uiux-font-line-height-sm); /* Deprecated: use font.line-height.sm. */
-  --uiux-control-font-size-md: var(--uiux-font-size-md); /* Deprecated: use font.size.md. */
-  --uiux-control-line-height-md: var(--uiux-font-line-height-md); /* Deprecated: use font.line-height.md. */
-  --uiux-control-font-size-lg: var(--uiux-font-size-lg); /* Deprecated: use font.size.lg. */
-  --uiux-control-line-height-lg: var(--uiux-font-line-height-lg); /* Deprecated: use font.line-height.lg. */
 }
 
 [data-uiux-density="comfortable"] {
@@ -337,10 +322,4 @@
   --uiux-icon-size-sm: var(--uiux-size-16);
   --uiux-icon-size-md: var(--uiux-size-20);
   --uiux-icon-size-lg: var(--uiux-size-20);
-  --uiux-control-font-size-sm: var(--uiux-font-size-sm); /* Deprecated: use font.size.sm. */
-  --uiux-control-line-height-sm: var(--uiux-font-line-height-sm); /* Deprecated: use font.line-height.sm. */
-  --uiux-control-font-size-md: var(--uiux-font-size-md); /* Deprecated: use font.size.md. */
-  --uiux-control-line-height-md: var(--uiux-font-line-height-md); /* Deprecated: use font.line-height.md. */
-  --uiux-control-font-size-lg: var(--uiux-font-size-lg); /* Deprecated: use font.size.lg. */
-  --uiux-control-line-height-lg: var(--uiux-font-line-height-lg); /* Deprecated: use font.line-height.lg. */
 }

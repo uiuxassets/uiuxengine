@@ -156,7 +156,6 @@
   type DestinationPropDef
   type Dimension
   dimensionValues
-  ENGINE_NAMESPACE
   type EngineManifest
   type EnumPropDef
   event
@@ -566,7 +565,6 @@
   contrastRatio
   CONTROL_TRACK_INSET
   createTokenResolver
-  CSS_PREFIX
   cssValue
   cssVar
   dataAttribute
@@ -635,4 +633,5 @@
   type TokenValueByType
   typography
   type TypographyValue
+  UIUX_NAMESPACE
   withKey

@@ -84,7 +84,7 @@ describe("serveFigma", () => {
   it("serves the manifest and icon SVGs to the plugin", async () => {
     const served = await call(`/${secret}/manifest.json`, { origin: "null" });
     expect(served.status).toBe(200);
-    expect(JSON.parse(served.body).components[0].id).toBe("engine.button");
+    expect(JSON.parse(served.body).components[0].id).toBe("uiux.button");
     expect((await call(`/${secret}/icons/line-regular/play.svg`)).body).toMatch(/^<svg/);
     expect((await call(`/${secret}/icons/line-regular/no-such-icon.svg`)).status).toBe(404);
   });

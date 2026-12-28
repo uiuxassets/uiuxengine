@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const optionDesign = defineDesign({
-  component: "engine.option",
+  component: "uiux.option",
   axes: [],
   states: {
     active: { kind: "state", state: "active" },

@@ -2,7 +2,7 @@ import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const checkboxDesign = defineDesign({
-  component: "engine.checkbox",
+  component: "uiux.checkbox",
   axes: [],
   states: {
     // A press on the label toggles the box, so the whole root is what a pointer hovers.

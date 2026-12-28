@@ -2,7 +2,7 @@ import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
 export const menuItemDesign = defineDesign({
-  component: "engine.menu-item",
+  component: "uiux.menu-item",
   axes: [],
   // A disabled item can still have focus, so it still shows as active.
   states: {

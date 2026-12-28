@@ -65,30 +65,15 @@
       },
       "sm": {
         "$type": "dimension",
-        "$value": "{size.13}",
-        "$extensions": {
-          "uiuxengine": {
-            "key": "control.font-size.sm"
-          }
-        }
+        "$value": "{size.13}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.14}",
-        "$extensions": {
-          "uiuxengine": {
-            "key": "control.font-size.md"
-          }
-        }
+        "$value": "{size.14}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.16}",
-        "$extensions": {
-          "uiuxengine": {
-            "key": "control.font-size.lg"
-          }
-        }
+        "$value": "{size.16}"
       },
       "xl": {
         "$type": "dimension",
@@ -110,30 +95,15 @@
       },
       "sm": {
         "$type": "dimension",
-        "$value": "{size.18}",
-        "$extensions": {
-          "uiuxengine": {
-            "key": "control.line-height.sm"
-          }
-        }
+        "$value": "{size.18}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.20}",
-        "$extensions": {
-          "uiuxengine": {
-            "key": "control.line-height.md"
-          }
-        }
+        "$value": "{size.20}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.24}",
-        "$extensions": {
-          "uiuxengine": {
-            "key": "control.line-height.lg"
-          }
-        }
+        "$value": "{size.24}"
       },
       "xl": {
         "$type": "dimension",

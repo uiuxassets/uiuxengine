@@ -1,7 +1,7 @@
 import { defineContract, prop, state } from "@uiuxengine/core";
 
 export const menuItemContract = defineContract({
-  id: "engine.menu-item",
+  id: "uiux.menu-item",
   name: "menuItem",
   version: "0.1.0",
   description: "One command in a menu.",

@@ -2,7 +2,7 @@ import type { SpecNode } from "./node.ts";
 
 const pascal = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
-/** The React component name of a definition id: `engine.empty-state` is `EmptyState`. */
+/** The React component name of a definition id: `uiux.empty-state` is `EmptyState`. */
 export const componentName = (id: string) =>
   (id.split(".").pop() ?? "").split("-").map(pascal).join("");
 

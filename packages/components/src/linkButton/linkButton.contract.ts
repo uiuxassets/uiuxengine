@@ -1,7 +1,7 @@
 import { defineContract, prop, requireOneOf, slot } from "@uiuxengine/core";
 
 export const linkButtonContract = defineContract({
-  id: "engine.link-button",
+  id: "uiux.link-button",
   name: "linkButton",
   version: "0.1.0",
   description: "A link that looks like a Button. Renders a native link.",

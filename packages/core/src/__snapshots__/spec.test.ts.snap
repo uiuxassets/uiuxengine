@@ -137,7 +137,7 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
       ],
     },
   },
-  "$id": "urn:uiuxengine:spec@4",
+  "$id": "urn:uiuxengine:spec@5",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One component instance or an array of them.",
   "oneOf": [

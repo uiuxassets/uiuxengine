@@ -9,7 +9,7 @@ Accepted. The Figma self-test passes with the rename revisions.
 Names were identities:
 
 - A token path was the CSS variable name, the Figma variable name and the Engine id stored on the variable.
-- A Figma node id was the component id, the variant key and the part id: `engine.button/variant=primary,size=md,state=default/label`. The variant key contains prop names and values.
+- A Figma node id was the component id, the variant key and the part id: `uiux.button/variant=primary,size=md,state=default/label`. The variant key contains prop names and values.
 - Figma component properties were matched by name (`label`, `showLabel`), and nodes referred to them by name.
 
 Renaming any of them looked like a deletion plus a creation. The plugin created a new object and listed the old one as obsolete. Removing it would lose instance overrides in files that use the library, which Figma keys by node and property, and bindings to the deleted variable. Consumer CSS that set the old variable stopped working, and a spec with an old prop name was simply invalid.
@@ -47,15 +47,15 @@ Option 3 is chosen.
 
 ## Lifecycle
 
-- **Before the first publish** nothing is required. Keys may be dropped and records deleted freely. At the first publish both reset: every key equals its name, there are no records, and `packages/components/identity.baseline.json` is written from `identityEntries`.
-- **After a publish** keys never change. `pnpm generate` compares the current identities with the baseline and fails when a key disappears without a removal record, or a name changes without a rename record (`checkIdentity`). Records stay for a deprecation window of one minor release before 1.0 ([ADR 0009](0009-version-policy.md)). Things inside a removed component or prop are covered by that removal.
-- No baseline exists yet, so the guard is tested with fixture revisions as baselines.
+- **The baseline** is `packages/components/identity.baseline.json`. `pnpm release version` writes it from `identityEntries` for each release.
+- **Between releases** keys never change. `pnpm generate` compares the current identities with the baseline and fails when a key disappears without a removal record, or a name changes without a rename record (`checkIdentity`). Records stay for a deprecation window of one minor release before 1.0 ([ADR 0009](0009-version-policy.md)). Things inside a removed component or prop are covered by that removal.
+- **During the early preview a release may reset identities.** While there are no outside users, 0.9.0 deletes the baseline, so every key equals its name and there are no records. Figma files are created again.
+- The guard is tested with fixture revisions as baselines, so its cases don't depend on real renames.
 
 ## Consequences
 
 - Renaming is cheap for Figma users: objects, bindings and overrides survive, and the plugin needs no history. A file two versions behind syncs straight to the current version.
 - Renames stay visible for code users through aliases and messages, and they stay breaking changes under [ADR 0009](0009-version-policy.md), because TypeScript props change.
 - A swap of two names or a reused former name works for Figma but can't be described to code consumers. After a release it needs a removal and a new key instead.
-- The Button's plan and CSS are unchanged: every key equals its name.
 - Tests: planner tests over three fixture revisions (a chained rename, a file synced two renames ago, a reused former name, a swap of two token names, a second sync that does nothing, a manual edit made before the rename that stays a conflict), and the same against Figma in the self-test, which also checks that a placed instance keeps its override under the renamed property. The token rename runs on a scratch collection the self-test creates and removes, so the Engine's own variables are never touched.
 - This is a precondition for [ADR 0011](0011-state-model.md), which renames the Button's `state` variant property.

@@ -75,7 +75,7 @@ export function validateContract(contract: ComponentContract): Issue[] {
   const problem = (path: string, message: string) =>
     issues.push({ code: "invalid_definition", path, message });
 
-  if (!ID.test(contract.id)) problem("id", `"${contract.id}" must look like "engine.button".`);
+  if (!ID.test(contract.id)) problem("id", `"${contract.id}" must look like "uiux.button".`);
   if (!NAME.test(contract.name)) problem("name", `"${contract.name}" must be camelCase.`);
   if (!VERSION.test(contract.version)) problem("version", `"${contract.version}" must be semver.`);
   if (contract.specs !== undefined && contract.specs !== false) {
@@ -108,7 +108,7 @@ export function validateContract(contract: ComponentContract): Issue[] {
         if (def.accepts.length === 0)
           problem(path, "A content slot accepts at least one component.");
         for (const id of def.accepts) {
-          if (!ID.test(id)) problem(path, `"${id}" must be a component id like "engine.button".`);
+          if (!ID.test(id)) problem(path, `"${id}" must be a component id like "uiux.button".`);
         }
       }
       if (def.kind === "text" && def.nullable !== undefined) {

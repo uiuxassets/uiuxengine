@@ -13,14 +13,14 @@ import {
 } from "./json-schema.ts";
 import { initialStateValue, payloadFitProblem, validateProps, validateState } from "./validate.ts";
 
-export const SPEC_VERSION = 4;
+export const SPEC_VERSION = 5;
 
 /** The longest key a spec node may have. */
 const MAX_KEY_LENGTH = 200;
 
 /**
  * A declarative description of one component instance, as an agent writes it:
- * `{ component: "engine.button", props: { label: "Run" }, slots: { leadingIcon: { type: "icon", id: "play" } },
+ * `{ component: "uiux.button", props: { label: "Run" }, slots: { leadingIcon: { type: "icon", id: "play" } },
  *    events: { press: { action: "analysis.run" } } }`. Content slots take a node, or a list of
  * nodes when they take several. `component` is an id; an Engine component may be named by its
  * alias, `button`.

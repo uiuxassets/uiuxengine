@@ -11,7 +11,7 @@ describe("the site as an Engine project", () => {
   const installed = Object.entries(lock.items);
 
   it("has its blocks installed by the CLI", () => {
-    expect(installed.map(([id]) => id)).toEqual(["engine.empty-state"]);
+    expect(installed.map(([id]) => id)).toEqual(["uiux.empty-state"]);
   });
 
   it.each(installed)("has %s as the registry publishes it, unedited", async (_id, locked) => {
