@@ -41,7 +41,7 @@ Two risks pull in opposite directions. Building many components before the found
 
 ### Releases and stages
 
-- `main` deploys the site only while `packages/` and `registry/` match the latest release ([ADR 0019](0019-releases.md)). Work that changes only `apps/site` and `docs` can deploy between releases. Work that needs an Engine change ships with the release that brings it.
+- The site is deployed from `main` only while `packages/` and `registry/` match the latest release ([ADR 0019](0019-releases.md)). Work that changes only `apps/site` and `docs` can deploy between releases. Work that needs an Engine change ships with the release that brings it.
 - Large site milestones come in stages, each with a gate, and the first stage avoids Engine changes where it can. When a later stage meets an architecture problem it can't settle well, it becomes its own milestone; the earlier stage stands on its own.
 
 ## Consequences

@@ -96,9 +96,9 @@ describe("release", () => {
     });
   });
 
-  it("verifies a release after the site deploys", () => {
+  it("verifies a release after its packages are published", () => {
     const publish = readFileSync(join(repoRoot, ".github/workflows/publish.yml"), "utf8");
-    expect(publish).toMatch(/verify:\n\s+needs: site\n/);
+    expect(publish).toMatch(/verify:\n\s+needs: publish\n/);
     expect(publish).toMatch(/pnpm release verify/);
   });
 

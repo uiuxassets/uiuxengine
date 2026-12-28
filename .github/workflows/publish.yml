@@ -1,7 +1,8 @@
 name: Publish
 
-# A release tag publishes the packages that aren't on npm yet, then deploys the site and checks the
-# release from outside (ADR 0019). The first release is published by a person; see docs/RELEASING.md.
+# A release tag publishes the packages that aren't on npm yet, then checks the release from outside
+# (ADR 0019), once a maintainer has deployed the site (ADR 0054). The first release is published by a
+# person; see docs/RELEASING.md.
 on:
   push:
     tags: ["v*"]
@@ -44,17 +45,9 @@ jobs:
       - run: pnpm test
       - run: pnpm release publish
 
-  site:
-    needs: publish
-    permissions:
-      contents: read
-    uses: ./.github/workflows/pages.yml
-    # A called workflow sees its environments' secrets only when the caller inherits them. This job
-    # has none of its own, so only the cloudflare environment's token reaches the deploy.
-    secrets: inherit
-
+  # Waits up to ten minutes for the site. If it was deployed later, run this job again.
   verify:
-    needs: site
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
       contents: read
