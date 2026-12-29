@@ -492,6 +492,8 @@ function outsideSpecs(described: readonly AgentDefinition[]): AgentDefinition[] 
         guidelines: [...(contract.guidelines ?? [])],
         className: componentClass(contract),
         schema: toJSONSchema(contract),
+        // No spec has the component, so none can bind its events.
+        events: [],
         example: nodeSpec(startNode(contract, design), contracts) as AgentDefinition["example"],
         ...(install ? { install } : {}),
       },

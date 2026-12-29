@@ -2,6 +2,13 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.10.0
+
+Breaking changes:
+
+- **`https://uiuxengine.com/schema/tokens-v1/engine-tokens.json` is gone.** Set `$schema` in a token override file to `https://uiuxengine.com/schema/tokens-v1/token-overrides.json`, which describes the same format and, like the CLI, allows no hyphen in `namespace`. `uiuxengine generate` accepts any URL in `$schema`, so only editors notice.
+- **`AgentDefinition.events`** in `@uiuxengine/cli` is always set, as it has been in every index since 0.3.0.
+
 ## 0.9.0
 
 `uiux` is the brand's one namespace ([ADR 0057](docs/adr/0057-uiux-namespace.md)). Component ids, classes, variables and attributes now start with the same word. This is a clean break, without aliases for the old names. No component changes how it looks or behaves, and no class or data attribute changes.
