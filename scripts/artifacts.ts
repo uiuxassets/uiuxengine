@@ -32,7 +32,7 @@ import {
   collections,
   emitDtcgFiles,
   emitTokensCSS,
-  TOKEN_OVERRIDES_FORMAT,
+  TOKEN_OVERRIDES_VERSION,
   tokenOverridesSchema,
   tokenRecords,
 } from "@uiuxengine/tokens";
@@ -47,7 +47,7 @@ export const identityBaseline = join(repoRoot, "packages/components/identity.bas
 
 /**
  * The published JSON Schemas, served at `/schema/`: one folder per item format (`v3`), and one
- * per token override format (`tokens-v1`, ADR 0039). A released schema never changes (ADR 0022);
+ * per token override file version (`tokens-v2`, ADR 0039). A released schema never changes (ADR 0022);
  * `pnpm generate` writes only the current formats'.
  */
 export const schemaFolder = join(repoRoot, "registry/schema");
@@ -96,7 +96,7 @@ export function generateArtifacts(): Map<string, string> {
   files.set(join(schemas, "registry-item.json"), json(registryItemSchema));
   files.set(join(schemas, "registry.json"), json(registryIndexSchema));
   files.set(
-    join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`, "token-overrides.json"),
+    join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_VERSION}`, "token-overrides.json"),
     json(tokenOverridesSchema),
   );
   return files;

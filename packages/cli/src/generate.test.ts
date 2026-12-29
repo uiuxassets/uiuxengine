@@ -135,8 +135,8 @@ describe("generate", () => {
 
   describe("with token overrides", () => {
     const overrides = {
-      format: 1,
-      engine: ENGINE_VERSION,
+      tokenOverridesVersion: 2,
+      engineVersion: ENGINE_VERSION,
       namespace: "acme",
       primitives: {
         acme: { brand: { "600": { $type: "color", $value: parseHex("#5b3df5") } } },

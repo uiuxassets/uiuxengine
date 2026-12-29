@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://uiuxengine.com/schema/tokens-v1/token-overrides.json",
+  "$id": "https://uiuxengine.com/schema/tokens-v2/token-overrides.json",
   "title": "UI/UX Engine token overrides",
   "description": "A project's primitives, and the Engine theme and density tokens it points at them, per mode.",
   "type": "object",
   "required": [
-    "format",
-    "engine",
+    "tokenOverridesVersion",
+    "engineVersion",
     "namespace"
   ],
   "additionalProperties": false,
@@ -15,11 +15,11 @@
       "type": "string",
       "description": "This schema."
     },
-    "format": {
-      "const": 1,
-      "description": "The file format version."
+    "tokenOverridesVersion": {
+      "const": 2,
+      "description": "The version of this file's format."
     },
-    "engine": {
+    "engineVersion": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$",
       "description": "The Engine version the file was written for."

@@ -12,8 +12,8 @@ import {
   isAlias,
   type ModeSelection,
   parseHex,
-  TOKEN_OVERRIDES_FORMAT,
   TOKEN_OVERRIDES_SCHEMA_URL,
+  TOKEN_OVERRIDES_VERSION,
   type Token,
   type TokenOverrides,
   type TokenOverridesCheck,
@@ -23,7 +23,10 @@ import {
   tokenRecords,
 } from "@uiuxengine/tokens";
 
-/** The localStorage key. The number is the format of what's stored, not of the file inside. */
+/**
+ * The localStorage key. It stays the same when the token override file's version goes up, so
+ * `loadStored` finds edits saved in another version and clears them.
+ */
 export const TOKENS_KEY = "uiuxengine.tokens.v1";
 
 /** The namespace of the primitives the editor creates. */
@@ -33,9 +36,10 @@ export const SITE_NAMESPACE = "site";
 export type Scope = "preview" | "site";
 
 export interface StoredTokens {
-  format: number;
+  /** The version of the token override file inside. */
+  tokenOverridesVersion: number;
   /** The Engine version the file was checked against. */
-  engine: string;
+  engineVersion: string;
   scope: Scope;
   file: TokenOverrides;
   /** What `uiuxengine generate` would emit, for the script that applies it before paint. */
@@ -88,8 +92,8 @@ export function projectPrimitives(file: TokenOverrides): { path: string; token: 
 export function emptyOverrides(engine: string): TokenOverrides {
   return {
     $schema: TOKEN_OVERRIDES_SCHEMA_URL,
-    format: TOKEN_OVERRIDES_FORMAT,
-    engine,
+    tokenOverridesVersion: TOKEN_OVERRIDES_VERSION,
+    engineVersion: engine,
     namespace: SITE_NAMESPACE,
     primitives: {},
     overrides: {},
@@ -111,8 +115,8 @@ export function siteProblems(file: TokenOverrides): ContrastProblem[] {
 
 export function toStored(file: TokenOverrides, scope: Scope, engine: string): StoredTokens {
   return {
-    format: TOKEN_OVERRIDES_FORMAT,
-    engine,
+    tokenOverridesVersion: TOKEN_OVERRIDES_VERSION,
+    engineVersion: engine,
     scope,
     file,
     css: emitTokenOverridesCSS(collections, file),
@@ -318,7 +322,7 @@ export function loadStored(
     typeof parsed === "object" && parsed !== null ? parsed : {}
   ) as Partial<StoredTokens>;
   if (
-    record.format !== TOKEN_OVERRIDES_FORMAT ||
+    record.tokenOverridesVersion !== TOKEN_OVERRIDES_VERSION ||
     typeof record.file !== "object" ||
     record.file === null
   ) {

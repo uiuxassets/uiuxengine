@@ -1,5 +1,5 @@
 import { ENGINE_VERSION } from "@uiuxengine/components";
-import { type ModeSelection, TOKEN_OVERRIDES_FORMAT } from "@uiuxengine/tokens";
+import { type ModeSelection, TOKEN_OVERRIDES_VERSION } from "@uiuxengine/tokens";
 import { useEffect, useState } from "react";
 import { type Setting, store, useSetting } from "../store.ts";
 import { loadStored, type StoredTokens, TOKENS_KEY } from "../workbench/overrides.ts";
@@ -20,7 +20,7 @@ export const RESET_TOKENS = "?reset-tokens";
  * Adopted stylesheets follow the document's, so its CSS follows the Engine's. It applies only what
  * this Engine version saved, and the client checks what's stored again once it loads.
  */
-export const APPLY_TOKENS = `try{var k="${TOKENS_KEY}",l=localStorage;if(/[?&]reset-tokens\\b/.test(location.search)){l.removeItem(k);history.replaceState(null,"",location.pathname+location.hash)}else{var s=JSON.parse(l.getItem(k)||"null");if(s&&s.format===${TOKEN_OVERRIDES_FORMAT}&&s.engine===${JSON.stringify(ENGINE_VERSION)}&&s.scope==="site"&&typeof s.css==="string"){var c=new CSSStyleSheet();c.replaceSync(s.css);c.${TOKEN_SHEET}=true;document.adoptedStyleSheets=document.adoptedStyleSheets.concat(c)}}}catch(e){}`;
+export const APPLY_TOKENS = `try{var k="${TOKENS_KEY}",l=localStorage;if(/[?&]reset-tokens\\b/.test(location.search)){l.removeItem(k);history.replaceState(null,"",location.pathname+location.hash)}else{var s=JSON.parse(l.getItem(k)||"null");if(s&&s.tokenOverridesVersion===${TOKEN_OVERRIDES_VERSION}&&s.engineVersion===${JSON.stringify(ENGINE_VERSION)}&&s.scope==="site"&&typeof s.css==="string"){var c=new CSSStyleSheet();c.replaceSync(s.css);c.${TOKEN_SHEET}=true;document.adoptedStyleSheets=document.adoptedStyleSheets.concat(c)}}}catch(e){}`;
 
 export interface LoadedTokens {
   stored?: StoredTokens;

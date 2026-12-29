@@ -37,7 +37,7 @@ import { ENGINE_VERSION } from "@uiuxengine/components";
 import type { EngineManifest } from "@uiuxengine/core";
 import { type Change, diffSync, parseManifest, planSync } from "@uiuxengine/figma";
 import { appliedSnapshot } from "@uiuxengine/figma/testing";
-import { parseHex, TOKEN_OVERRIDES_FORMAT, TOKEN_OVERRIDES_SCHEMA_URL } from "@uiuxengine/tokens";
+import { parseHex, TOKEN_OVERRIDES_SCHEMA_URL, TOKEN_OVERRIDES_VERSION } from "@uiuxengine/tokens";
 import { checkFile, exportFile, previewResolver } from "../apps/site/src/workbench/overrides.ts";
 import { repoRoot } from "./artifacts.ts";
 import { assertIncludes, packPackages, readJson, run, version } from "./pack.ts";
@@ -156,8 +156,8 @@ export default { ${hosted ? "" : 'registry: "registry", '}sets: [acme${extra ? "
 /** What the project's override file says, before the editor's check puts it in canonical form. */
 const tokenFile = (engineVersion: string) => ({
   $schema: TOKEN_OVERRIDES_SCHEMA_URL,
-  format: TOKEN_OVERRIDES_FORMAT,
-  engine: engineVersion,
+  tokenOverridesVersion: TOKEN_OVERRIDES_VERSION,
+  engineVersion,
   namespace: "acme",
   primitives: { acme: { brand: { "600": { $type: "color", $value: parseHex("#5b3df5") } } } },
   overrides: {

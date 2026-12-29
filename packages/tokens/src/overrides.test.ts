@@ -22,8 +22,8 @@ const brand = parseHex("#5b3df5");
 const PRIMARY = "color.action.primary";
 
 const sample = (): Json => ({
-  format: 1,
-  engine: "0.5.0",
+  tokenOverridesVersion: 2,
+  engineVersion: "0.5.0",
   namespace: "acme",
   primitives: {
     acme: {
@@ -90,7 +90,7 @@ const rename = (from: string, to: string): TokenRecord => ({
 describe("checkTokenOverrides", () => {
   it("accepts a file and returns it in canonical form", () => {
     const result = checked();
-    expect(result.$schema).toBe("https://uiuxengine.com/schema/tokens-v1/token-overrides.json");
+    expect(result.$schema).toBe("https://uiuxengine.com/schema/tokens-v2/token-overrides.json");
     expect(Object.keys(result.overrides)).toEqual(["density", "theme"]);
     expect(Object.keys(result.overrides.theme ?? {})).toEqual(["dark", "light"]);
     expect(Object.keys(result.primitives.acme ?? {})).toEqual(["brand", "tap-target"]);
@@ -116,8 +116,30 @@ describe("checkTokenOverrides", () => {
   it("rejects what isn't a file", () => {
     expect(messages(null)).toEqual(["The file isn't a JSON object."]);
     expect(messages(file({ extra: 1 }))[0]).toMatch(/Unknown field/);
-    expect(messages(file({ format: 2 }))[0]).toMatch(/newer than this Engine/);
-    expect(messages(file({ engine: "next" }))[0]).toMatch(/Engine version/);
+    expect(messages(file({ engineVersion: "next" }))[0]).toMatch(/Engine version/);
+  });
+
+  it("rejects any version of the file but the one it reads", () => {
+    for (const version of [undefined, 0, 1, "2"]) {
+      expect(messages(file({ tokenOverridesVersion: version }))).toEqual([
+        "Must be 2, the version this Engine reads.",
+      ]);
+    }
+    expect(messages(file({ tokenOverridesVersion: 3 }))).toEqual([
+      "Must be 2, the version this Engine reads. Update the Engine.",
+    ]);
+  });
+
+  it("rejects the keys of version 1, alone and beside the current ones", () => {
+    const { tokenOverridesVersion: _version, engineVersion, ...rest } = sample();
+    const paths = (value: Json) => check(value).issues.map(({ path }) => path);
+    expect(paths({ ...rest, format: 1, engine: engineVersion })).toEqual([
+      "format",
+      "engine",
+      "tokenOverridesVersion",
+      "engineVersion",
+    ]);
+    expect(paths({ ...sample(), format: 1, engine: engineVersion })).toEqual(["format", "engine"]);
   });
 
   it("warns about a file written for a newer Engine", () => {
@@ -452,7 +474,12 @@ describe("tokenOverridesSchema", () => {
   });
 
   it("rejects the shapes the check rejects", () => {
-    expect(validate(file({ format: 2 }))).toBe(false);
+    expect(validate(file({ tokenOverridesVersion: 1 }))).toBe(false);
+    expect(validate(file({ tokenOverridesVersion: 3 }))).toBe(false);
+    expect(validate(file({ format: 1 }))).toBe(false);
+    expect(validate(file({ engine: "0.5.0" }))).toBe(false);
+    expect(validate(file({ engineVersion: undefined, engine: "0.5.0" }))).toBe(false);
+    expect(validate(file({ extra: 1 }))).toBe(false);
     expect(validate(file({ "overrides.styles": {} }))).toBe(false);
     expect(validate(file({ "primitives.other": { a: {} } }))).toBe(false);
     expect(validate(file({ [`overrides.theme.light.${PRIMARY}.bg.$value`]: "#ffffff" }))).toBe(

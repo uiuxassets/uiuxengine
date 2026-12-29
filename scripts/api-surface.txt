@@ -613,8 +613,8 @@
   type ThemeTokenPath
   token
   type Token
-  TOKEN_OVERRIDES_FORMAT
   TOKEN_OVERRIDES_SCHEMA_URL
+  TOKEN_OVERRIDES_VERSION
   type TokenCollection
   type TokenGroup
   type TokenIssue
