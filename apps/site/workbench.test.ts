@@ -339,9 +339,13 @@ describe("token overrides on the site", () => {
     expect(loadStored(saved, engine)).toEqual({ stored: JSON.parse(saved), changed: false });
     expect(loadStored(null, engine)).toEqual({ stored: undefined, changed: false });
     expect(loadStored("{", engine)).toMatchObject({ stored: undefined, changed: true });
-    expect(loadStored(JSON.stringify({ format: 0, file: {} }), engine).notice).toMatch(
-      /old format/,
-    );
+    const { tokenOverridesVersion: _version, engineVersion, ...rest } = JSON.parse(saved);
+    const version1 = JSON.stringify({ ...rest, format: 1, engine: engineVersion });
+    expect(loadStored(version1, engine)).toEqual({
+      stored: undefined,
+      notice: "Saved token overrides were in an old format and were cleared.",
+      changed: true,
+    });
 
     const record = toStored(pointed, "preview", engine);
     const stale = JSON.parse(JSON.stringify(record)) as StoredTokens & {

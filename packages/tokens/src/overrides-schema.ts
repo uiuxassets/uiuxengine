@@ -1,4 +1,4 @@
-import { TOKEN_OVERRIDES_FORMAT, TOKEN_OVERRIDES_SCHEMA_URL } from "./overrides.ts";
+import { TOKEN_OVERRIDES_SCHEMA_URL, TOKEN_OVERRIDES_VERSION } from "./overrides.ts";
 
 const segment = { pattern: "^[a-z0-9][a-z0-9-]*$" };
 
@@ -14,12 +14,15 @@ export const tokenOverridesSchema = {
   description:
     "A project's primitives, and the Engine theme and density tokens it points at them, per mode.",
   type: "object",
-  required: ["format", "engine", "namespace"],
+  required: ["tokenOverridesVersion", "engineVersion", "namespace"],
   additionalProperties: false,
   properties: {
     $schema: { type: "string", description: "This schema." },
-    format: { const: TOKEN_OVERRIDES_FORMAT, description: "The file format version." },
-    engine: {
+    tokenOverridesVersion: {
+      const: TOKEN_OVERRIDES_VERSION,
+      description: "The version of this file's format.",
+    },
+    engineVersion: {
       type: "string",
       pattern: "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$",
       description: "The Engine version the file was written for.",

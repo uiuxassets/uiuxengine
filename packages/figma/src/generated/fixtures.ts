@@ -3885,8 +3885,8 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
 
 /** A project's token override file. Check it with `checkTokenOverrides` before use. */
 export const fixtureTokenFile: Readonly<Record<string, unknown>> = {
-  "format": 1,
-  "engine": "0.5.0",
+  "tokenOverridesVersion": 2,
+  "engineVersion": "0.5.0",
   "namespace": "fixture",
   "primitives": {
     "fixture": {

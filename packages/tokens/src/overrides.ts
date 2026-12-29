@@ -23,9 +23,9 @@ import type {
 } from "./types.ts";
 
 /** The version of the token override file format (ADR 0039). */
-export const TOKEN_OVERRIDES_FORMAT = 1;
+export const TOKEN_OVERRIDES_VERSION = 2;
 
-export const TOKEN_OVERRIDES_SCHEMA_URL = `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/token-overrides.json`;
+export const TOKEN_OVERRIDES_SCHEMA_URL = `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_VERSION}/token-overrides.json`;
 
 /** The collections a project may override. */
 const OVERRIDABLE = ["theme", "density"];
@@ -49,9 +49,9 @@ export const CONTROL_TRACK_INSET = 2;
 /** A token override file in canonical form: checked, with renames followed and every group sorted. */
 export interface TokenOverrides {
   $schema: string;
-  format: number;
+  tokenOverridesVersion: number;
   /** The Engine version the file was written for. */
-  engine: string;
+  engineVersion: string;
   namespace: string;
   /** The project's primitives, in one group named after the namespace. */
   primitives: TokenGroup;
@@ -145,27 +145,37 @@ export function checkTokenOverrides(
     return { issues: [{ path: "", message: "The file isn't a JSON object." }], warnings };
   }
 
-  const fields = ["$schema", "format", "engine", "namespace", "primitives", "overrides"];
+  const fields = [
+    "$schema",
+    "tokenOverridesVersion",
+    "engineVersion",
+    "namespace",
+    "primitives",
+    "overrides",
+  ];
   for (const key of Object.keys(file)) {
     if (!fields.includes(key)) issue(key, `Unknown field. The fields are ${fields.join(", ")}.`);
   }
   if (file.$schema !== undefined && typeof file.$schema !== "string") {
     issue("$schema", "Must be the schema's URL.");
   }
-  if (!Number.isInteger(file.format) || (file.format as number) < 1) {
-    issue("format", `Must be the format version, ${TOKEN_OVERRIDES_FORMAT}.`);
-  } else if ((file.format as number) > TOKEN_OVERRIDES_FORMAT) {
+  if (file.tokenOverridesVersion !== TOKEN_OVERRIDES_VERSION) {
+    const newerFile = Number(file.tokenOverridesVersion) > TOKEN_OVERRIDES_VERSION;
     issue(
-      "format",
-      `Format ${file.format} is newer than this Engine reads (${TOKEN_OVERRIDES_FORMAT}). Update the Engine.`,
+      "tokenOverridesVersion",
+      `Must be ${TOKEN_OVERRIDES_VERSION}, the version this Engine reads.${newerFile ? " Update the Engine." : ""}`,
     );
   }
-  const engine = typeof file.engine === "string" && SEMVER.test(file.engine) ? file.engine : "";
-  if (!engine) issue("engine", "Must be the Engine version the file was written for.");
-  else if (options.engineVersion && newer(engine, options.engineVersion)) {
+  const engineVersion =
+    typeof file.engineVersion === "string" && SEMVER.test(file.engineVersion)
+      ? file.engineVersion
+      : "";
+  if (!engineVersion) {
+    issue("engineVersion", "Must be the Engine version the file was written for.");
+  } else if (options.engineVersion && newer(engineVersion, options.engineVersion)) {
     warnings.push({
-      path: "engine",
-      message: `Written for Engine ${engine}, which is newer than the installed ${options.engineVersion}.`,
+      path: "engineVersion",
+      message: `Written for Engine ${engineVersion}, which is newer than the installed ${options.engineVersion}.`,
     });
   }
 
@@ -370,8 +380,8 @@ export function checkTokenOverrides(
 
   const canonical: TokenOverrides = {
     $schema: TOKEN_OVERRIDES_SCHEMA_URL,
-    format: TOKEN_OVERRIDES_FORMAT,
-    engine,
+    tokenOverridesVersion: TOKEN_OVERRIDES_VERSION,
+    engineVersion,
     namespace,
     primitives: sortGroup(primitives),
     overrides: Object.fromEntries(

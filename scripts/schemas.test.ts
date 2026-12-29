@@ -13,8 +13,8 @@ import {
   registryItemSchema,
 } from "@uiuxengine/cli";
 import {
-  TOKEN_OVERRIDES_FORMAT,
   TOKEN_OVERRIDES_SCHEMA_URL,
+  TOKEN_OVERRIDES_VERSION,
   tokenOverridesSchema,
 } from "@uiuxengine/tokens";
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -84,11 +84,11 @@ describe("the published JSON Schemas", () => {
   });
 
   it("include the token override schema for the current format, at the URL it names", () => {
-    const folder = join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_FORMAT}`);
+    const folder = join(schemaFolder, `tokens-v${TOKEN_OVERRIDES_VERSION}`);
     expect(readJson(join(folder, "token-overrides.json"))).toEqual(tokenOverridesSchema);
     expect(tokenOverridesSchema.$id).toBe(TOKEN_OVERRIDES_SCHEMA_URL);
     expect(TOKEN_OVERRIDES_SCHEMA_URL).toBe(
-      `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_FORMAT}/token-overrides.json`,
+      `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_VERSION}/token-overrides.json`,
     );
   });
 

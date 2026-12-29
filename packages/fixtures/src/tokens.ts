@@ -8,8 +8,8 @@ import { FIXTURE_NAMESPACE } from "./revisions.ts";
  * Check it with `checkTokenOverrides` before use.
  */
 export const fixtureTokenFile = {
-  format: 1,
-  engine: "0.5.0",
+  tokenOverridesVersion: 2,
+  engineVersion: "0.5.0",
   namespace: FIXTURE_NAMESPACE,
   primitives: {
     [FIXTURE_NAMESPACE]: {

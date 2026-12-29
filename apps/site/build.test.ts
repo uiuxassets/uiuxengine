@@ -244,7 +244,7 @@ describe("the built site", () => {
   it("serves the JSON Schemas at /schema/ byte for byte", () => {
     expect(schemaFiles()).toEqual(
       expect.arrayContaining([
-        "tokens-v1/token-overrides.json",
+        "tokens-v2/token-overrides.json",
         "v2/registry-item.json",
         "v2/registry.json",
         "v3/registry-item.json",
