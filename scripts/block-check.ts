@@ -514,7 +514,7 @@ declare const process: { stdout: { write(text: string): void } };
   write(
     project,
     "registry-future/empty-state.json",
-    JSON.stringify(revise(item, { engine: "^99.0.0" })),
+    JSON.stringify(revise(item, { engineRange: "^99.0.0" })),
   );
   const contractPath = "empty-state.contract.ts";
   const designPath = "empty-state.design.ts";

@@ -26,7 +26,7 @@ function tier(access: "free" | "pro") {
   const set = plan.componentSets.find(({ id }) => id === block.contract.id);
   if (!set) throw new Error(`No ${block.contract.id} set.`);
   return {
-    item: buildRegistryItem(entry, { files, engine: "^0.1.0" }),
+    item: buildRegistryItem(entry, { files, engineRange: "^0.1.0" }),
     manifest: JSON.stringify(manifest),
     component: manifest.components.find(({ id }) => id === block.contract.id),
     nodes: set.variants.flatMap((variant) => flattenNodes(variant.root).map(({ id }) => id)),

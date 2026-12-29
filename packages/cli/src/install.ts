@@ -73,9 +73,9 @@ export function installedEngine(root: string): string {
 }
 
 function checkEngine(item: RegistryItem, engine: string): void {
-  if (!satisfies(engine, item.engine)) {
+  if (!satisfies(engine, item.engineRange)) {
     throw new Error(
-      `${item.id} ${item.version} needs Engine ${item.engine}; this project has ${engine}.`,
+      `${item.id} ${item.version} needs Engine ${item.engineRange}; this project has ${engine}.`,
     );
   }
 }

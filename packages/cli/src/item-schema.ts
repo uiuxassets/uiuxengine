@@ -1,7 +1,7 @@
-import { ICON_ID_PATTERN, type JsonSchema } from "@uiuxengine/core";
+import { COMPONENT_ID_PATTERN, ICON_ID_PATTERN, type JsonSchema } from "@uiuxengine/core";
 import {
   HASH_PATTERN,
-  ITEM_ID_PATTERN,
+  ITEM_FIELDS,
   ITEM_NAME_PATTERN,
   PACKAGE_PATTERN,
   VERSION_PATTERN,
@@ -12,7 +12,7 @@ import { INDEX_SCHEMA_URL, ITEM_FORMAT, ITEM_SCHEMA_URL } from "./registry-item.
 /*
  * The published JSON Schemas of the item format (ADR 0022). They check structure: fields, types,
  * values and patterns. The CLI also checks what a schema can't: the hash, that `definition` names
- * shipped files, distinct destinations and that `engine` parses as a range.
+ * shipped files, distinct destinations and that `engineRange` parses as a range.
  */
 
 const DIALECT = "https://json-schema.org/draft/2020-12/schema";
@@ -37,25 +37,6 @@ const distinct = (pattern: RegExp, description: string): JsonSchema => ({
   description,
 });
 
-const itemRequired = [
-  "itemFormat",
-  "kind",
-  "name",
-  "id",
-  "version",
-  "title",
-  "description",
-  "engine",
-  "license",
-  "access",
-  "hash",
-  "dependencies",
-  "requires",
-  "icons",
-  "definition",
-  "files",
-];
-
 function itemProperties(files: JsonSchema): Record<string, JsonSchema> {
   return {
     $schema: {
@@ -69,14 +50,14 @@ function itemProperties(files: JsonSchema): Record<string, JsonSchema> {
     },
     kind: { enum: ["block"], description: "What the item installs." },
     name: matching(ITEM_NAME_PATTERN, "The item's folder name, kebab-case."),
-    id: matching(ITEM_ID_PATTERN, "The definition's full id: namespace.name."),
+    id: matching(COMPONENT_ID_PATTERN, "The definition's full id: namespace.name."),
     version: matching(
       VERSION_PATTERN,
       "The item's version, its contract's. It goes up when the content, and so the hash, changes.",
     ),
     title: { type: "string", description: "A human-readable name." },
     description: { type: "string", description: "What the item is for." },
-    engine: {
+    engineRange: {
       type: "string",
       minLength: 1,
       description:
@@ -97,6 +78,7 @@ function itemProperties(files: JsonSchema): Record<string, JsonSchema> {
     definition: {
       type: "object",
       required: ["contract", "design"],
+      additionalProperties: false,
       properties: {
         contract: plainPath("The file, among files, that exports the contract."),
         design: plainPath("The file, among files, that exports the design."),
@@ -115,7 +97,8 @@ export const registryItemSchema: JsonSchema = {
   description:
     "One installable item: its files with their content, and what a project and a registry need to know about it.",
   type: "object",
-  required: itemRequired,
+  required: ITEM_FIELDS,
+  additionalProperties: false,
   properties: itemProperties({
     type: "array",
     minItems: 1,
@@ -127,6 +110,7 @@ export const registryItemSchema: JsonSchema = {
     file: {
       type: "object",
       required: ["path", "content"],
+      additionalProperties: false,
       properties: {
         path: plainPath("Relative to the item's folder, with / separators."),
         content: { type: "string", description: "The file's text, as written to disk." },
@@ -143,6 +127,7 @@ export const registryIndexSchema: JsonSchema = {
   description: "Every item of a registry, without file contents.",
   type: "object",
   required: ["name", "items"],
+  additionalProperties: false,
   properties: {
     $schema: {
       const: INDEX_SCHEMA_URL,
@@ -159,7 +144,8 @@ export const registryIndexSchema: JsonSchema = {
   $defs: {
     entry: {
       type: "object",
-      required: itemRequired,
+      required: ITEM_FIELDS,
+      additionalProperties: false,
       properties: {
         ...itemProperties({
           type: "array",
@@ -173,6 +159,7 @@ export const registryIndexSchema: JsonSchema = {
     entryFile: {
       type: "object",
       required: ["path"],
+      additionalProperties: false,
       properties: { path: plainPath("Relative to the item's folder, with / separators.") },
     },
   },

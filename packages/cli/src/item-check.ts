@@ -1,4 +1,4 @@
-import { ICON_ID_PATTERN } from "@uiuxengine/core";
+import { COMPONENT_ID_PATTERN, ICON_ID_PATTERN } from "@uiuxengine/core";
 import { isPlainPath } from "./paths.ts";
 import {
   INDEX_SCHEMA_URL,
@@ -17,11 +17,25 @@ const RESERVED_NAMES = new Set(["registry", "agents", "auth"]);
 export const PACKAGE_PATTERN = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 export const HASH_PATTERN = /^[0-9a-f]{64}$/;
-/**
- * A definition id as item format 2 states it. Building a manifest checks the stricter id grammar
- * of ADR 0053 (`COMPONENT_ID_PATTERN`), so the released format stays as it was.
- */
-export const ITEM_ID_PATTERN = /^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/;
+/** An item's fields, all required. `$schema` is optional, and any other field is refused (ADR 0022). */
+export const ITEM_FIELDS = [
+  "itemFormat",
+  "kind",
+  "name",
+  "id",
+  "version",
+  "title",
+  "description",
+  "engineRange",
+  "license",
+  "access",
+  "hash",
+  "dependencies",
+  "requires",
+  "icons",
+  "definition",
+  "files",
+];
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -44,6 +58,17 @@ function isRange(value: string): boolean {
   }
 }
 
+/** The fields a reader of this format doesn't know, each as a problem. */
+function unknownFields(
+  value: Record<string, unknown>,
+  known: readonly string[],
+  at = "",
+): string[] {
+  return Object.keys(value)
+    .filter((key) => !known.includes(key))
+    .map((key) => `${at}${key} isn't a field of item format ${ITEM_FORMAT}`);
+}
+
 /** The item's format, from `itemFormat`, or from `meta` where format 1 kept it. */
 function formatOf(value: Record<string, unknown>): unknown {
   return value.itemFormat ?? (isObject(value.meta) ? value.meta.itemFormat : undefined);
@@ -54,7 +79,7 @@ function formatOf(value: Record<string, unknown>): unknown {
  * for index entries, whose files have no content.
  */
 function structuralProblems(value: Record<string, unknown>, content: boolean): string[] {
-  const problems: string[] = [];
+  const problems = unknownFields(value, ["$schema", ...ITEM_FIELDS]);
   if (value.$schema !== undefined && value.$schema !== ITEM_SCHEMA_URL) {
     problems.push(`$schema isn't ${ITEM_SCHEMA_URL}`);
   }
@@ -62,14 +87,16 @@ function structuralProblems(value: Record<string, unknown>, content: boolean): s
   if (!isString(value.name) || !ITEM_NAME_PATTERN.test(value.name)) {
     problems.push("name isn't a kebab-case name");
   }
-  if (!isString(value.id) || !ITEM_ID_PATTERN.test(value.id)) problems.push("id isn't a full id");
+  if (!isString(value.id) || !COMPONENT_ID_PATTERN.test(value.id)) {
+    problems.push("id isn't a full id");
+  }
   if (!isString(value.version) || !VERSION_PATTERN.test(value.version)) {
     problems.push("version isn't a version");
   }
   if (!isString(value.title) || !isString(value.description)) {
     problems.push("title and description must be strings");
   }
-  if (!isFilled(value.engine)) problems.push("engine must be a version range");
+  if (!isFilled(value.engineRange)) problems.push("engineRange must be a version range");
   if (!isFilled(value.license)) problems.push("license must be a string");
   if (value.access !== "free" && value.access !== "pro") {
     problems.push('access must be "free" or "pro"');
@@ -92,6 +119,8 @@ function structuralProblems(value: Record<string, unknown>, content: boolean): s
     !isPlainPath(definition.design)
   ) {
     problems.push("definition must name a contract and a design file by plain path");
+  } else {
+    problems.push(...unknownFields(definition, ["contract", "design"], "definition."));
   }
   if (!Array.isArray(value.files) || value.files.length === 0) {
     problems.push("files must be a non-empty list");
@@ -106,6 +135,9 @@ function structuralProblems(value: Record<string, unknown>, content: boolean): s
         problems.push(
           `files.${index} must have a plain relative path${content ? " and string content" : ""}`,
         );
+      } else {
+        const known = content ? ["path", "content"] : ["path"];
+        problems.push(...unknownFields(file, known, `files.${index}.`));
       }
     }
   }
@@ -118,7 +150,9 @@ function semanticProblems(item: RegistryItem, content: boolean): string[] {
   if (RESERVED_NAMES.has(item.name)) {
     problems.push(`name "${item.name}" is taken by the registry's own ${item.name}.json`);
   }
-  if (!isRange(item.engine)) problems.push(`engine "${item.engine}" isn't a version range`);
+  if (!isRange(item.engineRange)) {
+    problems.push(`engineRange "${item.engineRange}" isn't a version range`);
+  }
   const paths = item.files.map(({ path }) => path);
   const destinations = new Set(paths.map((path) => path.toLowerCase()));
   if (destinations.size !== paths.length) {
@@ -167,7 +201,7 @@ export function checkIndex(value: unknown, location: string): RegistryIndex {
   if (!isObject(value) || !isString(value.name) || !Array.isArray(value.items)) {
     fail(location, "a registry index", ["it needs a name and a list of items"]);
   }
-  const problems: string[] = [];
+  const problems = unknownFields(value, ["$schema", "name", "homepage", "items"]);
   if (value.$schema !== undefined && value.$schema !== INDEX_SCHEMA_URL) {
     problems.push(`$schema isn't ${INDEX_SCHEMA_URL}`);
   }

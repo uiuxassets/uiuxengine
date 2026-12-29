@@ -36,7 +36,7 @@ function publish(files: Record<string, string>, engine = "^0.1.0", version = "0.
       contract: { ...buttonContract, version },
       design: buttonDesign,
     },
-    { files, engine },
+    { files, engineRange: engine },
   );
   mkdirSync(join(root, "registry"), { recursive: true });
   writeFileSync(join(root, "registry/button.json"), JSON.stringify(item));
@@ -129,7 +129,7 @@ describe("add", () => {
   it("refuses an item format it doesn't know", async () => {
     writeFileSync(join(root, "registry/button.json"), JSON.stringify({ meta: { itemFormat: 1 } }));
     await expect(add(root, config, "button")).rejects.toThrow(
-      "it is in item format 1; this CLI reads item format 2",
+      "it is in item format 1; this CLI reads item format 3",
     );
   });
 
