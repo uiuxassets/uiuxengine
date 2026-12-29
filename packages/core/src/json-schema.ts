@@ -4,6 +4,7 @@ import type {
   PayloadFieldDef,
   PropDef,
   RequireOneOfConstraint,
+  RequiresConstraint,
   StateDef,
 } from "./contract.ts";
 import { ICON_ID_PATTERN } from "./icon.ts";
@@ -103,14 +104,24 @@ export function stateSchema(contract: ComponentContract): JsonSchema {
   return { type: "object", properties, additionalProperties: false };
 }
 
-/** The constraints JSON Schema can express: at least one of some props. */
+/** The constraints that say at least one of some props is present. */
 export function requireOneOfConstraints(contract: ComponentContract): RequireOneOfConstraint[] {
   return (contract.constraints ?? []).filter(
     (constraint): constraint is RequireOneOfConstraint => constraint.kind === "requireOneOf",
   );
 }
 
-/** A JSON Schema (draft 2020-12) for a component's props and slots. */
+/** The constraints that say one prop needs another. */
+export function requiresConstraints(contract: ComponentContract): RequiresConstraint[] {
+  return (contract.constraints ?? []).filter(
+    (constraint): constraint is RequiresConstraint => constraint.kind === "requires",
+  );
+}
+
+/**
+ * A JSON Schema (draft 2020-12) for a component's props and slots. It can't tell a blank string
+ * from a filled one, so `validateProps` checks that what a constraint needs isn't blank.
+ */
 export function toJSONSchema(contract: ComponentContract): JsonSchema {
   const properties: Record<string, JsonSchema> = {};
   const required: string[] = [];
@@ -141,6 +152,11 @@ export function toJSONSchema(contract: ComponentContract): JsonSchema {
     anyOf: constraint.props.map((name) => ({ required: [name] })),
   }));
 
+  const dependent: Record<string, string[]> = {};
+  for (const { prop, requires } of requiresConstraints(contract)) {
+    dependent[prop] = [...(dependent[prop] ?? []), requires];
+  }
+
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     $id: `urn:uiuxengine:component:${contract.id}@${contract.version}`,
@@ -150,6 +166,7 @@ export function toJSONSchema(contract: ComponentContract): JsonSchema {
     properties,
     ...(required.length > 0 ? { required } : {}),
     additionalProperties: false,
+    ...(Object.keys(dependent).length > 0 ? { dependentRequired: dependent } : {}),
     ...(constraints.length > 0 ? { allOf: constraints } : {}),
     $defs: { iconRef: iconRefSchema },
   };

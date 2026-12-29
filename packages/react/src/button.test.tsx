@@ -57,7 +57,7 @@ describe("Button", () => {
     expect(heights).toEqual({ compact: 28, standard: 32, comfortable: 40 });
   });
 
-  it("follows density and theme attributes on the root element", async () => {
+  it("follows the density and color mode attributes on the root element", async () => {
     const root = document.documentElement;
     const screen = await render(<Button label="Run" />);
     const button = screen.getByRole("button").element();
@@ -68,23 +68,23 @@ describe("Button", () => {
       expect(button.getBoundingClientRect().height).toBe(40);
       const background = () =>
         computed(button).getPropertyValue("--uiux-color-action-secondary-bg");
-      root.dataset.uiuxTheme = "light";
+      root.dataset.uiuxColorMode = "light";
       const light = background();
-      root.dataset.uiuxTheme = "dark";
+      root.dataset.uiuxColorMode = "dark";
       expect(background()).not.toBe(light);
     } finally {
       delete root.dataset.uiuxDensity;
-      delete root.dataset.uiuxTheme;
+      delete root.dataset.uiuxColorMode;
     }
   });
 
-  it("takes its colors from the active theme", async () => {
+  it("takes its colors from the active color mode", async () => {
     const screen = await render(
       <>
-        <div data-uiux-theme="light">
+        <div data-uiux-color-mode="light">
           <Button label="Light" />
         </div>
-        <div data-uiux-theme="dark">
+        <div data-uiux-color-mode="dark">
           <Button label="Dark" />
         </div>
       </>,
@@ -103,7 +103,7 @@ describe("Button icons", () => {
   it("renders UI/UX Icons components as line regular, hidden from assistive technology", async () => {
     const screen = await render(
       <>
-        <Button label="Run" leadingIcon={IconPlay} />
+        <Button label="Run" icon={IconPlay} />
         <span data-testid="line">
           <IconPlay variant="line" weight="regular" />
         </span>
@@ -112,7 +112,7 @@ describe("Button icons", () => {
         </span>
       </>,
     );
-    const svg = screen.container.querySelector('[data-uiux-part="leading-icon"] > svg');
+    const svg = screen.container.querySelector('[data-uiux-part="icon"] > svg');
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
     const line = screen.getByTestId("line").element().querySelector("svg");
     const solid = screen.getByTestId("solid").element().querySelector("svg");
@@ -126,18 +126,15 @@ describe("Button icons", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const screen = await render(
       <>
-        <Button label="Unregistered" leadingIcon="play-unregistered" />
+        <Button label="Unregistered" icon="play-unregistered" />
         <IconCatalogProvider icons={{ play: IconPlay }}>
-          <Button label="Shorthand" leadingIcon="play" />
-          <Button label="Reference" leadingIcon={icon("play", { variant: "solid" })} />
+          <Button label="Shorthand" icon="play" />
+          <Button label="Reference" icon={icon("play", { variant: "solid" })} />
         </IconCatalogProvider>
       </>,
     );
     const iconIn = (name: string) =>
-      screen
-        .getByRole("button", { name })
-        .element()
-        .querySelector('[data-uiux-part="leading-icon"] svg');
+      screen.getByRole("button", { name }).element().querySelector('[data-uiux-part="icon"] svg');
     expect(iconIn("Unregistered")).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown icon "play-unregistered"'));
     expect(iconIn("Shorthand")).not.toBeNull();
@@ -149,14 +146,14 @@ describe("Button icons", () => {
       <IconCatalogProvider
         resolve={(ref) => <svg data-testid={`custom-${ref.id}-${ref.variant}-${ref.weight}`} />}
       >
-        <Button label="Star" leadingIcon={icon("star", { weight: "bold" })} />
+        <Button label="Star" icon={icon("star", { weight: "bold" })} />
       </IconCatalogProvider>,
     );
     await expect.element(screen.getByTestId("custom-star-line-bold")).toBeInTheDocument();
   });
 
   it("renders a square icon-only button named by accessibleLabel", async () => {
-    const screen = await render(<Button accessibleLabel="Settings" leadingIcon={IconGear} />);
+    const screen = await render(<Button accessibleLabel="Settings" icon={IconGear} />);
     const button = screen.getByRole("button", { name: "Settings" });
     await expect.element(button).not.toHaveAttribute("data-uiux-has-label");
     const box = button.element().getBoundingClientRect();
@@ -169,18 +166,18 @@ describe("Button icons", () => {
       for (const size of ["sm", "md", "lg"] as const) {
         const screen = await render(
           <div data-uiux-density={density}>
-            <Button size={size} accessibleLabel="Settings" leadingIcon={IconGear} />
+            <Button size={size} accessibleLabel="Settings" icon={IconGear} />
             <Button size={size} label="Run" />
-            <Button size={size} label="Run" leadingIcon={IconPlay} />
-            <Button size={size} label="Run" trailingIcon={IconPlay} />
-            <Button size={size} label="Run" leadingIcon={IconPlay} trailingIcon={IconPlay} />
+            <Button size={size} label="Run" icon={IconPlay} />
+            <Button size={size} label="Run" iconEnd={IconPlay} />
+            <Button size={size} label="Run" icon={IconPlay} iconEnd={IconPlay} />
             <Button size={size} label="Run" loading />
           </div>,
         );
-        const [iconOnly, labelOnly, leading, trailing, both, loading] = [
+        const [iconOnly, labelOnly, start, end, both, loading] = [
           ...screen.container.querySelectorAll("button"),
         ];
-        if (!iconOnly || !labelOnly || !leading || !trailing || !both || !loading) {
+        if (!iconOnly || !labelOnly || !start || !end || !both || !loading) {
           throw new Error("Buttons didn't render");
         }
         const box = (button: Element, part: string) => {
@@ -195,20 +192,20 @@ describe("Button icons", () => {
         const endGap = (button: Element, part: string) =>
           Math.round(edge(button).right - box(button, part).right);
         const name = `${size} in ${density}`;
-        const inset = startGap(iconOnly, "leading-icon");
-        expect(endGap(iconOnly, "leading-icon"), name).toBe(inset);
-        expect(startGap(leading, "leading-icon"), name).toBe(inset);
-        expect(endGap(trailing, "trailing-icon"), name).toBe(inset);
-        expect(startGap(both, "leading-icon"), name).toBe(inset);
-        expect(endGap(both, "trailing-icon"), name).toBe(inset);
+        const inset = startGap(iconOnly, "icon");
+        expect(endGap(iconOnly, "icon"), name).toBe(inset);
+        expect(startGap(start, "icon"), name).toBe(inset);
+        expect(endGap(end, "icon-end"), name).toBe(inset);
+        expect(startGap(both, "icon"), name).toBe(inset);
+        expect(endGap(both, "icon-end"), name).toBe(inset);
         expect(startGap(loading, "spinner"), name).toBe(inset);
         const labelSide = startGap(labelOnly, "label");
         expect(endGap(labelOnly, "label"), name).toBe(labelSide);
-        expect(endGap(leading, "label"), name).toBe(labelSide);
-        expect(startGap(trailing, "label"), name).toBe(labelSide);
-        expect(leading.hasAttribute("data-uiux-has-leading-icon"), name).toBe(true);
-        expect(trailing.hasAttribute("data-uiux-has-trailing-icon"), name).toBe(true);
-        expect(labelOnly.hasAttribute("data-uiux-has-leading-icon"), name).toBe(false);
+        expect(endGap(start, "label"), name).toBe(labelSide);
+        expect(startGap(end, "label"), name).toBe(labelSide);
+        expect(start.hasAttribute("data-uiux-has-icon"), name).toBe(true);
+        expect(end.hasAttribute("data-uiux-has-icon-end"), name).toBe(true);
+        expect(labelOnly.hasAttribute("data-uiux-has-icon"), name).toBe(false);
         insets[name] = inset;
         await screen.unmount();
       }
@@ -228,7 +225,7 @@ describe("Button icons", () => {
 
   it("reports contract violations in development", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    await render(<Button leadingIcon={IconGear} />);
+    await render(<Button icon={IconGear} />);
     expect(error).toHaveBeenCalledWith(
       expect.stringContaining("A button needs a label or an accessibleLabel."),
     );
@@ -264,16 +261,14 @@ describe("Button interaction", () => {
 
   it("stays focusable but ignores presses while loading", async () => {
     const onPress = vi.fn();
-    const screen = await render(
-      <Button label="Save" loading leadingIcon={IconPlay} onPress={onPress} />,
-    );
+    const screen = await render(<Button label="Save" loading icon={IconPlay} onPress={onPress} />);
     const button = screen.getByRole("button", { name: "Save" });
     await expect.element(button).toHaveAttribute("aria-disabled", "true");
     await expect.element(button).toHaveAttribute("aria-busy", "true");
     await expect.element(button).not.toHaveAttribute("disabled");
     const element = button.element();
     expect(element.querySelector('[data-uiux-part="spinner"] svg')).not.toBeNull();
-    expect(element.querySelector('[data-uiux-part="leading-icon"]')).toBeNull();
+    expect(element.querySelector('[data-uiux-part="icon"]')).toBeNull();
     await userEvent.click(button, { force: true });
     element.focus();
     await userEvent.keyboard("{Enter}");
@@ -310,7 +305,7 @@ describe("Button interaction", () => {
   async function renderInDisabledFieldset() {
     const ref = { current: null as HTMLButtonElement | null };
     const screen = await render(
-      <form data-uiux-theme="light">
+      <form data-uiux-color-mode="light">
         <fieldset disabled>
           <Button label="Send" variant="primary" ref={ref} />
         </fieldset>
@@ -342,11 +337,11 @@ describe("Button interaction", () => {
 });
 
 describe("Button accessibility", () => {
-  for (const theme of ["light", "dark"]) {
-    it(`has no axe violations as an icon-only button in the ${theme} theme`, async () => {
+  for (const colorMode of ["light", "dark"]) {
+    it(`has no axe violations as an icon-only button in ${colorMode}`, async () => {
       const screen = await render(
         <div
-          data-uiux-theme={theme}
+          data-uiux-color-mode={colorMode}
           style={{ background: "var(--uiux-color-bg-canvas)", padding: 16 }}
         >
           {(["primary", "secondary", "ghost", "danger"] as const).map((variant) => (
@@ -354,7 +349,7 @@ describe("Button accessibility", () => {
               key={variant}
               variant={variant}
               accessibleLabel={`${variant} settings`}
-              leadingIcon={IconGear}
+              icon={IconGear}
             />
           ))}
         </div>,

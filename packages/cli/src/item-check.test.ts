@@ -133,9 +133,6 @@ describe("checkItem", () => {
     expect(problem({ itemFormat: 2 })).toMatch(
       "it is in item format 2; this CLI reads item format 3",
     );
-    expect(problem({ meta: { itemFormat: 1 } })).toMatch(
-      "it is in item format 1; this CLI reads item format 3",
-    );
     expect(problem({ name: "x" })).toMatch("it has no itemFormat; this CLI reads item format 3");
     expect(problem(null)).toMatch("it isn't an object");
   });

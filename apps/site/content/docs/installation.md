@@ -23,7 +23,7 @@ Import the stylesheet once, at your app's entry:
 import "@uiuxengine/react/styles.css";
 ```
 
-It holds the tokens, both themes, the three densities and every component's CSS. Nothing else is needed to render the Engine's components.
+It holds the tokens, both color modes, the three densities and every component's CSS. Nothing else is needed to render the Engine's components.
 
 ## Render a component
 
@@ -32,7 +32,7 @@ import { Button } from "@uiuxengine/react";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 
 export function Toolbar({ run }: { run: () => void }) {
-  return <Button variant="primary" label="Run analysis" leadingIcon={IconPlay} onPress={run} />;
+  return <Button variant="primary" label="Run analysis" icon={IconPlay} onPress={run} />;
 }
 ```
 
@@ -40,12 +40,12 @@ Import icons from `@uiuxicons/react/icons/<name>`, one file per icon, so your bu
 
 Each component's page lists its props, slots and events: see the [Button](/components/button/).
 
-## Choose a theme and density
+## Choose a color mode and density
 
-Without anything set, the theme follows the system's light or dark preference and the density is standard. Set them on any element, usually `<html>`:
+Without anything set, colors follow the system's light or dark preference and the density is standard. Set them on any element, usually `<html>`:
 
 ```html
-<html data-uiux-theme="dark" data-uiux-density="compact">
+<html data-uiux-color-mode="dark" data-uiux-density="compact">
 ```
 
 See [Theming and density](/docs/theming/).

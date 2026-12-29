@@ -9,7 +9,7 @@
   text-underline-offset: 0.2em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--uiux-duration-fast) ease-out;
+  transition: color var(--uiux-duration-feedback) ease-out;
 }
 
 /* In the browser, a link takes the font of the text around it. */

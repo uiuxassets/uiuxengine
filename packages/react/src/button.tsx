@@ -9,10 +9,10 @@ import { useComponent } from "./use-component.ts";
 type ContractProps = InferProps<typeof buttonContract>;
 
 export interface ButtonProps
-  extends Omit<ContractProps, "leadingIcon" | "trailingIcon">,
+  extends Omit<ContractProps, "icon" | "iconEnd">,
     Omit<ComponentPropsWithRef<"button">, keyof ContractProps | "children" | "type"> {
-  leadingIcon?: IconSource;
-  trailingIcon?: IconSource;
+  icon?: IconSource;
+  iconEnd?: IconSource;
   /** The label. Takes precedence over `label`. */
   children?: ReactNode;
   /**
@@ -34,8 +34,8 @@ export function Button({
   accessibleLabel,
   disabled,
   loading,
-  leadingIcon,
-  trailingIcon,
+  icon,
+  iconEnd,
   children,
   onPress,
   onClick,
@@ -65,8 +65,8 @@ export function Button({
       accessibleLabel,
       disabled: disabled === true || inDisabledFieldset,
       loading,
-      leadingIcon: leadingIcon === undefined ? undefined : toIconRef(leadingIcon),
-      trailingIcon: trailingIcon === undefined ? undefined : toIconRef(trailingIcon),
+      icon: icon === undefined ? undefined : toIconRef(icon),
+      iconEnd: iconEnd === undefined ? undefined : toIconRef(iconEnd),
     },
     className,
   );
@@ -75,7 +75,7 @@ export function Button({
   const isDisabled = props.disabled === true;
   // A disabled fieldset disables the button natively, so the attribute follows the prop alone.
   const nativeDisabled = disabled === true;
-  const slots: Record<string, IconSource | undefined> = { leadingIcon, trailingIcon };
+  const slots: Record<string, IconSource | undefined> = { icon, iconEnd };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);

@@ -9,14 +9,14 @@ import { Option } from "./option.tsx";
 import { Select } from "./select.tsx";
 
 /**
- * A page in the light theme with a dark, compact region, as a documentation stage or an app's
- * themed panel has. Each probe paints one token, so the test compares what the region resolves.
+ * A page in light with a dark, compact region, as a documentation stage or an app's
+ * dark panel has. Each probe paints one token, so the test compares what the region resolves.
  */
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div data-uiux-theme="light" data-uiux-density="standard">
+    <div data-uiux-color-mode="light" data-uiux-density="standard">
       <div data-testid="light-probe" style={{ background: "var(--uiux-color-backdrop)" }} />
-      <div data-uiux-theme="dark" data-uiux-density="compact">
+      <div data-uiux-color-mode="dark" data-uiux-density="compact">
         <div data-testid="dark-probe" style={{ background: "var(--uiux-color-backdrop)" }} />
         {children}
       </div>
@@ -28,8 +28,8 @@ const value = (element: Element, property: string, pseudo?: string) =>
   getComputedStyle(element, pseudo).getPropertyValue(property).trim();
 const probe = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
 
-describe("overlays in a themed region", () => {
-  it("draw a Select's list in the top layer with the region's theme and density", async () => {
+describe("overlays in a region with its own modes", () => {
+  it("draw a Select's list in the top layer with the region's color mode and density", async () => {
     const screen = await render(
       <Page>
         <Select accessibleLabel="Fruit">
@@ -51,7 +51,7 @@ describe("overlays in a themed region", () => {
     expect(value(list, "--uiux-control-height-md")).toBe(value(region, "--uiux-control-height-md"));
   });
 
-  it("draw a Menu in the top layer with the region's theme", async () => {
+  it("draw a Menu in the top layer with the region's color mode", async () => {
     const screen = await render(
       <Page>
         <Menu label="Actions">
@@ -67,7 +67,7 @@ describe("overlays in a themed region", () => {
     );
   });
 
-  it("draw a modal Dialog's backdrop in the region's theme", async () => {
+  it("draw a modal Dialog's backdrop in the region's color mode", async () => {
     await render(
       <Page>
         <Dialog title="Rename" open onOpenChange={() => {}} />

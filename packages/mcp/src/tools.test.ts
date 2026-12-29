@@ -289,7 +289,7 @@ describe("validate_spec", () => {
     const spec = {
       component: "uiux.button",
       props: { label: "Go" },
-      slots: { leadingIcon: { type: "icon", id: "not-an-icon" } },
+      slots: { icon: { type: "icon", id: "not-an-icon" } },
       events: { press: { action: "analysis.run" } },
     };
     for (const actions of [undefined, [{ name: "other", allowAgent: true }]]) {

@@ -660,7 +660,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
           "id": "fixture.list-item",
           "name": "listItem",
           "version": "0.0.0",
-          "description": "A row with a leading icon, a label over a detail line, and a chevron.",
+          "description": "A row with an icon, a label over a detail line, and a chevron.",
           "props": {
             "size": {
               "kind": "enum",
@@ -687,7 +687,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             }
           },
           "slots": {
-            "leadingIcon": {
+            "icon": {
               "kind": "icon"
             }
           },
@@ -777,10 +777,10 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             },
             "children": [
               {
-                "id": "leading-icon",
+                "id": "icon",
                 "kind": "icon",
                 "source": {
-                  "slot": "leadingIcon"
+                  "slot": "icon"
                 },
                 "placeholder": {
                   "type": "icon",
@@ -788,7 +788,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                 },
                 "visibleWhen": [
                   {
-                    "prop": "leadingIcon",
+                    "prop": "icon",
                     "present": true
                   }
                 ],
@@ -926,7 +926,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                     }
                   }
                 },
-                "leading-icon": {
+                "icon": {
                   "style": {
                     "size": {
                       "token": "icon.size.sm"
@@ -985,7 +985,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                     }
                   }
                 },
-                "leading-icon": {
+                "icon": {
                   "style": {
                     "size": {
                       "token": "icon.size.md"
@@ -1922,7 +1922,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
           "id": "fixture.list-item",
           "name": "listItem",
           "version": "0.0.0",
-          "description": "A row with a leading icon, a label over a detail line, and a chevron.",
+          "description": "A row with an icon, a label over a detail line, and a chevron.",
           "props": {
             "size": {
               "kind": "enum",
@@ -1949,7 +1949,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             }
           },
           "slots": {
-            "leadingIcon": {
+            "icon": {
               "kind": "icon"
             }
           },
@@ -2039,10 +2039,10 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             },
             "children": [
               {
-                "id": "leading-icon",
+                "id": "icon",
                 "kind": "icon",
                 "source": {
-                  "slot": "leadingIcon"
+                  "slot": "icon"
                 },
                 "placeholder": {
                   "type": "icon",
@@ -2050,7 +2050,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                 },
                 "visibleWhen": [
                   {
-                    "prop": "leadingIcon",
+                    "prop": "icon",
                     "present": true
                   }
                 ],
@@ -2188,7 +2188,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                     }
                   }
                 },
-                "leading-icon": {
+                "icon": {
                   "style": {
                     "size": {
                       "token": "icon.size.sm"
@@ -2247,7 +2247,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                     }
                   }
                 },
-                "leading-icon": {
+                "icon": {
                   "style": {
                     "size": {
                       "token": "icon.size.md"
@@ -2632,7 +2632,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             },
             "icon": {
               "kind": "icon",
-              "key": "trailing"
+              "key": "iconEnd"
             }
           },
           "semantics": {
@@ -2738,7 +2738,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                 "key": "label"
               },
               {
-                "id": "trailing-icon",
+                "id": "icon-end",
                 "kind": "icon",
                 "source": {
                   "slot": "icon"
@@ -3251,7 +3251,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
           "id": "fixture.list-item",
           "name": "listItem",
           "version": "0.0.0",
-          "description": "A row with a leading icon, a label over a detail line, and a chevron.",
+          "description": "A row with an icon, a label over a detail line, and a chevron.",
           "props": {
             "size": {
               "kind": "enum",
@@ -3278,7 +3278,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             }
           },
           "slots": {
-            "leadingIcon": {
+            "icon": {
               "kind": "icon"
             }
           },
@@ -3368,10 +3368,10 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
             },
             "children": [
               {
-                "id": "leading-icon",
+                "id": "icon",
                 "kind": "icon",
                 "source": {
-                  "slot": "leadingIcon"
+                  "slot": "icon"
                 },
                 "placeholder": {
                   "type": "icon",
@@ -3379,7 +3379,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                 },
                 "visibleWhen": [
                   {
-                    "prop": "leadingIcon",
+                    "prop": "icon",
                     "present": true
                   }
                 ],
@@ -3517,7 +3517,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                     }
                   }
                 },
-                "leading-icon": {
+                "icon": {
                   "style": {
                     "size": {
                       "token": "icon.size.sm"
@@ -3576,7 +3576,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
                     }
                   }
                 },
-                "leading-icon": {
+                "icon": {
                   "style": {
                     "size": {
                       "token": "icon.size.md"
@@ -3885,7 +3885,7 @@ export const fixtureRevisions: readonly DefinitionSet[] = [
 
 /** A project's token override file. Check it with `checkTokenOverrides` before use. */
 export const fixtureTokenFile: Readonly<Record<string, unknown>> = {
-  "tokenOverridesVersion": 2,
+  "tokenOverridesVersion": 3,
   "engineVersion": "0.5.0",
   "namespace": "fixture",
   "primitives": {
@@ -3908,7 +3908,7 @@ export const fixtureTokenFile: Readonly<Record<string, unknown>> = {
     }
   },
   "overrides": {
-    "theme": {
+    "color-mode": {
       "light": {
         "color": {
           "action": {

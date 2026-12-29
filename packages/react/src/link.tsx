@@ -8,14 +8,14 @@ import { useComponent } from "./use-component.ts";
 type ContractProps = InferProps<typeof linkContract>;
 
 export interface LinkProps
-  extends Omit<ContractProps, "href" | "label" | "trailingIcon">,
+  extends Omit<ContractProps, "href" | "label" | "iconEnd">,
     Omit<ComponentPropsWithRef<"a">, keyof ContractProps | "children"> {
   /** The URL. A spec names a destination instead, which `SpecRenderer` turns into one. */
   href?: string;
   /** The label, when there are no children. */
   label?: string;
   /** Shown only when the link isn't inline. */
-  trailingIcon?: IconSource;
+  iconEnd?: IconSource;
   /** The label. Takes precedence over `label`. */
   children?: ReactNode;
 }
@@ -24,15 +24,7 @@ function hasContent(node: ReactNode): boolean {
   return node !== undefined && node !== null && node !== false && node !== "";
 }
 
-export function Link({
-  href,
-  label,
-  inline,
-  trailingIcon,
-  children,
-  className,
-  ...rest
-}: LinkProps) {
+export function Link({ href, label, inline, iconEnd, children, className, ...rest }: LinkProps) {
   const renderIcon = useIconRenderer();
   const content = hasContent(children) ? children : label;
 
@@ -43,7 +35,7 @@ export function Link({
       href,
       label: hasContent(content) ? (typeof content === "string" ? content : "label") : undefined,
       inline,
-      trailingIcon: trailingIcon === undefined ? undefined : toIconRef(trailingIcon),
+      iconEnd: iconEnd === undefined ? undefined : toIconRef(iconEnd),
     },
     className,
     { inline: inline ?? false },
@@ -56,7 +48,7 @@ export function Link({
         { props },
         {
           text: () => content,
-          icon: () => renderIcon(trailingIcon),
+          icon: () => renderIcon(iconEnd),
         },
       )}
     </a>

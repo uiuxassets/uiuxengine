@@ -49,11 +49,11 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0043](0043-control-widths.md)                               | Controls take their container's width                             | Accepted |
 | [0044](0044-application-shell.md)                            | The reference application's shell: panels, tiers and state        | Accepted |
 | [0045](0045-component-customization.md)                      | Component customization: entries in the token override file       | Accepted |
-| [0046](0046-visual-regression.md)                            | Visual regression: Chromium on Linux, references made on CI       | Proposed |
-| [0047](0047-checkbox.md)                                     | Checkbox: a native checkbox that covers the box the design draws  | Proposed |
-| [0048](0048-composite-navigation.md)                         | Composite navigation: a segmented control, Tabs and Toolbar       | Proposed |
-| [0049](0049-splitter.md)                                     | Splitter, and a number state                                      | Proposed |
-| [0050](0050-link.md)                                         | Link, LinkButton, and destinations in specs                       | Proposed |
+| [0046](0046-visual-regression.md)                            | Visual regression: Chromium on Linux, references made on CI       | Accepted |
+| [0047](0047-checkbox.md)                                     | Checkbox: a native checkbox that covers the box the design draws  | Accepted |
+| [0048](0048-composite-navigation.md)                         | Composite navigation: a segmented control, Tabs and Toolbar       | Accepted |
+| [0049](0049-splitter.md)                                     | Splitter, and a number state                                      | Accepted |
+| [0050](0050-link.md)                                         | Link, LinkButton, and destinations in specs                       | Accepted |
 | [0051](0051-license-and-commercial-boundaries.md)            | One open foundation and one Pro, Figma as Pro, tiers, sign-offs   | Accepted |
 | [0052](0052-figma-planner-package.md)                        | The Figma planner as a package, unstable, published from 0.7.1    | Accepted |
 | [0053](0053-one-brand-prefix.md)                             | One brand prefix, `uiux-`, and projects use their own namespace   | Accepted |
@@ -61,5 +61,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0055](0055-registry-credentials.md)                         | Signing in to a registry: credentials in the CLI, and their scope | Accepted |
 | [0056](0056-sign-in-on-the-site.md)                          | A "Sign in" link in the top bar, switched on by the build         | Accepted |
 | [0057](0057-uiux-namespace.md)                               | `uiux` is the brand's namespace, shared by official products      | Accepted |
+| [0058](0058-color-mode-and-theme.md)                         | Color mode, theme and density, and motion as part of the theme    | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

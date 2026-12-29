@@ -21,12 +21,12 @@ import { useComponent } from "./use-component.ts";
 type ContractProps = InferProps<typeof inputContract>;
 
 export interface InputProps
-  extends Omit<ContractProps, "leadingIcon">,
+  extends Omit<ContractProps, "icon">,
     Omit<
       ComponentPropsWithRef<"input">,
       keyof ContractProps | "value" | "defaultValue" | "onChange" | "size" | "children"
     > {
-  leadingIcon?: IconSource;
+  icon?: IconSource;
   /** The text. Passing it makes the input controlled; `null` shows an empty field. */
   value?: string | null;
   /** The text an uncontrolled input starts with, and returns to on a form reset. */
@@ -50,14 +50,14 @@ export function Input({
   accessibleLabel,
   placeholder,
   name,
-  autocomplete,
+  autoComplete,
   required,
   minLength,
   maxLength,
   readOnly,
   disabled,
   invalid: ownInvalid,
-  leadingIcon,
+  icon,
   value: controlledValue,
   defaultValue,
   onValueChange,
@@ -138,14 +138,14 @@ export function Input({
       accessibleLabel,
       placeholder,
       name,
-      autocomplete,
+      autoComplete,
       required,
       minLength,
       maxLength,
       readOnly,
       disabled: disabled === true || inDisabledFieldset,
       invalid,
-      leadingIcon: leadingIcon === undefined ? undefined : toIconRef(leadingIcon),
+      icon: icon === undefined ? undefined : toIconRef(icon),
     },
     className,
   );
@@ -176,8 +176,7 @@ export function Input({
         { props },
         {
           text: () => null,
-          icon: (node) =>
-            "slot" in node.source ? renderIcon(leadingIcon) : renderIcon(node.source.icon),
+          icon: (node) => ("slot" in node.source ? renderIcon(icon) : renderIcon(node.source.icon)),
         },
         {
           input: {
@@ -190,7 +189,7 @@ export function Input({
               type: props.type,
               name,
               placeholder,
-              autoComplete: autocomplete,
+              autoComplete,
               required,
               minLength,
               maxLength,

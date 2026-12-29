@@ -59,7 +59,7 @@ const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry]));
 const contracts: Contracts = new Map(siteComponents.map(({ contract }) => [contract.id, contract]));
 const npm = new Set(reactComponents.map(({ contract }) => contract.id));
 
-const THEMES = ["inherit", "light", "dark"] as const;
+const COLOR_MODES = ["inherit", "light", "dark"] as const;
 const DENSITIES = ["inherit", "compact", "standard", "comfortable"] as const;
 const NONE = "(none)";
 const EXAMPLE = "example";
@@ -226,7 +226,7 @@ function Bench({
   const [node, setNode] = useState(start);
   const [scenario, setScenario] = useState(EXAMPLE);
   const [forced, setForced] = useState<StateValues>({});
-  const [theme, setTheme] = useState<string>("inherit");
+  const [colorMode, setColorMode] = useState<string>("inherit");
   const [density, setDensity] = useState<string>("inherit");
   const [log, setLog] = useState<string[]>([]);
   const [generation, setGeneration] = useState(0);
@@ -248,7 +248,7 @@ function Bench({
   };
   const reset = () => {
     setScenario(EXAMPLE);
-    setTheme("inherit");
+    setColorMode("inherit");
     setDensity("inherit");
     restart(start);
   };
@@ -345,9 +345,12 @@ function Bench({
               </Select>
             </Field>
           ) : null}
-          <Field label="Stage theme">
-            <Select value={theme} onValueChange={({ value }) => setTheme(value ?? "inherit")}>
-              {THEMES.map((value) => (
+          <Field label="Stage color mode">
+            <Select
+              value={colorMode}
+              onValueChange={({ value }) => setColorMode(value ?? "inherit")}
+            >
+              {COLOR_MODES.map((value) => (
                 <Option
                   key={value}
                   value={value}
@@ -371,12 +374,13 @@ function Bench({
         </Toolbar>
         <div
           className="stage"
-          data-uiux-theme={theme === "inherit" ? undefined : theme}
+          data-uiux-color-mode={colorMode === "inherit" ? undefined : colorMode}
           data-uiux-density={density === "inherit" ? undefined : density}
           style={
             stored?.scope === "preview"
               ? stageProperties(stored.file, {
-                  theme: theme === "inherit" ? (page.theme as string) : theme,
+                  "color-mode":
+                    colorMode === "inherit" ? (page["color-mode"] as string) : colorMode,
                   density: density === "inherit" ? (page.density as string) : density,
                 })
               : undefined

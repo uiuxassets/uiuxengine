@@ -256,12 +256,21 @@ describe("token overrides on the site", () => {
   if ("error" in brand) throw new Error(brand.error);
   const withBrand = valid(withPrimitive(emptyOverrides(engine), "brand.600", brand.token));
   const pointed = valid(
-    withOverride(withBrand, "theme", "light", "color.action.primary.bg", "site.brand.600"),
+    withOverride(withBrand, "color-mode", "light", "color.action.primary.bg", "site.brand.600"),
   );
 
-  it("offers every theme and density token, and primitives of the same type", () => {
+  it("reads what's typed as a color, pixels or milliseconds", () => {
+    expect(primitiveOf("dimension", "12px")).toMatchObject({ token: { $value: { value: 12 } } });
+    expect(primitiveOf("duration", "240 ms")).toEqual({
+      token: { $type: "duration", $value: { value: 240, unit: "ms" } },
+    });
+    expect(primitiveOf("duration", "fast")).toHaveProperty("error");
+    expect(primitiveOf("fontWeight", "500")).toHaveProperty("error");
+  });
+
+  it("offers every color, theme and density token, and primitives of the same type", () => {
     expect(new Set(editableTokens.map(({ collection }) => collection))).toEqual(
-      new Set(["theme", "density"]),
+      new Set(["color-mode", "theme", "density"]),
     );
     expect(enginePrimitives("color")).toContain("palette.blue.700");
     expect(enginePrimitives("dimension")).not.toContain("palette.blue.700");
@@ -278,17 +287,19 @@ describe("token overrides on the site", () => {
   });
 
   it("points a token at a primitive per mode, previews only that mode, and goes back", () => {
-    expect(overrideOf(pointed, "theme", "light", "color.action.primary.bg")).toBe("site.brand.600");
-    expect(overrideOf(pointed, "theme", "dark", "color.action.primary.bg")).toBeUndefined();
-    expect(stageProperties(pointed, { theme: "light", density: "standard" })).toEqual({
+    expect(overrideOf(pointed, "color-mode", "light", "color.action.primary.bg")).toBe(
+      "site.brand.600",
+    );
+    expect(overrideOf(pointed, "color-mode", "dark", "color.action.primary.bg")).toBeUndefined();
+    expect(stageProperties(pointed, { "color-mode": "light", density: "standard" })).toEqual({
       "--site-brand-600": "#5b3df5",
       "--uiux-color-action-primary-bg": "var(--site-brand-600)",
     });
-    expect(stageProperties(pointed, { theme: "dark", density: "standard" })).not.toHaveProperty(
-      "--uiux-color-action-primary-bg",
-    );
+    expect(
+      stageProperties(pointed, { "color-mode": "dark", density: "standard" }),
+    ).not.toHaveProperty("--uiux-color-action-primary-bg");
     const back = valid(
-      withOverride(pointed, "theme", "light", "color.action.primary.bg", undefined),
+      withOverride(pointed, "color-mode", "light", "color.action.primary.bg", undefined),
     );
     expect(back.overrides).toEqual({});
   });
@@ -298,7 +309,9 @@ describe("token overrides on the site", () => {
     expect(renamed.primitives).toEqual({
       site: { accent: { ...brand.token, $extensions: { uiuxengine: { key: "site.brand.600" } } } },
     });
-    expect(overrideOf(renamed, "theme", "light", "color.action.primary.bg")).toBe("site.accent");
+    expect(overrideOf(renamed, "color-mode", "light", "color.action.primary.bg")).toBe(
+      "site.accent",
+    );
     expect(isEmpty(valid(withoutPrimitive(renamed, "accent")))).toBe(true);
   });
 
@@ -316,7 +329,7 @@ describe("token overrides on the site", () => {
     const faded = valid(
       withOverride(
         valid(withPrimitive(emptyOverrides(engine), "pale", pale.token)),
-        "theme",
+        "color-mode",
         "light",
         "color.fg.default",
         "site.pale",
@@ -349,9 +362,12 @@ describe("token overrides on the site", () => {
 
     const record = toStored(pointed, "preview", engine);
     const stale = JSON.parse(JSON.stringify(record)) as StoredTokens & {
-      file: { overrides: { theme: { light: Record<string, unknown> } } };
+      file: { overrides: { "color-mode": { light: Record<string, unknown> } } };
     };
-    stale.file.overrides.theme.light.gone = { $type: "color", $value: "{palette.blue.700}" };
+    stale.file.overrides["color-mode"].light.gone = {
+      $type: "color",
+      $value: "{palette.blue.700}",
+    };
     const trimmed = loadStored(JSON.stringify(stale), engine);
     expect(trimmed.stored?.file).toEqual(pointed);
     expect(trimmed.notice).toBe("Dropped 1 saved entry this Engine doesn't accept.");

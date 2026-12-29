@@ -31,11 +31,11 @@ export const inputDesign = defineDesign({
     },
     children: [
       {
-        id: "leading-icon",
+        id: "icon",
         kind: "icon",
-        source: { slot: "leadingIcon" },
+        source: { slot: "icon" },
         placeholder: icon("envelope"),
-        visibleWhen: [{ prop: "leadingIcon", present: true }],
+        visibleWhen: [{ prop: "icon", present: true }],
         style: { size: token("icon.size.md"), color: token("color.fg.muted") },
       },
       {
@@ -99,7 +99,7 @@ export const inputDesign = defineDesign({
             },
           },
         },
-        "leading-icon": { style: { color: token("color.action.disabled.fg") } },
+        icon: { style: { color: token("color.action.disabled.fg") } },
       },
     },
   ],

@@ -6,7 +6,7 @@ UI/UX Engine is a framework-independent interface SDK. One serializable definiti
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Package boundaries and data flow         | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                               |
 | Contracts, design definitions, renderers | [docs/COMPONENT-MODEL.md](docs/COMPONENT-MODEL.md)                                                                                         |
-| Tokens, themes, density                  | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                                                                             |
+| Tokens, color mode, theme, density       | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                                                                             |
 | Icons                                    | [docs/ICONOGRAPHY.md](docs/ICONOGRAPHY.md)                                                                                                 |
 | Blocks, registry, CLI, lockfile, MCP     | [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md)                                                                                               |
 | Free and Pro, public and private         | [docs/COMMERCIAL.md](docs/COMMERCIAL.md)                                                                                                   |

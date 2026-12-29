@@ -13,15 +13,15 @@ export function Showcase() {
       <Button
         variant="primary"
         label={running ? "Running" : "Run analysis"}
-        leadingIcon={IconPlay}
+        icon={IconPlay}
         loading={running}
         onPress={() => {
           setRunning(true);
           window.setTimeout(() => setRunning(false), 1500);
         }}
       />
-      <Button label="Filter" leadingIcon={IconFilter} trailingIcon={IconChevronDown} />
-      <Button variant="ghost" accessibleLabel="Search" leadingIcon={IconSearch} />
+      <Button label="Filter" icon={IconFilter} iconEnd={IconChevronDown} />
+      <Button variant="ghost" accessibleLabel="Search" icon={IconSearch} />
       <Button variant="danger" label="Delete" />
     </div>
   );

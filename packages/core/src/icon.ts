@@ -6,9 +6,9 @@ export interface IconRef {
   type: "icon";
   /** The icon name in the catalog, for example `play` or `chevron-down`. */
   id: string;
-  /** For UI/UX Icons: `line`, `duotone` or `solid`. Falls back to the theme default. */
+  /** For UI/UX Icons: `line`, `duotone` or `solid`. Falls back to the theme's default. */
   variant?: string;
-  /** For UI/UX Icons: `light`, `regular` or `bold`. Falls back to the theme default. */
+  /** For UI/UX Icons: `light`, `regular` or `bold`. Falls back to the theme's default. */
   weight?: string;
 }
 

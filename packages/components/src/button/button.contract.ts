@@ -1,9 +1,9 @@
-import { defineContract, event, prop, requireOneOf, slot } from "@uiuxengine/core";
+import { defineContract, event, prop, requireOneOf, requires, slot } from "@uiuxengine/core";
 
 export const buttonContract = defineContract({
   id: "uiux.button",
   name: "button",
-  version: "0.1.0",
+  version: "0.2.0",
   description: "Triggers an action. Renders a native button.",
   guidelines: [
     "Use primary for the single most important action in a view, secondary for other actions, ghost in dense toolbars, danger for destructive actions.",
@@ -31,8 +31,8 @@ export const buttonContract = defineContract({
     loading: prop.boolean({ default: false, description: "Shows a spinner and ignores presses." }),
   },
   slots: {
-    leadingIcon: slot.icon({ description: "Icon before the label." }),
-    trailingIcon: slot.icon({ description: "Icon after the label." }),
+    icon: slot.icon({ description: "The primary icon: before the label, or on its own." }),
+    iconEnd: slot.icon({ description: "Icon after the label. Needs a label." }),
   },
   events: {
     press: event({
@@ -44,6 +44,11 @@ export const buttonContract = defineContract({
   semantics: { role: "button", nativeElement: "button", states: { loading: "aria-busy" } },
   constraints: [
     requireOneOf(["label", "accessibleLabel"], "A button needs a label or an accessibleLabel."),
-    requireOneOf(["label", "leadingIcon", "trailingIcon"], "A button needs a label or an icon."),
+    requireOneOf(["label", "icon"], "A button needs a label or an icon."),
+    requires(
+      "iconEnd",
+      "label",
+      "A button's iconEnd follows its label. Without a label, use icon.",
+    ),
   ],
 });

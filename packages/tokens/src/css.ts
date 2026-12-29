@@ -85,7 +85,7 @@ export function modeSelector(collection: TokenCollection, mode: string): string 
     : `[${attribute}="${mode}"]`;
 }
 
-/** The dark theme for a root element with no `data-uiux-theme`, when the system prefers it. */
+/** The dark colors for a root element with no color mode set, when the system prefers dark. */
 export function systemDarkBlock(collection: TokenCollection, declarations: string[]): string {
   const dark = block(`:root:not([${collection.modeAttribute}])`, declarations);
   return `@media (prefers-color-scheme: dark) {\n${indent(dark)}\n}`;
@@ -139,8 +139,8 @@ export interface TokensCSSOptions {
 
 /**
  * Emits CSS variables for every collection. The default mode applies on `:root`; other modes
- * apply wherever the collection's attribute is set, for example `data-uiux-theme="dark"`. The
- * theme follows `prefers-color-scheme` when no `data-uiux-theme` is set. The default `:root`
+ * apply wherever the collection's attribute is set, for example `data-uiux-color-mode="dark"`. The
+ * colors follow `prefers-color-scheme` when no `data-uiux-color-mode` is set. The default `:root`
  * selector has zero specificity so that a mode attribute on the root element wins regardless of
  * order.
  */
@@ -162,11 +162,13 @@ export function emitTokensCSS(
       continue;
     }
     const scheme = (mode: string) =>
-      collection.id === "theme" ? [`color-scheme: ${mode === "dark" ? "dark" : "light"};`] : [];
+      collection.id === "color-mode"
+        ? [`color-scheme: ${mode === "dark" ? "dark" : "light"};`]
+        : [];
     for (const mode of collection.modes) {
       blocks.push(block(modeSelector(collection, mode), declarations(mode, scheme(mode))));
     }
-    if (collection.id === "theme" && collection.modes.includes("dark")) {
+    if (collection.id === "color-mode" && collection.modes.includes("dark")) {
       blocks.push(systemDarkBlock(collection, declarations("dark", scheme("dark"))));
     }
   }

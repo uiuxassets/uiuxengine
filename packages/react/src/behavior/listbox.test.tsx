@@ -174,7 +174,7 @@ const folders = [
 async function renderListbox(props: Partial<ListboxProps> = {}, items = folders) {
   const screen = await render(
     <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Listbox label="Folders" {...props}>
           {items.map((item) => (
             <ListboxItem key={item.value} {...item} />
@@ -262,7 +262,7 @@ describe("a multi-select listbox on the shared behavior", () => {
     const rerender = (items: typeof folders) =>
       screen.rerender(
         <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-          <div data-uiux-theme="light">
+          <div data-uiux-color-mode="light">
             <Listbox label="Folders">
               {items.map((item) => (
                 <ListboxItem key={item.value} {...item} />

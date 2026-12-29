@@ -22,7 +22,7 @@ Three constraints hold:
 
 ### Regions
 
-- **Top bar:** the brand, the current section, and the theme and density settings.
+- **Top bar:** the brand, the current section, and the color mode and density settings.
 - **Rail:** the sections (Home, Docs, Components, Blocks, Tokens and Changelog), each a link with an icon and a short visible label. Icon-only items wait for a Tooltip (Milestone 9), and the gap log records that.
 - **Sidebar:** the current section's navigation, a `nav` of grouped lists of links. Groups such as "Inputs" are site data until another consumer needs them, because contracts get no field that only the documentation reads (ADR 0038).
 - **Center:** a page bar with the page's title and actions, then the stage or the page's content. On workbench pages a bottom panel follows, with the React output, the spec and the event log.
@@ -59,13 +59,13 @@ Panels collapse and expand, but their widths are fixed. Resizing waits for a Spl
 
 Each piece of state has one owner and one place it's kept:
 
-| State             | Examples                                                                              | Kept in                                  | Lasts               |
-| ----------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------- |
-| Preferences       | Theme and density                                                                     | `uiuxengine.theme`, `uiuxengine.density` | Until changed       |
-| Layout            | Which panels are open; later their sizes and active tabs                              | `uiuxengine.layout`                      | Until changed       |
-| Theme draft       | The token overrides being edited                                                      | `uiuxengine.tokens.v1`                   | Until reset         |
-| Page state        | The scroll position of each section's sidebar                                         | `sessionStorage`, per section            | The browser session |
-| Workbench session | A node's props, slots and state, forced states, scenario, stage context and event log | Memory, in the workbench island          | The page            |
+| State             | Examples                                                                              | Kept in                                       | Lasts               |
+| ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------- |
+| Preferences       | Color mode and density                                                                | `uiuxengine.color-mode`, `uiuxengine.density` | Until changed       |
+| Layout            | Which panels are open; later their sizes and active tabs                              | `uiuxengine.layout`                           | Until changed       |
+| Theme draft       | The token overrides being edited                                                      | `uiuxengine.tokens.v1`                        | Until reset         |
+| Page state        | The scroll position of each section's sidebar                                         | `sessionStorage`, per section                 | The browser session |
+| Workbench session | A node's props, slots and state, forced states, scenario, stage context and event log | Memory, in the workbench island               | The page            |
 
 - **Validated on every read.** The script in the head that applies persisted data before paint checks it, and so does the client. The layout is stored as `{ "version": 1, … }`. Data that is invalid, of another version or missing falls back to the defaults, which then replace it. There is no migration, as [ADR 0009](0009-version-policy.md) allows before 1.0. Preferences are checked against their allowed values, and token overrides against the Engine version, as they are today.
 - **Storage may be missing.** When storage is unavailable, as in some private windows, or refuses a write, the defaults apply and changes last for the page. Nothing throws, and the page works as it would with nothing saved.

@@ -2,11 +2,11 @@
 
 ## Status
 
-Proposed, for Milestone 9. Its references are made by the Screenshots workflow on CI, so they arrive in the pull request that adds this record.
+Accepted for 0.6.0. Its references are made by the Screenshots workflow on CI.
 
 ## Context
 
-The conformance suites check what a component's CSS computes: each part's fill, color and span, in both themes, and the classes and data attributes a preview case forces ([CONVENTIONS.md](../CONVENTIONS.md#tests)). They don't check what is drawn. A change can keep every computed value and still move a glyph, clip a focus ring or overlap two regions. 0.5.1 showed one: at 1280 by 720 the docked bottom panel covered the stage, and only an axe rule about target size happened to notice ([RELEASING.md](../RELEASING.md)).
+The conformance suites check what a component's CSS computes: each part's fill, color and span, in both color modes, and the classes and data attributes a preview case forces ([CONVENTIONS.md](../CONVENTIONS.md#tests)). They don't check what is drawn. A change can keep every computed value and still move a glyph, clip a focus ring or overlap two regions. 0.5.1 showed one: at 1280 by 720 the docked bottom panel covered the stage, and only an axe rule about target size happened to notice ([RELEASING.md](../RELEASING.md)).
 
 Milestone 9 adds designs and a resizable shell, so each group needs a way to see what changed, and review needs to see it too.
 
@@ -20,8 +20,8 @@ Pixels differ between operating systems, mostly in how text is rasterized, so a 
 
 **What it covers.** The matrix is small on purpose, 28 images today:
 
-- every shipped component's preview cases in one grid per image, in both themes at the standard density (`packages/react/visual/`);
-- the same component's resting cases at compact density, in the light theme;
+- every shipped component's preview cases in one grid per image, in both color modes at the standard density (`packages/react/visual/`);
+- the same component's resting cases at compact density, in light;
 - the site built as a preview: the Button workbench page at the wide, medium and narrow tiers ([ADR 0044](0044-application-shell.md)), and the token editor at the wide tier (`apps/site/visual/`).
 
 A new component adds three images. A group's acceptance includes the images for its new preview cases.

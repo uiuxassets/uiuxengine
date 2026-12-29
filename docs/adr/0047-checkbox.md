@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, for Milestone 9's first group (0.6.0). It closes the gap log's "A boolean control".
+Accepted for 0.6.0, Milestone 9's first group. It closes the gap log's "A boolean control". Its [screen reader pass](#screen-reader-pass) is still owed.
 
 ## Context
 

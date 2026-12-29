@@ -4,7 +4,7 @@
 
 Proposed, boundaries only. It decides what the runtime may and may not become, not how: it stays Proposed while no capability it describes is built, and each capability is accepted in its own ADR. There is no spec syntax, no implementation, no protocol adapter and no runtime package. Each interaction ADR refines it: Menu (0032), Input and Field (0033) and Dialog (0034). It is reviewed at Checkpoint D before any runtime work. ADRs 0032 to 0034 each include a compatibility assessment against it.
 
-- **Evidence.** Menu, Input and Field, and Dialog are built, unreleased. What they showed is in [Evidence from three components](#evidence-from-three-components), and the refinements it leads to are in [Refinements](#refinements).
+- **Evidence.** Menu, Input and Field, and Dialog are built. What they showed is in [Evidence from three components](#evidence-from-three-components), and the refinements it leads to are in [Refinements](#refinements).
 - **Reviewed at Checkpoint D.** The review accepted every refinement. What it decided is in [Decided at Checkpoint D](#decided-at-checkpoint-d). Each capability gets its own ADR as it is designed, and this one stays the boundaries.
 
 ## Context
@@ -123,15 +123,15 @@ ADRs 0032 to 0034 each assess:
 
 Each interaction ADR answered the questions above. Their answers, side by side:
 
-| Question          | Menu ([0032](0032-menu.md))                | Input and Field ([0033](0033-input-and-field.md))                  | Dialog ([0034](0034-dialog.md))                             |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------- |
-| State models      | `open` is local. A menu holds no value     | `value` is local. An authoritative value could replace a draft     | `open` is local, or authoritative when the host controls it |
-| Identity          | Items keyed by `value`; focus follows keys | A draft belongs to its node                                        | Being open, and focus inside, belong to its node            |
-| Payloads          | `itemPress { value }`                      | `valueChange` and `valueCommit { value }`                          | `openChange { open }`                                       |
-| Catalog data      | Items could come from a list               | Host validation messages                                           | None                                                        |
-| Opening a surface | A Dialog, through a host action only       | None                                                               | A spec can't open one                                       |
-| Stale outcomes    | None: a command has nothing to reconcile   | The value may have changed since the request                       | "Save, then close" depends on the save's outcome            |
-| In specs today    | No, until ADR 0031 is implemented          | Field with a Select, yes. Input, no, until ADR 0031 is implemented | No, until ADR 0031 is implemented and a spec can open one   |
+| Question          | Menu ([0032](0032-menu.md))                | Input and Field ([0033](0033-input-and-field.md))              | Dialog ([0034](0034-dialog.md))                             |
+| ----------------- | ------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------- |
+| State models      | `open` is local. A menu holds no value     | `value` is local. An authoritative value could replace a draft | `open` is local, or authoritative when the host controls it |
+| Identity          | Items keyed by `value`; focus follows keys | A draft belongs to its node                                    | Being open, and focus inside, belong to its node            |
+| Payloads          | `itemPress { value }`                      | `valueChange` and `valueCommit { value }`                      | `openChange { open }`                                       |
+| Catalog data      | Items could come from a list               | Host validation messages                                       | None                                                        |
+| Opening a surface | A Dialog, through a host action only       | None                                                           | A spec can't open one                                       |
+| Stale outcomes    | None: a command has nothing to reconcile   | The value may have changed since the request                   | "Save, then close" depends on the save's outcome            |
+| In specs          | Yes                                        | Yes                                                            | No, until a spec can open one                               |
 
 What the three have in common:
 
@@ -149,20 +149,20 @@ What the three have in common:
 
 These follow from the evidence and add no syntax:
 
-- **The first capability is state shared between nodes.** Scoped local state, from the table above, held by a common ancestor, which one node's event sets and another node's state reads, from the fixed vocabulary. It makes a Button or a menu item that opens a Dialog, and a submit that reads an Input, possible without catalog data, patches or protocol adapters. It comes after ADR 0031 is implemented, because each of the three binds actions an agent may author.
+- **The first capability is state shared between nodes.** Scoped local state, from the table above, held by a common ancestor, which one node's event sets and another node's state reads, from the fixed vocabulary. It makes a Button or a menu item that opens a Dialog, and a submit that reads an Input, possible without catalog data, patches or protocol adapters. Each of the three binds actions an agent may author, under ADR 0031.
 - **Authoritative state isn't held.** ADR 0028's rule, that a spec replaces a held value only when its value differs, stays for local state. An authoritative value is the host's, rendered controlled every time, so a refused request shows the host's value again. The one exception is the platform's: an overlay the platform closed stays closed until the host's value changes.
 - **An authoritative update reaches a component as a prop.** It never remounts the node. An Input applies it at once, except during composition, when it applies as the composition ends.
 - **A patch keeps focus on a node whose identity survives.** When a patch removes the focused node, the renderer doesn't guess where focus goes; it reports it to the host.
-- **An agent's spec can't show a modal surface on its own.** A modal opens only from a person's event in the same spec, never as the spec renders, and never with `dismissible: false`. Alert dialogs wait for ADR 0031 to say whether an agent may author one at all.
+- **An agent's spec can't show a modal surface on its own.** A modal opens only from a person's event in the same spec, never as the spec renders, and never with `dismissible: false`. Alert dialogs wait for a decision on whether an agent may author one at all.
 - **Values a person typed never become identifiers,** as catalog data never does: not a component id, an action name, an icon id or an element id.
 
 ## Decided at Checkpoint D
 
-1. **The first capability is state shared between nodes,** after ADR 0031 is implemented. Catalog data and patches come later. Its ADR defines the vocabulary.
+1. **The first capability is state shared between nodes.** Catalog data and patches come later. Its ADR defines the vocabulary.
 2. **Authoritative state is rendered controlled every time.** The one exception is an overlay the platform closed, which stays closed until the host's value changes.
 3. **An authoritative update during an edit applies at once,** except during composition, when it applies as the composition ends. It isn't held until the field loses focus.
 4. **A patch that removes the focused node is reported to the host.** The renderer doesn't move focus. It isn't moved to a surviving ancestor.
-5. **An agent's spec may show a modal surface only from a person's event in the same spec,** never as the spec renders, and never with `dismissible: false`. Alert dialogs still wait for ADR 0031.
+5. **An agent's spec may show a modal surface only from a person's event in the same spec,** never as the spec renders, and never with `dismissible: false`. Alert dialogs wait for a decision of their own.
 6. **This ADR stays the boundaries.** Each capability gets its own ADR as it is designed, checked against this one.
 
 ## Consequences

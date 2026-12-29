@@ -38,7 +38,7 @@ const indicators: [indicator: string, background: string][] = [
   ["color.item.indicator", "color.item.bg-active"],
 ];
 
-/** The theme pairs the Engine's components draw, each with the WCAG AA minimum it must meet. */
+/** The color pairs the Engine's components draw, each with the WCAG AA minimum it must meet. */
 export const contrastPairs: readonly ContrastPair[] = [
   ...text.map(([foreground, background]) => ({ foreground, background, minimum: 4.5 })),
   ...indicators.map(([foreground, background]) => ({ foreground, background, minimum: 3 })),
@@ -58,28 +58,28 @@ export function contrastRatio(a: ColorValue, b: ColorValue): number {
 }
 
 export interface ContrastProblem extends ContrastPair {
-  /** The theme mode. */
+  /** The color mode. */
   mode: string;
   ratio: number;
 }
 
-/** Every pair below its minimum, in every mode of the `theme` collection. Absent pairs are skipped. */
+/** Every pair below its minimum, in every color mode. Absent pairs are skipped. */
 export function contrastProblems(
   collections: readonly TokenCollection[],
   pairs: readonly ContrastPair[] = contrastPairs,
 ): ContrastProblem[] {
-  const theme = collections.find((collection) => collection.id === "theme");
-  if (!theme) return [];
+  const colorMode = collections.find((collection) => collection.id === "color-mode");
+  if (!colorMode) return [];
   const resolver = createTokenResolver(collections);
   const color = (path: string, mode: string) =>
-    resolver.resolve(path, { theme: mode }).value as ColorValue;
+    resolver.resolve(path, { "color-mode": mode }).value as ColorValue;
   const present = pairs.filter(
     ({ foreground, background }) =>
       resolver.collectionOf(foreground) !== undefined &&
       resolver.collectionOf(background) !== undefined,
   );
   const problems: ContrastProblem[] = [];
-  for (const mode of theme.modes) {
+  for (const mode of colorMode.modes) {
     for (const pair of present) {
       const ratio = contrastRatio(color(pair.foreground, mode), color(pair.background, mode));
       if (ratio < pair.minimum) problems.push({ ...pair, mode, ratio });

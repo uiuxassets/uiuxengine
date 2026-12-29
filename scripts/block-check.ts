@@ -161,7 +161,7 @@ const tokenFile = (engineVersion: string) => ({
   namespace: "acme",
   primitives: { acme: { brand: { "600": { $type: "color", $value: parseHex("#5b3df5") } } } },
   overrides: {
-    theme: {
+    "color-mode": {
       light: {
         color: { action: { primary: { bg: { $type: "color", $value: "{acme.brand.600}" } } } },
       },
@@ -230,24 +230,24 @@ function checkTokenLoop(project: string, engine: string, outputs: string[]): voi
 
   const manifestWithTokens = parseManifest(JSON.parse(tokenManifest));
   const preview = previewResolver(editorFile.overrides);
-  for (const theme of ["light", "dark"]) {
+  for (const colorMode of ["light", "dark"]) {
     for (const density of ["compact", "standard", "comfortable"]) {
       for (const path of [...overriddenPaths, "acme.brand.600"]) {
-        const modes = { theme, density };
+        const modes = { "color-mode": colorMode, density };
         const site = JSON.stringify(preview.resolve(path, modes).value);
         const generated = JSON.stringify(manifestValue(manifestWithTokens, path, modes));
         check(
           site === generated,
-          `${path} in ${theme}, ${density}: the site shows ${site}, the manifest has ${generated}.`,
+          `${path} in ${colorMode}, ${density}: the site shows ${site}, the manifest has ${generated}.`,
         );
       }
     }
   }
   assertIncludes("The overridden CSS", tokenCss, [
     ":root {\n  --acme-brand-600: #5b3df5;\n}",
-    '[data-uiux-theme="light"] {\n  --uiux-color-action-primary-bg: var(--acme-brand-600);\n}',
-    '[data-uiux-theme="dark"] {\n  --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);\n}',
-    "@media (prefers-color-scheme: dark) {\n  :root:not([data-uiux-theme]) {\n    --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
+    '[data-uiux-color-mode="light"] {\n  --uiux-color-action-primary-bg: var(--acme-brand-600);\n}',
+    '[data-uiux-color-mode="dark"] {\n  --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);\n}',
+    "@media (prefers-color-scheme: dark) {\n  :root:not([data-uiux-color-mode]) {\n    --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
     '[data-uiux-density="compact"] {\n  --uiux-control-height-md: var(--uiux-size-32);\n}',
   ]);
   check(
@@ -390,7 +390,7 @@ export function App() {
         title="No reports yet"
         description="Reports you create appear here."
         icon={IconInbox}
-        action={<Button variant="primary" label="Create report" leadingIcon={IconPlus} />}
+        action={<Button variant="primary" label="Create report" icon={IconPlus} />}
       />
       <SpecRenderer spec={spec} actions={actions} components={components} fallback={rejected} />
       <SpecRenderer spec={unknown} actions={actions} components={components} fallback={rejected} />

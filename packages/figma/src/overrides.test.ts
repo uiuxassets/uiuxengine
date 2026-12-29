@@ -32,7 +32,7 @@ describe("a project's token overrides in Figma", () => {
       expect(variable.scopes).toEqual([]);
     }
     const bg = project.collections
-      .find(({ id }) => id === "theme")
+      .find(({ id }) => id === "color-mode")
       ?.variables.find(({ path }) => path === "color.action.primary.bg");
     expect(bg?.values.light).toEqual({ alias: "fixture.brand.600" });
   });

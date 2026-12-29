@@ -323,6 +323,25 @@ describe("The selected tab's sliding underline", () => {
     expect(Number.parseFloat(style.height)).toBeCloseTo(box.height, 1);
   };
 
+  /** The properties the layer moves by at the moment. */
+  const moves = (list: Element) =>
+    frameOf(list)
+      .getAnimations({ subtree: true })
+      .map((animation) => (animation as CSSTransition).transitionProperty);
+
+  /** Views whose underline moves for as long as a test needs, until `finish` ends the move. */
+  const renderSlowViews = async () => {
+    const views = await renderViews();
+    const list = listOf(views.screen);
+    views.screen.container.style.setProperty("--uiux-duration-movement", "60s");
+    const finish = async () => {
+      await vi.waitFor(() => expect(moves(list)).toContain("left"));
+      for (const animation of frameOf(list).getAnimations({ subtree: true })) animation.finish();
+      await vi.waitFor(() => expect(mode(list)).toBe("placed"));
+    };
+    return { ...views, list, finish };
+  };
+
   it("draws the selected tab's underline on one layer, which the tab then doesn't", async () => {
     const { screen, tab } = await renderViews();
     const list = listOf(screen);
@@ -336,25 +355,19 @@ describe("The selected tab's sliding underline", () => {
   });
 
   it("slides to the tab selected next, then settles", async () => {
-    const { screen, tab } = await renderViews();
-    const list = listOf(screen);
+    const { tab, list, finish } = await renderSlowViews();
     await userEvent.click(tab("events"));
     expect(mode(list)).toBe("moving");
-    const moves = frameOf(list)
-      .getAnimations({ subtree: true })
-      .map((animation) => (animation as CSSTransition).transitionProperty);
-    expect(moves).toContain("left");
-    await vi.waitFor(() => expect(mode(list)).toBe("placed"), { timeout: 2000 });
+    await finish();
     expectCovers(list, underline(tab("events")));
   });
 
   it("slides with the arrow keys too", async () => {
-    const { screen, tab } = await renderViews();
-    const list = listOf(screen);
+    const { tab, list, finish } = await renderSlowViews();
     tab("react").focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(mode(list)).toBe("moving");
-    await vi.waitFor(() => expect(mode(list)).toBe("placed"), { timeout: 2000 });
+    await finish();
     expectCovers(list, underline(tab("spec")));
   });
 

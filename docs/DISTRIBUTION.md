@@ -4,10 +4,10 @@ Status: **Implemented** and published. Releases follow [RELEASING.md](RELEASING.
 
 ## Two channels
 
-| Channel               | Contents                                                               | Why                                                                                                                                      |
-| --------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| npm (`@uiuxengine/*`) | Tokens, core, component definitions, React components, CLI, MCP server | Foundational components must stay identical to their contract and Figma representation. Customization happens through tokens and themes. |
-| Source registry       | Blocks, later workspaces and templates                                 | Compositions are meant to be owned and edited. They import the npm components.                                                           |
+| Channel               | Contents                                                                              | Why                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| npm (`@uiuxengine/*`) | Tokens, core, component definitions, React components, CLI, MCP server, Figma planner | Foundational components must stay identical to their contract and Figma representation. Customization happens through tokens. |
+| Source registry       | Blocks, later workspaces and templates                                                | Compositions are meant to be owned and edited. They import the npm components.                                                |
 
 Copying foundational components into projects (`add button`) would break contract and Figma parity, so it is not the default. An explicit "eject" may be offered later. See [ADR 0007](adr/0007-npm-for-components-registry-for-compositions.md).
 
@@ -91,11 +91,11 @@ export default defineConfig({
   output: "src/uiuxengine", // where generate writes
   registry: "http://localhost:4400/r", // instead of uiuxengine.com, for add and upgrade
   sets: [acme], // the project's own definitions, in their own namespace
-  tokens: "uiuxengine.tokens.json", // the project's theme and density overrides
+  tokens: "uiuxengine.tokens.json", // the project's token overrides
 });
 ```
 
-Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v2/token-overrides.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
+Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v3/token-overrides.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
 
 ### `uiuxengine.lock.json`
 
@@ -139,7 +139,7 @@ It lists the project's definitions as `installed` and the registry's other items
 - the installed block, the project's component and an app typecheck, bundle and render, directly and from specs by full id, and an unknown id renders nothing;
 - the MCP server reports what is installed, and `uiuxengine figma` writes a bundle with the project's components and icons;
 - an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote;
-- a token override file with a project primitive generates the same bytes twice, the manifest resolves every overridden token to what the site's token editor shows, the CSS covers every mode including the system dark theme, a Figma plan against a file synced with the Engine updates only the overridden variables and adds only the project's collection, with nothing left after an apply, and the editor exports the file it imports unchanged.
+- a token override file with a project primitive generates the same bytes twice, the manifest resolves every overridden token to what the site's token editor shows, the CSS covers every mode including the system's dark mode, a Figma plan against a file synced with the Engine updates only the overridden variables and adds only the project's collection, with nothing left after an apply, and the editor exports the file it imports unchanged.
 
 ## Versioning
 

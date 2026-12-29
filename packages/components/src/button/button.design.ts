@@ -4,7 +4,7 @@ import { token } from "@uiuxengine/tokens";
 const sizes = ["sm", "md", "lg"] as const;
 type Size = (typeof sizes)[number];
 
-const iconParts = ["spinner", "leading-icon", "trailing-icon"] as const;
+const iconParts = ["spinner", "icon", "icon-end"] as const;
 
 function sizeRule(size: Size): Rule {
   const iconSize = { style: { size: token(`icon.size.${size}`) } };
@@ -30,8 +30,8 @@ function insetRules(size: Size): Rule[] {
   const inset = token(`control.padding-icon.${size}`);
   return [
     {
-      id: `leading-icon-${size}`,
-      when: { props: { size }, present: ["leadingIcon"] },
+      id: `icon-${size}`,
+      when: { props: { size }, present: ["icon"] },
       set: { root: { layout: { padding: { start: inset } } } },
     },
     {
@@ -40,8 +40,8 @@ function insetRules(size: Size): Rule[] {
       set: { root: { layout: { padding: { start: inset } } } },
     },
     {
-      id: `trailing-icon-${size}`,
-      when: { props: { size }, present: ["trailingIcon"] },
+      id: `icon-end-${size}`,
+      when: { props: { size }, present: ["iconEnd"] },
       set: { root: { layout: { padding: { end: inset } } } },
     },
   ];
@@ -129,12 +129,12 @@ export const buttonDesign = defineDesign({
         style: { size: token("icon.size.md") },
       },
       {
-        id: "leading-icon",
+        id: "icon",
         kind: "icon",
-        source: { slot: "leadingIcon" },
+        source: { slot: "icon" },
         placeholder: icon("plus"),
         visibleWhen: [
-          { prop: "leadingIcon", present: true },
+          { prop: "icon", present: true },
           { prop: "loading", equals: false },
         ],
         style: { size: token("icon.size.md") },
@@ -148,11 +148,11 @@ export const buttonDesign = defineDesign({
         style: { typography: token("text.control.md") },
       },
       {
-        id: "trailing-icon",
+        id: "icon-end",
         kind: "icon",
-        source: { slot: "trailingIcon" },
+        source: { slot: "iconEnd" },
         placeholder: icon("chevron-down"),
-        visibleWhen: [{ prop: "trailingIcon", present: true }],
+        visibleWhen: [{ prop: "iconEnd", present: true }],
         style: { size: token("icon.size.md") },
       },
     ],

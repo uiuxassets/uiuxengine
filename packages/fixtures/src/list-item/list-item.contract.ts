@@ -4,7 +4,7 @@ export const listItemContract = defineContract({
   id: "fixture.list-item",
   name: "listItem",
   version: "0.0.0",
-  description: "A row with a leading icon, a label over a detail line, and a chevron.",
+  description: "A row with an icon, a label over a detail line, and a chevron.",
   props: {
     size: prop.enum(["sm", "md"], { default: "md" }),
     value: prop.text({ required: true }),
@@ -13,7 +13,7 @@ export const listItemContract = defineContract({
     disabled: prop.boolean({ default: false }),
   },
   slots: {
-    leadingIcon: slot.icon(),
+    icon: slot.icon(),
   },
   item: { key: "value", text: "label", disabled: "disabled" },
   // Set by the list that contains the item.

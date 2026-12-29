@@ -1,8 +1,8 @@
 {
-  "manifestVersion": 4,
+  "manifestVersion": 5,
   "engineVersion": "0.10.0",
   "tokens": {
-    "hash": "0729820f55ddfc",
+    "hash": "1c6d1b8bbf4640",
     "collections": [
       {
         "id": "primitives",
@@ -828,8 +828,8 @@
         ]
       },
       {
-        "id": "theme",
-        "name": "Theme",
+        "id": "color-mode",
+        "name": "Color mode",
         "modes": [
           "light",
           "dark"
@@ -1342,16 +1342,24 @@
                 "alias": "palette.neutral.800"
               }
             }
-          },
+          }
+        ],
+        "modeAttribute": "data-uiux-color-mode"
+      },
+      {
+        "id": "theme",
+        "name": "Theme",
+        "modes": [
+          "default"
+        ],
+        "defaultMode": "default",
+        "tokens": [
           {
             "path": "radius.control",
             "type": "dimension",
             "cssVar": "--uiux-radius-control",
             "values": {
-              "light": {
-                "alias": "size.6"
-              },
-              "dark": {
+              "default": {
                 "alias": "size.6"
               }
             }
@@ -1361,10 +1369,7 @@
             "type": "dimension",
             "cssVar": "--uiux-radius-control-inner",
             "values": {
-              "light": {
-                "alias": "size.4"
-              },
-              "dark": {
+              "default": {
                 "alias": "size.4"
               }
             }
@@ -1374,10 +1379,7 @@
             "type": "dimension",
             "cssVar": "--uiux-stroke-control",
             "values": {
-              "light": {
-                "alias": "size.1"
-              },
-              "dark": {
+              "default": {
                 "alias": "size.1"
               }
             }
@@ -1387,10 +1389,7 @@
             "type": "dimension",
             "cssVar": "--uiux-stroke-focus",
             "values": {
-              "light": {
-                "alias": "size.2"
-              },
-              "dark": {
+              "default": {
                 "alias": "size.2"
               }
             }
@@ -1400,10 +1399,7 @@
             "type": "dimension",
             "cssVar": "--uiux-stroke-focus-offset",
             "values": {
-              "light": {
-                "alias": "size.2"
-              },
-              "dark": {
+              "default": {
                 "alias": "size.2"
               }
             }
@@ -1413,10 +1409,7 @@
             "type": "fontFamily",
             "cssVar": "--uiux-font-family-ui",
             "values": {
-              "light": {
-                "alias": "font.family.sans"
-              },
-              "dark": {
+              "default": {
                 "alias": "font.family.sans"
               }
             }
@@ -1426,10 +1419,7 @@
             "type": "fontFamily",
             "cssVar": "--uiux-font-family-code",
             "values": {
-              "light": {
-                "alias": "font.family.mono"
-              },
-              "dark": {
+              "default": {
                 "alias": "font.family.mono"
               }
             }
@@ -1439,10 +1429,7 @@
             "type": "fontWeight",
             "cssVar": "--uiux-font-weight-control",
             "values": {
-              "light": {
-                "alias": "font.weight.medium"
-              },
-              "dark": {
+              "default": {
                 "alias": "font.weight.medium"
               }
             }
@@ -1452,10 +1439,7 @@
             "type": "fontWeight",
             "cssVar": "--uiux-font-weight-body",
             "values": {
-              "light": {
-                "alias": "font.weight.regular"
-              },
-              "dark": {
+              "default": {
                 "alias": "font.weight.regular"
               }
             }
@@ -1465,10 +1449,7 @@
             "type": "fontWeight",
             "cssVar": "--uiux-font-weight-heading",
             "values": {
-              "light": {
-                "alias": "font.weight.semibold"
-              },
-              "dark": {
+              "default": {
                 "alias": "font.weight.semibold"
               }
             }
@@ -1478,8 +1459,7 @@
             "type": "string",
             "cssVar": "--uiux-icon-variant",
             "values": {
-              "light": "line",
-              "dark": "line"
+              "default": "line"
             },
             "description": "Default UI/UX Icons variant for every icon that doesn't set one."
           },
@@ -1488,13 +1468,31 @@
             "type": "string",
             "cssVar": "--uiux-icon-weight",
             "values": {
-              "light": "regular",
-              "dark": "regular"
+              "default": "regular"
             },
             "description": "Default UI/UX Icons weight for every icon that doesn't set one."
+          },
+          {
+            "path": "duration.feedback",
+            "type": "duration",
+            "cssVar": "--uiux-duration-feedback",
+            "values": {
+              "default": {
+                "alias": "duration.fast"
+              }
+            }
+          },
+          {
+            "path": "duration.movement",
+            "type": "duration",
+            "cssVar": "--uiux-duration-movement",
+            "values": {
+              "default": {
+                "alias": "duration.normal"
+              }
+            }
           }
-        ],
-        "modeAttribute": "data-uiux-theme"
+        ]
       },
       {
         "id": "density",
@@ -2357,13 +2355,13 @@
       "id": "uiux.button",
       "namespace": "uiux",
       "name": "button",
-      "version": "0.1.0",
-      "hash": "09000d57e89022",
+      "version": "0.2.0",
+      "hash": "1e519660c3cc0a",
       "className": "uiux-button",
       "contract": {
         "id": "uiux.button",
         "name": "button",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Triggers an action. Renders a native button.",
         "guidelines": [
           "Use primary for the single most important action in a view, secondary for other actions, ghost in dense toolbars, danger for destructive actions.",
@@ -2416,13 +2414,13 @@
           }
         },
         "slots": {
-          "leadingIcon": {
+          "icon": {
             "kind": "icon",
-            "description": "Icon before the label."
+            "description": "The primary icon: before the label, or on its own."
           },
-          "trailingIcon": {
+          "iconEnd": {
             "kind": "icon",
-            "description": "Icon after the label."
+            "description": "Icon after the label. Needs a label."
           }
         },
         "events": {
@@ -2450,10 +2448,15 @@
             "kind": "requireOneOf",
             "props": [
               "label",
-              "leadingIcon",
-              "trailingIcon"
+              "icon"
             ],
             "message": "A button needs a label or an icon."
+          },
+          {
+            "kind": "requires",
+            "prop": "iconEnd",
+            "requires": "label",
+            "message": "A button's iconEnd follows its label. Without a label, use icon."
           }
         ]
       },
@@ -2557,10 +2560,10 @@
               }
             },
             {
-              "id": "leading-icon",
+              "id": "icon",
               "kind": "icon",
               "source": {
-                "slot": "leadingIcon"
+                "slot": "icon"
               },
               "placeholder": {
                 "type": "icon",
@@ -2568,7 +2571,7 @@
               },
               "visibleWhen": [
                 {
-                  "prop": "leadingIcon",
+                  "prop": "icon",
                   "present": true
                 },
                 {
@@ -2602,10 +2605,10 @@
               }
             },
             {
-              "id": "trailing-icon",
+              "id": "icon-end",
               "kind": "icon",
               "source": {
-                "slot": "trailingIcon"
+                "slot": "iconEnd"
               },
               "placeholder": {
                 "type": "icon",
@@ -2613,7 +2616,7 @@
               },
               "visibleWhen": [
                 {
-                  "prop": "trailingIcon",
+                  "prop": "iconEnd",
                   "present": true
                 }
               ],
@@ -2665,14 +2668,14 @@
                   }
                 }
               },
-              "leading-icon": {
+              "icon": {
                 "style": {
                   "size": {
                     "token": "icon.size.sm"
                   }
                 }
               },
-              "trailing-icon": {
+              "icon-end": {
                 "style": {
                   "size": {
                     "token": "icon.size.sm"
@@ -2720,14 +2723,14 @@
                   }
                 }
               },
-              "leading-icon": {
+              "icon": {
                 "style": {
                   "size": {
                     "token": "icon.size.lg"
                   }
                 }
               },
-              "trailing-icon": {
+              "icon-end": {
                 "style": {
                   "size": {
                     "token": "icon.size.lg"
@@ -2737,13 +2740,13 @@
             }
           },
           {
-            "id": "leading-icon-sm",
+            "id": "icon-sm",
             "when": {
               "props": {
                 "size": "sm"
               },
               "present": [
-                "leadingIcon"
+                "icon"
               ]
             },
             "set": {
@@ -2781,13 +2784,13 @@
             }
           },
           {
-            "id": "trailing-icon-sm",
+            "id": "icon-end-sm",
             "when": {
               "props": {
                 "size": "sm"
               },
               "present": [
-                "trailingIcon"
+                "iconEnd"
               ]
             },
             "set": {
@@ -2803,13 +2806,13 @@
             }
           },
           {
-            "id": "leading-icon-md",
+            "id": "icon-md",
             "when": {
               "props": {
                 "size": "md"
               },
               "present": [
-                "leadingIcon"
+                "icon"
               ]
             },
             "set": {
@@ -2847,13 +2850,13 @@
             }
           },
           {
-            "id": "trailing-icon-md",
+            "id": "icon-end-md",
             "when": {
               "props": {
                 "size": "md"
               },
               "present": [
-                "trailingIcon"
+                "iconEnd"
               ]
             },
             "set": {
@@ -2869,13 +2872,13 @@
             }
           },
           {
-            "id": "leading-icon-lg",
+            "id": "icon-lg",
             "when": {
               "props": {
                 "size": "lg"
               },
               "present": [
-                "leadingIcon"
+                "icon"
               ]
             },
             "set": {
@@ -2913,13 +2916,13 @@
             }
           },
           {
-            "id": "trailing-icon-lg",
+            "id": "icon-end-lg",
             "when": {
               "props": {
                 "size": "lg"
               },
               "present": [
-                "trailingIcon"
+                "iconEnd"
               ]
             },
             "set": {
@@ -3338,7 +3341,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.button@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.button@0.2.0",
         "title": "button",
         "description": "Triggers an action. Renders a native button.",
         "type": "object",
@@ -3384,16 +3387,21 @@
             "type": "boolean",
             "default": false
           },
-          "leadingIcon": {
+          "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon before the label."
+            "description": "The primary icon: before the label, or on its own."
           },
-          "trailingIcon": {
+          "iconEnd": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label."
+            "description": "Icon after the label. Needs a label."
           }
         },
         "additionalProperties": false,
+        "dependentRequired": {
+          "iconEnd": [
+            "label"
+          ]
+        },
         "allOf": [
           {
             "anyOf": [
@@ -3418,12 +3426,7 @@
               },
               {
                 "required": [
-                  "leadingIcon"
-                ]
-              },
-              {
-                "required": [
-                  "trailingIcon"
+                  "icon"
                 ]
               }
             ]
@@ -3463,13 +3466,13 @@
       "id": "uiux.input",
       "namespace": "uiux",
       "name": "input",
-      "version": "0.1.1",
-      "hash": "05bea1d6003ec0",
+      "version": "0.2.0",
+      "hash": "0e6c8b90d921ec",
       "className": "uiux-input",
       "contract": {
         "id": "uiux.input",
         "name": "input",
-        "version": "0.1.1",
+        "version": "0.2.0",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "guidelines": [
           "Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.",
@@ -3504,7 +3507,7 @@
             "maxLength": 120,
             "description": "The field name the value is submitted as."
           },
-          "autocomplete": {
+          "autoComplete": {
             "kind": "text",
             "maxLength": 120,
             "description": "What the browser may fill in, such as 'email' or 'off'."
@@ -3543,9 +3546,9 @@
           }
         },
         "slots": {
-          "leadingIcon": {
+          "icon": {
             "kind": "icon",
-            "description": "Shown before the text."
+            "description": "Icon before the value or placeholder."
           }
         },
         "state": {
@@ -3660,10 +3663,10 @@
           },
           "children": [
             {
-              "id": "leading-icon",
+              "id": "icon",
               "kind": "icon",
               "source": {
-                "slot": "leadingIcon"
+                "slot": "icon"
               },
               "placeholder": {
                 "type": "icon",
@@ -3671,7 +3674,7 @@
               },
               "visibleWhen": [
                 {
-                  "prop": "leadingIcon",
+                  "prop": "icon",
                   "present": true
                 }
               ],
@@ -3802,7 +3805,7 @@
                   }
                 }
               },
-              "leading-icon": {
+              "icon": {
                 "style": {
                   "color": {
                     "token": "color.action.disabled.fg"
@@ -3815,7 +3818,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.input@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.input@0.2.0",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
@@ -3846,7 +3849,7 @@
             "type": "string",
             "maxLength": 120
           },
-          "autocomplete": {
+          "autoComplete": {
             "description": "What the browser may fill in, such as 'email' or 'off'.",
             "type": "string",
             "maxLength": 120
@@ -3881,9 +3884,9 @@
             "type": "boolean",
             "default": false
           },
-          "leadingIcon": {
+          "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Shown before the text."
+            "description": "Icon before the value or placeholder."
           }
         },
         "additionalProperties": false,
@@ -4133,7 +4136,7 @@
       "namespace": "uiux",
       "name": "menu",
       "version": "0.1.1",
-      "hash": "1fe19b0b8f984b",
+      "hash": "13d11df29f5b7d",
       "className": "uiux-menu",
       "contract": {
         "id": "uiux.menu",
@@ -4187,7 +4190,7 @@
         "slots": {
           "icon": {
             "kind": "icon",
-            "description": "Icon before the trigger's label."
+            "description": "The trigger's primary icon: before its label, or on its own."
           },
           "items": {
             "kind": "content",
@@ -4302,7 +4305,7 @@
                 "disabled": {
                   "prop": "disabled"
                 },
-                "leadingIcon": {
+                "icon": {
                   "prop": "icon"
                 }
               }
@@ -4442,7 +4445,7 @@
           },
           "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon before the trigger's label."
+            "description": "The trigger's primary icon: before its label, or on its own."
           },
           "items": {
             "description": "The commands, in order.",
@@ -6113,7 +6116,7 @@
       "namespace": "uiux",
       "name": "segmentedControl",
       "version": "0.1.0",
-      "hash": "0eab7d06057c47",
+      "hash": "1e5d7eacdc4bea",
       "className": "uiux-segmented-control",
       "contract": {
         "id": "uiux.segmented-control",
@@ -6121,8 +6124,8 @@
         "version": "0.1.0",
         "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
         "guidelines": [
-          "Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.",
-          "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.",
+          "Use for two to five short options that change something at once, such as the color mode. For more, or longer, options use a select.",
+          "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Color mode'.",
           "The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.",
           "Don't put one in a toolbar: both use the arrow keys."
         ],
@@ -7153,7 +7156,7 @@
       "namespace": "uiux",
       "name": "toolbar",
       "version": "0.1.0",
-      "hash": "1c47f076e41986",
+      "hash": "169c815eb62fb7",
       "className": "uiux-toolbar",
       "contract": {
         "id": "uiux.toolbar",
@@ -7161,7 +7164,7 @@
         "version": "0.1.0",
         "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
         "guidelines": [
-          "Use for three or more controls that act on the same thing, such as a preview's theme, density and reset.",
+          "Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.",
           "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
           "It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
           "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
@@ -7534,7 +7537,7 @@
       "namespace": "uiux",
       "name": "dialog",
       "version": "0.1.1",
-      "hash": "1a1b9aa26d83c2",
+      "hash": "0fce4d5728b41e",
       "className": "uiux-dialog",
       "contract": {
         "id": "uiux.dialog",
@@ -7727,7 +7730,7 @@
                   "props": {
                     "variant": "ghost",
                     "size": "sm",
-                    "leadingIcon": {
+                    "icon": {
                       "type": "icon",
                       "id": "x"
                     },
@@ -8341,13 +8344,13 @@
       "id": "uiux.link",
       "namespace": "uiux",
       "name": "link",
-      "version": "0.1.0",
-      "hash": "067658f69266e9",
+      "version": "0.2.0",
+      "hash": "0e2ec0b220206c",
       "className": "uiux-link",
       "contract": {
         "id": "uiux.link",
         "name": "link",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
         "guidelines": [
           "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
@@ -8375,9 +8378,9 @@
           }
         },
         "slots": {
-          "trailingIcon": {
+          "iconEnd": {
             "kind": "icon",
-            "description": "Icon after the label, for a link on its own. An inline link doesn't show it."
+            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
           }
         },
         "semantics": {
@@ -8448,10 +8451,10 @@
               }
             },
             {
-              "id": "trailing-icon",
+              "id": "icon-end",
               "kind": "icon",
               "source": {
-                "slot": "trailingIcon"
+                "slot": "iconEnd"
               },
               "placeholder": {
                 "type": "icon",
@@ -8459,7 +8462,7 @@
               },
               "visibleWhen": [
                 {
-                  "prop": "trailingIcon",
+                  "prop": "iconEnd",
                   "present": true
                 },
                 {
@@ -8569,7 +8572,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.link@0.2.0",
         "title": "link",
         "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
         "type": "object",
@@ -8589,9 +8592,9 @@
             "type": "boolean",
             "default": false
           },
-          "trailingIcon": {
+          "iconEnd": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label, for a link on its own. An inline link doesn't show it."
+            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
           }
         },
         "required": [
@@ -8633,13 +8636,13 @@
       "id": "uiux.link-button",
       "namespace": "uiux",
       "name": "linkButton",
-      "version": "0.1.0",
-      "hash": "1ae2b53679930d",
+      "version": "0.2.0",
+      "hash": "12834d04c4f235",
       "className": "uiux-link-button",
       "contract": {
         "id": "uiux.link-button",
         "name": "linkButton",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "A link that looks like a Button. Renders a native link.",
         "guidelines": [
           "Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.",
@@ -8687,13 +8690,13 @@
           }
         },
         "slots": {
-          "leadingIcon": {
+          "icon": {
             "kind": "icon",
-            "description": "Icon before the label."
+            "description": "The primary icon: before the label, or on its own."
           },
-          "trailingIcon": {
+          "iconEnd": {
             "kind": "icon",
-            "description": "Icon after the label."
+            "description": "Icon after the label. Needs a label."
           }
         },
         "semantics": {
@@ -8713,10 +8716,15 @@
             "kind": "requireOneOf",
             "props": [
               "label",
-              "leadingIcon",
-              "trailingIcon"
+              "icon"
             ],
             "message": "A link needs a label or an icon."
+          },
+          {
+            "kind": "requires",
+            "prop": "iconEnd",
+            "requires": "label",
+            "message": "A link's iconEnd follows its label. Without a label, use icon."
           }
         ]
       },
@@ -8784,10 +8792,10 @@
           },
           "children": [
             {
-              "id": "leading-icon",
+              "id": "icon",
               "kind": "icon",
               "source": {
-                "slot": "leadingIcon"
+                "slot": "icon"
               },
               "placeholder": {
                 "type": "icon",
@@ -8795,7 +8803,7 @@
               },
               "visibleWhen": [
                 {
-                  "prop": "leadingIcon",
+                  "prop": "icon",
                   "present": true
                 }
               ],
@@ -8825,10 +8833,10 @@
               }
             },
             {
-              "id": "trailing-icon",
+              "id": "icon-end",
               "kind": "icon",
               "source": {
-                "slot": "trailingIcon"
+                "slot": "iconEnd"
               },
               "placeholder": {
                 "type": "icon",
@@ -8836,7 +8844,7 @@
               },
               "visibleWhen": [
                 {
-                  "prop": "trailingIcon",
+                  "prop": "iconEnd",
                   "present": true
                 }
               ],
@@ -8881,14 +8889,14 @@
                   }
                 }
               },
-              "leading-icon": {
+              "icon": {
                 "style": {
                   "size": {
                     "token": "icon.size.sm"
                   }
                 }
               },
-              "trailing-icon": {
+              "icon-end": {
                 "style": {
                   "size": {
                     "token": "icon.size.sm"
@@ -8929,14 +8937,14 @@
                   }
                 }
               },
-              "leading-icon": {
+              "icon": {
                 "style": {
                   "size": {
                     "token": "icon.size.lg"
                   }
                 }
               },
-              "trailing-icon": {
+              "icon-end": {
                 "style": {
                   "size": {
                     "token": "icon.size.lg"
@@ -8946,13 +8954,13 @@
             }
           },
           {
-            "id": "leading-icon-sm",
+            "id": "icon-sm",
             "when": {
               "props": {
                 "size": "sm"
               },
               "present": [
-                "leadingIcon"
+                "icon"
               ]
             },
             "set": {
@@ -8968,13 +8976,13 @@
             }
           },
           {
-            "id": "trailing-icon-sm",
+            "id": "icon-end-sm",
             "when": {
               "props": {
                 "size": "sm"
               },
               "present": [
-                "trailingIcon"
+                "iconEnd"
               ]
             },
             "set": {
@@ -8990,13 +8998,13 @@
             }
           },
           {
-            "id": "leading-icon-md",
+            "id": "icon-md",
             "when": {
               "props": {
                 "size": "md"
               },
               "present": [
-                "leadingIcon"
+                "icon"
               ]
             },
             "set": {
@@ -9012,13 +9020,13 @@
             }
           },
           {
-            "id": "trailing-icon-md",
+            "id": "icon-end-md",
             "when": {
               "props": {
                 "size": "md"
               },
               "present": [
-                "trailingIcon"
+                "iconEnd"
               ]
             },
             "set": {
@@ -9034,13 +9042,13 @@
             }
           },
           {
-            "id": "leading-icon-lg",
+            "id": "icon-lg",
             "when": {
               "props": {
                 "size": "lg"
               },
               "present": [
-                "leadingIcon"
+                "icon"
               ]
             },
             "set": {
@@ -9056,13 +9064,13 @@
             }
           },
           {
-            "id": "trailing-icon-lg",
+            "id": "icon-end-lg",
             "when": {
               "props": {
                 "size": "lg"
               },
               "present": [
-                "trailingIcon"
+                "iconEnd"
               ]
             },
             "set": {
@@ -9432,7 +9440,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link-button@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.link-button@0.2.0",
         "title": "linkButton",
         "description": "A link that looks like a Button. Renders a native link.",
         "type": "object",
@@ -9473,19 +9481,24 @@
             "type": "string",
             "maxLength": 160
           },
-          "leadingIcon": {
+          "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon before the label."
+            "description": "The primary icon: before the label, or on its own."
           },
-          "trailingIcon": {
+          "iconEnd": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label."
+            "description": "Icon after the label. Needs a label."
           }
         },
         "required": [
           "href"
         ],
         "additionalProperties": false,
+        "dependentRequired": {
+          "iconEnd": [
+            "label"
+          ]
+        },
         "allOf": [
           {
             "anyOf": [
@@ -9510,12 +9523,7 @@
               },
               {
                 "required": [
-                  "leadingIcon"
-                ]
-              },
-              {
-                "required": [
-                  "trailingIcon"
+                  "icon"
                 ]
               }
             ]

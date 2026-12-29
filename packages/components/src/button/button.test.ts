@@ -41,20 +41,21 @@ describe("button design", () => {
     const inset = { token: "control.padding-icon.sm" };
     const sm = { x: { token: "control.padding-x.sm" }, y: 0 };
     expect(padding(label)).toEqual(sm);
-    expect(padding({ ...label, leadingIcon: icon("play") })).toEqual({ ...sm, start: inset });
-    expect(padding({ ...label, trailingIcon: icon("chevron-down") })).toEqual({
+    expect(padding({ ...label, icon: icon("play") })).toEqual({ ...sm, start: inset });
+    expect(padding({ ...label, iconEnd: icon("chevron-down") })).toEqual({
       ...sm,
       end: inset,
     });
-    expect(
-      padding({ ...label, leadingIcon: icon("play"), trailingIcon: icon("chevron-down") }),
-    ).toEqual({ ...sm, start: inset, end: inset });
+    expect(padding({ ...label, icon: icon("play"), iconEnd: icon("chevron-down") })).toEqual({
+      ...sm,
+      start: inset,
+      end: inset,
+    });
     expect(padding({ ...label, loading: true }, { loading: true })).toEqual({
       ...sm,
       start: inset,
     });
-    expect(padding({ size: "sm", leadingIcon: icon("gear") })).toEqual({ x: 0, y: 0 });
-    expect(padding({ size: "sm", trailingIcon: icon("gear") })).toEqual({ x: 0, y: 0 });
+    expect(padding({ size: "sm", icon: icon("gear") })).toEqual({ x: 0, y: 0 });
   });
 });
 
@@ -63,12 +64,12 @@ describe("button props validation", () => {
 
   it("accepts labelled, icon-and-label and icon-only buttons", () => {
     expect(valid({ label: "Run analysis", variant: "primary" }).ok).toBe(true);
-    expect(valid({ label: "Run", leadingIcon: icon("play") }).ok).toBe(true);
-    expect(valid({ accessibleLabel: "Settings", leadingIcon: icon("gear") }).ok).toBe(true);
+    expect(valid({ label: "Run", icon: icon("play") }).ok).toBe(true);
+    expect(valid({ accessibleLabel: "Settings", icon: icon("gear") }).ok).toBe(true);
   });
 
   it("rejects an icon-only button without an accessible name", () => {
-    const result = valid({ leadingIcon: icon("gear") });
+    const result = valid({ icon: icon("gear") });
     expect(result.ok).toBe(false);
     expect(result.issues).toEqual([
       expect.objectContaining({
@@ -87,7 +88,7 @@ describe("button props validation", () => {
       label: "Run",
       variant: "huge",
       onClick: "steal()",
-      leadingIcon: { type: "icon", id: "<svg>" },
+      icon: { type: "icon", id: "<svg>" },
     });
     expect(result.issues.map((issue) => issue.code).sort()).toEqual([
       "invalid_enum",
@@ -102,7 +103,7 @@ describe("agent spec", () => {
     const spec = {
       component: "button",
       props: { variant: "primary", label: "Run analysis" },
-      slots: { leadingIcon: { type: "icon", id: "play" } },
+      slots: { icon: { type: "icon", id: "play" } },
       events: { press: { action: "analysis.run" } },
     };
     const result = validateSpec(

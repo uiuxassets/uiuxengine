@@ -8,7 +8,7 @@ import { FIXTURE_NAMESPACE } from "./revisions.ts";
  * Check it with `checkTokenOverrides` before use.
  */
 export const fixtureTokenFile = {
-  tokenOverridesVersion: 2,
+  tokenOverridesVersion: 3,
   engineVersion: "0.5.0",
   namespace: FIXTURE_NAMESPACE,
   primitives: {
@@ -17,7 +17,7 @@ export const fixtureTokenFile = {
     },
   },
   overrides: {
-    theme: {
+    "color-mode": {
       light: {
         color: {
           action: {

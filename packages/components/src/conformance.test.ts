@@ -2,6 +2,7 @@ import {
   applyDefaults,
   type ComponentContract,
   collectTokenRefs,
+  componentAlias,
   type DesignDefinition,
   isPropBinding,
   isTokenRef,
@@ -125,8 +126,9 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
 
   it.runIf(shipped)("is in components.css with its platform CSS", () => {
     const entry = componentArtifacts()["components.css"];
-    expect(entry).toContain(`@import "./${contract.name}.css";`);
-    expect(entry).toContain(`@import "../src/${contract.name}/${contract.name}.platform.css";`);
+    const file = componentAlias(contract.id);
+    expect(entry).toContain(`@import "./${file}.css";`);
+    expect(entry).toContain(`@import "../src/${file}/${file}.platform.css";`);
   });
 });
 

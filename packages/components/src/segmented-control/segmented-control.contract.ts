@@ -7,8 +7,8 @@ export const segmentedControlContract = defineContract({
   description:
     "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
   guidelines: [
-    "Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.",
-    "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.",
+    "Use for two to five short options that change something at once, such as the color mode. For more, or longer, options use a select.",
+    "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Color mode'.",
     "The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.",
     "Don't put one in a toolbar: both use the arrow keys.",
   ],

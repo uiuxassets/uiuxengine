@@ -10,11 +10,14 @@ import {
   defineContract,
   defineDesign,
   event,
+  icon,
   instanceProps,
   type JsonSchema,
   partAriaAttributes,
   previewCases,
   prop,
+  requireOneOf,
+  requires,
   type SpecRegistry,
   slot,
   slotAriaAttributes,
@@ -165,7 +168,7 @@ describe("owned instances", () => {
       name: "icon-button",
       version: "1.0.0",
       props: { label: prop.text({ required: true }) },
-      slots: { leadingIcon: slot.icon() },
+      slots: { icon: slot.icon() },
       semantics: { role: "button", nativeElement: "button" },
     });
     const lookup = new Map([...contracts, [iconButton.id, iconButton]]);
@@ -177,7 +180,7 @@ describe("owned instances", () => {
             id: "action",
             kind: "instance",
             component: "test.icon-button",
-            props: { label: "Open", leadingIcon: { prop: bound } },
+            props: { label: "Open", icon: { prop: bound } },
           },
         ]),
         card,
@@ -185,15 +188,45 @@ describe("owned instances", () => {
       ).map(({ message }) => message);
     expect(check("icon")).toEqual([]);
     expect(check("title")).toEqual([
-      'The instance binds icon slot "leadingIcon" to "title", not an icon slot.',
+      'The instance binds icon slot "icon" to "title", not an icon slot.',
     ]);
     const node = {
       id: "action",
       kind: "instance",
       component: "test.icon-button",
-      props: { label: "Open", leadingIcon: { prop: "icon" } },
+      props: { label: "Open", icon: { prop: "icon" } },
     } as const;
-    expect(instanceProps(node, { icon: "plus" })).toEqual({ label: "Open", leadingIcon: "plus" });
+    expect(instanceProps(node, { icon: "plus" })).toEqual({ label: "Open", icon: "plus" });
+  });
+
+  it("report a prop whose required one the instance doesn't set or bind", () => {
+    const iconButton = defineContract({
+      id: "test.icon-button",
+      name: "iconButton",
+      version: "1.0.0",
+      props: { label: prop.text(), name: prop.text() },
+      slots: { icon: slot.icon(), iconEnd: slot.icon() },
+      semantics: { role: "button", nativeElement: "button" },
+      constraints: [requireOneOf(["label", "icon"]), requires("iconEnd", "label")],
+    });
+    const lookup = new Map([...contracts, [iconButton.id, iconButton]]);
+    const check = (props: Record<string, unknown>) =>
+      validateDesign(
+        frame("test.card", [
+          items,
+          { id: "action", kind: "instance", component: "test.icon-button", props } as DesignNode,
+        ]),
+        card,
+        { component: (id) => lookup.get(id) },
+      ).map(({ message }) => message);
+    const missing = ['iconEnd: "iconEnd" needs "label" as well.'];
+    const end = icon("play");
+    expect(check({ label: "Open", iconEnd: end })).toEqual([]);
+    expect(check({ label: { prop: "title" }, iconEnd: end })).toEqual([]);
+    expect(check({ label: "Open", iconEnd: { prop: "icon" } })).toEqual([]);
+    expect(check({ icon: end, iconEnd: end })).toEqual(missing);
+    expect(check({ icon: { prop: "icon" }, iconEnd: end })).toEqual(missing);
+    expect(check({ icon: end, iconEnd: { prop: "icon" } })).toEqual(missing);
   });
 
   it("keep their own role and name when their owner adds semantics", () => {

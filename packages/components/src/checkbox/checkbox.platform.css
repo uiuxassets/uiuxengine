@@ -10,8 +10,8 @@
 .uiux-checkbox > [data-uiux-part="box"] {
   position: relative;
   transition:
-    background-color var(--uiux-duration-fast) ease-out,
-    box-shadow var(--uiux-duration-fast) ease-out;
+    background-color var(--uiux-duration-feedback) ease-out,
+    box-shadow var(--uiux-duration-feedback) ease-out;
 }
 
 /* The native checkbox covers the box the design draws, takes the press and focus, and draws nothing. */

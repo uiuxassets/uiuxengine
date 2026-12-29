@@ -44,7 +44,7 @@ import { EmptyState } from "./blocks/empty-state/empty-state.tsx";
   title="No reports yet"
   description="Reports you create appear here."
   icon={IconInbox}
-  action={<Button variant="primary" label="Create report" leadingIcon={IconPlus} />}
+  action={<Button variant="primary" label="Create report" icon={IconPlus} />}
 />;
 ```
 
@@ -88,7 +88,7 @@ export default defineConfig({
   blocks: "src/blocks", // where add puts blocks
   output: "src/uiuxengine", // where generate writes
   registry: "https://example.com/r", // another registry, for add and upgrade
-  tokens: "uiuxengine.tokens.json", // your theme and density overrides
+  tokens: "uiuxengine.tokens.json", // your token overrides
 });
 ```
 

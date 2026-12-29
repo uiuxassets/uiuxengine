@@ -10,7 +10,7 @@ Pass an icon component to a slot. Import each icon from its own file, so your bu
 import { Button } from "@uiuxengine/react";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 
-<Button label="Run analysis" leadingIcon={IconPlay} />;
+<Button label="Run analysis" icon={IconPlay} />;
 ```
 
 Don't import from `@uiuxicons/react` itself: that entry loads every icon.
@@ -20,7 +20,7 @@ Icons inside a labelled control are decorative and hidden from assistive technol
 ```tsx
 import { IconSearch } from "@uiuxicons/react/icons/search";
 
-<Button variant="ghost" leadingIcon={IconSearch} accessibleLabel="Search" />;
+<Button variant="ghost" icon={IconSearch} accessibleLabel="Search" />;
 ```
 
 ## Style, weight and size

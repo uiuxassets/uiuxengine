@@ -17,7 +17,7 @@ Neither file knows about React or Figma. The React component renders what the de
 
 | Package                  | What it does                                                                     |
 | ------------------------ | -------------------------------------------------------------------------------- |
-| `@uiuxengine/tokens`     | Design tokens with light and dark themes and three densities, as CSS variables   |
+| `@uiuxengine/tokens`     | Design tokens with light and dark colors and three densities, as CSS variables   |
 | `@uiuxengine/core`       | The contract, design, manifest and spec models, with no framework                |
 | `@uiuxengine/components` | The Engine's component definitions and their generated CSS                       |
 | `@uiuxengine/react`      | React components, and a renderer for validated specs                             |
@@ -28,12 +28,12 @@ Components come from npm, so they stay identical to their definition and their F
 
 ## Who it's for
 
-- **Developers** get accessible React components that follow the design file, with themes and density as tokens.
+- **Developers** get accessible React components that follow the design file, with color, density and motion as tokens.
 - **Designers** get native Figma components with variables, variants and properties, synced from the same definitions, with edits made in Figma reported, not lost.
 - **Agents** get a schema and an example for every component, and a renderer that only shows a spec after it validates against the installed components, the approved icons and the actions the host allows.
 
 ## Next
 
 - [Installation](/docs/installation/): add the Engine to a React app.
-- [Theming and density](/docs/theming/): themes, density and your own tokens.
+- [Theming and density](/docs/theming/): color mode, density and your own tokens.
 - [Components](/components/) and [Blocks](/blocks/): what exists today.

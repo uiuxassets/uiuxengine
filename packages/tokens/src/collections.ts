@@ -1,8 +1,9 @@
+import { darkColors, lightColors } from "./color-mode.ts";
 import { comfortableDensity, compactDensity, standardDensity } from "./density.ts";
 import { primitiveTokens } from "./primitives.ts";
 import { flattenTokens } from "./resolve.ts";
 import { styleTokens } from "./styles.ts";
-import { darkTheme, lightTheme } from "./theme.ts";
+import { defaultTheme } from "./theme.ts";
 import type { TokenCollection, TokenPaths, TokenRecord } from "./types.ts";
 
 export const primitives = {
@@ -13,13 +14,23 @@ export const primitives = {
   tokens: { value: primitiveTokens },
 } as const satisfies TokenCollection;
 
+/** Light or dark. It changes only colors, and follows the system until a page sets it (ADR 0058). */
+export const colorMode = {
+  id: "color-mode",
+  name: "Color mode",
+  modes: ["light", "dark"],
+  defaultMode: "light",
+  modeAttribute: "data-uiux-color-mode",
+  tokens: { light: lightColors, dark: darkColors },
+} as const satisfies TokenCollection;
+
+/** The rest of the look, the same in light and dark. There's one theme, so nothing selects it. */
 export const theme = {
   id: "theme",
   name: "Theme",
-  modes: ["light", "dark"],
-  defaultMode: "light",
-  modeAttribute: "data-uiux-theme",
-  tokens: { light: lightTheme, dark: darkTheme },
+  modes: ["default"],
+  defaultMode: "default",
+  tokens: { default: defaultTheme },
 } as const satisfies TokenCollection;
 
 export const density = {
@@ -41,7 +52,13 @@ export const styles = {
 } as const satisfies TokenCollection;
 
 /** All collections, in dependency order: semantic collections alias primitives. */
-export const collections: readonly TokenCollection[] = [primitives, theme, density, styles];
+export const collections: readonly TokenCollection[] = [
+  primitives,
+  colorMode,
+  theme,
+  density,
+  styles,
+];
 
 /**
  * The first segments of the Engine's token paths, sorted. Their variables start with `--uiux-`,
@@ -63,10 +80,15 @@ export const SYSTEM_TOKEN_ROOTS: readonly string[] = [
 /** Renamed and removed tokens, oldest first. Keep each record for the deprecation window in ADR 0012. */
 export const tokenRecords: readonly TokenRecord[] = [];
 
-export type ThemeTokenPath = TokenPaths<typeof lightTheme>;
+export type ColorModeTokenPath = TokenPaths<typeof lightColors>;
+export type ThemeTokenPath = TokenPaths<typeof defaultTheme>;
 export type DensityTokenPath = TokenPaths<typeof standardDensity>;
 export type StyleTokenPath = TokenPaths<typeof styleTokens>;
 /** Paths components may bind to. Components never bind to primitives directly. */
-export type SemanticTokenPath = ThemeTokenPath | DensityTokenPath | StyleTokenPath;
-export type ThemeMode = (typeof theme.modes)[number];
+export type SemanticTokenPath =
+  | ColorModeTokenPath
+  | ThemeTokenPath
+  | DensityTokenPath
+  | StyleTokenPath;
+export type ColorMode = (typeof colorMode.modes)[number];
 export type DensityMode = (typeof density.modes)[number];

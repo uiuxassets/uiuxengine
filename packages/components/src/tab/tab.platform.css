@@ -11,7 +11,7 @@
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: color var(--uiux-duration-fast) ease-out;
+  transition: color var(--uiux-duration-feedback) ease-out;
 }
 
 .uiux-tab:where(:disabled) {

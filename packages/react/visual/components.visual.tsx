@@ -72,12 +72,12 @@ function asElements(contract: ComponentContract, props: AnyProps): AnyProps {
 function Grid({
   cases,
   contractId,
-  theme,
+  colorMode,
   density,
 }: {
   cases: readonly PreviewCase[];
   contractId: string;
-  theme: "light" | "dark";
+  colorMode: "light" | "dark";
   density: "standard" | "compact";
 }): ReactNode {
   const entry = byId.get(contractId);
@@ -86,7 +86,7 @@ function Grid({
   return (
     <div
       data-testid="grid"
-      data-uiux-theme={theme}
+      data-uiux-color-mode={colorMode}
       data-uiux-density={density}
       style={{
         background: "var(--uiux-color-bg-canvas)",
@@ -123,30 +123,27 @@ describe.skipIf(inject("platform") !== "linux")("how the Engine's components loo
   describe.each(shipped)("$contract.id", ({ contract, design }) => {
     const cases = previewCases(contract, design);
     const matrix = [
-      { theme: "light", density: "standard", cases },
-      { theme: "dark", density: "standard", cases },
+      { colorMode: "light", density: "standard", cases },
+      { colorMode: "dark", density: "standard", cases },
       {
-        theme: "light",
+        colorMode: "light",
         density: "compact",
         cases: cases.filter((preview) => preview.state === "rest"),
       },
     ] as const;
 
-    it.each(matrix)(
-      "in the $theme theme at $density density",
-      async ({ theme, density, cases }) => {
-        await render(
-          <IconCatalogProvider resolve={glyph}>
-            <Grid cases={cases} contractId={contract.id} theme={theme} density={density} />
-          </IconCatalogProvider>,
-        );
-        await document.fonts.ready;
-        await expect
-          .element(page.getByTestId("grid"))
-          .toMatchScreenshot(`${contract.name}-${theme}-${density}`, {
-            screenshotOptions: { animations: "disabled", caret: "hide" },
-          });
-      },
-    );
+    it.each(matrix)("in $colorMode at $density density", async ({ colorMode, density, cases }) => {
+      await render(
+        <IconCatalogProvider resolve={glyph}>
+          <Grid cases={cases} contractId={contract.id} colorMode={colorMode} density={density} />
+        </IconCatalogProvider>,
+      );
+      await document.fonts.ready;
+      await expect
+        .element(page.getByTestId("grid"))
+        .toMatchScreenshot(`${contract.name}-${colorMode}-${density}`, {
+          screenshotOptions: { animations: "disabled", caret: "hide" },
+        });
+    });
   });
 });

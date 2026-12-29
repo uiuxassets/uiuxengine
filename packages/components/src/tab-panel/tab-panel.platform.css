@@ -1,6 +1,6 @@
 /*
  * Browser-only tab panel behavior. This file is hand-written and is not synchronized to Figma.
- * Visual design belongs in tabPanel.design.ts.
+ * Visual design belongs in tab-panel.design.ts.
  */
 
 .uiux-tab-panel:where([hidden]) {

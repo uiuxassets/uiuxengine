@@ -700,7 +700,7 @@ function indicatorBlocks(
     );
   }
   const duration = length(indicator.duration ?? DEFAULT_INDICATOR_DURATION);
-  const fade = `background-color var(${cssVar("duration.fast")}) ease-out, box-shadow var(${cssVar("duration.fast")}) ease-out`;
+  const fade = `background-color var(${cssVar("duration.feedback")}) ease-out, box-shadow var(${cssVar("duration.feedback")}) ease-out`;
   const motion = [
     block(`${slot}::before`, [["transition", fade]]),
     block(`${within(`${root}[${dataAttribute("indicator")}="moving"]`)}::before`, [

@@ -23,7 +23,7 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.button","props":{"label":"Button"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
+{"component":"uiux.button","props":{"label":"Button"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
 ```
 
 ### uiux.input (alias `input`)
@@ -44,7 +44,7 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"leadingIcon":{"type":"icon","id":"envelope"}}}
+{"component":"uiux.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"icon":{"type":"icon","id":"envelope"}}}
 ```
 
 ### uiux.menu-item (alias `menu-item`)
@@ -164,8 +164,8 @@ Example spec:
 
 Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.
 
-- Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.
-- Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.
+- Use for two to five short options that change something at once, such as the color mode. For more, or longer, options use a select.
+- Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Color mode'.
 - The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.
 - Don't put one in a toolbar: both use the arrow keys.
 
@@ -212,7 +212,7 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.link","props":{"label":"Link","href":"home"},"slots":{"trailingIcon":{"type":"icon","id":"arrow-right"}}}
+{"component":"uiux.link","props":{"label":"Link","href":"home"},"slots":{"iconEnd":{"type":"icon","id":"arrow-right"}}}
 ```
 
 ### uiux.link-button (alias `link-button`)
@@ -230,7 +230,7 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"leadingIcon":{"type":"icon","id":"plus"},"trailingIcon":{"type":"icon","id":"chevron-down"}}}
+{"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
 ```
 
 ## Blocks

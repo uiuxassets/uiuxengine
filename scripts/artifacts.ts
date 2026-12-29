@@ -47,7 +47,7 @@ export const identityBaseline = join(repoRoot, "packages/components/identity.bas
 
 /**
  * The published JSON Schemas, served at `/schema/`: one folder per item format (`v3`), and one
- * per token override file version (`tokens-v2`, ADR 0039). A released schema never changes (ADR 0022);
+ * per token override file version (`tokens-v3`, ADR 0039). A released schema never changes (ADR 0022);
  * `pnpm generate` writes only the current formats'.
  */
 export const schemaFolder = join(repoRoot, "registry/schema");

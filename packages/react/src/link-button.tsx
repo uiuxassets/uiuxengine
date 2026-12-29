@@ -8,12 +8,12 @@ import { useComponent } from "./use-component.ts";
 type ContractProps = InferProps<typeof linkButtonContract>;
 
 export interface LinkButtonProps
-  extends Omit<ContractProps, "href" | "leadingIcon" | "trailingIcon">,
+  extends Omit<ContractProps, "href" | "icon" | "iconEnd">,
     Omit<ComponentPropsWithRef<"a">, keyof ContractProps | "children"> {
   /** The URL. A spec names a destination instead, which `SpecRenderer` turns into one. */
   href?: string;
-  leadingIcon?: IconSource;
-  trailingIcon?: IconSource;
+  icon?: IconSource;
+  iconEnd?: IconSource;
   /** The label. Takes precedence over `label`. */
   children?: ReactNode;
 }
@@ -28,8 +28,8 @@ export function LinkButton({
   size,
   label,
   accessibleLabel,
-  leadingIcon,
-  trailingIcon,
+  icon,
+  iconEnd,
   children,
   className,
   ...rest
@@ -47,12 +47,12 @@ export function LinkButton({
       size,
       label: labelled ? (typeof content === "string" ? content : "label") : undefined,
       accessibleLabel,
-      leadingIcon: leadingIcon === undefined ? undefined : toIconRef(leadingIcon),
-      trailingIcon: trailingIcon === undefined ? undefined : toIconRef(trailingIcon),
+      icon: icon === undefined ? undefined : toIconRef(icon),
+      iconEnd: iconEnd === undefined ? undefined : toIconRef(iconEnd),
     },
     className,
   );
-  const slots: Record<string, IconSource | undefined> = { leadingIcon, trailingIcon };
+  const slots: Record<string, IconSource | undefined> = { icon, iconEnd };
 
   return (
     <a {...rootProps} aria-label={accessibleLabel} {...rest} href={href}>

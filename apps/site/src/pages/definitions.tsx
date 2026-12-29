@@ -246,7 +246,7 @@ function definitionPage(
     : `/components/${definition.alias ?? contract.name}/`;
   const title = item?.title ?? words(contract.name);
   const example = definition.example as SpecNode;
-  const folder = item?.name ?? contract.name;
+  const folder = item?.name ?? definition.alias ?? contract.name;
   const importOf = (id: string) =>
     npmComponents.has(id) ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
 
@@ -275,9 +275,7 @@ function definitionPage(
               <li>
                 <a
                   href={`${REPOSITORY_URL}/tree/main/${
-                    isBlock
-                      ? `registry/blocks/${folder}`
-                      : `packages/components/src/${contract.name}`
+                    isBlock ? `registry/blocks/${folder}` : `packages/components/src/${folder}`
                   }`}
                 >
                   Source

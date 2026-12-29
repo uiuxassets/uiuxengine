@@ -27,7 +27,7 @@ const sizes = ["S", "M", "L"].map((label) => (
 describe("Field", () => {
   it("takes its container's width, down to its min width", async () => {
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <div style={{ width: 600 }}>
           <Field label="Email">
             <Input type="email" />
@@ -56,7 +56,7 @@ describe("Field", () => {
 
   it("names its input with a label element, which focuses it, and has no axe violations", async () => {
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Field label="Email" description="We never share it.">
           <Input type="email" />
         </Field>
@@ -112,7 +112,7 @@ describe("Field", () => {
 
   it("names a select, describes it and marks it invalid", async () => {
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Field label="Size" description="Sizes run small." error="Choose a size." invalid>
           <Select placeholder="Pick">{sizes}</Select>
         </Field>

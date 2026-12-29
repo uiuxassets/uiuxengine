@@ -1,5 +1,5 @@
 import { color, fontFamily, fontWeight, ms, px } from "./helpers.ts";
-import type { TokenGroup } from "./types.ts";
+import type { TokenGroup, TokenPaths } from "./types.ts";
 
 const sizes = [
   0, 1, 2, 4, 5, 6, 8, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48,
@@ -69,3 +69,5 @@ export const primitiveTokens = {
     normal: ms(160),
   },
 } satisfies TokenGroup;
+
+export type PrimitiveTokenPath = TokenPaths<typeof primitiveTokens>;

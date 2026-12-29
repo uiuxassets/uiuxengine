@@ -40,11 +40,9 @@ describe("link design", () => {
   });
 
   it("shows its icon only on its own", () => {
-    expect(part(link({ trailingIcon: icon("arrow-right") }), "trailing-icon")?.visibleWhen).toEqual(
-      [
-        { prop: "trailingIcon", present: true },
-        { prop: "inline", equals: false },
-      ],
-    );
+    expect(part(link({ iconEnd: icon("arrow-right") }), "icon-end")?.visibleWhen).toEqual([
+      { prop: "iconEnd", present: true },
+      { prop: "inline", equals: false },
+    ]);
   });
 });

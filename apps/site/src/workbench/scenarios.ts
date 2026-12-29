@@ -20,11 +20,15 @@ const button = (label: string, variant: string) => ({
 /** Scenarios by definition id. A definition without any starts from its example alone. */
 export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
   "uiux.button": [
-    { title: "With an icon", props: { label: "New report" }, slots: { leadingIcon: icon("plus") } },
+    {
+      title: "With an icon",
+      props: { label: "New report" },
+      slots: { icon: icon("plus"), iconEnd: undefined },
+    },
     {
       title: "Icon only",
       props: { label: undefined, accessibleLabel: "Settings", variant: "ghost" },
-      slots: { leadingIcon: icon("gear") },
+      slots: { icon: icon("gear"), iconEnd: undefined },
     },
     { title: "Loading", props: { label: "Saving", loading: true } },
   ],
@@ -32,7 +36,7 @@ export const scenarios: Readonly<Record<string, readonly Scenario[]>> = {
     {
       title: "Email with an icon",
       props: { type: "email", placeholder: "name@example.com", accessibleLabel: "Email" },
-      slots: { leadingIcon: icon("envelope") },
+      slots: { icon: icon("envelope") },
     },
     { title: "Invalid", props: { invalid: true }, state: { value: "Not an email" } },
   ],

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { components } from "@uiuxengine/components";
+import { componentAlias } from "@uiuxengine/core";
 import { collections, emitTokensCSS } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { repoRoot } from "./artifacts.ts";
@@ -117,7 +118,7 @@ describe("package boundaries", () => {
 
 describe("platform CSS", () => {
   const defined = new Set(emitTokensCSS(collections).match(/--uiux-[a-z0-9-]+(?=:)/g));
-  const names = components.map(({ contract }) => contract.name);
+  const names = components.map(({ contract }) => componentAlias(contract.id));
 
   it.each(names)("%s exists and references only variables that tokens.css defines", (name) => {
     const css = readFileSync(

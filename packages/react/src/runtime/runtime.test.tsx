@@ -32,7 +32,7 @@ const notice = defineReactComponent({
 const briefSpec = {
   component: "button",
   props: { variant: "primary", label: "Run analysis" },
-  slots: { leadingIcon: { type: "icon", id: "play" } },
+  slots: { icon: { type: "icon", id: "play" } },
   events: { press: { action: "analysis.run" } },
 };
 
@@ -796,7 +796,7 @@ describe("SpecRenderer", () => {
     const button = screen.getByRole("button", { name: "Run analysis" });
     await expect.element(button).toHaveClass("uiux-button");
     await expect.element(button).toHaveAttribute("data-uiux-variant", "primary");
-    expect(button.element().querySelector('[data-uiux-part="leading-icon"] svg')).not.toBeNull();
+    expect(button.element().querySelector('[data-uiux-part="icon"] svg')).not.toBeNull();
     await userEvent.click(button);
     expect(run).toHaveBeenCalledWith({ source: "human", author: "agent", payload: undefined });
   });
@@ -826,7 +826,7 @@ describe("SpecRenderer", () => {
     const onIssues = vi.fn();
     await render(<SpecRenderer spec={briefSpec} actions={actions} onIssues={onIssues} />);
     expect(onIssues).toHaveBeenCalledWith([
-      expect.objectContaining({ code: "unknown_icon", path: "slots.leadingIcon.id" }),
+      expect.objectContaining({ code: "unknown_icon", path: "slots.icon.id" }),
     ]);
   });
 });

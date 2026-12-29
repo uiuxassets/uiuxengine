@@ -14,11 +14,11 @@ import { Button } from "@uiuxengine/react";
 import { IconPlay } from "@uiuxicons/react/icons/play";
 
 export function Toolbar() {
-  return <Button variant="primary" label="Run analysis" leadingIcon={IconPlay} onPress={run} />;
+  return <Button variant="primary" label="Run analysis" icon={IconPlay} onPress={run} />;
 }
 ```
 
-`styles.css` holds the tokens, both themes, the three densities and every component's CSS. Set `data-uiux-theme="light|dark"` and `data-uiux-density="compact|standard|comfortable"` on any element to change them for that subtree.
+`styles.css` holds the tokens, both color modes, the three densities and every component's CSS. Set `data-uiux-color-mode="light|dark"` and `data-uiux-density="compact|standard|comfortable"` on any element to change them for that subtree.
 
 `@uiuxengine/react/runtime` renders validated declarative specs, the JSON an agent writes, with `SpecRenderer` and an action registry.
 

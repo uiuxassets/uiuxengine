@@ -5,9 +5,9 @@
 Accepted for 0.4.0.
 
 - **Reviewed.** The review kept the recommended options: the browser's rule for initial focus, dismissal as a request with no backdrop dismissal, the host's `returnFocus` with no guessing, and Dialog out of specs.
-- **Implemented, unreleased.** What the build found is in [Implementation](#implementation).
+- **Implemented.** What the build found is in [Implementation](#implementation).
 - **Scope.** A modal dialog with a title, an optional description, open content, footer actions and a close button.
-- **Specs.** Dialog is a React and Figma component only. It enters specs after [ADR 0031](0031-action-provenance-and-binding.md) is implemented and [ADR 0035](0035-reactive-runtime.md) gives one node a way to open another.
+- **Specs.** Dialog is a React and Figma component only. It can enter them once [ADR 0035](0035-reactive-runtime.md) gives one node a way to open another.
 - **Amendments.** It applies [ADR 0027](0027-overlays.md) to a modal surface, which ADR 0027 left out, and builds on [ADR 0032](0032-menu.md) for its close button.
 
 ## Context
@@ -74,7 +74,7 @@ The conclusions:
   - **Slots:** `content`, a list, and `actions`, a list that takes `uiux.button`.
   - **Parts:** a header with the title and the close button, the description, the content, and a footer with the actions. The content scrolls when the dialog is taller than the viewport; the header and footer don't.
 - **No trigger.** A dialog opens from a Button, a Menu item, a table row or a host's own logic. The host sets `open`, and gives its own button `aria-haspopup="dialog"` when it opens one.
-- **Not in this ADR.** Alert dialogs, non-modal dialogs, drawers and sheets, backdrop dismissal, open and close animations, invoker commands, and a trigger part. Each can be added without changing what this ADR decides. Alert dialogs wait for [ADR 0031](0031-action-provenance-and-binding.md), because an agent-authored alert dialog can imitate a system prompt.
+- **Not in this ADR.** Alert dialogs, non-modal dialogs, drawers and sheets, backdrop dismissal, open and close animations, invoker commands, and a trigger part. Each can be added without changing what this ADR decides. Alert dialogs wait for a decision on whether an agent may author one, because it can imitate a system prompt.
 
 ### Modality is native
 
@@ -125,7 +125,7 @@ semantics: {
 }
 ```
 
-- **Root relations.** `labelledBy` and `describedBy` move to every element's semantics, the root included. Today `labelledBy` is only on parts, and `describedBy` only on slots ([ADR 0033](0033-input-and-field.md)). A description that isn't shown isn't referenced, as with a Field.
+- **Root relations.** `labelledBy` and `describedBy` move to every element's semantics, the root included. A description that isn't shown isn't referenced, as with a Field.
 - **No `aria-modal`.** A modal `<dialog>` is exposed as modal by the browser.
 - **The close button** is an owned `uiux.button` instance with a ghost appearance and an `x` icon, given as a literal icon reference in the instance's props. Its `accessibleLabel` is bound to `closeLabel` through the instance's prop bindings. Its semantics entry restates its own role and element, as Menu's trigger does ([ADR 0032](0032-menu.md)).
 
@@ -141,8 +141,8 @@ semantics: {
 
 ### Specs and agents
 
-- **Excluded.** Dialog's contract sets `specs: false` ([ADR 0036](0036-spec-eligibility.md)), so `validateSpec`, `SpecRenderer`, `describeRuntime`, the agent index and the MCP server leave it out. Until 0.4.0, `excludedFromSpecs` listed it.
-- **Why.** A spec can't open a dialog: a Button's press can't reach another node's state until ADR 0035 defines references. A spec that renders a Dialog open from the start would take over the page as soon as it rendered. And an agent-authored modal can imitate a system or credential prompt, which ADR 0031 has to rule on.
+- **Excluded.** Dialog's contract sets `specs: false` ([ADR 0036](0036-spec-eligibility.md)), so `validateSpec`, `SpecRenderer`, `describeRuntime`, the agent index and the MCP server leave it out.
+- **Why.** A spec can't open a dialog: a Button's press can't reach another node's state until ADR 0035 defines references. A spec that renders a Dialog open from the start would take over the page as soon as it rendered. And an agent-authored modal can imitate a system or credential prompt, and [ADR 0031](0031-action-provenance-and-binding.md) limits only the actions it can bind.
 
 ### Figma
 
@@ -161,7 +161,7 @@ The build follows the decision, with these findings:
 - **Icon literals on an instance.** An owned instance's props can be literal icon references, such as the close button's `x`. In Figma the nested Button shows its own sample icon, which is listed as a projection difference.
 - **Core.** `labelledBy` and `describedBy` are on `ElementSemantics`. `rootRelationAttributes` gives a root's `aria-labelledby` and `aria-describedby`, leaving out parts that aren't shown, and validation rejects a root `labelledBy` that isn't a semantic part and a `describedBy` part the design doesn't have.
 - **Tests.** Nineteen browser tests cover semantics and axe, focus on open and on close, refusal, forced closes, `closedby="none"`, the scroll lock, `<form method="dialog">`, a Select inside, a Menu opener, `returnFocus` and its warning, unmounting while open, and the forced preview.
-- **Not tested with a screen reader yet.** Axe passes, and the accessibility tree was checked in the spike. A pass with VoiceOver and NVDA is owed before Dialog is called accessible in a release.
+- **Not tested with a screen reader yet.** Axe passes, and the accessibility tree was checked in the spike. The pass with VoiceOver and NVDA [below](#screen-reader-pass) is owed.
 
 ## Compatibility with ADR 0035
 
@@ -169,7 +169,7 @@ The build follows the decision, with these findings:
 - **Identity.** An open Dialog belongs to its node's identity. A patch that replaces or removes the node closes it, and focus is restored as for any close. A patch that changes its content while it's open must keep focus where it is, which ADR 0035's patches must preserve.
 - **Outcomes.** "Save, then close" is an action whose outcome decides whether the Dialog closes. ADR 0035 needs a way to bind a close to a successful outcome ([ADR 0030](0030-runtime-state-lifecycle.md)). Until then it is the host's.
 - **Payloads.** `openChange` declares `{ open }`, so bindings validate statically.
-- **Authorization.** ADR 0031 must decide whether an agent may author a modal surface at all. This ADR proposes that `dismissible: false` is never available to agent-authored specs.
+- **Authorization.** An agent's spec may show a modal surface only from a person's event in the same spec, and never with `dismissible: false` ([ADR 0035](0035-reactive-runtime.md#decided-at-checkpoint-d)).
 
 ## Screen reader pass
 
@@ -207,7 +207,7 @@ A row is filled in with the versions used and either "Passes" or the defects fou
 
 - **Packages.** A new component and contract, at version 0.1.0.
 - **Core addition.** `labelledBy` and `describedBy` on every element's semantics, and their ARIA attributes. Existing contracts don't change.
-- **Tokens.** `color.backdrop`, translucent black in both themes.
+- **Tokens.** `color.backdrop`, translucent black in both color modes.
 - **Manifest.** It gains the two semantics fields on a root, and an icon reference among an instance's literal props. A 0.3 Figma plugin checks only the manifest version, reads only `semantics.label`, and validates an instance's literals with the child's prop types, which accept an icon reference for an icon slot. So it syncs Dialog, and `MANIFEST_VERSION` stays 2.
 - **Specs.** Unaffected. Dialog isn't in specs.
 - **Release.** A new component makes this part of the next minor release, with Menu, Input and Field.
@@ -217,4 +217,4 @@ A row is filled in with the versions used and either "Passes" or the defects fou
 - Modality, inertness and nesting are the platform's, so the Engine has no focus trap or stacking manager to maintain.
 - Focus restoration has one rule: the platform's, then the host's `returnFocus`. Later surfaces that close themselves, such as a drawer, reuse it.
 - A host can refuse a dismissal only as far as the browser allows, and a dialog that mustn't be dismissed says so before it opens.
-- Dialog stays out of specs until agents can open it safely, which gives ADR 0031 and ADR 0035 a concrete case.
+- Dialog stays out of specs until agents can open it safely, which gives ADR 0035 a concrete case.

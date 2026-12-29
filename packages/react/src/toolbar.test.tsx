@@ -27,7 +27,7 @@ function Stage({
   return (
     <div dir={dir} style={{ padding: 40 }}>
       <Toolbar accessibleLabel="Stage">
-        <Field label="Theme">
+        <Field label="Color mode">
           <Select defaultValue="light">
             <Option value="light" label="Light" />
             <Option value="dark" label="Dark" />
@@ -47,7 +47,7 @@ function Stage({
 
 async function renderStage(props: Parameters<typeof Stage>[0] = {}) {
   const screen = await render(<Stage {...props} />);
-  const select = screen.getByRole("combobox", { name: "Theme" }).element() as HTMLElement;
+  const select = screen.getByRole("combobox", { name: "Color mode" }).element() as HTMLElement;
   const menu = screen.getByRole("button", { name: "More" }).element() as HTMLElement;
   const button = (name: string) =>
     screen.getByRole("button", { name }).element() as HTMLButtonElement;
@@ -164,7 +164,9 @@ describe("Toolbar", () => {
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => document.activeElement).toBe(menu);
     await userEvent.keyboard("{ArrowLeft}");
-    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Theme" }).element());
+    expect(document.activeElement).toBe(
+      screen.getByRole("combobox", { name: "Color mode" }).element(),
+    );
   });
 
   it("leaves Enter and Space to a button", async () => {

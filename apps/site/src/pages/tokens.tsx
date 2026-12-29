@@ -10,12 +10,14 @@ const names = new Map(
 );
 
 const INTROS: Readonly<Record<string, React.ReactNode>> = {
-  theme: (
+  "color-mode": (
     <>
-      Colors, by meaning. Each aliases a palette primitive, and <code>data-uiux-theme</code> picks
-      the mode.
+      Colors, by meaning. Each aliases a palette primitive, and <code>data-uiux-color-mode</code>{" "}
+      picks light or dark.
     </>
   ),
+  theme:
+    "The rest of the look, the same in light and dark: corners, strokes, fonts, icon style and motion.",
   density: (
     <>
       Sizes and spacing of controls and layout. Each aliases a size primitive, and{" "}
@@ -27,7 +29,7 @@ const INTROS: Readonly<Record<string, React.ReactNode>> = {
     "The palette and the scales the semantic tokens point at. Components never bind to them directly.",
 };
 
-const ORDER = ["theme", "density", "styles", "primitives"];
+const ORDER = ["color-mode", "theme", "density", "styles", "primitives"];
 
 function Value({ entry, mode }: { entry: TokenEntry; mode: string }) {
   const value = entry.modes.find((candidate) => candidate.mode === mode);
@@ -59,7 +61,7 @@ export function tokensPage(): Page {
       title: collection.name,
     })),
     description:
-      "Every UI/UX Engine design token in every theme and density, with the primitive it refers to and the components it reaches. Point them at your own primitives and export the override file.",
+      "Every UI/UX Engine design token in every color mode and density, with the primitive it refers to and the components it reaches. Point them at your own primitives and export the override file.",
     body: (
       <>
         <header className="intro">
@@ -69,8 +71,8 @@ export function tokensPage(): Page {
             shows a token's value in every mode, the token it refers to, and what it reaches.
           </p>
           <p>
-            The editor points theme and density tokens at other primitives, or at your own, and
-            exports the file <code>generate</code> reads. Read{" "}
+            The editor points color, theme and density tokens at other primitives, or at your own,
+            and exports the file <code>generate</code> reads. Read{" "}
             <a href={href(path, "/docs/theming/")}>Theming and density</a> for how modes are chosen.
             A component's own page shows which tokens each of its parts uses.
           </p>

@@ -1,0 +1,74 @@
+{
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": "{size.6}"
+    },
+    "control-inner": {
+      "$type": "dimension",
+      "$value": "{size.4}"
+    }
+  },
+  "stroke": {
+    "control": {
+      "$type": "dimension",
+      "$value": "{size.1}"
+    },
+    "focus": {
+      "$type": "dimension",
+      "$value": "{size.2}"
+    },
+    "focus-offset": {
+      "$type": "dimension",
+      "$value": "{size.2}"
+    }
+  },
+  "font": {
+    "family": {
+      "ui": {
+        "$type": "fontFamily",
+        "$value": "{font.family.sans}"
+      },
+      "code": {
+        "$type": "fontFamily",
+        "$value": "{font.family.mono}"
+      }
+    },
+    "weight": {
+      "control": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.medium}"
+      },
+      "body": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.regular}"
+      },
+      "heading": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.semibold}"
+      }
+    }
+  },
+  "icon": {
+    "variant": {
+      "$type": "string",
+      "$value": "line",
+      "$description": "Default UI/UX Icons variant for every icon that doesn't set one."
+    },
+    "weight": {
+      "$type": "string",
+      "$value": "regular",
+      "$description": "Default UI/UX Icons weight for every icon that doesn't set one."
+    }
+  },
+  "duration": {
+    "feedback": {
+      "$type": "duration",
+      "$value": "{duration.fast}"
+    },
+    "movement": {
+      "$type": "duration",
+      "$value": "{duration.normal}"
+    }
+  }
+}

@@ -162,6 +162,14 @@ export interface RequireOneOfConstraint {
   message?: string;
 }
 
+/** When one prop or slot is present, another must be too: Button's `iconEnd` needs a `label`. */
+export interface RequiresConstraint {
+  kind: "requires";
+  prop: string;
+  requires: string;
+  message?: string;
+}
+
 /** A state's value, or each of its values, is the key of an item in a content slot, or empty. */
 export interface KeyOfConstraint {
   kind: "keyOf";
@@ -170,7 +178,7 @@ export interface KeyOfConstraint {
   message?: string;
 }
 
-export type Constraint = RequireOneOfConstraint | KeyOfConstraint;
+export type Constraint = RequireOneOfConstraint | RequiresConstraint | KeyOfConstraint;
 
 export type AriaState =
   | "aria-disabled"
@@ -389,6 +397,11 @@ export function event<const E extends EventDef = NoOptions>(options?: E): E {
 
 export function requireOneOf(props: readonly string[], message?: string): RequireOneOfConstraint {
   return message ? { kind: "requireOneOf", props, message } : { kind: "requireOneOf", props };
+}
+
+export function requires(prop: string, required: string, message?: string): RequiresConstraint {
+  const constraint: RequiresConstraint = { kind: "requires", prop, requires: required };
+  return message ? { ...constraint, message } : constraint;
 }
 
 export function keyOf(state: string, slot: string, message?: string): KeyOfConstraint {

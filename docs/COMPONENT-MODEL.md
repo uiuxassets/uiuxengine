@@ -17,7 +17,7 @@ Behavior that components share, such as collections, selection, keyboard navigat
 export const buttonContract = defineContract({
   id: "uiux.button",
   name: "button",
-  version: "0.1.0",
+  version: "0.2.0",
   props: {
     variant: prop.enum(["primary", "secondary", "ghost", "danger"], {
       default: "secondary",
@@ -28,7 +28,7 @@ export const buttonContract = defineContract({
     disabled: prop.boolean({ default: false }),
     loading: prop.boolean({ default: false }),
   },
-  slots: { leadingIcon: slot.icon(), trailingIcon: slot.icon() },
+  slots: { icon: slot.icon(), iconEnd: slot.icon() },
   events: { press: event() },
   semantics: {
     role: "button",
@@ -37,17 +37,20 @@ export const buttonContract = defineContract({
   },
   constraints: [
     requireOneOf(["label", "accessibleLabel"]),
-    requireOneOf(["label", "leadingIcon", "trailingIcon"]),
+    requireOneOf(["label", "icon"]),
+    requires("iconEnd", "label"),
   ],
 });
 ```
 
-- The vocabulary is deliberately small: `enum`, `boolean`, `text`, `number` and `destination` props, `boolean`, `text`, `list` and `number` state, `icon` and `content` slots, events with payloads, item descriptors, and `requireOneOf` and `keyOf` constraints. Everything in it maps to TypeScript, JSON Schema and Figma component properties. See [ADR 0003](adr/0003-own-contract-vocabulary.md).
+- The vocabulary is deliberately small: `enum`, `boolean`, `text`, `number` and `destination` props, `boolean`, `text`, `list` and `number` state, `icon` and `content` slots, events with payloads, item descriptors, and `requireOneOf`, `requires` and `keyOf` constraints. Everything in it maps to TypeScript, JSON Schema and Figma component properties. See [ADR 0003](adr/0003-own-contract-vocabulary.md).
 - `InferProps<typeof contract>` produces the TypeScript props. There is no second definition.
 - `validateProps` returns structured issues and never throws on untrusted input.
 - `toJSONSchema` produces a JSON Schema (draft 2020-12) for agents and tools.
 - A `destination` prop is where a link goes: a URL in React, and in a spec the name of a destination the host registers, never a URL ([ADR 0050](adr/0050-link.md)). It has no default, and a payload can't carry one.
-- Icon slots take an `IconRef`: `{ "type": "icon", "id": "play", "style"?: "line", "weight"?: "regular" }`.
+- Icon slots take an `IconRef`: `{ "type": "icon", "id": "play", "variant"?: "line", "weight"?: "regular" }`.
+- **Icon slots have two names.** `icon` is the primary icon, standalone or preceding the primary content. `iconEnd` is an icon following the primary content, whether or not there is a primary icon. Primary content is what the component mainly shows: a Button's label, an Input's value or placeholder, an Empty State's title. An accessible name, `accessibleLabel` or a Field's label, is never primary content. There is no `iconSize`, `iconColor`, `iconWeight` or `iconOnly` prop: size, color and weight come from the component and its tokens, and a missing label already means icon-only.
+- **`requires(prop, required)`** says that one prop or slot needs another. A Button's `iconEnd` needs a `label`, because it follows one and an icon-only Button has room for one icon. `validateProps` and `validateSpec` report it, `toJSONSchema` says it with `dependentRequired`, `validateDesign` checks owned instances against it, and React logs it in development and renders what it was given.
 - Content slots take other components: `slot.content({ accepts: ["fixture.list-item"], multiple: true, required: true })`. A single slot takes at most one item and a required slot at least one. In React an item is a React node or data, `{ component, props }`. In a spec it is a nested spec node. See [ADR 0010](adr/0010-composition.md).
 - `specs: false` keeps a component out of specs, as Dialog's contract does. `validateSpec` rejects it, and `inSpecs(contract)` is what `SpecRenderer`, `describeRuntime`, the agent index and the MCP server filter by. Leave it out otherwise ([ADR 0036](adr/0036-spec-eligibility.md)).
 - `semantics.label` names a text prop that becomes `aria-label`, for components such as a listbox that have no visible label.
@@ -121,9 +124,10 @@ export const selectContract = defineContract({
 ## Identity and definition sets
 
 - A definition's `id` is canonical: `namespace.name`, such as `uiux.button` or `acme.notice`. The namespace says who publishes it. Specs, the manifest, Figma plugin data and the lockfile all use the full id.
+- A contract's `name` is its id's name in camelCase, `tabList` for `uiux.tab-list`. Its folder and CSS file keep the id's form: `tab-list/`, and `@uiuxengine/components/tab-list.css`. `validateContract` checks the name.
 - Official definitions also have an alias, their name without `uiux.`, so `button` in a spec means `uiux.button`. Other namespaces have no aliases.
 - The CSS class is the id with its dot replaced by a hyphen: `uiux-button` for `uiux.button`, and `acme-notice` for `acme.notice` ([ADR 0057](adr/0057-uiux-namespace.md)). Namespaces are one word, so a class splits back into exactly one id, and two definitions with the same name in different namespaces never share a class.
-- An Engine name can't start with the word `icon` or `chart`, whose `uiux-` classes belong to UI/UX Icons and UI/UX Charts. Props, slots and states can't be named `part`, `indicator`, `theme`, `density` or `has…`, because the Engine sets those attributes, and no two sources in a component may emit the same `data-uiux-*` attribute.
+- An Engine name can't start with the word `icon` or `chart`, whose `uiux-` classes belong to UI/UX Icons and UI/UX Charts. Props, slots and states can't be named `part`, `indicator`, `theme`, `colorMode`, `density` or `has…`, because the Engine sets those attributes, and no two sources in a component may emit the same `data-uiux-*` attribute.
 - A `DefinitionSet` is one publisher's definitions: `{ namespace, components, collections?, records? }`. The Engine's components are one set, each block is a set of one, and a project or another package adds its own. `buildManifest({ sets })` merges them, and rejects a component outside its set's namespace, a duplicate id or class, a collection two sets define, and a component that contains one no set defines. `SpecRenderer` and `describeRuntime` take the host's React components for its sets. See [ADR 0015](adr/0015-canonical-identity.md).
 
 ## Design definition
@@ -138,7 +142,7 @@ export const buttonDesign = defineDesign({
     disabled: { kind: "prop", prop: "disabled", suppresses: ["pointer", "focus"] },
     loading: { kind: "prop", prop: "loading", suppresses: ["pointer"] },
   },
-  root: { id: "root", kind: "frame", layout: { ... }, children: [ /* spinner, leading-icon, label, trailing-icon */ ] },
+  root: { id: "root", kind: "frame", layout: { ... }, children: [ /* spinner, icon, label, icon-end */ ] },
   rules: [
     { id: "primary", when: { props: { variant: "primary" } }, set: { root: { style: { fill: token("color.action.primary.bg") } } } },
     { id: "primary-hover", when: { props: { variant: "primary" }, states: { pointer: "hover" } }, set: { ... } },
@@ -147,17 +151,17 @@ export const buttonDesign = defineDesign({
 });
 ```
 
-- **Parts** have stable ids (`root`, `spinner`, `leading-icon`, `label`, `trailing-icon`). Ids appear in the DOM as `data-uiux-part` and in Figma as plugin data, so tools can rely on them.
+- **Parts** have stable ids (`root`, `spinner`, `icon`, `label`, `icon-end`). Ids appear in the DOM as `data-uiux-part` and in Figma as plugin data, so tools can rely on them.
 - **Layout** uses a vocabulary that maps to both flexbox and Figma auto layout: direction, align, justify, gap, padding, sizing (`hug`, `fill`, `{ fixed }`), and min and max sizes. Padding has `x` and `y`, and `start` and `end` for one side, which override `x` there. A rule that sets `x` resets both sides, as CSS `padding-inline` does. Frames nest. `align` and `justify` default to `start` on every platform, and a child that fills stretches across its parent's direction. A rule that sizes a filling child another way undoes the fill, so its parent's `align` places it again.
 - **Styles** bind to semantic tokens: fill, stroke, radius, foreground, a shadow token and a focus ring for frames; a typography token, or font family, size, line height and weight, and a `decoration` of `underline` or `none`, for text; size for icons. Text and icons inherit the nearest foreground, and validation rejects a text or icon with no color of its own and no foreground around it, because no platform has a default the others share. Typography and shadow tokens are composites in the `styles` collection ([ADR 0013](adr/0013-composite-tokens.md)).
 - **States** are independent dimensions: pointer (`rest`, `hover`, `pressed`), focus, boolean props such as `disabled`, and boolean component state such as Select's `open` (`{ kind: "state", state: "open" }`). Pointer and focus can follow a part instead of the root: Select's are on its trigger. A prop dimension can suppress the others, which then stay at rest, so a disabled button shows no hover and can't show focus, and a disabled select can't be open. States are what a component looks like. What assistive technology is told is `semantics.states` in the contract, and behavior stays in the renderer. Forcing a state in a preview changes looks only: it fires no event, opens no popover and moves no focus. See [ADR 0011](adr/0011-state-model.md) and [ADR 0024](adr/0024-component-state-and-events.md).
-- **Rules** are ordered conditional overrides, like a cascade. A rule applies when its prop values, state values (`states: { pointer: "hover", focus: true }`), present props and absent props match. Button's `leading-icon-md` rule matches `{ props: { size: "md" }, present: ["leadingIcon"] }` and insets that side by `control.padding-icon.md` ([ADR 0041](adr/0041-icon-side-padding.md)). Matching rules apply in list order and later rules win, on every platform. `resolveDesign` is the reference that the CSS and the Figma planner follow.
+- **Rules** are ordered conditional overrides, like a cascade. A rule applies when its prop values, state values (`states: { pointer: "hover", focus: true }`), present props and absent props match. Button's `icon-md` rule matches `{ props: { size: "md" }, present: ["icon"] }` and insets that side by `control.padding-icon.md` ([ADR 0041](adr/0041-icon-side-padding.md)). Matching rules apply in list order and later rules win, on every platform. `resolveDesign` is the reference that the CSS and the Figma planner follow.
 - **Visibility** (`visibleWhen`) depends on prop presence or boolean props, for example the spinner shows only while loading.
 - **Overlays.** A frame's `overlay` states intent: the part it's anchored to, the state that opens it, the side, alignment and offset, whether it matches its anchor's width and which way it flips. It names no platform feature. Select's list is `{ anchor: "trigger", open: "open", side: "block-end", align: "start", offset: 4, matchAnchorWidth: true, flip: "block" }`. An overlay stays mounted while closed, so it keeps its ids and relationships. See [ADR 0027](adr/0027-overlays.md).
 - **Scrolling.** A frame's `scroll: { block: 240 }` gives it a maximum height past which its content scrolls.
 - **Derived text.** A text part can show the text of the selected item instead of a prop: `content: { selectedText: { state: "value", slot: "options", empty: "placeholder" } }` shows the label of the option whose key is the value, or the placeholder prop when there is none.
-- **Composition.** An `instance` node renders another component as an owned part, with literal props, such as Dialog's close button's `leadingIcon: icon("x")`, or bindings to the parent's props (`{ prop: "actionLabel", placeholder: "Open" }`). An instance's icon slot can be bound only to one of the parent's icon slots, as Menu passes its `icon` to its Button's `leadingIcon`. A `slot` node renders a content slot's items, with a layout for the items, their sizing (`items`) and sample items for previews and design tools (`placeholder`). A parent sets only the sizing of what it contains. A component can't contain itself, and the manifest lists components after the components they contain.
-- **Indicators.** A slot's `indicator: { state, part }` makes the look an item's `part` has while `state` is on slide between items, as a segmented control's checked segment does. The look stays in the item's design. `duration`, a duration token, is how long a move takes, `duration.normal` by default. The slot takes several items, a design has at most one indicator, and every accepted item has `state` as a boolean state its owner sets, with a state dimension following it, no variant axes and `part` as a frame ([ADR 0048](adr/0048-composite-navigation.md#sliding-indicators)).
+- **Composition.** An `instance` node renders another component as an owned part, with literal props, such as Dialog's close button's `icon: icon("x")`, or bindings to the parent's props (`{ prop: "actionLabel", placeholder: "Open" }`). An instance's icon slot can be bound only to one of the parent's icon slots, as Menu passes its `icon` to its Button's `icon`. A `slot` node renders a content slot's items, with a layout for the items, their sizing (`items`) and sample items for previews and design tools (`placeholder`). A parent sets only the sizing of what it contains. A component can't contain itself, and the manifest lists components after the components they contain.
+- **Indicators.** A slot's `indicator: { state, part }` makes the look an item's `part` has while `state` is on slide between items, as a segmented control's checked segment does. The look stays in the item's design. `duration`, a duration token, is how long a move takes, `duration.movement` by default. The slot takes several items, a design has at most one indicator, and every accepted item has `state` as a boolean state its owner sets, with a state dimension following it, no variant axes and `part` as a frame ([ADR 0048](adr/0048-composite-navigation.md#sliding-indicators)).
 
 ## CSS generation
 
@@ -198,7 +202,7 @@ The React Menu moves real focus instead ([ADR 0032](adr/0032-menu.md)). Its trig
 
 The React Input renders its `input` part as a native `<input>` ([ADR 0033](adr/0033-input-and-field.md)). Its value is controllable state, and an edit is a request: a host that refuses one keeps showing its own value. While a person composes text with an input method, the Input shows their draft, reports once when the composition ends, and holds a host's write until then. `valueCommit` follows the native `change` event, when a person leaves the field after an edit or presses Enter. A form reset requests the value the Input had when it appeared. Native constraints such as `required` and `type="email"` block a submission, but only the host makes an Input look and announce invalid, with `invalid` or a Field. `className`, `style` and data attributes go on the root, which draws the field, and other attributes on the `<input>`.
 
-The React Field renders its label as a `<label>` and gives its control, an Input or a Select, the id, `aria-describedby` and `aria-invalid` through a context internal to the package. The control's own id and relationships come first. Field is in specs, with a Select as its control; Input isn't until ADR 0031 is implemented, and an agent index example puts a Select where a design's placeholder has an Input.
+The React Field renders its label as a `<label>` and gives its control, an Input or a Select, the id, `aria-describedby` and `aria-invalid` through a context internal to the package. The control's own id and relationships come first. Field and both of its controls are in specs.
 
 The React SegmentedControl is a group of native radios inside `<label>` elements, which share its `name`, or a generated one it doesn't submit ([ADR 0048](adr/0048-composite-navigation.md)). The browser moves and checks with the arrow keys, keeps one tab stop and handles `required`, submission and disabled fieldsets, each engine as it does for every radio group, so the control handles no keys. A check is a request, and a host that refuses one keeps its own radio checked. A form reset requests the value the control had when it appeared. `className`, `style` and data attributes on a Segment go on its `<label>`, and other attributes on its radio. The checked look slides to the newly checked segment: an internal hook measures the checked segment in the track after every render and on resize, dividing by any scale, and sets the indicator's properties ([ADR 0048](adr/0048-composite-navigation.md#sliding-indicators)). With none checked, or before hydration, each segment draws itself.
 
@@ -272,7 +276,7 @@ The Figma planner, `@uiuxengine/figma`, maps a definition as below, and a plugin
 | Component sets                            | A background bound to `color.bg.canvas`                             |
 | Part ids, component ids                   | Shared plugin data                                                  |
 
-A prop that a rule needs present or absent becomes a variant property, so an icon-only Button is square in Figma as in code, and a side with an icon is inset as in code. Button's are `hasLabel`, which defaults to `true`, and `hasLeadingIcon` and `hasTrailingIcon`, which default to `false`. Combinations a `requireOneOf` constraint rules out aren't planned: an icon-only Button has its leading icon ([ADR 0040](adr/0040-absence-in-figma.md), [ADR 0041](adr/0041-icon-side-padding.md)). What the plugin can't express, such as an overlay that flips side when there's no room, is listed in the sync report instead of being approximated silently.
+A prop that a rule needs present or absent becomes a variant property, so an icon-only Button is square in Figma as in code, and a side with an icon is inset as in code. Button's are `hasLabel`, which defaults to `true`, and `hasIcon` and `hasIconEnd`, which default to `false`. Combinations a `requireOneOf` or `requires` constraint rules out aren't planned: an icon-only Button has its `icon` and no `iconEnd` ([ADR 0040](adr/0040-absence-in-figma.md), [ADR 0041](adr/0041-icon-side-padding.md)). What the plugin can't express, such as an overlay that flips side when there's no room, is listed in the sync report instead of being approximated silently.
 
 ## Differences between projections
 

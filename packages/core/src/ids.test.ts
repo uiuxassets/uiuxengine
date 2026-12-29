@@ -24,7 +24,9 @@ import {
 function definition(id: string): { contract: ComponentContract; design: DesignDefinition } {
   const contract = defineContract({
     id,
-    name: "box",
+    name: id
+      .slice(id.indexOf(".") + 1)
+      .replace(/-(.)/g, (_, letter: string) => letter.toUpperCase()),
     version: "1.0.0",
     props: {},
     semantics: { role: "generic" },

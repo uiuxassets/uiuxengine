@@ -110,8 +110,9 @@ function shownProps(design: DesignDefinition): Set<string> {
 /**
  * The presence combination a variant is planned for. When the first prop of a `requireOneOf`
  * constraint is absent, its first alternative that shows a part stands for the constraint and the
- * others are absent: an icon-only Button shows its leading icon (ADR 0041). Every other
- * combination is planned as it is.
+ * others are absent: an icon-only Button shows its `icon` (ADR 0041). A prop whose `requires`
+ * constraint isn't met is absent, as `iconEnd` is without a label. Every other combination is
+ * planned as it is.
  */
 function settlePresence(
   contract: ComponentContract,
@@ -128,12 +129,16 @@ function settlePresence(
     const stand = alternatives.find((prop) => shown.has(prop)) ?? alternatives[0];
     for (const prop of alternatives) settled[prop] = prop === stand;
   }
+  for (const constraint of contract.constraints ?? []) {
+    if (constraint.kind !== "requires" || !dimensions.includes(constraint.requires)) continue;
+    if (settled[constraint.prop] && !settled[constraint.requires]) settled[constraint.prop] = false;
+  }
   return settled;
 }
 
 /**
  * Props a variant must have because a `requireOneOf` constraint's absence props are all absent in
- * it: an icon-only Button needs an icon, so it shows its leading icon (ADR 0040). The first
+ * it: an icon-only Button needs an icon, so it shows its `icon` (ADR 0040). The first
  * alternative that shows a part stands for the constraint.
  */
 function impliedProps(
@@ -168,7 +173,7 @@ export function variantName(values: Record<string, string>): string {
 /**
  * The variant part of node ids, from keys: `variant=primary,size=md,state=default`. State
  * dimensions are named by the design, so they appear as they are: `pointer=hover,focus=true`. A
- * presence dimension appears only away from its default, `hasLabel=false` or `hasLeadingIcon=true`,
+ * presence dimension appears only away from its default, `hasLabel=false` or `hasIcon=true`,
  * so variants at the default keep the ids they had before it existed. The caller leaves out the
  * presence values the others imply.
  */

@@ -23,14 +23,14 @@ import type {
 } from "./types.ts";
 
 /** The version of the token override file format (ADR 0039). */
-export const TOKEN_OVERRIDES_VERSION = 2;
+export const TOKEN_OVERRIDES_VERSION = 3;
 
 export const TOKEN_OVERRIDES_SCHEMA_URL = `https://uiuxengine.com/schema/tokens-v${TOKEN_OVERRIDES_VERSION}/token-overrides.json`;
 
 /** The collections a project may override. */
-const OVERRIDABLE = ["theme", "density"];
+const OVERRIDABLE = ["color-mode", "theme", "density"];
 
-const PRIMITIVE_TYPES: readonly TokenType[] = ["color", "dimension"];
+const PRIMITIVE_TYPES: readonly TokenType[] = ["color", "dimension", "duration"];
 
 const NAMESPACE = /^[a-z][a-z0-9]*$/;
 const SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
@@ -60,7 +60,7 @@ export interface TokenOverrides {
 }
 
 export interface TokenIssue {
-  /** Where in the file, as dot-separated keys: `overrides.theme.dark.color.bg.canvas`. */
+  /** Where in the file, as dot-separated keys: `overrides.color-mode.dark.color.bg.canvas`. */
   path: string;
   message: string;
 }
@@ -293,7 +293,10 @@ export function checkTokenOverrides(
       for (const [id, modes] of Object.entries(file.overrides)) {
         const collection = options.collections.find((candidate) => candidate.id === id);
         if (!collection || !OVERRIDABLE.includes(id)) {
-          issue(`overrides.${id}`, `Only ${OVERRIDABLE.join(" and ")} can be overridden.`);
+          issue(
+            `overrides.${id}`,
+            `Only ${OVERRIDABLE.slice(0, -1).join(", ")} and ${OVERRIDABLE.at(-1)} can be overridden.`,
+          );
           continue;
         }
         if (!isRecord(modes)) {
@@ -441,12 +444,12 @@ export function checkTokenOverrides(
     if (inner === concentric) continue;
     warnings.push({
       path: `overrides.theme.${mode}.radius.control-inner`,
-      message: `"radius.control-inner" is ${inner} px in ${mode}, but a control ${CONTROL_TRACK_INSET} px inside a track follows its corners at ${concentric} px, "radius.control" (${outer} px) minus the inset. A segmented control's segments won't follow its corners.`,
+      message: `"radius.control-inner" is ${inner} px, but a control ${CONTROL_TRACK_INSET} px inside a track follows its corners at ${concentric} px, "radius.control" (${outer} px) minus the inset. A segmented control's segments won't follow its corners.`,
     });
   }
   for (const problem of contrastProblems(applied)) {
     warnings.push({
-      path: `overrides.theme.${problem.mode}`,
+      path: `overrides.color-mode.${problem.mode}`,
       message: `${problem.foreground} on ${problem.background} is ${problem.ratio.toFixed(2)}:1 in ${problem.mode}, below the ${problem.minimum}:1 WCAG AA minimum.`,
     });
   }
@@ -468,7 +471,7 @@ function primitive(
   }
   const type = node.$type as TokenType;
   if (!PRIMITIVE_TYPES.includes(type)) {
-    issue(at, "Project primitives are colors or dimensions.");
+    issue(at, "Project primitives are colors, dimensions or durations.");
     return undefined;
   }
   const value = node.$value;
@@ -499,17 +502,16 @@ function primitive(
     }
     token = { $type: "color", $value: { ...parsed, alpha: round(alpha) } };
   } else {
-    const dimension = isRecord(value) ? value : {};
-    if (
-      typeof dimension.value !== "number" ||
-      !Number.isFinite(dimension.value) ||
-      dimension.value < 0 ||
-      dimension.unit !== "px"
-    ) {
-      issue(at, 'A dimension is {"value": a number of at least 0, "unit": "px"}.');
+    const { value: amount, unit } = isRecord(value) ? value : {};
+    const expected = type === "duration" ? "ms" : "px";
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || unit !== expected) {
+      issue(at, `A ${type} is {"value": a number of at least 0, "unit": "${expected}"}.`);
       return undefined;
     }
-    token = { $type: "dimension", $value: { value: dimension.value, unit: "px" } };
+    token =
+      type === "duration"
+        ? { $type: "duration", $value: { value: amount, unit: "ms" } }
+        : { $type: "dimension", $value: { value: amount, unit: "px" } };
   }
   if (node.$description !== undefined) {
     if (typeof node.$description !== "string") issue(at, "$description is text.");
@@ -603,7 +605,7 @@ export function emitTokenOverridesCSS(
       if (group) blocks.push(block(modeSelector(collection, mode), declarations(group)));
     }
     const dark = modes.dark;
-    if (collection.id === "theme" && dark) {
+    if (collection.id === "color-mode" && dark) {
       blocks.push(systemDarkBlock(collection, declarations(dark)));
     }
   }

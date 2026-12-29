@@ -26,7 +26,7 @@ import { emittedAttributes, pickTextLayout, TEXT_LAYOUT_KEYS } from "./design-re
 import { iconRefProblem } from "./icon.ts";
 import type { Issue } from "./issues.ts";
 import { dimensionValues } from "./states.ts";
-import { reservedNameProblem, validateProps } from "./validate.ts";
+import { isPresent, reservedNameProblem, validateProps } from "./validate.ts";
 
 const PART_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
@@ -562,17 +562,25 @@ function checkInstance(
       problem(path, `"${name}" is required by "${child.name}", but "${value.prop}" may be absent.`);
     }
   }
-  const result = validateProps(child, literals);
-  for (const issue of result.issues) {
+  // What a bound prop holds is only known on an instance of the parent, so a constraint that a bound
+  // prop can meet isn't checked here.
+  const constraints = child.constraints?.filter((constraint) => {
+    if (constraint.kind === "requireOneOf") return !constraint.props.some((p) => bound.has(p));
+    return constraint.kind !== "requires" || !bound.has(constraint.requires);
+  });
+  const checked = { ...child, constraints: constraints ?? [] };
+  for (const issue of validateProps(checked, literals).issues) {
     const name = issue.path.split(".")[0] ?? "";
     if (bound.has(name)) continue;
-    if (
-      issue.code === "constraint" &&
-      child.constraints?.some((c) => c.kind === "requireOneOf" && c.props.some((p) => bound.has(p)))
-    ) {
-      continue;
-    }
     problem(path, `${issue.path ? `${issue.path}: ` : ""}${issue.message}`);
+  }
+  for (const constraint of constraints ?? []) {
+    if (constraint.kind !== "requires" || !bound.has(constraint.prop)) continue;
+    if (isPresent(literals[constraint.requires])) continue;
+    problem(
+      path,
+      `${constraint.prop}: ${constraint.message ?? `"${constraint.prop}" needs "${constraint.requires}" as well.`}`,
+    );
   }
 }
 

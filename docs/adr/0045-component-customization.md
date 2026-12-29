@@ -6,7 +6,7 @@ Accepted, for Milestone 10. The roadmap asked for this decision before Milestone
 
 ## Context
 
-Milestone 10 makes the workbench the place to customize a component and take the result into a project and Figma. Its inspector separates four layers: the context, the instance, the component and the global tokens ([ROADMAP.md](../ROADMAP.md#milestone-10-the-theme-and-component-workbench)). Global customization exists: a project's token override file changes theme and density tokens, and `uiuxengine generate` takes it to CSS, the manifest and Figma ([ADR 0039](0039-project-token-overrides.md)). There is no way yet to change one component without changing every component that shares its tokens, for example a primary Button's fill without the other primary actions.
+Milestone 10 makes the workbench the place to customize a component and take the result into a project and Figma. Its inspector separates four layers: the context, the instance, the component and the global tokens ([ROADMAP.md](../ROADMAP.md#milestone-10-the-theme-and-component-workbench)). Global customization exists: a project's token override file changes color, theme and density tokens, and `uiuxengine generate` takes it to CSS, the manifest and Figma ([ADR 0039](0039-project-token-overrides.md)). There is no way yet to change one component without changing every component that shares its tokens, for example a primary Button's fill without the other primary actions.
 
 [DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md) adds component-level tokens only when a real customization need appears, and this is that need. Two options lead:
 
@@ -30,7 +30,7 @@ A read-only count over the shipped designs, the Engine's eight and the Empty Sta
 | uiux.empty-state | 1     | 12              | 10                                | 15                       |
 | **Total**        | 46    | 58              | 99                                | 159                      |
 
-The Engine has 259 tokens: 58 primitives, 100 in `theme`, 87 in `density` and 14 composites in `styles`.
+Counting a token once for each of its modes, the Engine had 259 when this was measured: 58 primitives, 100 colors and theme tokens, 87 in `density` and 14 composites in `styles`.
 
 A component token layer that keeps today's designs needs a token for each distinct part, property and token, because one binding site takes a different token in each variant and state: Button's root fill takes 13. That is 159 tokens and 159 Figma variables, 61% more than the Engine has, for nine designs. Each new design adds about 18, so Milestone 9's components would add more than a hundred. A layer limited to the 99 binding sites can't express a variant or a state on its own.
 
@@ -44,8 +44,8 @@ A component entry changes which token one binding points at:
 
 ```json
 {
-  "tokenOverridesVersion": 3,
-  "engineVersion": "0.10.0",
+  "tokenOverridesVersion": 4,
+  "engineVersion": "0.11.0",
   "namespace": "acme",
   "primitives": {
     "acme": { "brand": { "700": { "$type": "color", "$value": { "hex": "#4a2fd6" } } } }
@@ -73,7 +73,7 @@ A component entry changes which token one binding points at:
 
 An entry names a **case**: the design's base binding when `when` is absent, or exactly one rule's condition. Conditions are made of props, their values, states and present or absent slots, which already have identity, so a rule's id doesn't need any. "Every variant" is several entries, which the workbench writes together. An entry whose case no rule has is an issue, so a customization never applies more widely than it says.
 
-### 3. Theme and density
+### 3. Color mode and density
 
 An entry points at a token, never at a literal, as global overrides do. Pointing at a semantic token keeps its modes: `{color.action.danger.bg}` is light in light and dark in dark. A project primitive has one value in every mode. A different project value per mode needs a project semantic token, which ADR 0039 deferred; it is an open question below.
 
@@ -91,7 +91,7 @@ The Figma plan rebinds the variables of the nodes in the variants that match the
 
 ### 7. Discovery by agents
 
-The project manifest records each customized binding with the Engine's default beside it, as it records overridden tokens with `defaults`. It's a new optional field, so `manifestVersion` stays 3. The MCP server reads the project manifest, so its answers show the customized bindings without a change to its tools.
+The project manifest records each customized binding with the Engine's default beside it, as it records overridden tokens with `defaults`. It's a new optional field, so `manifestVersion` doesn't change. The MCP server reads the project manifest, so its answers show the customized bindings without a change to its tools.
 
 ### 8. Definition sets from third parties
 
@@ -105,11 +105,11 @@ There is no component token for every CSS property. Every binding a design has c
 
 - **CSS.** `emitTokenOverridesCSS` also emits, for each entry, the block `emitCSS` writes for that case, with only the customized declaration. It loads after the Engine's styles with the same selectors, so it wins without raising specificity.
 - **One API.** The site's preview and `uiuxengine generate` call the same functions, as for global overrides, so the workbench and a project can't disagree.
-- **`tokenOverridesVersion` goes up to 3.** A reader of version 2 refuses the `components` section, so ADR 0009's rule raises the number, and the schema gets a new folder, `tokens-v3/`.
+- **`tokenOverridesVersion` goes up to 4.** A reader of version 3 refuses the `components` section, so ADR 0009's rule raises the number, and the schema gets a new folder, `tokens-v4/`.
 
 ### Deferred
 
-- **Per-mode project values.** A project can't add semantic tokens of its own, with modes, so an entry can't point at a value that differs per theme other than through the Engine's semantic tokens. It comes when the workbench's gap log shows the need.
+- **Per-mode project values.** A project can't add semantic tokens of its own, with modes, so an entry can't point at a value that differs per color mode other than through the Engine's semantic tokens. It comes when the workbench's gap log shows the need.
 - **Composites.** An entry can't point a typography or shadow binding at another composite, as global overrides can't. It comes with composites in global overrides.
 
 ## Alternatives considered

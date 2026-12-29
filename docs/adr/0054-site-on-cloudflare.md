@@ -26,7 +26,7 @@ Cloudflare Workers serve a folder of static assets with a `_headers` file, and a
 
 The build writes `_headers` into `dist/`:
 
-- **A content security policy** that allows scripts, styles, images and fonts from the site's own origin only, and no framing. The build adds a hash for each inline script it writes, such as the one that applies the theme before the first paint, so no inline script runs unless the build wrote it.
+- **A content security policy** that allows scripts, styles, images and fonts from the site's own origin only, and no framing. The build adds a hash for each inline script it writes, such as the one that applies the color mode before the first paint, so no inline script runs unless the build wrote it.
 - **Styles added at runtime are constructed stylesheets,** such as saved token overrides, which the policy doesn't restrict. No `<style>` element runs unless it is a file of the site. The only inline styles allowed are `style` attributes (`style-src-attr 'unsafe-inline'`), which the swatches and the workbench's stage use.
 - **`Strict-Transport-Security`** for a year, without `preload`.
 - **`X-Content-Type-Options: nosniff`** and **`Referrer-Policy: strict-origin-when-cross-origin`.**

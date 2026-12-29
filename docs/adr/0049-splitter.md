@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, for Milestone 9's third group (0.6.0). It closes the gap log's "Resizable panels".
+Accepted for 0.6.0, Milestone 9's third group. It closes the gap log's "Resizable panels". Its [screen reader pass](#screen-reader-pass) is still owed.
 
 ## Context
 

@@ -24,7 +24,7 @@ Pro will be one product, built on the same open foundation. It may include:
 
 ## The same architecture
 
-A Pro block is a block: a contract, a design and React source, with the same tokens, themes, density, icons, Figma sync and specs as everything else. It's built on the public packages only, so nothing it needs is privileged, and the CLI installs and upgrades it the same way, with the same lockfile. Once downloaded, the source is yours to edit and works offline, with no runtime license checks.
+A Pro block is a block: a contract, a design and React source, with the same tokens, color modes, density, icons, Figma sync and specs as everything else. It's built on the public packages only, so nothing it needs is privileged, and the CLI installs and upgrades it the same way, with the same lockfile. Once downloaded, the source is yours to edit and works offline, with no runtime license checks.
 
 Pro components and blocks will appear in this site's own lists, with a Pro badge and a preview. An account will be needed only for Pro: to see and install Pro source, and to use Pro's tooling. Pro source will come from a registry that checks access, never from this site's build or the open-source repository.
 

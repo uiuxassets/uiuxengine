@@ -29,16 +29,16 @@ UI/UX's prefix is `uiux`. A project's prefix is its namespace. Neither is config
 
 ### Attribute kinds
 
-| Kind            | Form                          | Example                                |
-| --------------- | ----------------------------- | -------------------------------------- |
-| Configuration   | `data-uiux-{prop}="{value}"`  | `data-uiux-variant="primary"`          |
-| Boolean state   | `data-uiux-{state}`           | `data-uiux-open`, present or absent    |
-| State dimension | `data-uiux-{dimension}="{v}"` | `data-uiux-pointer="hover"`            |
-| Presence        | `data-uiux-has-{prop}`        | `data-uiux-has-label`                  |
-| Anatomy         | `data-uiux-part="{part}"`     | `data-uiux-part="label"`               |
-| Modes           | `data-uiux-{mode}`            | `data-uiux-theme`, `data-uiux-density` |
+| Kind            | Form                          | Example                                     |
+| --------------- | ----------------------------- | ------------------------------------------- |
+| Configuration   | `data-uiux-{prop}="{value}"`  | `data-uiux-variant="primary"`               |
+| Boolean state   | `data-uiux-{state}`           | `data-uiux-open`, present or absent         |
+| State dimension | `data-uiux-{dimension}="{v}"` | `data-uiux-pointer="hover"`                 |
+| Presence        | `data-uiux-has-{prop}`        | `data-uiux-has-label`                       |
+| Anatomy         | `data-uiux-part="{part}"`     | `data-uiux-part="label"`                    |
+| Modes           | `data-uiux-{mode}`            | `data-uiux-color-mode`, `data-uiux-density` |
 
-A component emits each attribute name once. `part`, `indicator`, `theme` and `density`, and names starting with `has` followed by a capital, are reserved, so no prop, state or dimension can take them.
+A component emits each attribute name once. `part`, `indicator`, `theme`, `colorMode` and `density`, and names starting with `has` followed by a capital, are reserved, so no prop, state or dimension can take them.
 
 A shared attribute is read only together with an identity class, on the element or from its root: `.uiux-icon[data-uiux-weight="bold"]`, never `[data-uiux-weight="bold"] .uiux-icon`. Only the modes are read from ancestors. That is what lets two products share the vocabulary.
 
@@ -92,7 +92,7 @@ Components have `variant` props too, but an icon reference is its own object ([A
 
 ### The accent is a contract between products
 
-UI/UX Icons reads `--uiux-color-icon-accent`, with `currentColor` as the fallback. Engine themes set it, and a page without the Engine sets it in `:root`. The Engine never removes `color.icon.accent`, a rename keeps the old variable as an alias, and a test checks that the icons read the variable the Engine generates.
+UI/UX Icons reads `--uiux-color-icon-accent`, with `currentColor` as the fallback. The Engine's colors set it, and a page without the Engine sets it in `:root`. The Engine never removes `color.icon.accent`, a rename keeps the old variable as an alias, and a test checks that the icons read the variable the Engine generates.
 
 ### What doesn't change
 

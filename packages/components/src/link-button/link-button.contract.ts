@@ -1,9 +1,9 @@
-import { defineContract, prop, requireOneOf, slot } from "@uiuxengine/core";
+import { defineContract, prop, requireOneOf, requires, slot } from "@uiuxengine/core";
 
 export const linkButtonContract = defineContract({
   id: "uiux.link-button",
   name: "linkButton",
-  version: "0.1.0",
+  version: "0.2.0",
   description: "A link that looks like a Button. Renders a native link.",
   guidelines: [
     "Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.",
@@ -34,12 +34,13 @@ export const linkButtonContract = defineContract({
     }),
   },
   slots: {
-    leadingIcon: slot.icon({ description: "Icon before the label." }),
-    trailingIcon: slot.icon({ description: "Icon after the label." }),
+    icon: slot.icon({ description: "The primary icon: before the label, or on its own." }),
+    iconEnd: slot.icon({ description: "Icon after the label. Needs a label." }),
   },
   semantics: { role: "link", nativeElement: "a" },
   constraints: [
     requireOneOf(["label", "accessibleLabel"], "A link needs a label or an accessibleLabel."),
-    requireOneOf(["label", "leadingIcon", "trailingIcon"], "A link needs a label or an icon."),
+    requireOneOf(["label", "icon"], "A link needs a label or an icon."),
+    requires("iconEnd", "label", "A link's iconEnd follows its label. Without a label, use icon."),
   ],
 });

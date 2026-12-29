@@ -1,6 +1,6 @@
 /*
  * Browser-only menu item behavior. This file is hand-written and is not synchronized to Figma.
- * Visual design belongs in menuItem.design.ts.
+ * Visual design belongs in menu-item.design.ts.
  */
 
 /* Without specificity, so the design's active fill wins over the reset. */

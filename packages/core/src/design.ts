@@ -223,7 +223,7 @@ export interface Indicator {
   state: string;
   /** The frame of the item whose look the layer takes: `root`, or a part such as a tab's mark. */
   part: string;
-  /** How long a move takes. Defaults to `duration.normal`. */
+  /** How long a move takes. Defaults to `duration.movement`. */
   duration?: TokenRef;
 }
 
@@ -239,7 +239,7 @@ export interface SlotNode extends NodeBase {
   indicator?: Indicator;
 }
 
-export const DEFAULT_INDICATOR_DURATION: TokenRef = { token: "duration.normal" };
+export const DEFAULT_INDICATOR_DURATION: TokenRef = { token: "duration.movement" };
 
 export type DesignNode = FrameNode | TextNode | IconNode | InstanceNode | SlotNode;
 

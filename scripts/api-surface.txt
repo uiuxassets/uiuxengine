@@ -237,6 +237,8 @@
   type RelationContext
   requireOneOf
   type RequireOneOfConstraint
+  requires
+  type RequiresConstraint
   resolveComponentId
   resolveDesign
   type ResolvedFrame
@@ -552,6 +554,9 @@
   type CheckTokenOverridesOptions
   collections
   color
+  colorMode
+  type ColorMode
+  type ColorModeTokenPath
   type ColorValue
   COMPOSITE_FIELDS
   compositeProblems
@@ -609,7 +614,6 @@
   SYSTEM_TOKEN_ROOTS
   text
   theme
-  type ThemeMode
   type ThemeTokenPath
   token
   type Token

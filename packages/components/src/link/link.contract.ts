@@ -3,7 +3,7 @@ import { defineContract, prop, slot } from "@uiuxengine/core";
 export const linkContract = defineContract({
   id: "uiux.link",
   name: "link",
-  version: "0.1.0",
+  version: "0.2.0",
   description:
     "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
   guidelines: [
@@ -30,8 +30,8 @@ export const linkContract = defineContract({
     }),
   },
   slots: {
-    trailingIcon: slot.icon({
-      description: "Icon after the label, for a link on its own. An inline link doesn't show it.",
+    iconEnd: slot.icon({
+      description: "Icon after the text, for a link on its own. An inline link doesn't show it.",
     }),
   },
   semantics: { role: "link", nativeElement: "a" },

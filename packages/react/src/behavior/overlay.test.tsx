@@ -96,7 +96,7 @@ afterAll(() => style.remove());
 async function renderDisclosure(props: Partial<DisclosureProps> = {}) {
   const screen = await render(
     <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-      <div data-uiux-theme="light" style={{ padding: 40 }}>
+      <div data-uiux-color-mode="light" style={{ padding: 40 }}>
         <Disclosure label="Details" detail="More about this." {...props} />
       </div>
     </IconCatalogProvider>,

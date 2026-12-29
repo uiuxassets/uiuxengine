@@ -5,7 +5,7 @@
 
 .uiux-input {
   cursor: text;
-  transition: box-shadow var(--uiux-duration-fast) ease-out;
+  transition: box-shadow var(--uiux-duration-feedback) ease-out;
 }
 
 /* The native input fills the box the design draws and draws nothing itself. */

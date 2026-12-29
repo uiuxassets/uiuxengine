@@ -44,7 +44,7 @@ Every child keeps its own class and generated CSS. Parent selectors use child co
 
 ### Specs
 
-A content slot takes a `SpecNode` or a list of them. Validation recurses, checks `accepts`, and rejects a list in a single slot. `validateSpec` takes `maxDepth` (default 8) next to `maxNodes` (default 100). Exceeding either is an issue, never a stack overflow: a spec nested 20,000 levels deep returns one issue. JSON Schema can't express depth or count nodes across levels, so `toSpecSchema` describes shape and `validateSpec` enforces the limits. `SpecRenderer` renders only validated specs, with nested nodes as React elements.
+A content slot takes a `SpecNode` or a list of them. Validation recurses, checks `accepts`, and rejects a list in a single slot. `validateSpec` takes `maxDepth` (default 8) next to `maxNodes` (default 500). Exceeding either is an issue, never a stack overflow: a spec nested 20,000 levels deep returns one issue. JSON Schema can't express depth or count nodes across levels, so `toSpecSchema` describes shape and `validateSpec` enforces the limits. `SpecRenderer` renders only validated specs, with nested nodes as React elements.
 
 ### Figma
 

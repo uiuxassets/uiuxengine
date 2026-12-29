@@ -1,5 +1,11 @@
 import { buildManifest } from "@uiuxengine/components";
-import { defineContract, defineDesign, type EngineManifest, prop } from "@uiuxengine/core";
+import {
+  defineContract,
+  defineDesign,
+  type EngineManifest,
+  prop,
+  validateProps,
+} from "@uiuxengine/core";
 import { fixtureSet } from "@uiuxengine/fixtures";
 import { describe, expect, it } from "vitest";
 import {
@@ -33,8 +39,8 @@ if (!button) throw new Error("Expected a Button component set.");
 function variant(axes: string, states = "") {
   const rest = {
     hasLabel: "true",
-    hasLeadingIcon: "false",
-    hasTrailingIcon: "false",
+    hasIcon: "false",
+    hasIconEnd: "false",
     pointer: "rest",
     disabled: "false",
     loading: "false",
@@ -63,17 +69,18 @@ function withDesignChange(change: (m: EngineManifest) => void): SyncPlan {
 }
 
 describe("variables", () => {
-  it("plans the three collections with their modes", () => {
+  it("plans the collections with their modes", () => {
     expect(plan.collections.map(({ name, modes }) => ({ name, modes }))).toEqual([
       { name: "Primitives", modes: ["value"] },
-      { name: "Theme", modes: ["light", "dark"] },
+      { name: "Color mode", modes: ["light", "dark"] },
+      { name: "Theme", modes: ["default"] },
       { name: "Density", modes: ["compact", "standard", "comfortable"] },
     ]);
   });
 
   it("keeps semantic tokens as aliases of primitives, with scopes and code syntax", () => {
-    const theme = plan.collections.find((c) => c.id === "theme");
-    const primaryBg = theme?.variables.find((v) => v.path === "color.action.primary.bg");
+    const colors = plan.collections.find((c) => c.id === "color-mode");
+    const primaryBg = colors?.variables.find((v) => v.path === "color.action.primary.bg");
     expect(primaryBg).toMatchObject({
       name: "color/action/primary/bg",
       type: "COLOR",
@@ -109,22 +116,22 @@ describe("variables", () => {
 
 describe("component set", () => {
   it("has one variant per variant, size, planned content and allowed state combination", () => {
-    // Per variant and size: the label alone, with a leading icon, a trailing icon or both, and
+    // Per variant and size: the label alone, with an icon, an end icon or both, and
     // icon-only (ADR 0041). Per content: 3 enabled (by pointer), 1 loading (loading suppresses the
     // pointer) and 2 disabled (with and without loading). Focus only shows the ring, so it's a
     // property.
     expect(button.variants).toHaveLength(4 * 3 * 5 * 6);
     expect(button.variants[0]?.name).toBe(
-      "variant=primary, size=sm, hasLabel=true, hasLeadingIcon=false, hasTrailingIcon=false, pointer=rest, disabled=false, loading=false",
+      "variant=primary, size=sm, hasLabel=true, hasIcon=false, hasIconEnd=false, pointer=rest, disabled=false, loading=false",
     );
     expect(new Set(button.variants.map((v) => v.root.id)).size).toBe(360);
     expect(button.toggles).toEqual(["focus"]);
   });
 
-  it("plans icon-only Buttons with the leading icon only, since the contract needs a label or an icon", () => {
+  it("plans icon-only Buttons with the primary icon only, since an end icon needs a label", () => {
     const content = new Set(
       button.variants.map(({ values }) =>
-        [values.hasLabel, values.hasLeadingIcon, values.hasTrailingIcon].join(),
+        [values.hasLabel, values.hasIcon, values.hasIconEnd].join(),
       ),
     );
     expect([...content]).toEqual([
@@ -136,16 +143,49 @@ describe("component set", () => {
     ]);
   });
 
+  it("plans exactly the label and icon combinations the contracts allow", () => {
+    const flags = [false, true];
+    for (const { id, extra } of [
+      { id: "uiux.button", extra: {} },
+      { id: "uiux.link-button", extra: { href: "/" } },
+    ]) {
+      const contract = manifest.components.find((entry) => entry.contract.id === id)?.contract;
+      const set = plan.componentSets.find((candidate) => candidate.id === id);
+      if (!contract || !set) throw new Error(`Expected ${id}`);
+      const planned = new Set(
+        set.variants.map(({ values }) =>
+          [values.hasLabel, values.hasIcon, values.hasIconEnd].join(),
+        ),
+      );
+      for (const label of flags) {
+        for (const start of flags) {
+          for (const end of flags) {
+            const { ok } = validateProps(contract, {
+              ...extra,
+              accessibleLabel: "Name",
+              ...(label ? { label: "Label" } : {}),
+              ...(start ? { icon: { type: "icon", id: "plus" } } : {}),
+              ...(end ? { iconEnd: { type: "icon", id: "plus" } } : {}),
+            });
+            expect(planned.has([label, start, end].join()), `${id} ${label} ${start} ${end}`).toBe(
+              ok,
+            );
+          }
+        }
+      }
+    }
+  });
+
   it("names variants by the content away from its default, so existing Buttons keep their ids", () => {
     const labelled = variant("variant=primary, size=md");
     expect(labelled.root.id).toBe(
       "uiux.button/variant=primary,size=md,pointer=rest,disabled=false,loading=false",
     );
-    expect(variant("variant=primary, size=md", "hasLeadingIcon=true").root.id).toBe(
-      labelled.root.id.replace(",pointer", ",hasLeadingIcon=true,pointer"),
+    expect(variant("variant=primary, size=md", "hasIcon=true").root.id).toBe(
+      labelled.root.id.replace(",pointer", ",hasIcon=true,pointer"),
     );
-    // Its leading icon follows from the missing label, so the icon-only id is the one ADR 0040 gave.
-    expect(variant("variant=primary, size=md", "hasLabel=false, hasLeadingIcon=true").root.id).toBe(
+    // Its icon follows from the missing label, so the icon-only id is the one ADR 0040 gave.
+    expect(variant("variant=primary, size=md", "hasLabel=false, hasIcon=true").root.id).toBe(
       labelled.root.id.replace(",pointer", ",hasLabel=false,pointer"),
     );
     const ids = button.variants.map((planned) => planned.root.id);
@@ -154,10 +194,7 @@ describe("component set", () => {
 
   it("makes the label's presence a variant, square without it as in code (ADR 0040)", () => {
     for (const size of ["sm", "md", "lg"]) {
-      const iconOnly = variant(
-        `variant=primary, size=${size}`,
-        "hasLabel=false, hasLeadingIcon=true",
-      );
+      const iconOnly = variant(`variant=primary, size=${size}`, "hasLabel=false, hasIcon=true");
       expect(iconOnly.root.props).toMatchObject({
         width: { fixed: { variable: `control.height.${size}` } },
         height: { fixed: { variable: `control.height.${size}` } },
@@ -176,21 +213,21 @@ describe("component set", () => {
     const label = { variable: "control.padding-x.sm" };
     const inset = { variable: "control.padding-icon.sm" };
     expect(padding("")).toEqual([label, label]);
-    expect(padding("hasLeadingIcon=true")).toEqual([inset, label]);
-    expect(padding("hasTrailingIcon=true")).toEqual([label, inset]);
-    expect(padding("hasLeadingIcon=true, hasTrailingIcon=true")).toEqual([inset, inset]);
+    expect(padding("hasIcon=true")).toEqual([inset, label]);
+    expect(padding("hasIconEnd=true")).toEqual([label, inset]);
+    expect(padding("hasIcon=true, hasIconEnd=true")).toEqual([inset, inset]);
     expect(padding("loading=true")).toEqual([inset, label]);
   });
 
-  it("shows the icons from the content properties, and the spinner in place of the leading icon", () => {
+  it("shows the icons from the content properties, and the spinner in place of the primary icon", () => {
     const md = "variant=primary, size=md";
-    const iconOnly = variant(md, "hasLabel=false, hasLeadingIcon=true").root;
-    expect(part(iconOnly, "leading-icon").visible).toBe(true);
-    expect(part(iconOnly, "trailing-icon").visible).toBe(false);
-    const loading = variant(md, "hasLabel=false, hasLeadingIcon=true, loading=true").root;
-    expect(part(loading, "leading-icon").visible).toBe(false);
-    expect(part(variant(md).root, "leading-icon").visible).toBe(false);
-    expect(part(variant(md, "hasTrailingIcon=true").root, "trailing-icon").visible).toBe(true);
+    const iconOnly = variant(md, "hasLabel=false, hasIcon=true").root;
+    expect(part(iconOnly, "icon").visible).toBe(true);
+    expect(part(iconOnly, "icon-end").visible).toBe(false);
+    const loading = variant(md, "hasLabel=false, hasIcon=true, loading=true").root;
+    expect(part(loading, "icon").visible).toBe(false);
+    expect(part(variant(md).root, "icon").visible).toBe(false);
+    expect(part(variant(md, "hasIconEnd=true").root, "icon-end").visible).toBe(true);
   });
 
   it("uses the square variant for a Button part without a label, such as Dialog's close", () => {
@@ -203,12 +240,12 @@ describe("component set", () => {
       variant: "ghost",
       size: "sm",
       hasLabel: "false",
-      hasLeadingIcon: "true",
-      hasTrailingIcon: "false",
+      hasIcon: "true",
+      hasIconEnd: "false",
     });
   });
 
-  it("uses the icon-only variant for an owned Button with only a trailing icon", () => {
+  it("rejects an owned Button with an end icon and no label, rather than dropping the icon", () => {
     const owner = defineContract({
       id: "test.toolbar",
       name: "toolbar",
@@ -229,32 +266,22 @@ describe("component set", () => {
             id: "more",
             kind: "instance",
             component: "uiux.button",
-            props: { accessibleLabel: "More", trailingIcon: { type: "icon", id: "chevron-down" } },
+            props: { accessibleLabel: "More", iconEnd: { type: "icon", id: "chevron-down" } },
           },
         ],
       },
       rules: [],
     });
-    const planned = planSync(
+    expect(() =>
       buildManifest({ sets: [{ namespace: "test", components: [{ contract: owner, design }] }] }),
-    );
-    const root = planned.componentSets.find((set) => set.id === "test.toolbar")?.variants[0]?.root;
-    const more = root && flattenNodes(root).find((node) => node.props.name === "more");
-    const component = more?.props.kind === "instance" ? more.props.component : undefined;
-    expect(
-      planned.componentSets[0]?.variants.find((v) => v.root.id === component)?.values,
-    ).toMatchObject({
-      hasLabel: "false",
-      hasLeadingIcon: "true",
-      hasTrailingIcon: "false",
-    });
+    ).toThrow("A button's iconEnd follows its label.");
   });
 
   it("lays out one column per state combination", () => {
     expect(button.columns).toEqual(["pointer", "disabled", "loading"]);
   });
 
-  it("draws the set on the theme's canvas, so transparent variants show", () => {
+  it("draws the set on the canvas color, so transparent variants show", () => {
     expect(button.fill).toBe("color.bg.canvas");
   });
 
@@ -268,15 +295,15 @@ describe("component set", () => {
       },
       { name: "size", type: "VARIANT", values: ["sm", "md", "lg"], default: "md" },
       { name: "hasLabel", type: "VARIANT", values: ["true", "false"], default: "true" },
-      { name: "hasLeadingIcon", type: "VARIANT", values: ["false", "true"], default: "false" },
-      { name: "hasTrailingIcon", type: "VARIANT", values: ["false", "true"], default: "false" },
+      { name: "hasIcon", type: "VARIANT", values: ["false", "true"], default: "false" },
+      { name: "hasIconEnd", type: "VARIANT", values: ["false", "true"], default: "false" },
       { name: "pointer", type: "VARIANT", values: ["rest", "hover", "pressed"], default: "rest" },
       { name: "disabled", type: "VARIANT", values: ["false", "true"], default: "false" },
       { name: "loading", type: "VARIANT", values: ["false", "true"], default: "false" },
       { name: "focus", type: "BOOLEAN", default: false },
-      { name: "leadingIcon", type: "INSTANCE_SWAP", default: { icon: "plus" } },
+      { name: "icon", type: "INSTANCE_SWAP", default: { icon: "plus" } },
       { name: "label", type: "TEXT", default: "Button" },
-      { name: "trailingIcon", type: "INSTANCE_SWAP", default: { icon: "chevron-down" } },
+      { name: "iconEnd", type: "INSTANCE_SWAP", default: { icon: "chevron-down" } },
     ]);
   });
 
@@ -305,22 +332,22 @@ describe("component set", () => {
   it("shows optional parts from variant properties and states statically", () => {
     const normal = variant("variant=primary, size=md").root;
     expect(part(normal, "spinner").visible).toBe(false);
-    expect(part(normal, "leading-icon").visible).toBe(false);
+    expect(part(normal, "icon").visible).toBe(false);
     expect(part(normal, "label").visible).toBe(true);
     expect(
-      part(variant("variant=primary, size=md", "hasLabel=false, hasLeadingIcon=true").root, "label")
+      part(variant("variant=primary, size=md", "hasLabel=false, hasIcon=true").root, "label")
         .visible,
     ).toBe(false);
     const loading = variant("variant=primary, size=md", "loading=true").root;
     expect(part(loading, "spinner").visible).toBe(true);
-    expect(part(loading, "leading-icon").visible).toBe(false);
+    expect(part(loading, "icon").visible).toBe(false);
   });
 
   it("uses UI/UX Icons line regular for icons and swaps them through slots", () => {
-    const { root } = variant("variant=ghost, size=lg", "hasLeadingIcon=true");
-    expect(part(root, "leading-icon")).toMatchObject({
+    const { root } = variant("variant=ghost, size=lg", "hasIcon=true");
+    expect(part(root, "icon")).toMatchObject({
       icon: { id: "plus", variant: "line", weight: "regular" },
-      swap: "leadingIcon",
+      swap: "icon",
       size: { variable: "icon.size.lg" },
       color: "color.action.ghost.fg",
     });
@@ -551,10 +578,10 @@ describe("Link in Figma", () => {
     }
   });
 
-  it("hides the trailing icon on an inline link", () => {
+  it("hides the end icon on an inline link", () => {
     for (const variant of link.variants) {
-      expect(part(variant, "trailing-icon")?.visible, variant.name).toEqual(
-        variant.values.inline === "true" ? false : { property: "showTrailingIcon" },
+      expect(part(variant, "icon-end")?.visible, variant.name).toEqual(
+        variant.values.inline === "true" ? false : { property: "showIconEnd" },
       );
     }
   });
@@ -1023,7 +1050,7 @@ describe("composition in Figma", () => {
             label: "Inbox",
             detail: "12 unread",
             showDetail: true,
-            showLeadingIcon: false,
+            showIcon: false,
           },
           width: "fill",
         }),
@@ -1052,7 +1079,12 @@ describe("diffSync", () => {
     const nodes = plan.componentSets.reduce((sum, set) => sum + nodesOf(set), 0);
     const variables = plan.collections.reduce((sum, c) => sum + c.variables.length, 0);
     expect(summary).toEqual({
-      create: 3 + variables + plan.styles.length + plan.componentSets.length + nodes,
+      create:
+        plan.collections.length +
+        variables +
+        plan.styles.length +
+        plan.componentSets.length +
+        nodes,
       update: 0,
       unchanged: 0,
       conflict: 0,
@@ -1081,8 +1113,8 @@ describe("diffSync", () => {
 
   it("updates variables when a token value changes", () => {
     const changed = withDesignChange((m) => {
-      const theme = m.tokens.collections.find((c) => c.id === "theme");
-      const token = theme?.tokens.find((t) => t.path === "color.action.primary.bg");
+      const colors = m.tokens.collections.find((c) => c.id === "color-mode");
+      const token = colors?.tokens.find((t) => t.path === "color.action.primary.bg");
       if (token) token.values.dark = { alias: "palette.blue.500" };
     });
     const updates = diffSync(changed, appliedSnapshot(plan)).filter(
@@ -1092,7 +1124,7 @@ describe("diffSync", () => {
       {
         kind: "variable",
         id: "color.action.primary.bg",
-        label: "Theme / color/action/primary/bg",
+        label: "Color mode / color/action/primary/bg",
         status: "update",
         fields: ["values"],
       },
@@ -1186,7 +1218,7 @@ describe("icon keys", () => {
 describe("parseManifest", () => {
   it("accepts the generated manifest and rejects other versions", () => {
     expect(parseManifest(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
-    for (const manifestVersion of [3, 5]) {
+    for (const manifestVersion of [4, 6]) {
       expect(() => parseManifest({ ...manifest, manifestVersion })).toThrow(
         /Unsupported manifest version/,
       );

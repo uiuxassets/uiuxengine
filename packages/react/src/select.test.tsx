@@ -30,7 +30,7 @@ function Fruit(props: Partial<SelectProps>) {
 
 async function renderSelect(props: Partial<SelectProps> = {}) {
   const screen = await render(
-    <div data-uiux-theme="light" style={{ padding: 40 }}>
+    <div data-uiux-color-mode="light" style={{ padding: 40 }}>
       <Fruit {...props} />
     </div>,
   );
@@ -167,7 +167,7 @@ describe("Select", () => {
     expect(onValueChange).toHaveBeenCalledWith({ value: "apricot" });
     expect(element.textContent).toContain("Apple");
     await screen.rerender(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Fruit value="cherry" onValueChange={onValueChange} />
       </div>,
     );
@@ -180,7 +180,7 @@ describe("Select", () => {
     const { screen, isOpen } = await renderSelect({ defaultOpen: true, onOpenChange });
     await vi.waitFor(() => expect(isOpen()).toBe(true));
     await screen.rerender(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Fruit defaultOpen onOpenChange={onOpenChange} disabled />
       </div>,
     );
@@ -193,7 +193,7 @@ describe("Select labelling", () => {
   it("is named by a label element pointing at its id, which opens it", async () => {
     const error = vi.spyOn(console, "error");
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <label htmlFor="fruit">Favourite fruit</label>
         <Select id="fruit">
           <Option value="apple" label="Apple" />
@@ -210,7 +210,7 @@ describe("Select labelling", () => {
 
   it("names its list by the elements aria-labelledby names, not by its value", async () => {
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <span id="fruit-heading">Fruit basket</span>
         <Select aria-labelledby="fruit-heading" defaultValue="apple" defaultOpen>
           <Option value="apple" label="Apple" />
@@ -299,7 +299,7 @@ describe("Select in a form", () => {
   /** Renders a Select in a disabled fieldset next to a disabled one, for comparison. */
   async function renderInDisabledFieldset(props: Partial<SelectProps> = {}) {
     const screen = await render(
-      <form data-uiux-theme="light">
+      <form data-uiux-color-mode="light">
         <fieldset disabled>
           <Fruit name="fruit" {...props} />
         </fieldset>
@@ -398,7 +398,7 @@ describe("Select as an overlay", () => {
     const onValueChange = vi.fn();
     const onOpenChange = vi.fn();
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <p>Outside</p>
         <Fruit onValueChange={onValueChange} onOpenChange={onOpenChange} />
       </div>,
@@ -421,7 +421,7 @@ describe("Select as an overlay", () => {
     expect(onOpenChange).toHaveBeenCalledWith({ open: false });
     await vi.waitFor(() => expect(isOpen()).toBe(true));
     await screen.rerender(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Fruit open={false} onOpenChange={onOpenChange} />
       </div>,
     );
@@ -432,7 +432,7 @@ describe("Select as an overlay", () => {
   it("scrolls the active option into view as it moves", async () => {
     const many = Array.from({ length: 40 }, (_, index) => `Item ${index + 1}`);
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Select accessibleLabel="Items">
           {many.map((label) => (
             <Option key={label} value={label} label={label} />
@@ -465,7 +465,7 @@ describe("Select as an overlay", () => {
   async function holdTwoOpen() {
     const onOpenChange = vi.fn();
     await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Select accessibleLabel="First" open onOpenChange={onOpenChange}>
           <Option value="a" label="A" />
         </Select>
@@ -537,7 +537,7 @@ describe("Select as an overlay", () => {
   it("leaves nothing open when it's removed while open", async () => {
     const { screen, isOpen } = await renderSelect({ defaultOpen: true });
     await vi.waitFor(() => expect(isOpen()).toBe(true));
-    await screen.rerender(<div data-uiux-theme="light" />);
+    await screen.rerender(<div data-uiux-color-mode="light" />);
     expect(document.querySelector(":popover-open")).toBeNull();
   });
 });
