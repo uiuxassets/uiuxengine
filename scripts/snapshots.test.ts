@@ -24,12 +24,19 @@ import {
 } from "./snapshots.ts";
 
 const versions = releasedVersions();
+/**
+ * The formats whose hash covers the same fields as the current one's, so hashes compare across
+ * them. A format that hashes other fields starts a new list.
+ */
+const hashed: readonly number[] = [2, 3];
 const generatedFolder = join(repoRoot, "registry/generated");
 
 interface ReleasedItem {
   name: string;
   format: number | undefined;
-  fields: Partial<Pick<RegistryItem, "version" | "engine" | "license" | "access" | "hash">>;
+  /** `engine` up to format 2, `engineRange` from format 3. */
+  range: string | undefined;
+  fields: Partial<Pick<RegistryItem, "version" | "license" | "access" | "hash">>;
 }
 
 /**
@@ -44,7 +51,9 @@ function releasedItems(version: string): ReleasedItem[] {
       meta?: ReleasedItem["fields"] & { itemFormat?: number };
     };
     const format = item.meta?.itemFormat ?? (item.itemFormat as number | undefined);
-    return { name, format, fields: item.meta ?? (item as ReleasedItem["fields"]) };
+    const fields = (item.meta ?? item) as ReleasedItem["fields"] & Record<string, unknown>;
+    const range = fields[format !== undefined && format >= 3 ? "engineRange" : "engine"];
+    return { name, format, range: range as string | undefined, fields };
   });
 }
 
@@ -157,15 +166,15 @@ describe("registry snapshots", () => {
     expect(items.length).toBeGreaterThan(0);
     for (const item of items) {
       expect(item.fields, item.name).toMatchObject({ access: "free", license: "MIT" });
-      expect(satisfies(version, item.fields.engine ?? "")).toBe(true);
+      expect(satisfies(version, item.range ?? "")).toBe(true);
     }
   });
 
   it("raise an item's version exactly when its content changes", async () => {
     const latest = versions.findLast((version) =>
-      releasedItems(version).every(({ format }) => format === ITEM_FORMAT),
+      releasedItems(version).every(({ format }) => format !== undefined && hashed.includes(format)),
     );
-    if (!latest) return;
+    if (!latest) throw new Error(`No snapshot has items hashed as item format ${ITEM_FORMAT} is.`);
     const released = new Map(releasedItems(latest).map((item) => [item.name, item.fields]));
     const index = await readRegistryIndex(repoRoot, generatedFolder);
     for (const { name } of index.items) {

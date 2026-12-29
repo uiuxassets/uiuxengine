@@ -7,7 +7,7 @@ import {
 } from "@uiuxengine/core";
 
 /** Format of registry items. Goes up when a reader of the previous format would misread one. */
-export const ITEM_FORMAT = 2;
+export const ITEM_FORMAT = 3;
 
 /** The published JSON Schema of an item in this format. Released schemas never change. */
 export const ITEM_SCHEMA_URL = `https://uiuxengine.com/schema/v${ITEM_FORMAT}/registry-item.json`;
@@ -45,7 +45,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   /** Engine versions the content was made and checked for, as a range. */
-  engine: string;
+  engineRange: string;
   /** The license the files are under. */
   license: string;
   access: Access;
@@ -92,7 +92,7 @@ export interface BuildItemOptions {
   /** The block folder's files, relative to it, tests excluded. */
   files: Readonly<Record<string, string>>;
   /** Engine versions the files work with, usually `^` and the current version. */
-  engine: string;
+  engineRange: string;
 }
 
 /** The SHA-256 of a file's content, as the lockfile records it. */
@@ -180,7 +180,7 @@ export function buildRegistryItem(entry: RegistryEntry, options: BuildItemOption
     version: contract.version,
     title: entry.title,
     description: contract.description ?? "",
-    engine: options.engine,
+    engineRange: options.engineRange,
     license: entry.license,
     access: entry.access,
     hash: "",

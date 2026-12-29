@@ -27,7 +27,7 @@ const files = {
 };
 
 const build = (overrides: Partial<RegistryEntry> = {}, content: Record<string, string> = files) =>
-  buildRegistryItem({ ...entry, ...overrides }, { files: content, engine: "^0.1.0" });
+  buildRegistryItem({ ...entry, ...overrides }, { files: content, engineRange: "^0.1.0" });
 
 /** The hash test vector in the registry format guide. Another implementation must match it. */
 const vector: ItemContent = {
@@ -78,7 +78,7 @@ describe("buildRegistryItem", () => {
     const item = build();
     expect(item).toMatchObject({
       $schema: ITEM_SCHEMA_URL,
-      itemFormat: 2,
+      itemFormat: 3,
       kind: "block",
       name: "button",
       id: "uiux.button",
@@ -147,7 +147,7 @@ describe("itemHash", () => {
     const free = build();
     const presented = buildRegistryItem(
       { ...entry, title: "Another title", access: "pro" },
-      { files, engine: "^9.0.0" },
+      { files, engineRange: "^9.0.0" },
     );
     expect(presented.hash).toBe(free.hash);
     expect(itemHash({ ...free, description: "Other" } as ItemContent)).toBe(free.hash);

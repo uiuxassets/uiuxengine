@@ -46,7 +46,7 @@ export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const identityBaseline = join(repoRoot, "packages/components/identity.baseline.json");
 
 /**
- * The published JSON Schemas, served at `/schema/`: one folder per item format (`v2`), and one
+ * The published JSON Schemas, served at `/schema/`: one folder per item format (`v3`), and one
  * per token override format (`tokens-v1`, ADR 0039). A released schema never changes (ADR 0022);
  * `pnpm generate` writes only the current formats'.
  */
@@ -152,7 +152,7 @@ export function registryItems(version = ENGINE_VERSION): RegistryItem[] {
       if (!entry.isFile() || /\.test\.tsx?$/.test(entry.name)) continue;
       files[entry.name] = readFileSync(join(folder, entry.name), "utf8");
     }
-    return buildRegistryItem(block, { files, engine: `^${version}` });
+    return buildRegistryItem(block, { files, engineRange: `^${version}` });
   });
 }
 

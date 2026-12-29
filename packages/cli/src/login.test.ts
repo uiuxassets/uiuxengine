@@ -77,7 +77,7 @@ const item = JSON.stringify(
         "button.contract.ts": "export const contract = 1;\n",
         "button.design.ts": "export const design = 1;\n",
       },
-      engine: "^0.1.0",
+      engineRange: "^0.1.0",
     },
   ),
 );

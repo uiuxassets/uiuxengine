@@ -247,6 +247,8 @@ describe("the built site", () => {
         "tokens-v1/token-overrides.json",
         "v2/registry-item.json",
         "v2/registry.json",
+        "v3/registry-item.json",
+        "v3/registry.json",
       ]),
     );
     expect(filesUnder(join(out, "schema"))).toEqual(schemaFiles());
