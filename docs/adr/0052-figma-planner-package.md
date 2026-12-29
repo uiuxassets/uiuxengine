@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for 0.7.0. Published from 0.7.1, which amends [ADR 0009](0009-version-policy.md) and adds the fixtures to `./testing`.
+Accepted. Published from 0.7.1, with the fixtures in `./testing`.
 
 ## Context
 
@@ -28,7 +28,7 @@ That is three decisions: where the code lives, how a plugin gets it, and what it
 ### Distribution
 
 - **npm, released with the other packages at the same version,** from 0.7.1.
-- **ADR 0009 is amended:** seven published packages, not six, and a change to `@uiuxengine/figma` isn't a breaking change of the Engine until a record declares its API stable. `pnpm pack:check` covers it like the others, and plans a sync of the shipped fixtures.
+- **[ADR 0009](0009-version-policy.md) covers it:** it is released with the other six packages, and a change to `@uiuxengine/figma` isn't a breaking change of the Engine until a record declares its API stable. `pnpm pack:check` covers it like the others, and plans a sync of the shipped fixtures.
 - **Its first version is published by a person,** with `pnpm release publish --only figma`, since npm adds a trusted publisher only to a package that exists ([RELEASING.md](../RELEASING.md#a-new-package)).
 
 ### Unstable

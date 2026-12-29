@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for 0.4.0. Amends [ADR 0028](0028-runtime-state-and-actions.md). It follows the [review of 0.3.0](../reviews/0.3.0.md).
+Accepted. It adds who may bind an action to [ADR 0028](0028-runtime-state-and-actions.md), and follows the [review of 0.3.0](../reviews/0.3.0.md).
 
 - **Reviewed at Checkpoint A.** The review chose `"agent"` as the default author.
 - **Implemented for 0.4.0.** `SpecRenderer`, `describeRuntime`, `validateSpec` and dispatch follow the decision. Core's `specRegistry` builds the registry `validateSpec` reads, with each action's `allowAgent` and payload and the author.

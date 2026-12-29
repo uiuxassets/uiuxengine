@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for 0.5.0. It amends [ADR 0040](0040-absence-in-figma.md): props a rule needs present become presence dimensions too, and a slot's default is absent.
+Accepted. It builds on the presence dimensions of [ADR 0040](0040-absence-in-figma.md).
 
 ## Context
 
@@ -20,28 +20,26 @@ The design model couldn't say otherwise:
 - **Padding per side.** `padding` gains `start` and `end`, which override `x` on their side. In CSS they are `padding-inline-start` and `padding-inline-end`, and in Figma `paddingLeft` and `paddingRight`. A rule that sets `x` resets both sides, as the CSS `padding-inline` shorthand does, so `resolveDesign` and the cascade agree: the icon-only rule's `padding: { x: 0 }` still wins over earlier per-side rules.
 - **Rules on present props.** A rule's `when` gains `present`, the props or slots that must be present, next to `absent`. In CSS it's `[data-uiux-has-<prop>]`, and `dataAttributes` sets the attribute for every prop either list names. Validation rejects a prop listed in both.
 - **Button's rules.** For each size, `leading-icon-<size>` sets `start` to the inset when `leadingIcon` is present, `loading-<size>` does the same while loading, because the spinner takes the leading icon's place, and `trailing-icon-<size>` sets `end` when `trailingIcon` is present. They come before the icon-only rules. The base, the size rules and the icon-only rules are unchanged, so a labelled Button without icons has the same CSS as before.
-- **Presence dimensions in Figma.** A prop named in any rule's `present` or `absent` list is a `has<Prop>` VARIANT property, in contract order. A text prop defaults to `true`, as `hasLabel` did. A slot defaults to `false`, as in code, so Button gains `hasLeadingIcon` and `hasTrailingIcon`, and `showLeadingIcon` and `showTrailingIcon` go away.
+- **Presence dimensions in Figma.** A prop named in any rule's `present` or `absent` list is a `has<Prop>` VARIANT property, in contract order. A text prop defaults to `true`, as `hasLabel` does. A slot defaults to `false`, as in code, so Button has `hasLeadingIcon` and `hasTrailingIcon`.
 - **Planned combinations.** When the first prop of a `requireOneOf` constraint is a presence dimension and absent, its first alternative that shows a part stands for the constraint and the others are absent. Every other combination is planned. Button gets five: the label alone, with a leading icon, with a trailing icon, with both, and icon-only with its leading icon. An icon-only Button with a trailing icon looks the same with the icon swapped into the leading slot.
 - **Nested Buttons.** An owned Button picks the variant for its props through the same rule, so one with only a trailing icon and no label is the icon-only variant rather than whatever variant comes first.
-- **Ids.** A node id leaves out a presence value at its default, and one the others imply. Labelled Buttons without icons keep their ids, and so do icon-only Buttons: their leading icon follows from `hasLabel=false`, so their ids are the ones ADR 0040 gave them. Every existing variant is renamed in place, so no variant is left with a name that lacks the new properties.
-- **Applied state.** The plugin compares what it applied last with what it reads to find edits made in Figma. Applied state from an earlier sync is read in the current format, one `paddingX` as both sides. A variant's name and the VARIANT properties Figma derives from the names are never edits, because the plugin writes the names on every sync, even of a variant it keeps as a conflict.
+- **Ids.** A node id leaves out a presence value at its default, and one the others imply: an icon-only Button's leading icon follows from `hasLabel=false`.
+- **Applied state.** The plugin compares what it applied last with what it reads to find edits made in Figma. A variant's name and the VARIANT properties Figma derives from the names are never edits, because the plugin writes the names on every sync, even of a variant it keeps as a conflict.
 
 ### Variant counts
 
-| Set    | Dimensions                                                                     | Before | After |
-| ------ | ------------------------------------------------------------------------------ | ------ | ----- |
-| Button | 4 variants, 3 sizes, 5 label and icon combinations; pointer, disabled, loading | 144    | 360   |
+| Set    | Dimensions                                                                     | Variants |
+| ------ | ------------------------------------------------------------------------------ | -------- |
+| Button | 4 variants, 3 sizes, 5 label and icon combinations; pointer, disabled, loading | 360      |
 
-No other Engine or fixture set has a rule on a prop's presence, so no other count changes.
+No other Engine or fixture set has a rule on a prop's presence.
 
 ## Compatibility
 
 - **Manifest.** `MANIFEST_VERSION` goes from 2 to 3. A reader of version 2 would apply a rule on a present prop unconditionally and draw both sides with `x`, which [ADR 0009](0009-version-policy.md) counts as misreading. A 0.4 plugin rejects a version 3 manifest and says so.
 - **CSS.** Button's CSS gains the nine inset rules. Nothing else in it changes.
 - **Tokens.** `control.padding-icon.*` and `size.5` are new. A project's token overrides that change `control.height` or `icon.size` without the inset get a warning from `uiuxengine generate`, because icons next to a label stop lining up with icon-only controls. It's a warning, not an error: the Button still works.
-- **Figma files.** The first sync adds `hasLeadingIcon` and `hasTrailingIcon`, removes `showLeadingIcon` and `showTrailingIcon`, renames the 144 existing variants in place and creates the 216 variants with icons. Instances of icon-only variants stay linked.
-- **Interrupted syncs.** A variant or layer gets its Engine id as soon as it's created, so a sync that fails partway leaves nothing the next one can't find. An earlier plugin gave them the id only once written: a variant without an id that's named like a missing variant becomes it, and an empty one named like an existing variant is removed, because Figma refuses two variants with one name.
-- **Placed instances.** An instance that showed an icon with `showLeadingIcon` or `showTrailingIcon` hides it after the sync, until it's switched to `hasLeadingIcon=true` or `hasTrailingIcon=true`. Instances in files that use a published library change when the library update is accepted.
+- **Interrupted syncs.** A variant or layer gets its Engine id as soon as it's created, so a sync that fails partway leaves nothing the next one can't find.
 - **Self-test.** It checks that every labelled Button variant pads a side with an icon by `control.padding-icon` and a side with the label by `control.padding-x`, that a placed Button switched to `hasLeadingIcon=true` stays linked and shows its icon, and that one switched to `hasLabel=false` with `hasLeadingIcon=true` lands on the icon-only variant. No label and no icon isn't planned, and the Figma API refuses to switch an instance to it rather than picking the nearest variant, so making a Button icon-only takes both properties. The self-test checks that refusal too.
 
 ## Consequences

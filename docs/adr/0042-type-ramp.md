@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for 0.5.0. It amends [ADR 0013](0013-composite-tokens.md): the `styles` collection has the text styles below instead of `text.control.*` and `text.body.md` alone.
+Accepted. The styles are composite tokens, as [ADR 0013](0013-composite-tokens.md) defines them.
 
 ## Context
 

@@ -22,13 +22,13 @@ The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<v
   "kind": "block",
   "name": "empty-state",
   "id": "uiux.empty-state",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Empty State",
   "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
-  "engine": "^0.5.0",
+  "engine": "^0.9.0",
   "license": "MIT",
   "access": "free",
-  "hash": "501888c0…",
+  "hash": "0306a03c…",
   "dependencies": ["@uiuxengine/core", "@uiuxengine/react", "@uiuxengine/tokens", "react"],
   "requires": [],
   "icons": ["inbox"],
@@ -155,6 +155,6 @@ The schemas are [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) and
 - [`/schema/v2/registry-item.json`](/schema/v2/registry-item.json), an item.
 - [`/schema/v2/registry.json`](/schema/v2/registry.json), the index.
 
-A schema never changes once released. A new format gets a new folder, and the old ones stay.
+A released schema is never edited, and a new format gets a new folder. During the early preview, a schema that no released registry uses may be removed.
 
 A block is source code your app runs. Install blocks only from registries you trust, as you would npm packages.

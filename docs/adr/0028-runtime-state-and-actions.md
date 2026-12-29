@@ -4,8 +4,6 @@
 
 Accepted, with [ADR 0023](0023-interaction-architecture.md). The spec renderer holds state by node identity, and every dispatch is validated against its action's payload schema.
 
-- **Amended by [ADR 0030](0030-runtime-state-lifecycle.md)**, on the state lifecycle, action outcomes and the payload fit, and by [ADR 0031](0031-action-provenance-and-binding.md), on who may bind an action: an agent's spec binds only `allowAgent` actions.
-
 ## Context
 
 The spec runtime renders a validated spec and turns events into actions. It was built for Buttons: events carry nothing, so `SpecRenderer` dispatches with no payload, and an action's `payload` is `unknown`, so whatever an agent sends reaches the handler unchecked. Spec nodes have no identity and the runtime holds no state, so replacing a spec, which is how an agent updates an interface, would reset every Select in it. `maxNodes` (100) counts every option, so one Select with a long list uses up the budget. The agent index and `describeRuntime` list event names only, so an agent can't tell what an event says or what an action expects.
@@ -34,6 +32,7 @@ The spec runtime renders a validated spec and turns events into actions. It was 
 - **Disposed** when its identity leaves the spec, or a different component takes its place.
 - **Replaced by a new spec** only when the new spec gives a state a different value from the one the previous spec gave. An agent that resends the same spec keeps what the person chose; an agent that changes `state.value` means to set it. A spec that stops giving a value doesn't reset it.
 - Held state is the runtime's own. It isn't sent anywhere and no API exposes it yet. Reading it is part of spec-level state and data bindings, which come later and build on these keys.
+- [ADR 0030](0030-runtime-state-lifecycle.md) defines the whole lifecycle: rejected specs, resets, `null` and absent values, and what a form receives.
 
 ### Action payloads
 
@@ -51,9 +50,9 @@ createActionRegistry({
 ```
 
 - An action without a `payload` takes none.
-- **In a spec**, binding an event to an action requires the event's payload to fit the action's: every field the action requires is in the event's payload with the same kind. A binding to an action without a payload is allowed and dispatches nothing extra, as Button's `press` does. The runtime sends an action only the event's fields that the action declares. `validateSpec` reports a binding that doesn't fit at the binding's path, and `SpecRegistry` gains `actionPayload` to look up an action's payload.
+- **In a spec**, binding an event to an action requires the event's payload to fit the action's: every field the action requires is in the event's payload with the same kind, and the event can't leave it out or give `null` where the action doesn't take it. An agent's spec may bind only actions marked `allowAgent` ([ADR 0031](0031-action-provenance-and-binding.md)). A binding to an action without a payload is allowed and dispatches nothing extra, as Button's `press` does. The runtime sends an action only the event's fields that the action declares. `validateSpec` reports a binding that doesn't fit at the binding's path, and `SpecRegistry` gains `actionPayload` to look up an action's payload.
 - **At dispatch**, every payload is validated against the action's schema, whatever its source: a person's interaction through a spec, an agent or the host's own code. A payload that doesn't fit returns `{ ok: false, code: "invalid_payload", issues }` and the handler doesn't run. Unknown fields are rejected, so an agent can't smuggle data through.
-- **Authorization** is checked before the payload, and returns `not_allowed` as today. A refused dispatch tells an agent that isn't allowed nothing about the schema, though `describeRuntime` lists every action's schema; [ADR 0031](0031-action-provenance-and-binding.md) proposes listing only what an agent may use. A valid payload from an agent that isn't allowed is still refused.
+- **Authorization** is checked before the payload, and returns `not_allowed` as today. A refused dispatch tells an agent that isn't allowed nothing about the schema, and `describeRuntime` lists for an agent only the actions it may use. A valid payload from an agent that isn't allowed is still refused.
 - The handler receives the validated payload, typed from the schema.
 
 ### Size limits
@@ -62,7 +61,7 @@ createActionRegistry({
 
 ### Discovery
 
-- `describeRuntime` lists, for each component, its events with their payload schemas and its controllable state with its schema, and for each action, its payload schema.
+- `describeRuntime` lists, for each component, its events with their payload schemas and its controllable state with its schema, and for each action its author may use, its payload schema.
 - The agent index lists each component's events with their payloads and its controllable state.
 - The MCP server returns the same through its existing tools. It stays read-only.
 

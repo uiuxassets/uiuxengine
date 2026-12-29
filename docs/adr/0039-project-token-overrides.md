@@ -20,7 +20,7 @@ A project names one JSON file in `uiuxengine.config.ts`, as `tokens: "uiuxengine
 {
   "$schema": "https://uiuxengine.com/schema/tokens-v1/token-overrides.json",
   "format": 1,
-  "engine": "0.5.0",
+  "engine": "0.9.0",
   "namespace": "acme",
   "primitives": {
     "acme": {

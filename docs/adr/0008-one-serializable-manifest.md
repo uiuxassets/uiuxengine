@@ -19,4 +19,4 @@ The Figma plugin, the spec runtime and agents all need the same knowledge: token
 
 - One artifact describes the system, and its diff shows exactly what changed.
 - Content hashes let consumers detect changes cheaply.
-- The manifest format needs a version and migration rules before it is published.
+- The manifest format has a version, `manifestVersion`, under the rules of [ADR 0009](0009-version-policy.md).

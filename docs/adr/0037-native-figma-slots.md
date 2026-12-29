@@ -2,16 +2,16 @@
 
 ## Status
 
-Accepted for 0.4.0, after the self-test passed in Figma with the Engine's sets synced. It replaces the Figma half of content slots in [ADR 0010](0010-composition.md).
+Accepted. The self-test passes in Figma with the Engine's sets synced.
 
 ## Context
 
-[ADR 0010](0010-composition.md) gave content slots two Figma projections:
+A content slot ([ADR 0010](0010-composition.md)) takes components a consumer chooses, one or many. Figma has two older ways to show that, and neither lets a designer do what code can:
 
-- **A single slot** was a nested instance with an INSTANCE_SWAP property that preferred the accepted component sets. A designer could swap the instance but not empty the slot or fill it with something else.
-- **A multiple slot** was a frame of sample instances, one per placeholder item. Adding an item meant detaching or editing the main component, so a Select or a List in a design always showed its samples.
+- **A nested instance with an INSTANCE_SWAP property** can be swapped, but not emptied or filled with something else.
+- **A frame of sample instances** can't gain an item without detaching or editing the main component, so a Select or a List in a design always shows its samples.
 
-ADR 0010 kept the frame "until Figma's native slots prove usable from the plugin API". The plugin typings now have them: a `SLOT` component property, `slotContentId` references, `SlotNode` and `SlotSettings`.
+Figma's native slots can: a `SLOT` component property, `slotContentId` references, `SlotNode` and `SlotSettings`.
 
 ## Decision
 
@@ -29,7 +29,7 @@ Every content slot, single or multiple, is a SLOT property on its component set:
 | `items` that fill across     | Items added in Figma stretch across the slot                             |
 | `visibleWhen`                | The `show…` BOOLEAN property, on the same slot                           |
 
-- **One model.** Single slots move off INSTANCE_SWAP too, so every slot works the same way and a designer can empty one or put any accepted component in it.
+- **One model.** Single slots are SLOT properties too, so every slot works the same way and a designer can empty one or put any accepted component in it.
 - **One property, a slot in each variant.** The sync adds the property to the set, makes each variant's slot with `createSlot()`, points it at the set's property and deletes the property `createSlot()` added. A plain frame that references the property isn't enough: Figma accepts it, then turns it into a slot with a property of its own.
 - **The slot is named after the slot**, because a slot and its property have one name: renaming either renames the other. Every slot node's id is its slot's name today.
 - **A frame that should be a slot is replaced**, with its items, because a frame can't become a SLOT node. The sync reads only SLOT nodes as slots, so it finds such a frame and lists it as an update.
@@ -56,11 +56,7 @@ Two probes built a two-variant set on a scratch page, and the Engine's sets were
 
 ## Compatibility
 
-The manifest doesn't change, so neither does `manifestVersion`. Figma files do:
-
-- **Multiple slots are replaced in place.** Select's `options`, and Menu's and Dialog's slots in a file synced before this change, are frames. The next sync adds the SLOT property and replaces each frame with a slot holding the same items. The set and its variants stay, so placed instances stay linked, and their slot shows the default content.
-- **Single slots don't migrate.** The Empty State's `action` and Field's `control` change from an INSTANCE_SWAP property to a SLOT property under the same key, and their nested instance moves into a slot. Figma can't change a property's type, so the sync stops on that set, before changing it, and says `"action" is an instance swap property in Figma and is now a slot.`, then to delete the set in Figma and sync again. Instances of the deleted set lose their link. As with the Button set in [ADR 0029](0029-figma-variant-budget.md), a migration would be a second sync path, kept for a state few files are in.
-- **Plugins.** A file synced with slots needs a plugin that knows them. An older plugin doesn't read SLOT properties.
+The manifest doesn't change, so neither does `manifestVersion`. In Figma, a property can't change its type, so a set that has an INSTANCE_SWAP property where a slot belongs isn't converted: the sync stops on it before changing anything, and says to delete the set and sync again.
 
 ## Consequences
 

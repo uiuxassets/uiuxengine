@@ -48,16 +48,13 @@ A content slot takes a `SpecNode` or a list of them. Validation recurses, checks
 
 ### Figma
 
-Superseded in part by [ADR 0037](0037-native-figma-slots.md): single and multiple content slots are native Figma slots. Owned parts are as below.
-
 - **Owned parts** are an `INSTANCE` of the child's variant that matches the instance's props: its axis values and prop states, with the pointer at rest and no focus. The instance sets every TEXT and BOOLEAN property of the child, so it reads back the same as it was written. Nested instances are exposed (`isExposedInstance`), so designers edit them in place.
-- **A single slot** is an instance with an `INSTANCE_SWAP` property whose default is the placeholder's variant and whose preferred values are the accepted component sets.
-- **A multiple slot** is a frame laid out like the slot, holding one sample instance per placeholder item. The self-test records which plugin API members mention slots. Until Figma's native slots prove usable from the plugin API, the frame stays.
+- **Content slots,** single and multiple, are native SLOT properties, with the placeholder items as their default content ([ADR 0037](0037-native-figma-slots.md)).
 - **Planning and reading.** The planner plans component sets in manifest order, so a child's set exists before its parent's. The reader tells Engine instances from icons by the Engine id on the main component and its set. Overrides of a nested instance are keyed by the child's property keys, so renames keep them.
 
 ### Differences between projections
 
-- **Content.** React renders whatever accepted content it's given at runtime. Figma shows a fixed sample: the placeholder items. A placeholder's own nested content, such as the items of a list placed in a card, isn't applied to the nested instance. Figma shows the child's own samples instead.
+- **Content.** React renders whatever accepted content it's given at runtime. Figma starts from the placeholder items, which a designer adds to, removes or reorders on a placed instance. A placeholder's own nested content, such as the items of a list placed in a card, isn't applied to the nested instance. Figma shows the child's own samples instead.
 - **Bindings.** In React a bound prop flows from the parent at runtime. A Figma component property can't drive a nested instance's text, so the bound value is the placeholder, and designers change it on the exposed nested instance.
 - **Accessible names.** `semantics.label` names a component for assistive technology through `aria-label`. Figma has no accessible names, so the sync report lists the prop.
 
@@ -65,14 +62,12 @@ Superseded in part by [ADR 0037](0037-native-figma-slots.md): single and multipl
 
 The self-test syncs the fixtures next to the Engine's Button and confirms:
 
-- The 22 owned parts and slot items are exposed instances of their child's variant, and they read back with the overrides that were written.
-- Single slots read back with their component default and preferred component sets.
+- Owned parts are exposed instances of their child's variant, and they read back with the overrides that were written.
 - Overrides on a placed card's nested button and a placed list's first item survive an update to every variant root, of parents and children alike. They also survive the next revision's changes to the card's gap and the list item's padding, and the nested item picks up the new padding.
-- The plugin API has no members that mention slots, so a multiple slot stays a frame of samples.
 
 ## Consequences
 
-- The manifest format gains two node kinds and a slot kind. Nothing is published yet, so `MANIFEST_VERSION` stays 1, per [ADR 0009](0009-version-policy.md). Specs that were valid stay valid, so `SPEC_VERSION` stays 1.
+- The manifest format has two node kinds and a slot kind for composition.
 - The three conformance suites check composition. Core covers validation, ordering, CSS and spec limits. React checks that owned instances and slot items render as their components, fill as designed and keep their own styles. The Figma planner points instances at the right variants with the right overrides.
 - The Figma self-test syncs the fixtures, which contain the Engine's Button, without writing the Button. It requires the Engine's component sets to be in sync. It checks that overrides on nested instances survive updates to both the parent and the child: a card's button, and a list's first item.
 - Not covered yet: bindings into a child's content slots, and slot content that a parent passes on to a child.

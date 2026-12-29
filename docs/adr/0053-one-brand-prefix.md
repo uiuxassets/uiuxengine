@@ -88,7 +88,7 @@ Engine     { "type": "icon", "id": "gear", "variant": "duotone", "weight": "bold
 Figma      variant=duotone, weight=bold
 ```
 
-[ADR 0005](0005-icon-references-and-uiuxicons.md) chose `style` to avoid a clash with components' `variant` props. An icon reference is its own object, so the words never meet, and one word for one axis in every format matters more. A combination of variant and weight has no name of its own; readers combine the two lists.
+Components have `variant` props too, but an icon reference is its own object ([ADR 0005](0005-icon-references-and-uiuxicons.md)), so the words never meet, and one word for one axis in every format matters more. A combination of variant and weight has no name of its own; readers combine the two lists.
 
 ### The accent is a contract between products
 

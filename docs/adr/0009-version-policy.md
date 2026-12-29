@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted. Amended for 0.7.1, which publishes `@uiuxengine/figma` ([ADR 0052](0052-figma-planner-package.md)).
+Accepted.
 
 ## Context
 
-Seven packages are published: `tokens`, `core`, `components`, `react`, since Milestone 3 `cli` and `mcp`, and since 0.7.1 `figma`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `uiuxengine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. `ENGINE_VERSION`, which the manifest records, was a constant kept by hand next to `package.json`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
+Seven packages are published: `tokens`, `core`, `components`, `react`, `cli`, `mcp` and `figma`. Besides their package versions, three numbers describe formats that outlive a release: `manifestVersion` in `uiuxengine.manifest.json`, `SPEC_VERSION` for declarative specs, and each contract's `version`. Without rules, these drift or change for the wrong reasons, and consumers can't tell what a release breaks.
 
 ## Decision
 
@@ -14,12 +14,13 @@ Seven packages are published: `tokens`, `core`, `components`, `react`, since Mil
 - **`@uiuxengine/figma` is released with the others, but unstable.** Its API can change in any release, and a change to it isn't a breaking change of the Engine until a record declares its API stable ([ADR 0052](0052-figma-planner-package.md)).
 - **`ENGINE_VERSION` comes from `package.json`.** `pnpm generate` writes it from `packages/components/package.json` into `src/generated/version.ts`, and the manifest records it as `engineVersion`. `pnpm generate:check` fails when it is stale.
 - **Package versions follow semver.** Before 1.0, a minor release may break and a patch release may not. A change is breaking when it removes or renames anything in `scripts/api-surface.txt` or in a package's `exports`, or a component id, part id, prop, prop value, slot, event, token path or CSS variable. It is also breaking when it changes a default or adds a required prop, or bumps `manifestVersion` or `SPEC_VERSION`.
-- **`manifestVersion` is an integer.** It goes up when a reader of the previous format would misread the new one: a field is removed, renamed, retyped or changes meaning. New optional fields don't change it. Readers reject versions they don't know, as the Figma plugin does. Each increase comes with a migration note.
+- **`manifestVersion` is an integer.** It goes up when a reader of the previous format would misread the new one: a field is removed, renamed, retyped or changes meaning. New optional fields don't change it. Readers reject versions they don't know, as the Figma plugin does. The changelog names each increase.
 - **`SPEC_VERSION` is an integer.** It goes up when a spec that was valid could become invalid or mean something else. New components, props and values don't change it, since `describeRuntime` lists what exists.
 - **A contract's `version` is semver for that component's API.** A major change is one that makes a valid set of props invalid or changes its meaning: removing or renaming a prop, value, slot or event, changing a default, or adding a required prop. Adding props, values, slots or events is minor. Changes to descriptions and guidelines are patch changes. Design changes don't touch the contract version; the content hash in the manifest covers them.
 - The public API is recorded in `scripts/api-surface.txt`, which a test compares with every entry point, so each change to it is visible in review.
-- **Before the first publish, nothing counts.** Format versions start counting at the first publish. Until then `manifestVersion` and `SPEC_VERSION` stay 1 whatever changes, there are no migration notes, and Figma files made from unpublished versions may need a one-time reset, as Button's component set had with the state model ([ADR 0011](0011-state-model.md)). Identity keys and rename records reset at the same point ([ADR 0012](0012-rename-identity.md)).
-- **During the early preview, a breaking release needs no migration tooling.** Before 1.0, a breaking change, such as item format 2 ([ADR 0022](0022-native-registry-format.md)), ships without a compatibility reader or migration tool. The changelog still names every breaking change.
+- **Until the first outside users, a release may break anything it names.** A name, id, format or schema that is wrong is renamed or removed, with no alias, compatibility reader or migration tool, and identities may be reset ([ADR 0012](0012-rename-identity.md)). Such a change ships in a minor release, and the changelog names it.
+- **Published releases never change, even then.** npm versions and registry snapshots stay as released, because each published CLI installs blocks from its own version's snapshot ([ADR 0020](0020-registry-snapshots.md)). A released schema is never edited. It may be removed once no snapshot and no current format names it.
+- **Compatibility starts with the first outside users,** whether that is before 1.0 or not. They are people outside UI/UX Assets whose projects or Figma files depend on the Engine, paying Pro customers among them. From then on, a rename has a record and a deprecation window, and a format change comes with an upgrade path. This record changes to say so when it happens.
 - Releases follow [ADR 0019](0019-releases.md). With one version for everything, no Changesets-style tooling is needed.
 
 ## Consequences
