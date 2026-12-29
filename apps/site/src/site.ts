@@ -14,6 +14,19 @@ export interface SiteData {
   preview: boolean;
   /** Whether the top bar links to accounts (ADR 0056). */
   accounts: boolean;
+  /** The Pro items to list, or none (ADR 0059). */
+  pro: readonly ProItem[];
+}
+
+/** What the site knows of a Pro item: this, and a light and a dark image of it. */
+export interface ProItem {
+  name: string;
+  title: string;
+  description: string;
+  kind: "block";
+  engineRange: string;
+  /** The images' size, in pixels. */
+  image: { width: number; height: number };
 }
 
 /** The sections that have a sidebar of their own. */

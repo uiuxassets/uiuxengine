@@ -10,12 +10,12 @@ import {
 } from "@uiuxengine/core";
 import { reactComponents } from "@uiuxengine/react";
 import { Fragment } from "react";
-import { REPOSITORY_URL } from "../config.ts";
+import { PRO_REGISTRY_URL, REPOSITORY_URL } from "../config.ts";
 import { designs, siteComponents } from "../definitions.ts";
 import { Island } from "../island.tsx";
 import type { WorkbenchProps } from "../islands/workbench.tsx";
 import { CodeBlock, Section } from "../parts.tsx";
-import { href, type Page, type SiteData } from "../site.ts";
+import { href, type Page, type ProItem, type SiteData } from "../site.ts";
 import { reactExample } from "../workbench/code.ts";
 import { nodeSpec, type SpecNode, startNode } from "../workbench/node.ts";
 
@@ -422,9 +422,72 @@ function definitionPage(
   };
 }
 
+/** An item's light and dark image, of which the page's color mode shows one. */
+function ProImages({ item, path }: { item: ProItem; path: string }) {
+  return (["light", "dark"] as const).map((mode) => (
+    <img
+      key={mode}
+      className={`pro-image pro-image-${mode}`}
+      src={href(path, `/images/pro/${item.name}-${mode}.png`)}
+      width={item.image.width}
+      height={item.image.height}
+      alt={`${item.title} in an example application`}
+      loading="lazy"
+    />
+  ));
+}
+
+const proPath = (item: ProItem) => `/blocks/${item.name}/`;
+
+/** A Pro item's page: what the catalogue says of it, and nothing of its definition (ADR 0059). */
+function proItemPage(item: ProItem): Page {
+  const path = proPath(item);
+  return {
+    path,
+    section: "blocks",
+    title: item.title,
+    description: item.description,
+    body: (
+      <>
+        <header className="intro">
+          <p className="eyebrow">
+            <a href={href(path, "/blocks/")}>Blocks</a> · <span className="pro-badge">Pro</span>
+          </p>
+          <h1>{item.title}</h1>
+          <p className="lead">{item.description}</p>
+        </header>
+        <ProImages item={item} path={path} />
+        <div className="reference">
+          <Section title="Install" id="install">
+            <p>
+              This block is part of <a href={href(path, "/pro/")}>Pro</a>, so installing it needs a
+              membership. Sign in once on each computer, then add it.
+            </p>
+            <CodeBlock
+              code={`npx @uiuxengine/cli login ${PRO_REGISTRY_URL}\nnpx @uiuxengine/cli add ${item.name} --registry ${PRO_REGISTRY_URL}`}
+              language="bash"
+            />
+            <p>
+              The CLI copies the block's files into <code>src/blocks/{item.name}/</code>, as it does
+              for every block. They are yours to edit, and work without an account. See{" "}
+              <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
+            </p>
+          </Section>
+          <Section title="Engine" id="engine">
+            <p>
+              Made and checked for UI/UX Engine <code>{item.engineRange}</code>.
+            </p>
+          </Section>
+        </div>
+      </>
+    ),
+  };
+}
+
 function indexPage(
   kind: "components" | "blocks",
   pages: readonly { page: Page; definition: AgentDefinition }[],
+  pro: readonly ProItem[] = [],
 ): Page {
   const path = `/${kind}/`;
   const isBlocks = kind === "blocks";
@@ -453,6 +516,18 @@ function indexPage(
               <p>{page.description}</p>
               <p className="muted card-meta">
                 <code>{definition.id}</code> · {definition.version}
+              </p>
+            </li>
+          ))}
+          {pro.map((item) => (
+            <li key={item.name} className="card">
+              <ProImages item={item} path={path} />
+              <h2>
+                <a href={href(path, proPath(item))}>{item.title}</a>
+              </h2>
+              <p>{item.description}</p>
+              <p className="muted card-meta">
+                <span className="pro-badge">Pro</span>
               </p>
             </li>
           ))}
@@ -519,7 +594,8 @@ export function definitionPages(data: SiteData): Page[] {
   return [
     indexPage("components", components),
     ...components.map(({ page }) => page),
-    indexPage("blocks", blocks),
+    indexPage("blocks", blocks, data.pro),
     ...blocks.map(({ page }) => page),
+    ...data.pro.map(proItemPage),
   ];
 }

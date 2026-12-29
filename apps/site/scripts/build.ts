@@ -6,7 +6,8 @@
  *   pnpm site:build              from the latest release's registry snapshot
  *   pnpm site:build --preview    from registry/generated, before a release; never deployed
  *
- * With `SITE_ACCOUNTS=on`, the top bar links to accounts (ADR 0056).
+ * With `SITE_ACCOUNTS=on`, the top bar links to accounts (ADR 0056). With `SITE_CATALOGUE=<folder>`,
+ * the site lists the Pro items of that catalogue (ADR 0059).
  */
 import {
   cpSync,
@@ -17,14 +18,15 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readItem, readRegistryAgents, readRegistryIndex } from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import { build } from "vite";
-import { SITE_ACCOUNTS, SITE_URL } from "../src/config.ts";
+import { PRO_REGISTRY_URL, SITE_ACCOUNTS, SITE_CATALOGUE, SITE_URL } from "../src/config.ts";
 import type { Assets, RenderedPage } from "../src/render.tsx";
-import type { SiteData } from "../src/site.ts";
+import type { ProItem, SiteData } from "../src/site.ts";
+import { imageFile, readCatalogue } from "./catalogue.ts";
 import { siteHeaders } from "./headers.ts";
 
 export const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -97,17 +99,39 @@ function readContent(): Record<string, string> {
   return content;
 }
 
+/** The Pro items, for agents: what each is, and the commands a member installs it with. */
+function proLlms(items: readonly ProItem[]): string {
+  if (items.length === 0) return "";
+  const entries = items.map(
+    ({ name, title, description, engineRange }) => `### ${title} (\`${name}\`)
+
+${description}
+
+- Page: ${SITE_URL}/blocks/${name}/
+- Engine: \`${engineRange}\`
+- Install: \`npx @uiuxengine/cli add ${name} --registry ${PRO_REGISTRY_URL}\``,
+  );
+  return `
+## Pro blocks
+
+Installing one needs a Pro membership (${SITE_URL}/pro/). A person signs in once, with \`npx @uiuxengine/cli login ${PRO_REGISTRY_URL}\`. Once installed, a block's schema is in the project's manifest, as any block's.
+
+${entries.join("\n\n")}
+`;
+}
+
 /** The registry's `llms.txt`, followed by the site's guides, so agents find both in one file. */
 function llmsTxt(
   registryLlms: string,
   pages: readonly RenderedPage[],
   titles: Map<string, string>,
+  pro: readonly ProItem[],
 ): string {
   const guides = pages
     .filter(({ path }) => path.startsWith("/docs/"))
     .map(({ path }) => `- [${titles.get(path)}](${SITE_URL}${path})`);
   return `${registryLlms.trimEnd()}
-
+${proLlms(pro)}
 ## Docs
 
 ${guides.join("\n")}
@@ -144,6 +168,8 @@ export async function buildSite(options: {
   outDir?: string;
   /** Links to accounts from the top bar. `SITE_ACCOUNTS=on` by default. */
   accounts?: boolean;
+  /** A catalogue of Pro items to list. `SITE_CATALOGUE` by default. */
+  catalogue?: string | undefined;
 }): Promise<BuiltSite> {
   const dist = options.outDir ?? defaultDist;
   const released = releasedVersions();
@@ -158,13 +184,19 @@ export async function buildSite(options: {
     options.preview || !latest
       ? join(repoRoot, "registry/generated")
       : join(releasesFolder, latest);
+  const registry = await readRegistry(registryFolder);
+  const named = "catalogue" in options ? options.catalogue : SITE_CATALOGUE;
+  // pnpm runs this in `apps/site`, and names the folder it was called from.
+  const catalogue = named && resolve(process.env.INIT_CWD ?? process.cwd(), named);
+  const blocks = registry.items.map(({ name }) => name);
   const data: SiteData = {
     version: ENGINE_VERSION,
     released,
-    registry: await readRegistry(registryFolder),
+    registry,
     content: readContent(),
     preview: options.preview,
     accounts: options.accounts ?? SITE_ACCOUNTS,
+    pro: catalogue ? readCatalogue(catalogue, blocks) : [],
   };
 
   const configFile = join(siteRoot, "vite.config.ts");
@@ -228,8 +260,15 @@ export async function buildSite(options: {
     cpSync(join(schemaFolder, file), join(dist, "schema", file));
   }
 
+  for (const { name } of data.pro) {
+    for (const mode of ["light", "dark"] as const) {
+      const file = imageFile(name, mode);
+      cpSync(join(catalogue ?? "", file), join(dist, "images/pro", file));
+    }
+  }
+
   const registryLlms = readFileSync(join(registryFolder, "llms.txt"), "utf8");
-  writeFileSync(join(dist, "llms.txt"), llmsTxt(registryLlms, pages, titles));
+  writeFileSync(join(dist, "llms.txt"), llmsTxt(registryLlms, pages, titles, data.pro));
   writeFileSync(join(dist, "sitemap.xml"), sitemap(pages));
   writeFileSync(
     join(dist, "robots.txt"),

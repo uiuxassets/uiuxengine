@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -30,6 +31,7 @@ import {
   schemaFolder,
   siteRoot,
 } from "./scripts/build.ts";
+import { readCatalogue } from "./scripts/catalogue.ts";
 import { headersFor, inlineScripts, RESERVED_PATHS, scriptHash } from "./scripts/headers.ts";
 import { liveProblems } from "./scripts/live-check.ts";
 import { serveSite } from "./scripts/serve.ts";
@@ -59,15 +61,42 @@ const preview = latest !== ENGINE_VERSION || !isSnapshot(latest);
 const out = mkdtempSync(join(tmpdir(), "uiuxengine-site-"));
 /** The same site with accounts switched on (ADR 0056). */
 const withAccounts = mkdtempSync(join(tmpdir(), "uiuxengine-site-accounts-"));
+/** The same site with a catalogue of Pro items (ADR 0059), and that catalogue. */
+const withPro = mkdtempSync(join(tmpdir(), "uiuxengine-site-pro-"));
+const catalogue = mkdtempSync(join(tmpdir(), "uiuxengine-catalogue-"));
 let site: BuiltSite;
 
+/** A transparent PNG, 1 by 1. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+const proItem = {
+  name: "test-panel",
+  title: "Test Panel",
+  description: "Shows a <test> & says so.",
+  kind: "block",
+  engineRange: "^0.11.0",
+};
+
+function writeCatalogue(content: unknown, image: Buffer | string = PNG): void {
+  writeFileSync(join(catalogue, "pro-catalogue.json"), JSON.stringify(content));
+  for (const mode of ["light", "dark"]) {
+    writeFileSync(join(catalogue, `test-panel-${mode}.png`), image);
+  }
+}
+
 beforeAll(async () => {
-  site = await buildSite({ preview, outDir: out, accounts: false });
-  await buildSite({ preview, outDir: withAccounts, accounts: true });
+  site = await buildSite({ preview, outDir: out, accounts: false, catalogue: undefined });
+  await buildSite({ preview, outDir: withAccounts, accounts: true, catalogue: undefined });
+  writeCatalogue({ items: [proItem] });
+  await buildSite({ preview, outDir: withPro, accounts: false, catalogue });
 }, 120_000);
 
 afterAll(() => {
   rmSync(out, { recursive: true, force: true });
+  rmSync(withPro, { recursive: true, force: true });
+  rmSync(catalogue, { recursive: true, force: true });
   rmSync(withAccounts, { recursive: true, force: true });
 });
 
@@ -364,6 +393,73 @@ describe("the built site", () => {
 
   it("marks a preview as one, and a release build as the release", () => {
     expect(html("/").includes("This build is from unreleased definitions.")).toBe(preview);
+  });
+});
+
+describe("Pro items", () => {
+  const read = (file: string) => readFileSync(join(withPro, file), "utf8");
+
+  it("are listed only from a catalogue, which adds their pages and images and nothing else", () => {
+    const own = new Set(filesUnder(out));
+    expect(
+      filesUnder(withPro)
+        .filter((file) => !own.has(file))
+        .sort(),
+    ).toEqual([
+      "blocks/test-panel/index.html",
+      "images/pro/test-panel-dark.png",
+      "images/pro/test-panel-light.png",
+    ]);
+    expect(html("/blocks/")).not.toContain("pro-badge");
+    expect(readFileSync(join(out, "llms.txt"), "utf8")).not.toContain("## Pro blocks");
+  });
+
+  it("have a badge, an image, their range, the install commands and a link to /pro/", () => {
+    const index = read("blocks/index.html");
+    expect(index).toContain('href="../blocks/test-panel/"');
+    expect(index).toContain('<span class="pro-badge">Pro</span>');
+    const page = read("blocks/test-panel/index.html");
+    expect(page).toContain('src="../../images/pro/test-panel-light.png"');
+    expect(page).toContain('href="../../pro/"');
+    expect(page).toContain("^0.11.0");
+    expect(page).toContain("Shows a &lt;test&gt; &amp; says so.");
+    const install = `npx @uiuxengine/cli add test-panel --registry ${SITE_URL}/api/r`;
+    expect(page.replace(/<[^>]+>/g, "")).toContain(install);
+    expect(read("llms.txt")).toContain(install);
+    expect(read("llms.txt")).toContain(`npx @uiuxengine/cli login ${SITE_URL}/api/r`);
+    expect(read("sitemap.xml")).toContain(`${SITE_URL}/blocks/test-panel/`);
+  });
+
+  it("leave the registry as it is", () => {
+    for (const file of filesUnder(join(out, "r"))) {
+      expect(read(`r/${file}`), file).toBe(readFileSync(join(out, "r", file), "utf8"));
+    }
+  });
+
+  it.each<[string, unknown, (Buffer | string)?]>([
+    ["another field", { items: [{ ...proItem, source: "export {}" }] }],
+    ["another field beside the list", { items: [proItem], definition: {} }],
+    ["a missing field", { items: [{ ...proItem, title: undefined }] }],
+    ["a field that isn't text", { items: [{ ...proItem, description: { text: "" } }] }],
+    ["a name that is a path", { items: [{ ...proItem, name: "../secret" }] }],
+    ["a free block's name", { items: [{ ...proItem, name: "empty-state" }] }],
+    ["an item twice", { items: [proItem, proItem] }],
+    ["another kind", { items: [{ ...proItem, kind: "template" }] }],
+    ["a range the CLI can't read", { items: [{ ...proItem, engineRange: "latest" }] }],
+    ["an image that isn't a PNG", { items: [proItem] }, "export const secret = 1;"],
+    ["an image over 1 MB", { items: [proItem] }, Buffer.concat([PNG, Buffer.alloc(1_000_000)])],
+  ])("stop the build with %s", (_case, content, image) => {
+    writeCatalogue(content, image);
+    expect(() => readCatalogue(catalogue, ["empty-state"])).toThrow();
+  });
+
+  it("stop the build with an image that links elsewhere", () => {
+    writeCatalogue({ items: [proItem] });
+    expect(readCatalogue(catalogue, [])).toHaveLength(1);
+    const image = join(catalogue, "test-panel-dark.png");
+    rmSync(image);
+    symlinkSync(join(catalogue, "test-panel-light.png"), image);
+    expect(() => readCatalogue(catalogue, [])).toThrow("isn't a regular file");
   });
 });
 
@@ -1392,6 +1488,33 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         expect(await position("#bottom-panel")).toBe("static");
         await close();
       });
+    });
+
+    it("shows a Pro item's image for the color mode, without errors or accessibility violations", async () => {
+      const pro = await serveSite(withPro);
+      for (const [mode, other] of [
+        ["light", "dark"],
+        ["dark", "light"],
+      ] as const) {
+        const own = await browser.newContext({ colorScheme: mode });
+        const page = await own.newPage();
+        await page.addInitScript(reportViolations);
+        const errors: string[] = [];
+        page.on("console", (message) => {
+          if (message.type() === "error") errors.push(message.text());
+        });
+        page.on("pageerror", (error) => errors.push(error.message));
+        for (const path of ["/blocks/", "/blocks/test-panel/"]) {
+          await page.goto(`${pro.origin}${path}`);
+          await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+          expect(await page.locator(`.pro-image-${mode}`).isVisible(), path).toBe(true);
+          expect(await page.locator(`.pro-image-${other}`).isVisible(), path).toBe(false);
+          expect(await axeViolations(page), `${path} in ${mode}`).toEqual([]);
+        }
+        expect(errors).toEqual([]);
+        await own.close();
+      }
+      await pro.close();
     });
 
     describe("with accounts on", () => {

@@ -879,6 +879,45 @@ summary {
   margin: auto 0 0;
 }
 
+/* Pro items (ADR 0059): a badge, and an image for each color mode */
+
+.pro-badge {
+  padding: 1px var(--uiux-size-8);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
+  color: var(--uiux-color-fg-default);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.pro-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--uiux-size-12);
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--uiux-color-border-default);
+}
+
+.pro-image-dark,
+[data-uiux-color-mode="dark"] .pro-image-light {
+  display: none;
+}
+
+[data-uiux-color-mode="dark"] .pro-image-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-uiux-color-mode]) .pro-image-light {
+    display: none;
+  }
+
+  :root:not([data-uiux-color-mode]) .pro-image-dark {
+    display: block;
+  }
+}
+
 /* Spec demo */
 
 .spec {
