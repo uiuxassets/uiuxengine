@@ -37,11 +37,8 @@ export interface AgentDefinition {
   className: string;
   /** JSON Schema of the props. */
   schema: JsonSchema;
-  /**
-   * The events it reports, each with JSON Schema for its payload, which bound actions take.
-   * Indexes from before Engine 0.3.0 don't have it.
-   */
-  events?: AgentEvent[];
+  /** The events it reports, each with JSON Schema for its payload, which bound actions take. */
+  events: AgentEvent[];
   /** JSON Schema for the controllable state a spec node may set in `state`. */
   state?: JsonSchema;
   /** A valid spec built from the design's placeholders. */
@@ -249,7 +246,7 @@ export function llmsTxt(index: AgentIndex): string {
       if (definition.guidelines.length > 0) {
         lines.push("", ...definition.guidelines.map((guideline) => `- ${guideline}`));
       }
-      if (definition.events?.length) {
+      if (definition.events.length > 0) {
         const events = definition.events.map((event) => {
           const fields = Object.keys(
             (event.payload.properties as Record<string, unknown> | undefined) ?? {},

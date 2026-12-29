@@ -92,7 +92,6 @@ describe("the published JSON Schemas", () => {
       ...["registry-item.json", "registry.json"].flatMap((file) =>
         Array.from({ length: ITEM_FORMAT }, (_, index) => `registry/schema/v${index + 1}/${file}`),
       ),
-      "registry/schema/tokens-v1/engine-tokens.json",
       ...Array.from(
         { length: TOKEN_OVERRIDES_FORMAT },
         (_, index) => `registry/schema/tokens-v${index + 1}/token-overrides.json`,
