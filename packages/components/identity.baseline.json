@@ -1,0 +1,2389 @@
+[
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.transparent",
+    "name": "palette.transparent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.0",
+    "name": "palette.neutral.0"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.50",
+    "name": "palette.neutral.50"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.100",
+    "name": "palette.neutral.100"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.200",
+    "name": "palette.neutral.200"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.300",
+    "name": "palette.neutral.300"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.400",
+    "name": "palette.neutral.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.500",
+    "name": "palette.neutral.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.600",
+    "name": "palette.neutral.600"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.700",
+    "name": "palette.neutral.700"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.800",
+    "name": "palette.neutral.800"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.900",
+    "name": "palette.neutral.900"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.neutral.950",
+    "name": "palette.neutral.950"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.300",
+    "name": "palette.blue.300"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.400",
+    "name": "palette.blue.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.500",
+    "name": "palette.blue.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.600",
+    "name": "palette.blue.600"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.700",
+    "name": "palette.blue.700"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.blue.800",
+    "name": "palette.blue.800"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.400",
+    "name": "palette.red.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.500",
+    "name": "palette.red.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.600",
+    "name": "palette.red.600"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.700",
+    "name": "palette.red.700"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.red.800",
+    "name": "palette.red.800"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.violet.400",
+    "name": "palette.violet.400"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.violet.500",
+    "name": "palette.violet.500"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.8",
+    "name": "palette.black.8"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.12",
+    "name": "palette.black.12"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.40",
+    "name": "palette.black.40"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "palette.black.60",
+    "name": "palette.black.60"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.0",
+    "name": "size.0"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.1",
+    "name": "size.1"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.2",
+    "name": "size.2"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.4",
+    "name": "size.4"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.5",
+    "name": "size.5"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.6",
+    "name": "size.6"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.8",
+    "name": "size.8"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.10",
+    "name": "size.10"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.11",
+    "name": "size.11"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.12",
+    "name": "size.12"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.13",
+    "name": "size.13"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.14",
+    "name": "size.14"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.16",
+    "name": "size.16"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.18",
+    "name": "size.18"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.20",
+    "name": "size.20"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.24",
+    "name": "size.24"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.28",
+    "name": "size.28"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.32",
+    "name": "size.32"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.36",
+    "name": "size.36"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.40",
+    "name": "size.40"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "size.48",
+    "name": "size.48"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.sans",
+    "name": "font.family.sans"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.mono",
+    "name": "font.family.mono"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.regular",
+    "name": "font.weight.regular"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.medium",
+    "name": "font.weight.medium"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.semibold",
+    "name": "font.weight.semibold"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "duration.fast",
+    "name": "duration.fast"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "duration.normal",
+    "name": "duration.normal"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.bg.canvas",
+    "name": "color.bg.canvas"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.bg.surface",
+    "name": "color.bg.surface"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.default",
+    "name": "color.fg.default"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.muted",
+    "name": "color.fg.muted"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.disabled",
+    "name": "color.fg.disabled"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.on-accent",
+    "name": "color.fg.on-accent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.link",
+    "name": "color.fg.link"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.fg.link-hover",
+    "name": "color.fg.link-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.border.default",
+    "name": "color.border.default"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.border.strong",
+    "name": "color.border.strong"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.focus.ring",
+    "name": "color.focus.ring"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.icon.accent",
+    "name": "color.icon.accent"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.item.bg-active",
+    "name": "color.item.bg-active"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.item.indicator",
+    "name": "color.item.indicator"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.invalid.border",
+    "name": "color.invalid.border"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.invalid.fg",
+    "name": "color.invalid.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.shadow.ambient",
+    "name": "color.shadow.ambient"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.shadow.key",
+    "name": "color.shadow.key"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.backdrop",
+    "name": "color.backdrop"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.bg",
+    "name": "color.action.primary.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.bg-hover",
+    "name": "color.action.primary.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.bg-pressed",
+    "name": "color.action.primary.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.primary.fg",
+    "name": "color.action.primary.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.bg",
+    "name": "color.action.secondary.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.bg-hover",
+    "name": "color.action.secondary.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.bg-pressed",
+    "name": "color.action.secondary.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.fg",
+    "name": "color.action.secondary.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.secondary.border",
+    "name": "color.action.secondary.border"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.bg",
+    "name": "color.action.ghost.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.bg-hover",
+    "name": "color.action.ghost.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.bg-pressed",
+    "name": "color.action.ghost.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.ghost.fg",
+    "name": "color.action.ghost.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.bg",
+    "name": "color.action.danger.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.bg-hover",
+    "name": "color.action.danger.bg-hover"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.bg-pressed",
+    "name": "color.action.danger.bg-pressed"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.danger.fg",
+    "name": "color.action.danger.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.disabled.bg",
+    "name": "color.action.disabled.bg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.disabled.fg",
+    "name": "color.action.disabled.fg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "color.action.disabled.border",
+    "name": "color.action.disabled.border"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "radius.control",
+    "name": "radius.control"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "radius.control-inner",
+    "name": "radius.control-inner"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "stroke.control",
+    "name": "stroke.control"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "stroke.focus",
+    "name": "stroke.focus"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "stroke.focus-offset",
+    "name": "stroke.focus-offset"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.ui",
+    "name": "font.family.ui"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.family.code",
+    "name": "font.family.code"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.control",
+    "name": "font.weight.control"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.body",
+    "name": "font.weight.body"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.weight.heading",
+    "name": "font.weight.heading"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.variant",
+    "name": "icon.variant"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.weight",
+    "name": "icon.weight"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "duration.feedback",
+    "name": "duration.feedback"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "duration.movement",
+    "name": "duration.movement"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.height.sm",
+    "name": "control.height.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.height.md",
+    "name": "control.height.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.height.lg",
+    "name": "control.height.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-x.sm",
+    "name": "control.padding-x.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-x.md",
+    "name": "control.padding-x.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-x.lg",
+    "name": "control.padding-x.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-icon.sm",
+    "name": "control.padding-icon.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-icon.md",
+    "name": "control.padding-icon.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.padding-icon.lg",
+    "name": "control.padding-icon.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.gap.sm",
+    "name": "control.gap.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.gap.md",
+    "name": "control.gap.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "control.gap.lg",
+    "name": "control.gap.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.xs",
+    "name": "font.size.xs"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.sm",
+    "name": "font.size.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.md",
+    "name": "font.size.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.lg",
+    "name": "font.size.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.xl",
+    "name": "font.size.xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.2xl",
+    "name": "font.size.2xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.size.3xl",
+    "name": "font.size.3xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.xs",
+    "name": "font.line-height.xs"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.sm",
+    "name": "font.line-height.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.md",
+    "name": "font.line-height.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.lg",
+    "name": "font.line-height.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.xl",
+    "name": "font.line-height.xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.2xl",
+    "name": "font.line-height.2xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "font.line-height.3xl",
+    "name": "font.line-height.3xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.size.sm",
+    "name": "icon.size.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.size.md",
+    "name": "icon.size.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "icon.size.lg",
+    "name": "icon.size.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.caption",
+    "name": "text.caption"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.sm",
+    "name": "text.body.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.md",
+    "name": "text.body.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.body.lg",
+    "name": "text.body.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.control.sm",
+    "name": "text.control.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.control.md",
+    "name": "text.control.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.control.lg",
+    "name": "text.control.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.sm",
+    "name": "text.heading.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.md",
+    "name": "text.heading.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.lg",
+    "name": "text.heading.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.heading.xl",
+    "name": "text.heading.xl"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "text.code",
+    "name": "text.code"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "shadow.raised",
+    "name": "shadow.raised"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "shadow.overlay",
+    "name": "shadow.overlay"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.button",
+    "name": "uiux.button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.button",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.button",
+    "key": "spinner",
+    "name": "spinner",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.button",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.button",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.button",
+    "key": "icon-end",
+    "name": "icon-end",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.button/props",
+    "key": "variant",
+    "name": "variant",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/variant",
+    "key": "primary",
+    "name": "primary",
+    "component": "uiux.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/variant",
+    "key": "secondary",
+    "name": "secondary",
+    "component": "uiux.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/variant",
+    "key": "ghost",
+    "name": "ghost",
+    "component": "uiux.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/variant",
+    "key": "danger",
+    "name": "danger",
+    "component": "uiux.button",
+    "prop": "variant"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.button/props",
+    "key": "size",
+    "name": "size",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "uiux.button",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "uiux.button",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.button/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "uiux.button",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.button/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.button/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.button/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.button/props",
+    "key": "loading",
+    "name": "loading",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.button/props",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.button/props",
+    "key": "iconEnd",
+    "name": "iconEnd",
+    "component": "uiux.button"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.input",
+    "name": "uiux.input"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.input",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.input",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.input",
+    "key": "input",
+    "name": "input",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "type",
+    "name": "type",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.input/props/type",
+    "key": "text",
+    "name": "text",
+    "component": "uiux.input",
+    "prop": "type"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.input/props/type",
+    "key": "email",
+    "name": "email",
+    "component": "uiux.input",
+    "prop": "type"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.input/props/type",
+    "key": "url",
+    "name": "url",
+    "component": "uiux.input",
+    "prop": "type"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.input/props/type",
+    "key": "tel",
+    "name": "tel",
+    "component": "uiux.input",
+    "prop": "type"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "placeholder",
+    "name": "placeholder",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "name",
+    "name": "name",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "autoComplete",
+    "name": "autoComplete",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "required",
+    "name": "required",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "minLength",
+    "name": "minLength",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "maxLength",
+    "name": "maxLength",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "readOnly",
+    "name": "readOnly",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.input/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.input/props",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.input"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.menu-item",
+    "name": "uiux.menu-item"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.menu-item",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.menu-item"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.menu-item",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.menu-item"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu-item/props",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.menu-item"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu-item/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.menu-item"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu-item/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.menu-item"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.menu",
+    "name": "uiux.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.menu",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.menu",
+    "key": "trigger",
+    "name": "trigger",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.menu",
+    "key": "list",
+    "name": "list",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.menu",
+    "key": "items",
+    "name": "items",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu/props",
+    "key": "variant",
+    "name": "variant",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/variant",
+    "key": "primary",
+    "name": "primary",
+    "component": "uiux.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/variant",
+    "key": "secondary",
+    "name": "secondary",
+    "component": "uiux.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/variant",
+    "key": "ghost",
+    "name": "ghost",
+    "component": "uiux.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/variant",
+    "key": "danger",
+    "name": "danger",
+    "component": "uiux.menu",
+    "prop": "variant"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu/props",
+    "key": "size",
+    "name": "size",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "uiux.menu",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "uiux.menu",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.menu/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "uiux.menu",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.menu/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.menu/props",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.menu/props",
+    "key": "items",
+    "name": "items",
+    "component": "uiux.menu"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.option",
+    "name": "uiux.option"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.option",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.option"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.option",
+    "key": "indicator",
+    "name": "indicator",
+    "component": "uiux.option"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.option",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.option"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.option/props",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.option"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.option/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.option"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.option/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.option"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.select",
+    "name": "uiux.select"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.select",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.select",
+    "key": "trigger",
+    "name": "trigger",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.select",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.select",
+    "key": "chevron",
+    "name": "chevron",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.select",
+    "key": "list",
+    "name": "list",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.select",
+    "key": "options",
+    "name": "options",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.select/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.select/props",
+    "key": "placeholder",
+    "name": "placeholder",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.select/props",
+    "key": "name",
+    "name": "name",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.select/props",
+    "key": "required",
+    "name": "required",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.select/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.select/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.select/props",
+    "key": "options",
+    "name": "options",
+    "component": "uiux.select"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.checkbox",
+    "name": "uiux.checkbox"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.checkbox",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.checkbox",
+    "key": "box",
+    "name": "box",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.checkbox",
+    "key": "check",
+    "name": "check",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.checkbox",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "name",
+    "name": "name",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "required",
+    "name": "required",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.checkbox/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "uiux.checkbox"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.segment",
+    "name": "uiux.segment"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.segment",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.segment"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.segment",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.segment"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segment/props",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.segment"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segment/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.segment"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segment/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.segment"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.segmented-control",
+    "name": "uiux.segmented-control"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.segmented-control",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.segmented-control",
+    "key": "segments",
+    "name": "segments",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segmented-control/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segmented-control/props",
+    "key": "name",
+    "name": "name",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segmented-control/props",
+    "key": "required",
+    "name": "required",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.segmented-control/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.segmented-control/props",
+    "key": "segments",
+    "name": "segments",
+    "component": "uiux.segmented-control"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.tab",
+    "name": "uiux.tab"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab",
+    "key": "spacer",
+    "name": "spacer",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab",
+    "key": "indicator",
+    "name": "indicator",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.tab/props",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.tab/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.tab/props",
+    "key": "disabled",
+    "name": "disabled",
+    "component": "uiux.tab"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.tab-list",
+    "name": "uiux.tab-list"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab-list",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.tab-list"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab-list",
+    "key": "tabs",
+    "name": "tabs",
+    "component": "uiux.tab-list"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.tab-list/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.tab-list"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.tab-list/props",
+    "key": "tabs",
+    "name": "tabs",
+    "component": "uiux.tab-list"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.field",
+    "name": "uiux.field"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.field",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.field",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.field",
+    "key": "control",
+    "name": "control",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.field",
+    "key": "description",
+    "name": "description",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.field",
+    "key": "error",
+    "name": "error",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.field/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.field/props",
+    "key": "description",
+    "name": "description",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.field/props",
+    "key": "error",
+    "name": "error",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.field/props",
+    "key": "invalid",
+    "name": "invalid",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.field/props",
+    "key": "control",
+    "name": "control",
+    "component": "uiux.field"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.toolbar",
+    "name": "uiux.toolbar"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.toolbar",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.toolbar"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.toolbar",
+    "key": "items",
+    "name": "items",
+    "component": "uiux.toolbar"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.toolbar/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.toolbar"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.toolbar/props",
+    "key": "items",
+    "name": "items",
+    "component": "uiux.toolbar"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.tab-panel",
+    "name": "uiux.tab-panel"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab-panel",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.tab-panel"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.tab-panel",
+    "key": "content",
+    "name": "content",
+    "component": "uiux.tab-panel"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.tab-panel/props",
+    "key": "value",
+    "name": "value",
+    "component": "uiux.tab-panel"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.tab-panel/props",
+    "key": "content",
+    "name": "content",
+    "component": "uiux.tab-panel"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.dialog",
+    "name": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "header",
+    "name": "header",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "title",
+    "name": "title",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "close",
+    "name": "close",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "body",
+    "name": "body",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "description",
+    "name": "description",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "content",
+    "name": "content",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.dialog",
+    "key": "actions",
+    "name": "actions",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.dialog/props",
+    "key": "title",
+    "name": "title",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.dialog/props",
+    "key": "description",
+    "name": "description",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.dialog/props",
+    "key": "size",
+    "name": "size",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.dialog/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "uiux.dialog",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.dialog/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "uiux.dialog",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.dialog/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "uiux.dialog",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.dialog/props",
+    "key": "dismissible",
+    "name": "dismissible",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.dialog/props",
+    "key": "closeLabel",
+    "name": "closeLabel",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.dialog/props",
+    "key": "content",
+    "name": "content",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.dialog/props",
+    "key": "actions",
+    "name": "actions",
+    "component": "uiux.dialog"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.splitter",
+    "name": "uiux.splitter"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.splitter",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.splitter",
+    "key": "line",
+    "name": "line",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "orientation",
+    "name": "orientation",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.splitter/props/orientation",
+    "key": "vertical",
+    "name": "vertical",
+    "component": "uiux.splitter",
+    "prop": "orientation"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.splitter/props/orientation",
+    "key": "horizontal",
+    "name": "horizontal",
+    "component": "uiux.splitter",
+    "prop": "orientation"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "primary",
+    "name": "primary",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.splitter/props/primary",
+    "key": "start",
+    "name": "start",
+    "component": "uiux.splitter",
+    "prop": "primary"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.splitter/props/primary",
+    "key": "end",
+    "name": "end",
+    "component": "uiux.splitter",
+    "prop": "primary"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "min",
+    "name": "min",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "max",
+    "name": "max",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "step",
+    "name": "step",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.splitter/props",
+    "key": "valueText",
+    "name": "valueText",
+    "component": "uiux.splitter"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.link",
+    "name": "uiux.link"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link",
+    "key": "icon-end",
+    "name": "icon-end",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link/props",
+    "key": "href",
+    "name": "href",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link/props",
+    "key": "inline",
+    "name": "inline",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.link/props",
+    "key": "iconEnd",
+    "name": "iconEnd",
+    "component": "uiux.link"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.link-button",
+    "name": "uiux.link-button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link-button",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link-button",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link-button",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.link-button",
+    "key": "icon-end",
+    "name": "icon-end",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link-button/props",
+    "key": "href",
+    "name": "href",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link-button/props",
+    "key": "variant",
+    "name": "variant",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/variant",
+    "key": "primary",
+    "name": "primary",
+    "component": "uiux.link-button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/variant",
+    "key": "secondary",
+    "name": "secondary",
+    "component": "uiux.link-button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/variant",
+    "key": "ghost",
+    "name": "ghost",
+    "component": "uiux.link-button",
+    "prop": "variant"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/variant",
+    "key": "danger",
+    "name": "danger",
+    "component": "uiux.link-button",
+    "prop": "variant"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link-button/props",
+    "key": "size",
+    "name": "size",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/size",
+    "key": "sm",
+    "name": "sm",
+    "component": "uiux.link-button",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/size",
+    "key": "md",
+    "name": "md",
+    "component": "uiux.link-button",
+    "prop": "size"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.link-button/props/size",
+    "key": "lg",
+    "name": "lg",
+    "component": "uiux.link-button",
+    "prop": "size"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link-button/props",
+    "key": "label",
+    "name": "label",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.link-button/props",
+    "key": "accessibleLabel",
+    "name": "accessibleLabel",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.link-button/props",
+    "key": "icon",
+    "name": "icon",
+    "component": "uiux.link-button"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.link-button/props",
+    "key": "iconEnd",
+    "name": "iconEnd",
+    "component": "uiux.link-button"
+  }
+]
