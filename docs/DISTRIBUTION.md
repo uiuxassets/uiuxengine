@@ -20,7 +20,7 @@ A registry is a folder of JSON files, served from disk or over HTTP. This repo's
 - `blocks.css` and `uiuxengine.manifest.json`: the CSS and manifest of the Engine with every block, for tools in this repo.
 - `agents.json` and `llms.txt`: what agents need to know about every definition, so they can see a block before a project installs it ([ADR 0018](adr/0018-agent-access.md)).
 
-Items are in item format 2, the Engine's own ([ADR 0022](adr/0022-native-registry-format.md)): the definition id, version, Engine range, license, access, content hash, npm packages, required items, icons, definition files and the files with their content, all at the top level. The hash covers only what a project installs, so metadata such as the description or the Engine range can be corrected without a new version. The JSON Schemas, `registry-item.json` and `registry.json`, are exported by `@uiuxengine/cli` and written by `pnpm generate` to `registry/schema/v2/`. A released schema never changes. The [registry format guide](../apps/site/content/docs/registry.md) specifies the fields, the hash and the validation.
+Items are in item format 3, the Engine's own ([ADR 0022](adr/0022-native-registry-format.md)): the definition id, version, Engine range, license, access, content hash, npm packages, required items, icons, definition files and the files with their content, all at the top level. The hash covers only what a project installs, so metadata such as the description or the Engine range can be corrected without a new version. The JSON Schemas, `registry-item.json` and `registry.json`, are exported by `@uiuxengine/cli` and written by `pnpm generate` to `registry/schema/v3/`. A reader refuses fields it doesn't know. A released schema never changes. The [registry format guide](../apps/site/content/docs/registry.md) specifies the fields, the hash and the validation.
 
 Free and Pro items share the format, and access never changes an id, class, hash or Figma node. Enforcing access is a registry server's job, and downloaded files work offline.
 
@@ -95,20 +95,20 @@ export default defineConfig({
 });
 ```
 
-Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v1/token-overrides.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
+Every field is optional. `tokens` names a token override file ([ADR 0039](adr/0039-project-token-overrides.md)). `uiuxengine generate` checks it against the installed Engine and fails on any issue, prints its warnings, such as text below AA contrast, and applies it to the CSS and the manifest, so the MCP server and the Figma plugin see the project's values too. Its JSON Schema is at `/schema/tokens-v2/token-overrides.json` on uiuxengine.com. Installed blocks come from the lockfile, not the config. Block files import each other with `.ts` extensions, so the project's TypeScript needs `allowImportingTsExtensions` or `rewriteRelativeImportExtensions`.
 
 ### `uiuxengine.lock.json`
 
 ```json
 {
-  "lockVersion": 1,
+  "lockVersion": 2,
   "items": {
     "uiux.empty-state": {
       "name": "empty-state",
       "version": "0.2.0",
       "hash": "0306a0…",
-      "source": "https://uiuxengine.com/r/v/0.9.0/empty-state.json",
-      "engine": "0.9.0",
+      "source": "https://uiuxengine.com/r/v/0.10.0/empty-state.json",
+      "engineVersion": "0.10.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": { "src/blocks/empty-state/empty-state.tsx": "3f0c…" }
@@ -117,7 +117,7 @@ Every field is optional. `tokens` names a token override file ([ADR 0039](adr/00
 }
 ```
 
-Items are keyed by definition id. `source` is where the item came from, and `engine` the project's Engine version when the files were written. `lockVersion` follows the same rules as `manifestVersion` ([ADR 0009](adr/0009-version-policy.md)).
+Items are keyed by definition id. `source` is where the item came from, and `engineVersion` the project's Engine version when the files were written. `lockVersion` is the file's format, and the CLI refuses another one, or a field it doesn't know ([ADR 0009](adr/0009-version-policy.md)).
 
 ## Agents
 
@@ -145,6 +145,6 @@ It lists the project's definitions as `installed` and the registry's other items
 
 - Packages follow semver and are released together at one version ([ADR 0009](adr/0009-version-policy.md)).
 - Contracts carry their own `version`. Figma components store the version and hash they were synced from.
-- Registry items declare the Engine range they support, and the CLI refuses items outside it. Each release's registry is a snapshot that never changes.
+- Registry items declare the Engine versions they work with as `engineRange`, and the CLI refuses items outside it. Each release's registry is a snapshot that never changes.
 - `itemFormat` is the format of an item file, and each format has its own schema folder. The CLI reads one format and names both when an item is in another ([ADR 0022](adr/0022-native-registry-format.md)).
 - UI/UX Icons keeps its own release cycle. Engine declares a compatible range of `@uiuxicons/*`.

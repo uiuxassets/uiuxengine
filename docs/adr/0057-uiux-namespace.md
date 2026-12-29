@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for 0.9.0.
+Accepted. The names of keys and format numbers ship in 0.10.0.
 
 ## Context
 
@@ -18,6 +18,13 @@ UI/UX has more than one product. If each had its own namespace, a component that
 - **`uiux<product>` is a product.** It names what someone installs, runs or visits: npm scopes, project files, commands, repositories and domains, such as `@uiuxengine/cli`, `uiuxengine.config.ts` and uiuxicons.com.
 
 A project uses its own namespace for its definitions and tokens.
+
+### Names outside our files, and keys inside them
+
+1. **A name that shares a space with names we don't control carries the brand or the product.** `uiux` is for definitions, classes, variables and attributes. `uiuxengine` is for packages, commands, project files, environment variables, URNs and Figma plugin data.
+2. **A key inside our own file is a plain word that says what the value means.** The file already says whose it is, so a key doesn't repeat it.
+3. **`engineVersion` is one exact Engine version, recorded. `engineRange` is the Engine versions something works with, and a reader enforces it.** No key ever means both. The manifest, the agent index, the lockfile and token override files record an `engineVersion`; a registry item has an `engineRange`, which `add` and `upgrade` check.
+4. **A format number is named after its file:** `manifestVersion`, `lockVersion`, `agentIndexVersion`, `figmaBundleVersion` and `tokenOverridesVersion`. The one exception is a registry item's `itemFormat`, because an item has a `version` of its own.
 
 ### One rule for classes
 
@@ -57,10 +64,15 @@ A project's token override file can't use `uiux` ([ADR 0039](0039-project-token-
 - **Keep `engine`.** It is a generic word that says nothing about the publisher, and the special case stays.
 - **`uiuxengine`.** It ties a component's identity to a product, and gives classes a second prefix or keeps the special case.
 - **A namespace per product (`uiuxcharts.bar`).** A component that moves between products changes identity.
+- **`engine` as a key, for both meanings.** A reader can't tell a record from a requirement without looking at the value: `engine` in an item would be a range, and in a lockfile one version.
+- **`uiuxengine` as the key,** as a package name is in `dependencies`. A key there is a name from npm's shared space. In our own files it says whose product it is, which the file already says, and not whether the value is a version or a range.
+- **An `engines` object,** as in `package.json`. It leaves room for other tools, and an item only ever needs the Engine.
+- **`format` or `version` for every file's number.** The same word would then name a different number in each file, and an item already has a `version`.
 - **A registry of products and their words in code.** Two words don't need one. A table here and a test are enough.
 
 ## Consequences
 
+- A key's name says whether its value is a record or a requirement, and a format number's name says which file it belongs to.
 - An id tells you its class, and a class its id, with no exception to remember.
 - Official products can be used on one page, in one manifest and in one Figma file under one name.
 - The first words are shared, so a product's word has to be agreed before its first release.

@@ -4,9 +4,13 @@ The published packages share one version ([ADR 0009](docs/adr/0009-version-polic
 
 ## 0.10.0
 
+A key in the Engine's files now says what its value is: `engineVersion` is one recorded version, and `engineRange` the versions something works with ([ADR 0057](docs/adr/0057-uiux-namespace.md)). The formats that change have no reader for the old one. The manifest, the agent index and the Figma bundle stay as they are.
+
 Breaking changes:
 
-- **`https://uiuxengine.com/schema/tokens-v1/engine-tokens.json` is gone.** Set `$schema` in a token override file to `https://uiuxengine.com/schema/tokens-v1/token-overrides.json`, which describes the same format and, like the CLI, allows no hyphen in `namespace`. `uiuxengine generate` accepts any URL in `$schema`, so only editors notice.
+- **Registry item format 3.** `engine` is `engineRange`, in items and index entries. The CLI and the schemas in `/schema/v3/` refuse fields they don't know, and an `id` is `namespace.name` with no hyphen in the namespace, as manifests already require. The hash covers the same fields, so no block changes version. Registries other than uiuxengine.com publish their items again.
+- **Lockfile version 2.** In `uiuxengine.lock.json`, `lockVersion` is 2 and an item's `engine` is `engineVersion`. The CLI refuses fields it doesn't know. Delete the lockfile and add your blocks again: a file that hasn't been edited is left as it is.
+- **Token override version 2.** In `uiuxengine.tokens.json`, `format: 1` is `tokenOverridesVersion: 2`, and `engine` is `engineVersion`. The schema is at `https://uiuxengine.com/schema/tokens-v2/token-overrides.json`, and `/schema/tokens-v1/` is gone. `TOKEN_OVERRIDES_FORMAT` in `@uiuxengine/tokens` is `TOKEN_OVERRIDES_VERSION`. Edits saved in the site's token editor are cleared once.
 - **`AgentDefinition.events`** in `@uiuxengine/cli` is always set, as it has been in every index since 0.3.0.
 
 ## 0.9.0
