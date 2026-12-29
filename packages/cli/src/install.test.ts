@@ -87,13 +87,13 @@ describe("add", () => {
       name: "button",
       version: "0.1.0",
       source: "registry/button.json",
-      engine: "0.1.2",
+      engineVersion: "0.1.2",
       contract: "src/blocks/button/button.contract.ts",
       design: "src/blocks/button/button.design.ts",
     });
     expect(locked?.files["src/blocks/button/button.tsx"]).toBe(fileHash(v1["button.tsx"]));
     expect(JSON.parse(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).lockVersion).toBe(
-      1,
+      2,
     );
   });
 
@@ -226,6 +226,26 @@ describe("registry content", () => {
     await expect(upgrade(root, config, "button")).rejects.toThrow(
       "uiuxengine.lock.json lists ../outside.ts, which is outside the project.",
     );
+  });
+
+  it("refuses a lockfile in another version or with fields it doesn't know", async () => {
+    await add(root, config, "button");
+    const path = join(root, "uiuxengine.lock.json");
+    const lock = JSON.parse(readFileSync(path, "utf8"));
+    const locked = lock.items["uiux.button"];
+    const { engineVersion, ...rest } = locked;
+    const withItem = (item: object) => ({ ...lock, items: { "uiux.button": item } });
+    for (const [value, message] of [
+      [{ ...lock, lockVersion: 1 }, "has lockVersion 1; this CLI reads 2"],
+      [{ ...lock, registry: "x" }, "has registry, which isn't a field of lockVersion 2"],
+      [withItem({ ...rest, engine: engineVersion }), "has items.uiux.button.engine, which isn't"],
+      [withItem({ ...locked, engine: engineVersion }), "has items.uiux.button.engine, which isn't"],
+      [withItem({ ...locked, note: "x" }), "has items.uiux.button.note, which isn't"],
+      [withItem(rest), "has no items.uiux.button.engineVersion"],
+    ] as const) {
+      writeFileSync(path, JSON.stringify(value));
+      expect(() => readLockfile(root), message).toThrow(message);
+    }
   });
 });
 

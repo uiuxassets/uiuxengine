@@ -132,7 +132,7 @@ function locked(
     version: item.version,
     hash: item.hash,
     source,
-    engine,
+    engineVersion: engine,
     contract: targetOf(config, item, item.definition.contract),
     design: targetOf(config, item, item.definition.design),
     files,

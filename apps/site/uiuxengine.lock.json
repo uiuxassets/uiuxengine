@@ -1,12 +1,12 @@
 {
-  "lockVersion": 1,
+  "lockVersion": 2,
   "items": {
     "uiux.empty-state": {
       "name": "empty-state",
       "version": "0.2.0",
       "hash": "0306a03ce00a22a3a2f551c4cccb7319f9895dd9e599b2ea72e7bc426fea43aa",
       "source": "../../registry/generated/empty-state.json",
-      "engine": "0.8.0",
+      "engineVersion": "0.9.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": {
