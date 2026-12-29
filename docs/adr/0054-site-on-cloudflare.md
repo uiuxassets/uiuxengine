@@ -30,7 +30,8 @@ The build writes `_headers` into `dist/`:
 - **Styles added at runtime are constructed stylesheets,** such as saved token overrides, which the policy doesn't restrict. No `<style>` element runs unless it is a file of the site. The only inline styles allowed are `style` attributes (`style-src-attr 'unsafe-inline'`), which the swatches and the workbench's stage use.
 - **`Strict-Transport-Security`** for a year, without `preload`.
 - **`X-Content-Type-Options: nosniff`** and **`Referrer-Policy: strict-origin-when-cross-origin`.**
-- **Caching:** files with a content hash in their name, and snapshots under `/r/v/`, for a year and `immutable`, since they never change ([ADR 0020](0020-registry-snapshots.md)). HTML and the latest registry at `/r/`, for 5 minutes.
+- **Caching:** each file with a content hash in its name for a year and `immutable`, by its exact path. Everything else for 5 minutes, snapshots under `/r/v/` included.
+- **No long cache for a path pattern.** Cloudflare applies a rule to its 404 page too, and while a deploy rolls out, some requests for a new file still reach the previous version. A long cache on `/assets/*` or `/r/v/*` would let a browser keep that 404 for a year. Snapshots never change ([ADR 0020](0020-registry-snapshots.md)), but a rule for each one would reach Cloudflare's limit of 100 rules, and the CLI keeps no HTTP cache.
 
 ### Reserved paths
 
