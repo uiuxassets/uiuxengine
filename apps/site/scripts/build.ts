@@ -235,7 +235,8 @@ export async function buildSite(options: {
     join(dist, "robots.txt"),
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
-  writeFileSync(join(dist, "_headers"), siteHeaders(pages));
+  const hashedFiles = readdirSync(join(dist, "assets")).map((file) => `/assets/${file}`);
+  writeFileSync(join(dist, "_headers"), siteHeaders(pages, hashedFiles.sort()));
   return { pages, registry: registryFolder };
 }
 

@@ -315,17 +315,21 @@ describe("the built site", () => {
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
   });
 
-  it("caches hashed assets and release snapshots for a year, and the rest for 5 minutes", () => {
+  it("caches hashed assets for a year, and the rest for 5 minutes, with paths it has no file for", () => {
     const rules = readFileSync(join(out, "_headers"), "utf8");
     const short = "public, max-age=300";
     const year = "public, max-age=31536000, immutable";
-    const asset = filesUnder(join(out, "assets"))[0];
+    const assets = filesUnder(join(out, "assets"));
+    expect(assets.length).toBeGreaterThan(0);
     const cases: [string, string][] = [
       ["/", short],
       ["/docs/", short],
       ["/r/registry.json", short],
-      [`/assets/${asset}`, year],
-      [`/r/v/${released.at(-1)}/registry.json`, year],
+      [`/r/v/${released.at(-1)}/registry.json`, short],
+      ...assets.map((asset): [string, string] => [`/assets/${asset}`, year]),
+      // A server still on the previous version answers these with a 404 during a deploy.
+      ["/assets/client-next.js", short],
+      ["/r/v/999.0.0/registry.json", short],
     ];
     for (const [path, cache] of cases) {
       const headers = headersFor(path, rules);

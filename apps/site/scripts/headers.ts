@@ -45,25 +45,31 @@ export function contentSecurityPolicy(pages: readonly { html: string }[]): strin
 }
 
 /**
- * The `_headers` file. Cloudflare applies every rule that matches a path, in order, and joins the
- * values of a header set twice, so a longer cache first detaches the short one.
+ * The `_headers` file. Cloudflare applies every rule that matches a path, in alphabetical order, and
+ * joins the values of a header set twice, so a longer cache first detaches the short one.
+ *
+ * Rules apply to the 404 page too, so only the exact path of a file in this build, with a hash in its
+ * name, gets the long cache. While a deploy rolls out, a server on the previous version answers a new
+ * path with a 404, and a browser must not keep that for a year.
  */
-export function siteHeaders(pages: readonly { html: string }[]): string {
+export function siteHeaders(
+  pages: readonly { html: string }[],
+  hashedFiles: readonly string[],
+): string {
+  const longCache = hashedFiles.map(
+    (path) => `
+${path}
+  ! Cache-Control
+  Cache-Control: ${IMMUTABLE}
+`,
+  );
   return `/*
   Content-Security-Policy: ${contentSecurityPolicy(pages)}
   Strict-Transport-Security: max-age=${HSTS_MAX_AGE}
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Cache-Control: ${SHORT}
-
-/assets/*
-  ! Cache-Control
-  Cache-Control: ${IMMUTABLE}
-
-/r/v/*
-  ! Cache-Control
-  Cache-Control: ${IMMUTABLE}
-`;
+${longCache.join("")}`;
 }
 
 /** The headers a `_headers` file gives a path, as Cloudflare applies them, with lowercase names. */
