@@ -13,7 +13,7 @@ afterEach(() => {
 
 async function renderInput(props: Partial<InputProps> = {}) {
   const screen = await render(
-    <div data-uiux-theme="light" style={{ padding: 40 }}>
+    <div data-uiux-color-mode="light" style={{ padding: 40 }}>
       <Input accessibleLabel="Email" {...props} />
     </div>,
   );
@@ -68,7 +68,7 @@ describe("Input", () => {
         type="email"
         name="email"
         placeholder="name@example.com"
-        autocomplete="email"
+        autoComplete="email"
         required
         maxLength={40}
         data-testid="email"
@@ -225,13 +225,13 @@ describe("Input", () => {
       <IconCatalogProvider
         resolve={(ref) => <svg data-icon={ref.id} viewBox="0 0 16 16" aria-hidden="true" />}
       >
-        <Input accessibleLabel="Email" leadingIcon="envelope" />
+        <Input accessibleLabel="Email" icon="envelope" />
       </IconCatalogProvider>,
     );
     const element = screen.getByRole("textbox", { name: "Email" }).element() as HTMLInputElement;
     const icon = element
       .closest(".uiux-input")
-      ?.querySelector<HTMLElement>('[data-uiux-part="leading-icon"]');
+      ?.querySelector<HTMLElement>('[data-uiux-part="icon"]');
     if (!icon) throw new Error("No icon");
     await userEvent.click(icon);
     expect(document.activeElement).toBe(element);
@@ -243,7 +243,7 @@ describe("Input", () => {
       const { screen, root } = await renderInput();
       expect(getComputedStyle(root).borderTopStyle).toBe("solid");
       await screen.rerender(
-        <div data-uiux-theme="light" style={{ padding: 40 }}>
+        <div data-uiux-color-mode="light" style={{ padding: 40 }}>
           <Input accessibleLabel="Email" invalid />
         </div>,
       );

@@ -11,14 +11,14 @@ import { IconPanelRight } from "@uiuxicons/react/icons/panel-right";
 import { IconSidebar } from "@uiuxicons/react/icons/sidebar";
 import { useState } from "react";
 import {
+  COLOR_MODES,
+  colorMode,
   DENSITIES,
   density,
   layout,
   PANELS,
   type Panel,
   store,
-  THEMES,
-  theme,
   useSetting,
 } from "../store.ts";
 import {
@@ -82,7 +82,7 @@ function PanelToggles({ panels }: { panels: readonly PagePanel[] }) {
         <Button
           key={panel}
           className={`panel-toggle panel-toggle-${panel}`}
-          leadingIcon={PANEL_ICONS[panel]}
+          icon={PANEL_ICONS[panel]}
           label={label}
           aria-expanded={open[panel]}
           aria-controls={PANEL_IDS[panel]}
@@ -167,11 +167,11 @@ function SizesMenu({ panels }: { panels: readonly PagePanel[] }) {
 }
 
 /**
- * The top bar's controls: the theme and density switches, which set attributes on the root
+ * The top bar's controls: the color mode and density switches, which set attributes on the root
  * element as an app would, and the toggles of the panels the page has, with their sizes.
  */
 export function Settings({ panels }: { panels: readonly PagePanel[] }) {
-  const chosenTheme = useSetting(theme);
+  const chosenMode = useSetting(colorMode);
   const chosenDensity = useSetting(density);
   const tokens = useStoredTokens();
 
@@ -180,10 +180,10 @@ export function Settings({ panels }: { panels: readonly PagePanel[] }) {
       <PanelToggles panels={panels} />
       <SizesMenu panels={panels} />
       <Choice
-        label="Theme"
-        options={THEMES}
-        value={chosenTheme}
-        onChange={(value) => store.set(theme, value)}
+        label="Color mode"
+        options={COLOR_MODES}
+        value={chosenMode}
+        onChange={(value) => store.set(colorMode, value)}
       />
       <Choice
         label="Density"

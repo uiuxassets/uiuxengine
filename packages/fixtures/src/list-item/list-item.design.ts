@@ -24,7 +24,7 @@ const sizeRule = (size: "sm" | "md") => ({
         lineHeight: token(`font.line-height.${size}`),
       },
     },
-    "leading-icon": { style: { size: token(`icon.size.${size}`) } },
+    icon: { style: { size: token(`icon.size.${size}`) } },
     chevron: { style: { size: token(`icon.size.${size}`) } },
   },
 });
@@ -53,11 +53,11 @@ export const listItemDesign = defineDesign({
     style: { fill: token("color.bg.surface"), foreground: token("color.fg.default") },
     children: [
       {
-        id: "leading-icon",
+        id: "icon",
         kind: "icon",
-        source: { slot: "leadingIcon" },
+        source: { slot: "icon" },
         placeholder: icon("folder"),
-        visibleWhen: [{ prop: "leadingIcon", present: true }],
+        visibleWhen: [{ prop: "icon", present: true }],
         style: { size: token("icon.size.md") },
       },
       {

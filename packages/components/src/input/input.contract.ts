@@ -3,7 +3,7 @@ import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 export const inputContract = defineContract({
   id: "uiux.input",
   name: "input",
-  version: "0.1.1",
+  version: "0.2.0",
   description:
     "A single line of text that a person types. Takes part in forms like a native input.",
   guidelines: [
@@ -23,7 +23,7 @@ export const inputContract = defineContract({
     }),
     placeholder: prop.text({ maxLength: 120, description: "An example of what to type." }),
     name: prop.text({ maxLength: 120, description: "The field name the value is submitted as." }),
-    autocomplete: prop.text({
+    autoComplete: prop.text({
       maxLength: 120,
       description: "What the browser may fill in, such as 'email' or 'off'.",
     }),
@@ -49,7 +49,7 @@ export const inputContract = defineContract({
     }),
   },
   slots: {
-    leadingIcon: slot.icon({ description: "Shown before the text." }),
+    icon: slot.icon({ description: "Icon before the value or placeholder." }),
   },
   state: {
     value: state.text({ event: "valueChange", initial: "", description: "The text." }),

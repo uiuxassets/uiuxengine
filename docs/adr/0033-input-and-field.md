@@ -5,9 +5,9 @@
 Accepted for 0.4.0.
 
 - **Reviewed.** The review kept the recommended options: Field enters specs at once, the types are `text`, `email`, `url` and `tel`, and what looks invalid is the host's to say.
-- **Implemented, unreleased.** Input and Field are built as decided, with the additions under [Implementation](#implementation). The composition order in Firefox and WebKit is still to be checked by hand with real input methods before they ship.
+- **Implemented.** Input and Field are built as decided, with the additions under [Implementation](#implementation). The composition order in Firefox and WebKit hasn't been checked by hand with real input methods.
 - **Scope.** A single-line text Input, and a Field that gives an Input or a Select a visible label, a description and an error message.
-- **Specs.** Input enters specs only after [ADR 0031](0031-action-provenance-and-binding.md) is implemented, which it is for 0.4.0. Field has no events, so it entered specs at once, with Select as its control, and takes an Input too now.
+- **Specs.** Input and Field are in specs, under the action rules of [ADR 0031](0031-action-provenance-and-binding.md).
 - **Amendments.** It extends [ADR 0026](0026-semantics-forms-focus-keyboard.md), which left labelling to a future Field, and applies [ADR 0030](0030-runtime-state-lifecycle.md) to a second form control.
 
 ## Context
@@ -58,8 +58,8 @@ The conclusions:
 ### Components
 
 - **`uiux.input`** is a single-line text field.
-  - **Props:** `type`, one of `text`, `email`, `url` and `tel`; `placeholder`, `name`, `autocomplete`, `required`, `disabled`, `readOnly`, `invalid`, `minLength`, `maxLength` and `accessibleLabel`.
-  - **Slots:** an optional `leadingIcon`.
+  - **Props:** `type`, one of `text`, `email`, `url` and `tel`; `placeholder`, `name`, `autoComplete`, `required`, `disabled`, `readOnly`, `invalid`, `minLength`, `maxLength` and `accessibleLabel`.
+  - **Slots:** an optional `icon`.
   - **State:** `value`, a controllable text state with `valueChange` and `initial: ""`.
   - **Events:** `valueChange`, with `{ value: prop.text({ nullable: true }) }` as every text state's event has, and `valueCommit`, with `{ value: prop.text() }`. The Input reports text in both.
 - **`uiux.field`** gives one control a visible label, a description and an error message.
@@ -123,7 +123,7 @@ semantics: { labelable: "input" }   // Select: "trigger"
 - **Rendering.** A label part rendered as `<label>` uses `for` when the labelable part is a native labelable element, such as `<input>` or `<button>`, so a click on the label focuses the input or opens the Select. Otherwise it uses `aria-labelledby`. `aria-describedby` lists only the parts that are shown, so a Field without a description or error adds nothing.
 - **Merging.** The control keeps what the host gave it: its own `id`, `aria-describedby` and `invalid`. A Field adds to them, and `invalid` is set when either asks for it.
 - **React.** The Field passes ids and its invalid state to its control through an internal context, which Input and Select read. It isn't a public hook ([ADR 0032](0032-menu.md)).
-- **Naming in specs.** A Select in a spec needs `accessibleLabel` today, because a spec can't point at a label. Inside a Field's `control` slot, the Field's label names it, so `validateSpec` no longer asks for one.
+- **Naming in specs.** A Select in a spec needs `accessibleLabel`, because a spec can't point at a label. Inside a Field's `control` slot, the Field's label names it, so `validateSpec` no longer asks for one.
 - **No live region.** An error that appears isn't announced as it appears. On submit, the browser or the host focuses the invalid field, and its description, which includes the error, is read then. A host that shows errors without moving focus announces them itself.
 - **The root's role.** A Field's root is `generic`. A `group` would need a name of its own, and naming it with the label would announce the label twice, once for the group and once for the control.
 
@@ -133,14 +133,14 @@ An Input has no overlay and no keyboard contract of its own. It handles no keys,
 
 ### Figma
 
-- **Input** is a component set with its leading icon and a text layer that shows the placeholder. Its dimensions are invalid, read-only and disabled, with focus as a toggle ([ADR 0029](0029-figma-variant-budget.md)). A prop can't suppress another prop, so read-only and disabled combine, and the set has 8 variants.
+- **Input** is a component set with its `icon` and a text layer that shows the placeholder. Its dimensions are invalid, read-only and disabled, with focus as a toggle ([ADR 0029](0029-figma-variant-budget.md)). A prop can't suppress another prop, so read-only and disabled combine, and the set has 8 variants.
 - **Field** is a frame with the label, its control as a slot that accepts only Input and Select ([ADR 0037](0037-native-figma-slots.md)), and the description and error texts. The error shows in its invalid variant, so the set has 2. The invalid variant doesn't reach the control: a designer picks the control's own invalid variant.
 
 ## Compatibility with ADR 0035
 
 - **State models.** `value` is local interface state. An authoritative value that arrives while a person is typing would replace their draft. ADR 0035 has to say whether an authoritative update waits for the field to lose focus. This ADR holds updates only during composition.
 - **Identity.** An Input's draft belongs to its node's identity. A spec that replaces the node loses the draft, like any held state ([ADR 0028](0028-runtime-state-and-actions.md)).
-- **Payloads.** Both events declare their `value`. The text is what a person typed, so an action bound to it receives person-authored content in an interface an agent may have authored. [ADR 0031](0031-action-provenance-and-binding.md) decides whether that binding is allowed.
+- **Payloads.** Both events declare their `value`. The text is what a person typed, so an action bound to it receives person-authored content in an interface an agent may have authored. [ADR 0031](0031-action-provenance-and-binding.md) allows that binding only to an `allowAgent` action when an agent wrote the spec.
 - **Data references.** A later "submit with the value of that Input" needs ADR 0035's references to another node's state. Until then, a spec's Input is useful only through its own `valueCommit`.
 - **Outcomes.** An action bound to `valueCommit` reports outcomes like any other ([ADR 0030](0030-runtime-state-lifecycle.md)).
 
@@ -178,7 +178,7 @@ A row is filled in with the versions used and either "Passes" or the defects fou
 - **Packages.** Two new components and their contracts, at version 0.1.0. Select's contract gains `semantics.labelable`, a minor version.
 - **Core additions.** `semantics.labelable` and `semantics.slots`, their validation, their ARIA attributes, and the spec naming rule for a labelled slot. None changes an existing contract's behavior.
 - **Manifest.** It gains the two semantics fields. A 0.3 Figma plugin checks only the manifest version and reads only `semantics.label`, so it syncs Input and Field, and `MANIFEST_VERSION` stays 2.
-- **Specs.** `SPEC_VERSION` is unaffected. Field, if it enters specs now, is a new component in the existing format.
+- **Specs.** Input and Field are new components in the existing format, so `SPEC_VERSION` doesn't change.
 - **Release.** New components and API make this part of the next minor release, with Menu.
 
 ## Implementation
@@ -189,9 +189,9 @@ What the build added to the decision, or found:
 - **Where attributes go.** An Input's `className`, `style` and data attributes go on its root, which draws the field, as on every component. Other attributes, its ref and its handlers go on the `<input>`. A press on the root outside the text, such as on the icon, focuses the text.
 - **Finding the control.** The React Field finds its control by element type, an `Input` or a `Select`, which is how a spec passes it too. Any other child gets no relationships, and a development warning says so.
 - **A Select's list name.** Inside a Field, a Select's list is named from the label's text when it opens, as with any `<label for>`. A click on the label opens the list, in all three engines.
-- **Agent examples.** Field's design previews an Input. While Input was out of specs, the agent index example put the first accepted component that specs can use in its place. Since 0.4.0 the example uses the Input itself, and the substitution remains for any control a contract keeps out of specs ([ADR 0036](0036-spec-eligibility.md)). Field's placeholders say what each part is for, so they read right around either control.
+- **Agent examples.** Field's design previews an Input, and so does its agent index example. In place of a control whose contract keeps it out of specs, an example uses the first accepted component that specs can use ([ADR 0036](0036-spec-eligibility.md)). Field's placeholders say what each part is for, so they read right around either control.
 - **Composition tests.** The browser tests dispatch the composition and input events in all three engines, with and without the last `input` after `compositionend`. Only Chromium's order comes from a real input method.
-- **Tokens.** `color.invalid.fg` is new, for the error, at 4.5:1 on the canvas and on surfaces in both themes.
+- **Tokens.** `color.invalid.fg` is new, for the error, at 4.5:1 on the canvas and on surfaces in both color modes.
 - **Conformance.** A text part on a native input shows its text as the placeholder, and Chromium clips an input's overflow with `clip` rather than `hidden`.
 
 ## Consequences

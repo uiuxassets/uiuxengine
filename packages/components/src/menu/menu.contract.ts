@@ -29,7 +29,9 @@ export const menuContract = defineContract({
     disabled: prop.boolean({ default: false, description: "Prevents opening the menu." }),
   },
   slots: {
-    icon: slot.icon({ description: "Icon before the trigger's label." }),
+    icon: slot.icon({
+      description: "The trigger's primary icon: before its label, or on its own.",
+    }),
     items: slot.content({
       accepts: ["uiux.menu-item"],
       multiple: true,

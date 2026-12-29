@@ -127,9 +127,9 @@ describe("add", () => {
   });
 
   it("refuses an item format it doesn't know", async () => {
-    writeFileSync(join(root, "registry/button.json"), JSON.stringify({ meta: { itemFormat: 1 } }));
+    writeFileSync(join(root, "registry/button.json"), JSON.stringify({ itemFormat: 2 }));
     await expect(add(root, config, "button")).rejects.toThrow(
-      "it is in item format 1; this CLI reads item format 3",
+      "it is in item format 2; this CLI reads item format 3",
     );
   });
 

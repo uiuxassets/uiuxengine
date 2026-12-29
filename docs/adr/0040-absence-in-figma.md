@@ -17,20 +17,20 @@ Two other options were considered:
 
 ## Decision
 
-- **Presence dimensions.** A prop named in any rule's `when.absent` or `when.present` ([ADR 0041](0041-icon-side-padding.md)) becomes a VARIANT property `has<Prop>`, with the values `true` and `false`, instead of a `show<Prop>` BOOLEAN. A text prop defaults to `true` and a slot to `false`, as in code. Button has `hasLabel`, `hasLeadingIcon` and `hasTrailingIcon`, matching `data-uiux-has-label` and the others in CSS. Props that only show a part, with no rule on their presence, keep their BOOLEAN property.
+- **Presence dimensions.** A prop named in any rule's `when.absent` or `when.present` ([ADR 0041](0041-icon-side-padding.md)) becomes a VARIANT property `has<Prop>`, with the values `true` and `false`, instead of a `show<Prop>` BOOLEAN. A text prop defaults to `true` and a slot to `false`, as in code. Button has `hasLabel`, `hasIcon` and `hasIconEnd`, matching `data-uiux-has-label` and the others in CSS. Props that only show a part, with no rule on their presence, keep their BOOLEAN property.
 - **Rules apply as in code.** Variants are enumerated over the axes, the presence dimensions and the states, and each is resolved with `resolveDesign`, with the prop present or absent from its `has<Prop>` value. In a `hasLabel=false` variant the icon-only rule applies: width and height are bound to `control.height.<size>` and the horizontal padding is 0. The label is hidden there but keeps its TEXT property.
 - **Identity.** Node ids leave out a presence dimension at its default, and one the others imply ([ADR 0012](0012-rename-identity.md)). An icon-only variant's id is such as `variant=primary,size=md,hasLabel=false,pointer=rest,disabled=false,loading=false`.
-- **What the contract requires.** A `requireOneOf` constraint whose first prop is absent in a variant is met by its first alternative that shows a part, and the others are absent. Button needs a label or an icon, so its `hasLabel=false` variants have `hasLeadingIcon=true`, and the icon can be swapped. A trailing icon alone is shown by swapping the leading one.
+- **What the contract requires.** A `requireOneOf` constraint whose first prop is absent in a variant is met by its first alternative that shows a part, and the others are absent. Button needs a label or an icon, so its `hasLabel=false` variants have `hasIcon=true`, and the icon can be swapped. A `requires` constraint works the same way: `iconEnd` requires the label, so it is absent in every `hasLabel=false` variant.
 - **Nested components.** An owned instance picks its `has<Prop>` value from its props, so Dialog's `close`, a Button with an icon and no label, is the square variant.
 - **Layout.** Presence dimensions are row properties in the set's grid, not state columns.
 
 ### Variant counts
 
-Button is the only set with a rule on a prop's presence. Its five label and icon combinations give it 360 variants ([ADR 0041](0041-icon-side-padding.md)). The planner's tests confirm the count, and the self-test checks in a real file that every icon-only variant is square, as wide as `control.height` and shows its leading icon.
+Button is the only set with a rule on a prop's presence. Its five label and icon combinations give it 360 variants ([ADR 0041](0041-icon-side-padding.md)). The planner's tests confirm the count, and the self-test checks in a real file that every icon-only variant is square, as wide as `control.height` and shows its `icon`.
 
 ## Compatibility
 
-The manifest doesn't change: the planner reads the same design data.
+Presence dimensions don't change the manifest: the planner reads the same design data. The `requires` constraint does, because a reader that ignores it would plan an icon-only Button with an end icon, so `MANIFEST_VERSION` is 5.
 
 ## Consequences
 

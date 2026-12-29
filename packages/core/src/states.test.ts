@@ -216,6 +216,7 @@ describe("state dimensions", () => {
       props: {
         ...contract.props,
         theme: prop.text(),
+        colorMode: prop.text(),
         hasLabel: prop.boolean({ default: false }),
         hash: prop.text(),
       },
@@ -223,6 +224,7 @@ describe("state dimensions", () => {
     });
     expect(validateContract(reserved).map((issue) => issue.message)).toEqual([
       '"theme" is reserved: data-uiux-theme is set by the Engine.',
+      '"colorMode" is reserved: data-uiux-color-mode is set by the Engine.',
       '"hasLabel" is reserved: data-uiux-has-* attributes mark present props and slots.',
       '"indicator" is reserved: data-uiux-indicator is set by the Engine.',
     ]);

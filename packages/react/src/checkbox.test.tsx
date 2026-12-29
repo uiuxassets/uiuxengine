@@ -17,7 +17,7 @@ async function renderCheckbox(props: Partial<CheckboxProps> = {}) {
     <IconCatalogProvider
       resolve={(ref) => <svg data-icon={ref.id} viewBox="0 0 16 16" aria-hidden="true" />}
     >
-      <div data-uiux-theme="light" style={{ padding: 40 }}>
+      <div data-uiux-color-mode="light" style={{ padding: 40 }}>
         <Checkbox label="Remember me" {...props} />
       </div>
     </IconCatalogProvider>,
@@ -297,7 +297,7 @@ describe("Checkbox", () => {
 describe("Checkbox in a Field", () => {
   it("is named by the Field's label and described by its own, then the Field's description", async () => {
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Field label="Notifications" description="You can change this later.">
           <Checkbox label="Email me about new releases" />
         </Field>

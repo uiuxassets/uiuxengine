@@ -9,9 +9,9 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color var(--uiux-duration-fast) ease-out,
-    background-color var(--uiux-duration-fast) ease-out,
-    box-shadow var(--uiux-duration-fast) ease-out;
+    color var(--uiux-duration-feedback) ease-out,
+    background-color var(--uiux-duration-feedback) ease-out,
+    box-shadow var(--uiux-duration-feedback) ease-out;
 }
 
 /* The native radio covers the segment, takes the press, the focus and the arrow keys, and draws nothing. */

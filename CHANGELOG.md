@@ -2,6 +2,32 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.11.0
+
+Icon slots have two names, light and dark are a color mode instead of a theme, and motion can be customized ([ADR 0058](docs/adr/0058-color-mode-and-theme.md)). This is a clean break, without aliases for the old names. No component changes how it looks.
+
+Breaking changes:
+
+- **`icon` and `iconEnd`.** `icon` is the primary icon, standalone or before the primary content, and `iconEnd` follows it. On Button and LinkButton, `leadingIcon` is `icon` and `trailingIcon` is `iconEnd`. On Input, `leadingIcon` is `icon`, and on Link, `trailingIcon` is `iconEnd`. Parts, `data-uiux-has-*` attributes and Figma properties follow: `icon` and `icon-end`, `hasIcon` and `hasIconEnd`.
+- **`iconEnd` needs a label** on Button and LinkButton. An icon-only button uses `icon`. Specs and contracts reject anything else, and React logs an error in development.
+- **`data-uiux-color-mode`** replaces `data-uiux-theme`, with the same values, `light` and `dark`. `data-uiux-theme` is reserved for themes and does nothing.
+- **Token collections.** `theme` is split into `color-mode`, with `light` and `dark`, and `theme`, with one mode, `default`. Variable names don't change. In `@uiuxengine/tokens`, `ThemeMode` is `ColorMode`, `colorMode` is new, and the DTCG files are `color-mode.light.json`, `color-mode.dark.json` and `theme.json`.
+- **Token override version 3.** In `uiuxengine.tokens.json`, `tokenOverridesVersion` is 3, colors move from `theme` to `color-mode`, and the rest of `theme` moves to `theme.default`. The schema is at `https://uiuxengine.com/schema/tokens-v3/token-overrides.json`, and `/schema/tokens-v2/` is gone. Edits saved in the site's token editor are cleared once.
+- **Input's `autocomplete` is `autoComplete`,** as in React.
+- **CSS file names follow component ids.** `@uiuxengine/components/tabList.css` is `tab-list.css`, and the same goes for `link-button`, `menu-item`, `segmented-control` and `tab-panel`.
+- **A contract's `name` must be its id's name in camelCase,** and `colorMode` can't name a prop, slot or state.
+- **Spec 6 and manifest version 5.** Specs with the old names are invalid, and a reader of version 4 would ignore the new `requires` constraint. Button, LinkButton, Link and Input are 0.2.0.
+- **Figma libraries are created again.** Properties and collections have new names, so sync into a new file.
+
+New:
+
+- **`requires` constraints.** `requires("iconEnd", "label")` in a contract says that one prop needs another. It reaches validation, JSON Schema and the Figma planner.
+- **`duration.feedback` and `duration.movement`** are theme tokens for hover and for sliding indicators. A project can override them, and define duration primitives in milliseconds. Reduced motion still stops every transition.
+
+Changed:
+
+- **The CLI** no longer reads an item's format from `meta.itemFormat`.
+
 ## 0.10.0
 
 A key in the Engine's files now says what its value is: `engineVersion` is one recorded version, and `engineRange` the versions something works with ([ADR 0057](docs/adr/0057-uiux-namespace.md)). The formats that change have no reader for the old one. The manifest, the agent index and the Figma bundle stay as they are.

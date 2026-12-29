@@ -15,6 +15,7 @@ import { iconRefProblem } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
 import { COMPONENT_ID_PATTERN as ID } from "./ids.ts";
 import { type Issue, joinPath, type Result } from "./issues.ts";
+import { kebab } from "./kebab.ts";
 
 const NAME = /^[a-z][a-zA-Z0-9]*$/;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -44,7 +45,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Attributes the Engine sets itself, which no prop, slot, state or dimension may take. */
-const RESERVED_NAMES: readonly string[] = ["part", "indicator", "theme", "density"];
+const RESERVED_NAMES: readonly string[] = ["part", "indicator", "theme", "colorMode", "density"];
 
 /**
  * Why a prop, slot, state or dimension can't have a name, or undefined when it can. Its attribute
@@ -53,7 +54,7 @@ const RESERVED_NAMES: readonly string[] = ["part", "indicator", "theme", "densit
  */
 export function reservedNameProblem(name: string): string | undefined {
   if (RESERVED_NAMES.includes(name)) {
-    return `"${name}" is reserved: ${dataAttribute(name)} is set by the Engine.`;
+    return `"${name}" is reserved: ${dataAttribute(kebab(name))} is set by the Engine.`;
   }
   if (/^has[A-Z]/.test(name)) {
     return `"${name}" is reserved: ${dataAttribute("has-*")} attributes mark present props and slots.`;
@@ -77,6 +78,16 @@ export function validateContract(contract: ComponentContract): Issue[] {
 
   if (!ID.test(contract.id)) problem("id", `"${contract.id}" must look like "uiux.button".`);
   if (!NAME.test(contract.name)) problem("name", `"${contract.name}" must be camelCase.`);
+  else if (ID.test(contract.id)) {
+    const local = contract.id.slice(contract.id.indexOf(".") + 1);
+    const expected = local.replace(/-(.)/g, (_, letter: string) => letter.toUpperCase());
+    if (contract.name !== expected) {
+      problem(
+        "name",
+        `"${contract.name}" must be "${expected}", the id "${contract.id}" in camelCase.`,
+      );
+    }
+  }
   if (!VERSION.test(contract.version)) problem("version", `"${contract.version}" must be semver.`);
   if (contract.specs !== undefined && contract.specs !== false) {
     problem("specs", "Only false, which keeps the component out of specs. Leave it out otherwise.");
@@ -175,7 +186,9 @@ export function validateContract(contract: ComponentContract): Issue[] {
       }
       continue;
     }
-    for (const name of constraint.props) {
+    const named =
+      constraint.kind === "requires" ? [constraint.prop, constraint.requires] : constraint.props;
+    for (const name of named) {
       if (!names.has(name)) problem(path, `"${name}" is not a prop or slot.`);
     }
   }
@@ -661,6 +674,17 @@ export function validateProps<C extends ComponentContract>(
   }
 
   for (const constraint of contract.constraints ?? []) {
+    if (constraint.kind === "requires") {
+      if (isPresent(value[constraint.prop]) && !isPresent(value[constraint.requires])) {
+        issues.push({
+          code: "constraint",
+          path: joinPath(path, constraint.prop),
+          message:
+            constraint.message ?? `"${constraint.prop}" needs "${constraint.requires}" as well.`,
+        });
+      }
+      continue;
+    }
     if (constraint.kind !== "requireOneOf") continue;
     if (!constraint.props.some((name) => isPresent(value[name]))) {
       issues.push({

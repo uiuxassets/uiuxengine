@@ -11,10 +11,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function Theme(props: Partial<SegmentedControlProps> & { darkDisabled?: boolean }) {
+function ColorMode(props: Partial<SegmentedControlProps> & { darkDisabled?: boolean }) {
   const { darkDisabled, ...rest } = props;
   return (
-    <SegmentedControl accessibleLabel="Theme" {...rest}>
+    <SegmentedControl accessibleLabel="Color mode" {...rest}>
       <Segment value="system" label="System" />
       <Segment value="light" label="Light" />
       <Segment value="dark" label="Dark" disabled={darkDisabled === true} />
@@ -26,12 +26,12 @@ async function renderTheme(
   props: Partial<SegmentedControlProps> & { darkDisabled?: boolean } = {},
 ) {
   const screen = await render(
-    <div data-uiux-theme="light" style={{ padding: 40 }}>
-      <Theme {...props} />
+    <div data-uiux-color-mode="light" style={{ padding: 40 }}>
+      <ColorMode {...props} />
     </div>,
   );
   const radio = (name: string) => screen.getByRole("radio", { name }).element() as HTMLInputElement;
-  return { screen, radio, group: screen.getByRole("radiogroup", { name: "Theme" }).element() };
+  return { screen, radio, group: screen.getByRole("radiogroup", { name: "Color mode" }).element() };
 }
 
 function Form({
@@ -45,7 +45,7 @@ function Form({
         onSubmit(new FormData(event.currentTarget));
       }}
     >
-      <Theme {...props} />
+      <ColorMode {...props} />
       <button type="submit">Send</button>
       <button type="reset">Reset</button>
     </form>
@@ -54,7 +54,7 @@ function Form({
 
 function Accepting() {
   const [value, setValue] = useState<string | null>("system");
-  return <Theme value={value} onValueChange={(payload) => setValue(payload.value)} />;
+  return <ColorMode value={value} onValueChange={(payload) => setValue(payload.value)} />;
 }
 
 describe("SegmentedControl", () => {
@@ -110,7 +110,7 @@ describe("SegmentedControl", () => {
     const screen = await render(
       <div>
         <button type="button">Before</button>
-        <Theme defaultValue="light" />
+        <ColorMode defaultValue="light" />
         <button type="button">After</button>
       </div>,
     );
@@ -136,12 +136,12 @@ describe("SegmentedControl", () => {
 
   it("submits the checked segment's value under its name, and nothing with none checked", async () => {
     const onSubmit = vi.fn();
-    const screen = await render(<Form name="theme" onSubmit={onSubmit} />);
+    const screen = await render(<Form name="colorMode" onSubmit={onSubmit} />);
     await screen.getByRole("button", { name: "Send" }).click();
-    expect((onSubmit.mock.lastCall?.[0] as FormData | undefined)?.has("theme")).toBe(false);
+    expect((onSubmit.mock.lastCall?.[0] as FormData | undefined)?.has("colorMode")).toBe(false);
     await screen.getByRole("radio", { name: "Dark" }).click();
     await screen.getByRole("button", { name: "Send" }).click();
-    expect((onSubmit.mock.lastCall?.[0] as FormData | undefined)?.getAll("theme")).toEqual([
+    expect((onSubmit.mock.lastCall?.[0] as FormData | undefined)?.getAll("colorMode")).toEqual([
       "dark",
     ]);
   });
@@ -155,7 +155,7 @@ describe("SegmentedControl", () => {
 
   it("blocks a submit while required and none is checked", async () => {
     const onSubmit = vi.fn();
-    const screen = await render(<Form name="theme" required onSubmit={onSubmit} />);
+    const screen = await render(<Form name="colorMode" required onSubmit={onSubmit} />);
     await screen.getByRole("button", { name: "Send" }).click();
     expect(onSubmit).not.toHaveBeenCalled();
     const system = screen.getByRole("radio", { name: "System" }).element() as HTMLInputElement;
@@ -204,7 +204,7 @@ describe("SegmentedControl", () => {
     const inFieldset = (disabled: boolean) => (
       <fieldset disabled={disabled}>
         <legend>Appearance</legend>
-        <Theme defaultValue="light" />
+        <ColorMode defaultValue="light" />
       </fieldset>
     );
     const screen = await render(inFieldset(true));
@@ -217,7 +217,7 @@ describe("SegmentedControl", () => {
 
   it("keeps showing its value when segments are added, removed and reordered", async () => {
     const order = (values: string[]) => (
-      <SegmentedControl accessibleLabel="Theme" defaultValue="light">
+      <SegmentedControl accessibleLabel="Color mode" defaultValue="light">
         {values.map((value) => (
           <Segment key={value} value={value} label={value} />
         ))}
@@ -254,14 +254,14 @@ describe("SegmentedControl", () => {
   it("is named by an element its aria-labelledby points at", async () => {
     const screen = await render(
       <div>
-        <span id="theme-label">Colour theme</span>
-        <SegmentedControl aria-labelledby="theme-label" defaultValue="light">
+        <span id="mode-label">Color mode</span>
+        <SegmentedControl aria-labelledby="mode-label" defaultValue="light">
           <Segment value="light" label="Light" />
           <Segment value="dark" label="Dark" />
         </SegmentedControl>
       </div>,
     );
-    expect(screen.getByRole("radiogroup", { name: "Colour theme" }).element()).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "Color mode" }).element()).toBeTruthy();
   });
 });
 
@@ -352,29 +352,32 @@ describe("SegmentedControl's sliding indicator", () => {
   });
 
   it("slides to the segment chosen next, then settles", async () => {
-    const { radio, group } = await renderTheme({ defaultValue: "system" });
+    const { screen, radio, group } = await renderTheme({ defaultValue: "system" });
+    // Long enough that the move can't end before the test looks, whatever the browser's pace.
+    screen.container.style.setProperty("--uiux-duration-movement", "60s");
+    const animations = () => frameOf(group).getAnimations({ subtree: true });
     await userEvent.click(radio("Dark"));
     expect(mode(group)).toBe("moving");
-    const moves = frameOf(group)
-      .getAnimations({ subtree: true })
-      .map((animation) => (animation as CSSTransition).transitionProperty);
+    await vi.waitFor(() => expect(animations()).not.toHaveLength(0));
+    const moves = animations().map((animation) => (animation as CSSTransition).transitionProperty);
     // Position and size move on the same thread, so an edge never passes its destination.
     expect(moves).toEqual(expect.arrayContaining(["left", "width"]));
     expect(moves).not.toContain("translate");
-    await vi.waitFor(() => expect(mode(group)).toBe("placed"), { timeout: 2000 });
+    for (const animation of animations()) animation.finish();
+    await vi.waitFor(() => expect(mode(group)).toBe("placed"));
     expectCovers(group, radio("Dark").parentElement as HTMLElement);
   });
 
   it("follows the segment as its size changes", async () => {
     const screen = await render(
-      <SegmentedControl accessibleLabel="Theme" defaultValue="light">
+      <SegmentedControl accessibleLabel="Color mode" defaultValue="light">
         <Segment value="light" label="Light" />
         <Segment value="dark" label="Dark" />
       </SegmentedControl>,
     );
     const group = screen.getByRole("radiogroup").element();
     await screen.rerender(
-      <SegmentedControl accessibleLabel="Theme" defaultValue="light">
+      <SegmentedControl accessibleLabel="Color mode" defaultValue="light">
         <Segment value="light" label="Light, the default" />
         <Segment value="dark" label="Dark" />
       </SegmentedControl>,

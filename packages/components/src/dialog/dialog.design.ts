@@ -54,7 +54,7 @@ export const dialogDesign = defineDesign({
             props: {
               variant: "ghost",
               size: "sm",
-              leadingIcon: icon("x"),
+              icon: icon("x"),
               accessibleLabel: { prop: "closeLabel" },
             },
           },

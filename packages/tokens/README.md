@@ -1,6 +1,6 @@
 # @uiuxengine/tokens
 
-Design tokens for [UI/UX Engine](https://uiuxengine.com): primitives, light and dark themes, compact, standard and comfortable density, and typography and shadow styles. Written as data, emitted as CSS variables, DTCG JSON and Figma variables.
+Design tokens for [UI/UX Engine](https://uiuxengine.com): primitives, light and dark colors, the theme, compact, standard and comfortable density, and typography and shadow styles. Written as data, emitted as CSS variables, DTCG JSON and Figma variables.
 
 > Early preview. APIs may change before 1.0.
 
@@ -18,7 +18,7 @@ npm install @uiuxengine/tokens
 }
 ```
 
-- `tokens.css`: every token as a `--uiux-*` variable, switched by `data-uiux-theme` and `data-uiux-density`.
+- `tokens.css`: every token as a `--uiux-*` variable, switched by `data-uiux-color-mode` and `data-uiux-density`.
 - `dtcg/*.json`: the same tokens in the Design Tokens Community Group format.
 - The package entry exports the collections as data, plus `token()` for design definitions.
 

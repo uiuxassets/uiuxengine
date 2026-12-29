@@ -63,7 +63,7 @@ export function isPrimitives(collection: string): boolean {
 
 /**
  * Where the variable appears in Figma's pickers. Primitives are hidden so designers bind semantic
- * tokens, which carry the theme and density modes.
+ * tokens, which carry the color, theme and density modes.
  */
 export function variableScopes(collection: string, token: ManifestToken): string[] {
   if (isPrimitives(collection)) return [];

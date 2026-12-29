@@ -22,8 +22,8 @@ Figma variables can't hold composites. Text styles and effect styles can, and th
   - `typography` holds `fontFamily`, `fontSize`, `lineHeight` and `fontWeight`. More fields, such as letter spacing, are additive.
   - `shadow` is always a list of layers, the first drawn on top. Each layer is `{ color, offsetX, offsetY, blur, spread, inset? }`.
 - **Every field is an alias to a single-value token of the field's type.** `createTokenResolver` rejects literals, aliases to the wrong type, and a composite that is itself an alias. `inset: true` is part of the type but rejected until something needs an inner shadow.
-- **Composites live in a mode-less `styles` collection.** They follow theme and density through the tokens they refer to. A composite can't refer to different tokens in different modes; when that's needed, add a mode-dependent single-value token and refer to it. The text styles are caption, body, control, heading and code, read from the type ramp in the `density` collection ([ADR 0042](0042-type-ramp.md)).
-- `resolveComposite(path, modes)` resolves every field. A test resolves each composite for every theme and density combination.
+- **Composites live in a mode-less `styles` collection.** They follow the color mode, theme and density through the tokens they refer to. A composite can't refer to different tokens in different modes; when that's needed, add a mode-dependent single-value token and refer to it. The text styles are caption, body, control, heading and code, read from the type ramp in the `density` collection ([ADR 0042](0042-type-ramp.md)).
+- `resolveComposite(path, modes)` resolves every field. A test resolves each composite for every combination of color mode, theme and density.
 
 ### Design definitions
 
@@ -36,7 +36,7 @@ Figma variables can't hold composites. Text styles and effect styles can, and th
 - Composites emit no custom properties. `emitCSS(contract, design, collections)` expands them where they are used.
 - Typography becomes `font-family`, `font-size`, `line-height` and `font-weight`, each the `var()` of its field's token.
 - A part that uses a shadow anywhere composes it with its stroke into one `box-shadow`. The base sets two private properties, `--_uiux-shadow` and `--_uiux-stroke`, and `box-shadow: var(--_uiux-shadow), var(--_uiux-stroke)`. Rules set only the property they change, so a rule that changes the stroke keeps the shadow. Parts without a shadow keep a plain `box-shadow` for the stroke, so their CSS is unchanged.
-- A browser test checks that the card's computed font and `box-shadow` match the resolved composites under every `data-uiux-theme` and `data-uiux-density`.
+- A browser test checks that the card's computed font and `box-shadow` match the resolved composites under every `data-uiux-color-mode` and `data-uiux-density`.
 
 ### Figma
 
@@ -58,7 +58,7 @@ The self-test checks against the real API, and all of these hold:
 
 - every text style binds all four fields and every shadow layer binds all five;
 - every styled part uses its Figma style and reads back as applied;
-- an instance inside a frame with explicit theme and density modes shows the values of those modes, for dark with compact and for light with comfortable;
+- an instance inside a frame with explicit color and density modes shows the values of those modes, for dark with compact and for light with comfortable;
 - `setBoundVariableForEffect` returns bound numbers as 0, and Figma stores the variable's value only when a binding is new, not when an effect is rewritten with the same binding. The plugin writes a style's layers unbound first, then bound, so updated styles keep their values.
 
 ### Fixture

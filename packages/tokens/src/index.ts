@@ -1,5 +1,8 @@
 export {
+  type ColorMode,
+  type ColorModeTokenPath,
   collections,
+  colorMode,
   type DensityMode,
   type DensityTokenPath,
   density,
@@ -8,7 +11,6 @@ export {
   type StyleTokenPath,
   SYSTEM_TOKEN_ROOTS,
   styles,
-  type ThemeMode,
   type ThemeTokenPath,
   theme,
   tokenRecords,
@@ -73,6 +75,7 @@ export {
   tokenOverrideProperties,
 } from "./overrides.ts";
 export { tokenOverridesSchema } from "./overrides-schema.ts";
+export type { PrimitiveTokenPath } from "./primitives.ts";
 export {
   createTokenResolver,
   type FlatToken,
@@ -83,13 +86,13 @@ export {
   type ResolvedToken,
   type TokenResolver,
 } from "./resolve.ts";
-export type { PrimitiveTokenPath, SameShape } from "./theme.ts";
 export type {
   AliasValue,
   ColorValue,
   CompositeTokenType,
   DimensionValue,
   DurationValue,
+  SameShape,
   ShadowLayer,
   SingleTokenType,
   Token,

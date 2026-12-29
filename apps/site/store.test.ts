@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   APPLY_SETTINGS,
+  colorMode,
   createStore,
   density,
   LAYOUT_VERSION,
   layout,
   panelAttribute,
   sizeProperty,
-  theme,
 } from "./src/store.ts";
 
 /** An in-memory localStorage. */
@@ -120,7 +120,7 @@ describe("the site's store", () => {
   it("falls back to every default when storage refuses, and keeps changes for the page", () => {
     const store = createStore(() => refusing);
     expect(store.get(layout)).toEqual(layout.fallback);
-    expect(store.get(theme)).toBe("system");
+    expect(store.get(colorMode)).toBe("system");
     expect(() =>
       store.set(layout, { ...layout.fallback, panels: { ...allOpen, sidebar: false } }),
     ).not.toThrow();
@@ -137,10 +137,10 @@ describe("the site's store", () => {
   it("stores only what differs from the default", () => {
     const storage = memory();
     const store = createStore(() => storage);
-    store.set(theme, "dark");
-    expect(storage.items.get(theme.key)).toBe("dark");
-    store.set(theme, "system");
-    expect(storage.items.has(theme.key)).toBe(false);
+    store.set(colorMode, "dark");
+    expect(storage.items.get(colorMode.key)).toBe("dark");
+    store.set(colorMode, "system");
+    expect(storage.items.has(colorMode.key)).toBe(false);
     store.set(layout, { ...layout.fallback, panels: { ...allOpen, bottom: false } });
     expect(JSON.parse(storage.items.get(layout.key) ?? "")).toEqual({
       version: LAYOUT_VERSION,
@@ -150,27 +150,27 @@ describe("the site's store", () => {
     });
   });
 
-  it("drops a theme it doesn't know", () => {
-    const storage = memory({ [theme.key]: "purple" });
-    expect(createStore(() => storage).get(theme)).toBe("system");
-    expect(storage.items.has(theme.key)).toBe(false);
+  it("drops a color mode it doesn't know", () => {
+    const storage = memory({ [colorMode.key]: "purple" });
+    expect(createStore(() => storage).get(colorMode)).toBe("system");
+    expect(storage.items.has(colorMode.key)).toBe(false);
   });
 
   it("tells subscribers about changes, including those from other tabs", () => {
     const storage = memory();
     const store = createStore(() => storage);
     let calls = 0;
-    const unsubscribe = store.subscribe(theme, () => calls++);
-    store.set(theme, "dark");
+    const unsubscribe = store.subscribe(colorMode, () => calls++);
+    store.set(colorMode, "dark");
     expect(calls).toBe(1);
 
-    storage.items.set(theme.key, "light");
-    store.changed(theme.key);
+    storage.items.set(colorMode.key, "light");
+    store.changed(colorMode.key);
     expect(calls).toBe(2);
-    expect(store.get(theme)).toBe("light");
+    expect(store.get(colorMode)).toBe("light");
 
     unsubscribe();
-    store.set(theme, "dark");
+    store.set(colorMode, "dark");
     expect(calls).toBe(2);
   });
 });
@@ -202,12 +202,12 @@ describe("the script that applies settings before paint", () => {
 
   it("applies what the store would read", () => {
     const storage = memory({
-      [theme.key]: "dark",
+      [colorMode.key]: "dark",
       [density.key]: "compact",
       [layout.key]: saved({ sidebar: false, inspector: true, bottom: false }),
     });
     expect(apply(storage)).toEqual({
-      "data-uiux-theme": "dark",
+      "data-uiux-color-mode": "dark",
       "data-uiux-density": "compact",
       [panelAttribute("sidebar")]: "",
       [panelAttribute("bottom")]: "",
@@ -247,7 +247,7 @@ describe("the script that applies settings before paint", () => {
         layout.fallback,
       );
     }
-    expect(apply(memory({ [theme.key]: "purple" }))).toEqual({});
+    expect(apply(memory({ [colorMode.key]: "purple" }))).toEqual({});
     expect(apply(refusing)).toEqual({});
   });
 });

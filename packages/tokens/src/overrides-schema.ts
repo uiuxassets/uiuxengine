@@ -12,7 +12,7 @@ export const tokenOverridesSchema = {
   $id: TOKEN_OVERRIDES_SCHEMA_URL,
   title: "UI/UX Engine token overrides",
   description:
-    "A project's primitives, and the Engine theme and density tokens it points at them, per mode.",
+    "A project's primitives, and the Engine color, theme and density tokens it points at them, per mode.",
   type: "object",
   required: ["tokenOverridesVersion", "engineVersion", "namespace"],
   additionalProperties: false,
@@ -34,7 +34,7 @@ export const tokenOverridesSchema = {
     },
     primitives: {
       type: "object",
-      description: "One group, named after the namespace, of colors and dimensions.",
+      description: "One group, named after the namespace, of colors, dimensions and durations.",
       maxProperties: 1,
       additionalProperties: { $ref: "#/$defs/primitiveGroup" },
     },
@@ -43,6 +43,7 @@ export const tokenOverridesSchema = {
       description: "Collection, then mode, then a DTCG group of aliases to primitives.",
       additionalProperties: false,
       properties: {
+        "color-mode": { $ref: "#/$defs/modes" },
         theme: { $ref: "#/$defs/modes" },
         density: { $ref: "#/$defs/modes" },
       },
@@ -81,6 +82,17 @@ export const tokenOverridesSchema = {
             $extensions: { $ref: "#/$defs/extensions" },
           },
         },
+        {
+          type: "object",
+          required: ["$type", "$value"],
+          additionalProperties: false,
+          properties: {
+            $type: { const: "duration" },
+            $value: { $ref: "#/$defs/duration" },
+            $description: { type: "string" },
+            $extensions: { $ref: "#/$defs/extensions" },
+          },
+        },
       ],
     },
     color: {
@@ -106,6 +118,15 @@ export const tokenOverridesSchema = {
       properties: {
         value: { type: "number", minimum: 0 },
         unit: { const: "px" },
+      },
+    },
+    duration: {
+      type: "object",
+      required: ["value", "unit"],
+      additionalProperties: false,
+      properties: {
+        value: { type: "number", minimum: 0 },
+        unit: { const: "ms" },
       },
     },
     extensions: {

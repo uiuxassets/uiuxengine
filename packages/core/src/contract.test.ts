@@ -9,6 +9,7 @@ import {
   icon,
   prop,
   requireOneOf,
+  requires,
   resolveIconRef,
   slot,
   toJSONSchema,
@@ -57,7 +58,7 @@ describe("validateContract", () => {
       props: { tone: prop.enum(["a"], { default: "a" }), Bad: prop.boolean() },
       slots: { tone: slot.icon() },
       semantics: { role: "button" },
-      constraints: [requireOneOf(["missing"])],
+      constraints: [requireOneOf(["missing"]), requires("tone", "missing")],
     });
     expect(issues.map((issue) => issue.path)).toEqual([
       "id",
@@ -66,6 +67,16 @@ describe("validateContract", () => {
       "props.Bad",
       "slots.tone",
       "constraints.0",
+      "constraints.1",
+    ]);
+  });
+
+  it("requires the name to be the id in camelCase", () => {
+    const named = (id: string, name: string) =>
+      validateContract({ ...contract, id, name }).map(({ path, message }) => `${path}: ${message}`);
+    expect(named("test.data-grid", "dataGrid")).toEqual([]);
+    expect(named("test.data-grid", "grid")).toEqual([
+      'name: "grid" must be "dataGrid", the id "test.data-grid" in camelCase.',
     ]);
   });
 });
@@ -140,6 +151,36 @@ describe("icon references", () => {
     expect(isIconRef(icon("chevron-down"))).toBe(true);
     expect(isIconRef({ type: "icon", id: "chevron--down" })).toBe(false);
     expect(isIconRef({ id: "play" })).toBe(false);
+  });
+});
+
+describe("requires", () => {
+  const tag = defineContract({
+    id: "test.tag",
+    name: "tag",
+    version: "1.0.0",
+    props: { label: prop.text(), detail: prop.text() },
+    slots: { iconEnd: slot.icon() },
+    semantics: { role: "generic" },
+    constraints: [requires("iconEnd", "label"), requires("detail", "label", "Label the detail.")],
+  });
+  const problems = (input: object) =>
+    validateProps(tag, input).issues.map(({ code, path, message }) => ({ code, path, message }));
+
+  it("reports a present prop or slot whose required one is missing or blank", () => {
+    expect(problems({})).toEqual([]);
+    expect(problems({ label: "New", detail: "Today", iconEnd: icon("play") })).toEqual([]);
+    expect(problems({ label: " ", iconEnd: icon("play") })).toEqual([
+      { code: "constraint", path: "iconEnd", message: '"iconEnd" needs "label" as well.' },
+    ]);
+    expect(problems({ detail: "Today" })).toEqual([
+      { code: "constraint", path: "detail", message: "Label the detail." },
+    ]);
+    expect(problems({ detail: " " })).toEqual([]);
+  });
+
+  it("is dependentRequired in the JSON Schema", () => {
+    expect(toJSONSchema(tag).dependentRequired).toEqual({ iconEnd: ["label"], detail: ["label"] });
   });
 });
 

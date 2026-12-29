@@ -181,9 +181,9 @@ function revision2(): FixtureRevision {
 function revision3(): FixtureRevision {
   const { contract, design, records } = unpack(revision2());
   part(design, "text").id = "caption";
-  contract.slots = { ...contract.slots, icon: { kind: "icon", key: "trailing" } };
+  contract.slots = { ...contract.slots, icon: { kind: "icon", key: "iconEnd" } };
   (design.root.children as Mutable<DesignNode>[]).push({
-    id: "trailing-icon",
+    id: "icon-end",
     kind: "icon",
     source: { slot: "icon" },
     placeholder: { type: "icon", id: "chevron-right" },

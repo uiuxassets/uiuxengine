@@ -22,7 +22,7 @@ const brand = parseHex("#5b3df5");
 const PRIMARY = "color.action.primary";
 
 const sample = (): Json => ({
-  tokenOverridesVersion: 2,
+  tokenOverridesVersion: 3,
   engineVersion: "0.5.0",
   namespace: "acme",
   primitives: {
@@ -32,7 +32,7 @@ const sample = (): Json => ({
     },
   },
   overrides: {
-    theme: {
+    "color-mode": {
       light: {
         color: { action: { primary: { bg: { $type: "color", $value: "{acme.brand.600}" } } } },
       },
@@ -90,9 +90,9 @@ const rename = (from: string, to: string): TokenRecord => ({
 describe("checkTokenOverrides", () => {
   it("accepts a file and returns it in canonical form", () => {
     const result = checked();
-    expect(result.$schema).toBe("https://uiuxengine.com/schema/tokens-v2/token-overrides.json");
-    expect(Object.keys(result.overrides)).toEqual(["density", "theme"]);
-    expect(Object.keys(result.overrides.theme ?? {})).toEqual(["dark", "light"]);
+    expect(result.$schema).toBe("https://uiuxengine.com/schema/tokens-v3/token-overrides.json");
+    expect(Object.keys(result.overrides)).toEqual(["color-mode", "density"]);
+    expect(Object.keys(result.overrides["color-mode"] ?? {})).toEqual(["dark", "light"]);
     expect(Object.keys(result.primitives.acme ?? {})).toEqual(["brand", "tap-target"]);
   });
 
@@ -102,7 +102,7 @@ describe("checkTokenOverrides", () => {
     const acme = (original.primitives as Json).acme as Json;
     const reversed = {
       ...original,
-      overrides: { density: overrides.density, theme: overrides.theme },
+      overrides: { density: overrides.density, "color-mode": overrides["color-mode"] },
       primitives: { acme: { "tap-target": acme["tap-target"], brand: acme.brand } },
     };
     expect(JSON.stringify(checked(reversed))).toBe(JSON.stringify(checked()));
@@ -120,13 +120,13 @@ describe("checkTokenOverrides", () => {
   });
 
   it("rejects any version of the file but the one it reads", () => {
-    for (const version of [undefined, 0, 1, "2"]) {
+    for (const version of [undefined, 0, 1, 2, "3"]) {
       expect(messages(file({ tokenOverridesVersion: version }))).toEqual([
-        "Must be 2, the version this Engine reads.",
+        "Must be 3, the version this Engine reads.",
       ]);
     }
-    expect(messages(file({ tokenOverridesVersion: 3 }))).toEqual([
-      "Must be 2, the version this Engine reads. Update the Engine.",
+    expect(messages(file({ tokenOverridesVersion: 4 }))).toEqual([
+      "Must be 3, the version this Engine reads. Update the Engine.",
     ]);
   });
 
@@ -204,7 +204,9 @@ describe("checkTokenOverrides", () => {
     expect(at({ ...brand, alpha: 2 })).toEqual(["A color's alpha is from 0 to 1."]);
     expect(at({ value: -1, unit: "px" }, "dimension")[0]).toMatch(/at least 0/);
     expect(at({ value: 1, unit: "rem" }, "dimension")[0]).toMatch(/"px"/);
-    expect(at(400, "fontWeight")).toEqual(["Project primitives are colors or dimensions."]);
+    expect(at(400, "fontWeight")).toEqual([
+      "Project primitives are colors, dimensions or durations.",
+    ]);
   });
 
   it("keeps a primitive's description and key", () => {
@@ -219,20 +221,20 @@ describe("checkTokenOverrides", () => {
     expect(messages(bad)[0]).toMatch(/\$extensions holds only/);
   });
 
-  it("overrides only theme and density, in their modes", () => {
+  it("overrides only the color mode, theme and density, in their modes", () => {
     for (const id of ["styles", "primitives"]) {
       expect(messages(file({ [`overrides.${id}`]: {} }))).toEqual([
-        "Only theme and density can be overridden.",
+        "Only color-mode, theme and density can be overridden.",
       ]);
     }
-    expect(messages(file({ "overrides.theme.dim": {} }))).toEqual([
-      'Theme has no mode "dim": light, dark.',
+    expect(messages(file({ "overrides.color-mode.dim": {} }))).toEqual([
+      'Color mode has no mode "dim": light, dark.',
     ]);
   });
 
   it("points overrides at primitives of the same type", () => {
     const at = (token: unknown) =>
-      messages(file({ [`overrides.theme.light.${PRIMARY}.bg`]: token }));
+      messages(file({ [`overrides.color-mode.light.${PRIMARY}.bg`]: token }));
     expect(at({ $type: "color", $value: "#ffffff" })[0]).toMatch(/alias of a primitive/);
     expect(at({ $type: "color", $value: "{color.bg.canvas}" })[0]).toMatch(/isn't a primitive/);
     expect(at({ $type: "color", $value: "{size.24}" })[0]).toMatch(/is a dimension, not a color/);
@@ -250,12 +252,15 @@ describe("checkTokenOverrides", () => {
 
   it("rejects paths the collection doesn't have", () => {
     const value = file({
-      [`overrides.theme.light.${PRIMARY}.glow`]: { $type: "color", $value: "{palette.blue.600}" },
-      "overrides.theme.light.size.24": { $type: "dimension", $value: "{size.28}" },
+      [`overrides.color-mode.light.${PRIMARY}.glow`]: {
+        $type: "color",
+        $value: "{palette.blue.600}",
+      },
+      "overrides.color-mode.light.size.24": { $type: "dimension", $value: "{size.28}" },
     });
     expect(messages(value)).toEqual([
       'There\'s no token "color.action.primary.glow".',
-      '"size.24" isn\'t a theme token.',
+      '"size.24" isn\'t a color mode token.',
     ]);
   });
 
@@ -266,8 +271,11 @@ describe("checkTokenOverrides", () => {
       { kind: "token", from: `${PRIMARY}.glow`, removed: true, since: "0.5.0" },
     ];
     const renamed = file({
-      [`overrides.theme.dark.${PRIMARY}.bg`]: undefined,
-      [`overrides.theme.dark.${PRIMARY}.fill`]: { $type: "color", $value: "{palette.indigo.500}" },
+      [`overrides.color-mode.dark.${PRIMARY}.bg`]: undefined,
+      [`overrides.color-mode.dark.${PRIMARY}.fill`]: {
+        $type: "color",
+        $value: "{palette.indigo.500}",
+      },
     });
     const result = check(renamed, { records });
     expect(result.issues).toEqual([]);
@@ -275,9 +283,14 @@ describe("checkTokenOverrides", () => {
       '"color.action.primary.fill" was renamed to "color.action.primary.bg".',
       '"palette.indigo.500" was renamed to "palette.blue.700".',
     ]);
-    expect(result.overrides?.overrides.theme?.dark).toEqual(checked().overrides.theme?.dark);
+    expect(result.overrides?.overrides["color-mode"]?.dark).toEqual(
+      checked().overrides["color-mode"]?.dark,
+    );
     const gone = file({
-      [`overrides.theme.dark.${PRIMARY}.glow`]: { $type: "color", $value: "{palette.blue.700}" },
+      [`overrides.color-mode.dark.${PRIMARY}.glow`]: {
+        $type: "color",
+        $value: "{palette.blue.700}",
+      },
     });
     expect(messages(gone, { records })).toEqual([
       '"color.action.primary.glow" was removed in Engine 0.5.0.',
@@ -286,7 +299,10 @@ describe("checkTokenOverrides", () => {
 
   it("rejects the same path set twice through a rename", () => {
     const twice = file({
-      [`overrides.theme.light.${PRIMARY}.fill`]: { $type: "color", $value: "{palette.blue.700}" },
+      [`overrides.color-mode.light.${PRIMARY}.fill`]: {
+        $type: "color",
+        $value: "{palette.blue.700}",
+      },
     });
     const records = [rename(`${PRIMARY}.fill`, `${PRIMARY}.bg`)];
     expect(messages(twice, { records })[0]).toMatch(/already overridden/);
@@ -310,25 +326,46 @@ describe("checkTokenOverrides", () => {
     ]);
   });
 
+  it("points the theme's motion at a primitive, the project's own included", () => {
+    const at = "overrides.theme.default.duration";
+    const calm = file({
+      "primitives.acme.calm": { $type: "duration", $value: { value: 240, unit: "ms" } },
+      [`${at}.feedback`]: { $type: "duration", $value: "{duration.normal}" },
+      [`${at}.movement`]: { $type: "duration", $value: "{acme.calm}" },
+    });
+    expect(check(calm)).toMatchObject({ issues: [], warnings: [] });
+    const css = emitTokenOverridesCSS(collections, checked(calm));
+    expect(css).toContain("--acme-calm: 240ms;");
+    expect(css).toContain(
+      ":root {\n  --uiux-duration-feedback: var(--uiux-duration-normal);\n  --uiux-duration-movement: var(--acme-calm);\n}",
+    );
+    const seconds = file({
+      "primitives.acme.calm": { $type: "duration", $value: { value: 0.24, unit: "s" } },
+    });
+    expect(messages(seconds)).toEqual([
+      'A duration is {"value": a number of at least 0, "unit": "ms"}.',
+    ]);
+  });
+
   it("warns when an override moves a track's controls off its corners", () => {
     const radius = (value: string) => ({ $type: "dimension", $value: value });
-    const rounder = file({ "overrides.theme.light.radius.control": radius("{size.10}") });
+    const rounder = file({ "overrides.theme.default.radius.control": radius("{size.10}") });
     expect(check(rounder).warnings).toEqual([
       {
-        path: "overrides.theme.light.radius.control-inner",
+        path: "overrides.theme.default.radius.control-inner",
         message:
-          '"radius.control-inner" is 4 px in light, but a control 2 px inside a track follows its corners at 8 px, "radius.control" (10 px) minus the inset. A segmented control\'s segments won\'t follow its corners.',
+          '"radius.control-inner" is 4 px, but a control 2 px inside a track follows its corners at 8 px, "radius.control" (10 px) minus the inset. A segmented control\'s segments won\'t follow its corners.',
       },
     ]);
     const both = file({
-      "overrides.theme.light.radius": {
+      "overrides.theme.default.radius": {
         control: radius("{size.10}"),
         "control-inner": radius("{size.8}"),
       },
     });
     expect(check(both).warnings).toEqual([]);
     const square = file({
-      "overrides.theme.dark.radius": {
+      "overrides.theme.default.radius": {
         control: radius("{size.0}"),
         "control-inner": radius("{size.0}"),
       },
@@ -340,7 +377,7 @@ describe("checkTokenOverrides", () => {
     const result = check(file({ "primitives.acme.brand.600.$value": parseHex("#c9c2ff") }));
     expect(result.issues).toEqual([]);
     expect(result.warnings[0]).toEqual({
-      path: "overrides.theme.light",
+      path: "overrides.color-mode.light",
       message: expect.stringMatching(
         /^color\.action\.primary\.fg on color\.action\.primary\.bg is 1\.\d\d:1 in light, below the 4\.5:1 WCAG AA minimum\.$/,
       ),
@@ -358,11 +395,13 @@ describe("applyTokenOverrides", () => {
       ...collections.map(({ id }) => id),
       "acme.primitives",
     ]);
-    expect(resolver.resolve(`${PRIMARY}.bg`, { theme: "light" }).chain).toEqual([
+    expect(resolver.resolve(`${PRIMARY}.bg`, { "color-mode": "light" }).chain).toEqual([
       `${PRIMARY}.bg`,
       "acme.brand.600",
     ]);
-    expect(resolver.resolve(`${PRIMARY}.bg`, { theme: "dark" }).value).toEqual(parseHex("#1d4fc4"));
+    expect(resolver.resolve(`${PRIMARY}.bg`, { "color-mode": "dark" }).value).toEqual(
+      parseHex("#1d4fc4"),
+    );
     expect(resolver.resolve("control.height.md", { density: "compact" }).value).toEqual({
       value: 32,
       unit: "px",
@@ -371,7 +410,7 @@ describe("applyTokenOverrides", () => {
       for (const mode of collection.modes) {
         for (const { path, token } of flattenTokens(collection.tokens[mode] ?? {})) {
           const overridden =
-            (path === `${PRIMARY}.bg` && collection.id === "theme") ||
+            (path === `${PRIMARY}.bg` && collection.id === "color-mode") ||
             (path === "control.height.md" && mode === "compact") ||
             (path === "control.padding-icon.md" && mode === "compact");
           if (!overridden) expect(resolver.get(path, { [collection.id]: mode })).toBe(token);
@@ -390,7 +429,7 @@ describe("applyTokenOverrides", () => {
   it("adds no collection when the project has no primitives", () => {
     const value = file({
       primitives: {},
-      [`overrides.theme.light.${PRIMARY}.bg.$value`]: "{palette.blue.700}",
+      [`overrides.color-mode.light.${PRIMARY}.bg.$value`]: "{palette.blue.700}",
       "overrides.density": undefined,
     });
     expect(applyTokenOverrides(collections, checked(value)).length).toBe(collections.length);
@@ -408,16 +447,16 @@ describe("emitTokenOverridesCSS", () => {
         "  --acme-tap-target: 32px;",
         "}",
         "",
-        ':where(:root), [data-uiux-theme="light"] {',
+        ':where(:root), [data-uiux-color-mode="light"] {',
         "  --uiux-color-action-primary-bg: var(--acme-brand-600);",
         "}",
         "",
-        '[data-uiux-theme="dark"] {',
+        '[data-uiux-color-mode="dark"] {',
         "  --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
         "}",
         "",
         "@media (prefers-color-scheme: dark) {",
-        "  :root:not([data-uiux-theme]) {",
+        "  :root:not([data-uiux-color-mode]) {",
         "    --uiux-color-action-primary-bg: var(--uiux-palette-blue-700);",
         "  }",
         "}",
@@ -454,7 +493,7 @@ describe("tokenOverrideProperties", () => {
       "--uiux-color-action-primary-bg": "var(--acme-brand-600)",
     });
     expect(
-      tokenOverrideProperties(collections, overrides, { theme: "dark", density: "compact" }),
+      tokenOverrideProperties(collections, overrides, { "color-mode": "dark", density: "compact" }),
     ).toEqual({
       "--acme-brand-600": "#5b3df5",
       "--acme-tap-target": "32px",
@@ -474,15 +513,15 @@ describe("tokenOverridesSchema", () => {
   });
 
   it("rejects the shapes the check rejects", () => {
-    expect(validate(file({ tokenOverridesVersion: 1 }))).toBe(false);
-    expect(validate(file({ tokenOverridesVersion: 3 }))).toBe(false);
+    expect(validate(file({ tokenOverridesVersion: 2 }))).toBe(false);
+    expect(validate(file({ tokenOverridesVersion: 4 }))).toBe(false);
     expect(validate(file({ format: 1 }))).toBe(false);
     expect(validate(file({ engine: "0.5.0" }))).toBe(false);
     expect(validate(file({ engineVersion: undefined, engine: "0.5.0" }))).toBe(false);
     expect(validate(file({ extra: 1 }))).toBe(false);
     expect(validate(file({ "overrides.styles": {} }))).toBe(false);
     expect(validate(file({ "primitives.other": { a: {} } }))).toBe(false);
-    expect(validate(file({ [`overrides.theme.light.${PRIMARY}.bg.$value`]: "#ffffff" }))).toBe(
+    expect(validate(file({ [`overrides.color-mode.light.${PRIMARY}.bg.$value`]: "#ffffff" }))).toBe(
       false,
     );
     expect(validate(file({ "primitives.acme.brand.600.$value": "{palette.blue.600}" }))).toBe(

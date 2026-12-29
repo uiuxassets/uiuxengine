@@ -49,10 +49,10 @@ const icons = {
   x: IconX,
 };
 
-const themes = ["system", "light", "dark"] as const;
+const colorModes = ["system", "light", "dark"] as const;
 const densities = ["compact", "standard", "comfortable"] as const;
 
-type Theme = (typeof themes)[number];
+type ColorMode = (typeof colorModes)[number];
 type Density = (typeof densities)[number];
 
 function useRootAttribute(name: string, value: string | undefined) {
@@ -191,9 +191,9 @@ function FieldDemo() {
           <Input
             type="email"
             name="email"
-            autocomplete="email"
+            autoComplete="email"
             placeholder="name@example.com"
-            leadingIcon="envelope"
+            icon="envelope"
             required
             onValueChange={(event) => {
               setEmail(event.value);
@@ -472,15 +472,10 @@ function LinkDemo() {
         in your components.
       </p>
       <p>
-        <Link href="#links" label="View all" trailingIcon="arrow-right" />
+        <Link href="#links" label="View all" iconEnd="arrow-right" />
       </p>
       <div className="row">
-        <LinkButton
-          variant="primary"
-          href="#links"
-          label="Get started"
-          trailingIcon="arrow-right"
-        />
+        <LinkButton variant="primary" href="#links" label="Get started" iconEnd="arrow-right" />
         <LinkButton href="#links" label="Browse components" />
         <LinkButton variant="ghost" size="sm" href="#links" label="Changelog" />
         <LinkButton variant="danger" href="#links" label="Delete account" />
@@ -686,16 +681,21 @@ function DialogDemo() {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<Theme>("system");
+  const [colorMode, setColorMode] = useState<ColorMode>("system");
   const [density, setDensity] = useState<Density>("standard");
-  useRootAttribute("data-uiux-theme", theme === "system" ? undefined : theme);
+  useRootAttribute("data-uiux-color-mode", colorMode === "system" ? undefined : colorMode);
   useRootAttribute("data-uiux-density", density);
 
   return (
     <IconCatalogProvider icons={icons}>
       <header className="toolbar">
         <h1>UI/UX Engine</h1>
-        <Segmented label="Theme" options={themes} value={theme} onChange={setTheme} />
+        <Segmented
+          label="Color mode"
+          options={colorModes}
+          value={colorMode}
+          onChange={setColorMode}
+        />
         <Segmented label="Density" options={densities} value={density} onChange={setDensity} />
       </header>
       <main>
@@ -706,17 +706,17 @@ export function App() {
           description="UI/UX Icons, line regular by default. Components, references and ids all work."
         >
           <div className="row">
-            <Button variant="primary" label="Run" leadingIcon={IconPlay} />
-            <Button label="Filter" leadingIcon="filter" trailingIcon="chevron-down" />
-            <Button label="Add" leadingIcon={{ type: "icon", id: "plus", variant: "solid" }} />
+            <Button variant="primary" label="Run" icon={IconPlay} />
+            <Button label="Filter" icon="filter" iconEnd="chevron-down" />
+            <Button label="Add" icon={{ type: "icon", id: "plus", variant: "solid" }} />
             <Button
               variant="ghost"
               label="Search"
-              leadingIcon={{ type: "icon", id: "search", weight: "bold" }}
+              icon={{ type: "icon", id: "search", weight: "bold" }}
             />
-            <Button accessibleLabel="Settings" leadingIcon="gear" />
-            <Button variant="ghost" size="sm" accessibleLabel="Close" leadingIcon="x" />
-            <Button variant="danger" size="lg" accessibleLabel="Delete" leadingIcon="x" />
+            <Button accessibleLabel="Settings" icon="gear" />
+            <Button variant="ghost" size="sm" accessibleLabel="Close" icon="x" />
+            <Button variant="danger" size="lg" accessibleLabel="Delete" icon="x" />
           </div>
         </Section>
 

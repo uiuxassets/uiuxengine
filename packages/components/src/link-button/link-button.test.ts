@@ -39,9 +39,9 @@ describe("link button design", () => {
         for (const pointer of ["rest", "hover", "pressed"]) {
           for (const content of [
             {},
-            { leadingIcon: icon("play") },
-            { trailingIcon: icon("arrow-right") },
-            { label: undefined, accessibleLabel: "Docs", leadingIcon: icon("play") },
+            { icon: icon("play") },
+            { iconEnd: icon("arrow-right") },
+            { label: undefined, accessibleLabel: "Docs", icon: icon("play") },
           ]) {
             const props = { variant, size, ...content };
             const states = { pointer, focus: true };
@@ -59,11 +59,7 @@ describe("link button design", () => {
   });
 
   it("has no spinner, and nothing for loading or disabled", () => {
-    expect(linkButton({}).children.map((part) => part.id)).toEqual([
-      "leading-icon",
-      "label",
-      "trailing-icon",
-    ]);
+    expect(linkButton({}).children.map((part) => part.id)).toEqual(["icon", "label", "icon-end"]);
     expect(Object.keys(linkButtonDesign.states)).toEqual(["pointer", "focus"]);
   });
 });

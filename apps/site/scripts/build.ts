@@ -67,7 +67,7 @@ async function readRegistry(folder: string): Promise<SiteData["registry"]> {
   return { index, items, agents };
 }
 
-/** The schema folders, such as `v3` and `tokens-v2`, each with its JSON Schemas. */
+/** The schema folders, such as `v3` and `tokens-v3`, each with its JSON Schemas. */
 export function schemaFiles(folder = schemaFolder): string[] {
   if (!existsSync(folder)) return [];
   return readdirSync(folder)

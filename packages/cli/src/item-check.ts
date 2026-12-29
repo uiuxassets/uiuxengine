@@ -69,11 +69,6 @@ function unknownFields(
     .map((key) => `${at}${key} isn't a field of item format ${ITEM_FORMAT}`);
 }
 
-/** The item's format, from `itemFormat`, or from `meta` where format 1 kept it. */
-function formatOf(value: Record<string, unknown>): unknown {
-  return value.itemFormat ?? (isObject(value.meta) ? value.meta.itemFormat : undefined);
-}
-
 /**
  * What the item's JSON Schema also checks: fields, types, values and patterns. `content` is false
  * for index entries, whose files have no content.
@@ -172,7 +167,7 @@ function semanticProblems(item: RegistryItem, content: boolean): string[] {
 /** What is wrong with an item, or with an index entry when `content` is false. */
 function itemProblems(value: unknown, content: boolean): string[] {
   if (!isObject(value)) return ["it isn't an object"];
-  const format = formatOf(value);
+  const format = value.itemFormat;
   if (format !== ITEM_FORMAT) {
     return [
       format === undefined

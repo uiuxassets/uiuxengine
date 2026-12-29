@@ -35,18 +35,21 @@ The definitions are the source of truth. Generated artifacts (`generated/` folde
 
 ## Packages (Implemented)
 
-| Package                  | Responsibility                                                                                                    | May depend on                                                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `@uiuxengine/tokens`     | Token sources (DTCG shape), themes, density modes, CSS and DTCG emitters, contrast pairs, project token overrides | nothing                                                       |
-| `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references, behavior logic             | `tokens` (types and data)                                     |
-| `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build                        | `core`, `tokens`                                              |
-| `@uiuxengine/react`      | React components and behavior bindings, icon resolution (UI/UX Icons by default), spec renderer, action registry  | `components`, `core`, `tokens`, `@uiuxicons/react`, `react`   |
-| `@uiuxengine/cli`        | `uiuxengine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index                        | `components`, `core`, `tokens`, `@uiuxicons/core`             |
-| `@uiuxengine/mcp`        | Read-only MCP server over a project's definitions, lockfile and registry                                          | `cli`, `core`, `@uiuxicons/core`, `@modelcontextprotocol/sdk` |
+| Package                  | Responsibility                                                                                                                | May depend on                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `@uiuxengine/tokens`     | Token sources (DTCG shape), color modes, the theme, densities, CSS and DTCG emitters, contrast pairs, project token overrides | nothing                                                       |
+| `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references, behavior logic                         | `tokens` (types and data)                                     |
+| `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build                                    | `core`, `tokens`                                              |
+| `@uiuxengine/react`      | React components and behavior bindings, icon resolution (UI/UX Icons by default), spec renderer, action registry              | `components`, `core`, `tokens`, `@uiuxicons/react`, `react`   |
+| `@uiuxengine/cli`        | `uiuxengine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index                                    | `components`, `core`, `tokens`, `@uiuxicons/core`             |
+| `@uiuxengine/mcp`        | Read-only MCP server over a project's definitions, lockfile and registry                                                      | `cli`, `core`, `@uiuxicons/core`, `@modelcontextprotocol/sdk` |
+
+Published but unstable:
+
+- `@uiuxengine/figma` (`packages/figma`): the Figma planner. It turns a manifest into the state a Figma file should have, compares it with a file's state, and holds the types a plugin reads a file into. It depends on `core` only and makes no Figma API call, and its API can change in any release. Its `/testing` entry point holds the fixtures as generated data, for a plugin's self-test ([ADR 0052](adr/0052-figma-planner-package.md)). **Implemented**
 
 Private, not published:
 
-- `@uiuxengine/figma` (`packages/figma`): the Figma planner. It turns a manifest into the state a Figma file should have, compares it with a file's state, and holds the types a plugin reads a file into. It depends on `core` only, makes no Figma API call, and is published but unstable. Its `/testing` entry point holds the fixtures as generated data, for a plugin's self-test ([ADR 0052](adr/0052-figma-planner-package.md)). **Implemented**
 - `@uiuxengine/fixtures` (`packages/fixtures`): test-only definitions that exercise the model through the conformance suites. They never ship. **Implemented**
 - `@uiuxengine/registry` (`registry/`): blocks as source, the registry `pnpm generate` writes from them, and a snapshot of it per release in `registry/releases/`. Projects install its items with the CLI; it is never published as a package. **Implemented**
 - `apps/site` (`@uiuxengine/site`): uiuxengine.com, static HTML built from the definitions, the guides and the snapshots ([ADR 0021](adr/0021-site.md)). It uses the packages through their public entry points and installs its blocks with the CLI, like any project. It is also the Engine's reference application ([ADR 0038](adr/0038-reference-application.md)): every component and block page has a workbench generated from the definitions, the token page has an editor that exports a project's token override file, and what it has to work around goes into the [gap log](GAPS.md). **Implemented**
@@ -113,12 +116,12 @@ The Engine supports the browsers in which every feature it uses is Baseline newl
 `packages/components/generated/uiuxengine.manifest.json` contains:
 
 - token collections and modes, with aliases and literal values;
-- icon defaults (style and weight) and the icons referenced by designs;
+- icon defaults (variant and weight) and the icons referenced by designs;
 - each component's contract, design definition, JSON Schema and content hash.
 
 The Figma planner, the spec runtime and agents read this file. It contains no executable code.
 
-A project's manifest, which `uiuxengine generate` writes, adds its blocks and own sets, and applies its token override file ([ADR 0039](adr/0039-project-token-overrides.md)): overridden tokens carry the project's values, with the Engine's in `defaults`, and the project's primitives are a collection of their own. `manifestVersion` is 3 since rules on present props and padding per side ([ADR 0041](adr/0041-icon-side-padding.md)).
+A project's manifest, which `uiuxengine generate` writes, adds its blocks and own sets, and applies its token override file ([ADR 0039](adr/0039-project-token-overrides.md)): overridden tokens carry the project's values, with the Engine's in `defaults`, and the project's primitives are a collection of their own. `manifestVersion` is 5: contracts can hold `requires` constraints, which a reader has to know to plan the right variants ([ADR 0040](adr/0040-absence-in-figma.md)).
 
 ## Figma sync (Implemented)
 

@@ -46,12 +46,12 @@ export const linkDesign = defineDesign({
         style: { typography: token("text.body.md") },
       },
       {
-        id: "trailing-icon",
+        id: "icon-end",
         kind: "icon",
-        source: { slot: "trailingIcon" },
+        source: { slot: "iconEnd" },
         placeholder: icon("arrow-right"),
         visibleWhen: [
-          { prop: "trailingIcon", present: true },
+          { prop: "iconEnd", present: true },
           { prop: "inline", equals: false },
         ],
         style: { size: token("icon.size.sm") },

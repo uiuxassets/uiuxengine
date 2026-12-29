@@ -13,9 +13,9 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color var(--uiux-duration-fast) ease-out,
-    color var(--uiux-duration-fast) ease-out,
-    box-shadow var(--uiux-duration-fast) ease-out;
+    background-color var(--uiux-duration-feedback) ease-out,
+    color var(--uiux-duration-feedback) ease-out,
+    box-shadow var(--uiux-duration-feedback) ease-out;
 }
 
 .uiux-button:where([data-uiux-disabled]) {

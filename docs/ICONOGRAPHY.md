@@ -32,7 +32,7 @@ The default is **line / regular** everywhere: React, Figma, the runtime and agen
 ## Sizing and color
 
 - Density sets icon size through tokens (`icon.size.sm|md|lg`). Weight does not change with density.
-- Icons inherit the foreground color (`currentColor`). The duotone accent is `--uiux-color-icon-accent`, from the theme token `color.icon.accent`: a contract between the two products, which the Engine never removes ([ADR 0053](adr/0053-one-brand-prefix.md#the-accent-is-a-contract-between-products)). UI/UX Icons reads it, with `currentColor` as the fallback.
+- Icons inherit the foreground color (`currentColor`). The duotone accent is `--uiux-color-icon-accent`, from the token `color.icon.accent`: a contract between the two products, which the Engine never removes ([ADR 0053](adr/0053-one-brand-prefix.md#the-accent-is-a-contract-between-products)). UI/UX Icons reads it, with `currentColor` as the fallback.
 - Engine CSS and the UI/UX Icons font on one page need the 0.9 font or later: the 0.8 font's glyph classes are `uiux-{glyph}`, so its `uiux-menu` and `uiux-link` match Engine components.
 - Open question: at 16 px the regular stroke (1.5 px at 24 px) renders at about 1 px. This needs visual review in compact mode. Any change to the default will be proposed separately.
 
@@ -46,7 +46,7 @@ The default is **line / regular** everywhere: React, Figma, the runtime and agen
 ```tsx
 import { IconPlay } from "@uiuxicons/react/icons/play";
 
-<Button label="Run analysis" leadingIcon={IconPlay} />;
+<Button label="Run analysis" icon={IconPlay} />;
 ```
 
 - Passing an icon component is the normal developer path: it is a direct per-icon import and tree-shakes.
@@ -66,7 +66,7 @@ Agents discover icons through the host's approved catalog (`describeRuntime`). T
 
 ## Updating UI/UX Icons
 
-UI/UX Icons keeps its own releases. Every package and app in this repository asks for the same caret range, `^0.8.x`, so installs pick up its patch releases without an Engine release. A new minor version needs the range widened and an Engine release.
+UI/UX Icons keeps its own releases. Every package and app in this repository asks for the same caret range, `^0.9.0`, so installs pick up its patch releases without an Engine release. A new minor version needs the range widened and an Engine release.
 
 1. Read the UI/UX Icons release notes for renamed or removed icons and changed props.
 2. Set all six `@uiuxicons/*` entries in the `package.json` files to the same version and run `pnpm install`.

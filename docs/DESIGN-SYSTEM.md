@@ -4,22 +4,29 @@
 
 Tokens are authored in TypeScript in the shape of the [Design Tokens Community Group format](https://www.designtokens.org/) (`$type`, `$value`, aliases as `{path}`), and emitted as CSS variables, DTCG JSON files and Figma variables.
 
-Tokens are organized in four collections:
+Tokens are organized in five collections:
 
 | Collection   | Modes                                | Contents                                                                    |
 | ------------ | ------------------------------------ | --------------------------------------------------------------------------- |
-| `primitives` | one                                  | Raw palette, size scale, font families, font weights                        |
-| `theme`      | `light`, `dark`                      | Semantic colors, radius, font families and weights, icon variant and weight |
+| `primitives` | one                                  | Raw palette, size scale, font families, font weights, durations             |
+| `color-mode` | `light`, `dark`                      | Semantic colors                                                             |
+| `theme`      | `default`                            | Radius, strokes, font families and weights, icon variant and weight, motion |
 | `density`    | `compact`, `standard`, `comfortable` | Control heights, padding, gaps, the type ramp, icon sizes                   |
 | `styles`     | none of its own                      | [Text styles](#text-styles), `shadow.raised` and `shadow.overlay`           |
+
+- **Color mode** is light or dark, and only changes colors.
+- **Theme** is the whole look: colors, radius, strokes, fonts, motion and icon style. There is one theme, `default`, whose colors are the ones in `color-mode`.
+- **Density** is how tightly an application is set.
+
+[ADR 0058](adr/0058-color-mode-and-theme.md) says why these three, and why these words.
 
 Rules:
 
 - Single tokens use only types Figma variables can hold: `color`, `dimension`, `number`, `fontWeight`, `fontFamily`, `string`, `duration`.
-- Composite tokens are `typography` (font family, size, line height and weight) and `shadow` (a list of layers with color, offsets, blur and spread). Every field is an alias, so a composite follows the theme and density of the tokens it refers to; it can't refer to different tokens in different modes. They become Figma text and effect styles with every field bound to its variable. See [ADR 0013](adr/0013-composite-tokens.md).
-- Semantic color and dimension tokens must alias primitives.
+- Composite tokens are `typography` (font family, size, line height and weight) and `shadow` (a list of layers with color, offsets, blur and spread). Every field is an alias, so a composite follows the color mode, theme and density of the tokens it refers to; it can't refer to different tokens in different modes. They become Figma text and effect styles with every field bound to its variable. See [ADR 0013](adr/0013-composite-tokens.md).
+- Semantic color, dimension and duration tokens must alias primitives.
 - Every mode of a collection defines exactly the same tokens. Tests enforce this.
-- Components bind to semantic tokens. There are no component-level tokens: a project customizes one component with entries in its token override file, which point one binding at another token ([ADR 0045](adr/0045-component-customization.md)).
+- Components bind to semantic tokens, in their designs and in their platform CSS. Only a shadow's layers may use size primitives ([ADR 0013](adr/0013-composite-tokens.md)). There are no component-level tokens: a project customizes one component with entries in its token override file, which point one binding at another token ([ADR 0045](adr/0045-component-customization.md)).
 
 Interaction tokens, which Select, Input, Field and Dialog use:
 
@@ -33,17 +40,17 @@ Interaction tokens, which Select, Input, Field and Dialog use:
 | `color.backdrop`       | The translucent layer behind a modal dialog, over the page    |
 | `shadow.overlay`       | A layer above everything, such as a select's list or a dialog |
 
-`color.fg.link` and `color.fg.link-hover` color text links. No component uses them yet: they're for an application's own text, as on uiuxengine.com.
+`color.fg.link` and `color.fg.link-hover` color text links: Link's, and those in an application's own text, as on uiuxengine.com.
 
 ## CSS variables
 
-The Engine's tokens are variables named `--uiux-{path}` with dots replaced by dashes, for example `--uiux-color-action-primary-bg`. A project's own tokens start with its namespace instead, so `acme.brand.600` is `--acme-brand-600` ([ADR 0053](adr/0053-one-brand-prefix.md)). Themes and densities are selected with attributes on any element:
+The Engine's tokens are variables named `--uiux-{path}` with dots replaced by dashes, for example `--uiux-color-action-primary-bg`. A project's own tokens start with its namespace instead, so `acme.brand.600` is `--acme-brand-600` ([ADR 0053](adr/0053-one-brand-prefix.md)). The color mode and the density are selected with attributes on any element:
 
 ```html
-<html data-uiux-theme="dark" data-uiux-density="compact"></html>
+<html data-uiux-color-mode="dark" data-uiux-density="compact"></html>
 ```
 
-Without `data-uiux-theme`, the theme follows `prefers-color-scheme`. Without `data-uiux-density`, density is `standard`.
+Without `data-uiux-color-mode`, colors follow `prefers-color-scheme`. Without `data-uiux-density`, density is `standard`. `data-uiux-theme` is reserved for choosing a theme and does nothing yet.
 
 ## Density
 
@@ -71,6 +78,17 @@ Text styles are typography composites grouped by role, with a size suffix where 
 
 Weights and families are theme tokens: `font.weight.body`, `font.weight.control`, `font.weight.heading`, `font.family.ui` and `font.family.code`.
 
+## Motion
+
+Two theme tokens say how long a change takes:
+
+| Token               | Default             | Used for                                             |
+| ------------------- | ------------------- | ---------------------------------------------------- |
+| `duration.feedback` | `{duration.fast}`   | A control's answer to the pointer, such as hover     |
+| `duration.movement` | `{duration.normal}` | Something that moves, such as a tab list's underline |
+
+A project points them at other duration primitives, its own included, in its token override file. No token decides whether anything moves: that is the person's [reduced motion setting](#system-preferences).
+
 ## Layout vocabulary
 
 Direction, align, justify, gap, padding, sizing (`hug`, `fill`, fixed), and min and max dimensions. Each concept maps to flexbox and to Figma auto layout. Arbitrary CSS layout is intentionally not part of the shared model.
@@ -81,12 +99,12 @@ A typography token expands to the variables of its fields. A shadow becomes one 
 
 ## Customization
 
-- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors and dimensions. `uiuxengine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred. Component entries in the same file, which change one binding of one component, are decided for Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
+- **Synchronized customization:** a project's token override file ([ADR 0039](adr/0039-project-token-overrides.md)) points `color-mode`, `theme` and `density` tokens, per mode, at Engine primitives or at the project's own colors, dimensions and durations. `uiuxengine generate` applies it to the CSS and the manifest, and the Figma plugin updates the variables in place, so React and Figma change together. Adding themes or densities as new modes is deferred. Component entries in the same file, which change one binding of one component, are decided for Milestone 10 ([ADR 0045](adr/0045-component-customization.md)).
 - **Platform customization:** add CSS for `.uiux-button` or `[data-uiux-part]`. Generated variant and state conditions are wrapped in `:where()`. Root rules therefore have the specificity of one class, and part rules one class plus one attribute, whatever the variant or state. Customer CSS with the same specificity, loaded later, overrides them. Platform customization doesn't reach Figma.
 
 ## Color contrast
 
-Tests check WCAG AA in both themes: 4.5:1 for text on every button variant, on surfaces and on the active option, and for error and link text on the canvas and on surfaces, and 3:1 for what identifies a control or its state, such as a control's boundary, the invalid stroke and the selected indicator.
+Tests check WCAG AA in both color modes: 4.5:1 for text on every button variant, on surfaces and on the active option, and for error and link text on the canvas and on surfaces, and 3:1 for what identifies a control or its state, such as a control's boundary, the invalid stroke and the selected indicator.
 
 The pairs are public data in `@uiuxengine/tokens`, as `contrastPairs`, with `contrastRatio` and `contrastProblems`. `uiuxengine generate` uses them to warn when a project's overrides break a pair, and the site's token editor uses them, with the site's own pairs, to decide whether overrides may apply to the whole site.
 
@@ -95,7 +113,7 @@ The pairs are public data in `@uiuxengine/tokens`, as `contrastPairs`, with `con
 A project overrides tokens in one JSON file, named by `tokens` in `uiuxengine.config.ts` ([ADR 0039](adr/0039-project-token-overrides.md)):
 
 - The file has its `tokenOverridesVersion`, the `engineVersion` it was written for, the project's `namespace`, its `primitives` and its `overrides`, keyed by collection and mode. Each section is a DTCG group, and a published JSON Schema describes the file.
-- Overrides alias primitives of the same type and never hold literals. Project primitives are colors and pixel dimensions under the namespace, which can't be an Engine token root, and their paths can't exist in another collection. A rename keeps a primitive's `$extensions.uiuxengine.key`.
+- Overrides alias primitives of the same type and never hold literals. Project primitives are colors, pixel dimensions and durations in milliseconds under the namespace, which can't be an Engine token root, and their paths can't exist in another collection. A rename keeps a primitive's `$extensions.uiuxengine.key`.
 - `checkTokenOverrides` checks a file against the installed Engine's collections and rename records, and returns its canonical form, issues and warnings. Unknown or removed paths are issues, so generation fails closed. Every `control.height.*` must stay at least 24 px. Overrides that change `control.height.*` or `icon.size.*` without `control.padding-icon.*` get a warning, because icons next to a label would stop lining up with icon-only controls. So do overrides that change `radius.control` without `radius.control-inner`, because a track's controls would stop following its corners.
 - `applyTokenOverrides` returns the collections with the overrides and the project's single-mode `<namespace>.primitives` collection, and `emitTokenOverridesCSS` writes the CSS that follows the Engine's, in every mode the file names. The manifest records each overridden token's Engine values in `defaults`.
 
@@ -103,7 +121,7 @@ A project overrides tokens in one JSON file, named by `tokens` in `uiuxengine.co
 
 Platform CSS, not the design, answers the system's preferences, because they exist only on the web:
 
-- **Reduced motion.** Transitions stop under `prefers-reduced-motion: reduce`.
+- **Reduced motion.** Transitions and sliding indicators stop under `prefers-reduced-motion: reduce`, whatever the duration tokens say, so no theme or override brings motion back. Button's spinner slows to one turn in 2400 ms instead of stopping, because it shows that something is happening.
 - **Forced colors.** The browser replaces colors and removes box shadows, which draw strokes, so platform CSS draws them again with system colors: a `ButtonText` border on a select's trigger and a `FieldText` border on an input, dashed when invalid, `GrayText` when disabled, a `Highlight` outline on the active option and a `Highlight` selected indicator.
 
 Browser tests emulate both and check the computed styles in every engine.

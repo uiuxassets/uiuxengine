@@ -23,7 +23,7 @@ export function CopyButton() {
       <span className="copy-status" role="status">
         {status}
       </span>
-      <Button size="sm" leadingIcon={IconCopy} accessibleLabel="Copy code" onPress={copy} />
+      <Button size="sm" icon={IconCopy} accessibleLabel="Copy code" onPress={copy} />
     </span>
   );
 }

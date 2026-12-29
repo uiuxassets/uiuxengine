@@ -3,21 +3,21 @@
     "bg": {
       "canvas": {
         "$type": "color",
-        "$value": "{palette.neutral.950}"
+        "$value": "{palette.neutral.50}"
       },
       "surface": {
         "$type": "color",
-        "$value": "{palette.neutral.900}"
+        "$value": "{palette.neutral.0}"
       }
     },
     "fg": {
       "default": {
         "$type": "color",
-        "$value": "{palette.neutral.50}"
+        "$value": "{palette.neutral.900}"
       },
       "muted": {
         "$type": "color",
-        "$value": "{palette.neutral.400}"
+        "$value": "{palette.neutral.600}"
       },
       "disabled": {
         "$type": "color",
@@ -29,17 +29,17 @@
       },
       "link": {
         "$type": "color",
-        "$value": "{palette.blue.300}"
+        "$value": "{palette.blue.600}"
       },
       "link-hover": {
         "$type": "color",
-        "$value": "{palette.blue.400}"
+        "$value": "{palette.blue.800}"
       }
     },
     "border": {
       "default": {
         "$type": "color",
-        "$value": "{palette.neutral.800}"
+        "$value": "{palette.neutral.200}"
       },
       "strong": {
         "$type": "color",
@@ -49,48 +49,48 @@
     "focus": {
       "ring": {
         "$type": "color",
-        "$value": "{palette.blue.400}"
+        "$value": "{palette.blue.500}"
       }
     },
     "icon": {
       "accent": {
         "$type": "color",
-        "$value": "{palette.violet.400}"
+        "$value": "{palette.violet.500}"
       }
     },
     "item": {
       "bg-active": {
         "$type": "color",
-        "$value": "{palette.neutral.800}"
+        "$value": "{palette.neutral.100}"
       },
       "indicator": {
         "$type": "color",
-        "$value": "{palette.blue.400}"
+        "$value": "{palette.blue.600}"
       }
     },
     "invalid": {
       "border": {
         "$type": "color",
-        "$value": "{palette.red.400}"
+        "$value": "{palette.red.600}"
       },
       "fg": {
         "$type": "color",
-        "$value": "{palette.red.400}"
+        "$value": "{palette.red.600}"
       }
     },
     "shadow": {
       "ambient": {
         "$type": "color",
-        "$value": "{palette.black.40}"
+        "$value": "{palette.black.8}"
       },
       "key": {
         "$type": "color",
-        "$value": "{palette.black.60}"
+        "$value": "{palette.black.12}"
       }
     },
     "backdrop": {
       "$type": "color",
-      "$value": "{palette.black.60}"
+      "$value": "{palette.black.40}"
     },
     "action": {
       "primary": {
@@ -114,23 +114,23 @@
       "secondary": {
         "bg": {
           "$type": "color",
-          "$value": "{palette.neutral.900}"
+          "$value": "{palette.neutral.0}"
         },
         "bg-hover": {
           "$type": "color",
-          "$value": "{palette.neutral.800}"
+          "$value": "{palette.neutral.50}"
         },
         "bg-pressed": {
           "$type": "color",
-          "$value": "{palette.neutral.700}"
+          "$value": "{palette.neutral.100}"
         },
         "fg": {
           "$type": "color",
-          "$value": "{palette.neutral.50}"
+          "$value": "{palette.neutral.900}"
         },
         "border": {
           "$type": "color",
-          "$value": "{palette.neutral.700}"
+          "$value": "{palette.neutral.300}"
         }
       },
       "ghost": {
@@ -140,15 +140,15 @@
         },
         "bg-hover": {
           "$type": "color",
-          "$value": "{palette.neutral.800}"
+          "$value": "{palette.neutral.100}"
         },
         "bg-pressed": {
           "$type": "color",
-          "$value": "{palette.neutral.700}"
+          "$value": "{palette.neutral.200}"
         },
         "fg": {
           "$type": "color",
-          "$value": "{palette.neutral.50}"
+          "$value": "{palette.neutral.900}"
         }
       },
       "danger": {
@@ -172,7 +172,7 @@
       "disabled": {
         "bg": {
           "$type": "color",
-          "$value": "{palette.neutral.800}"
+          "$value": "{palette.neutral.100}"
         },
         "fg": {
           "$type": "color",
@@ -180,71 +180,9 @@
         },
         "border": {
           "$type": "color",
-          "$value": "{palette.neutral.800}"
+          "$value": "{palette.neutral.200}"
         }
       }
-    }
-  },
-  "radius": {
-    "control": {
-      "$type": "dimension",
-      "$value": "{size.6}"
-    },
-    "control-inner": {
-      "$type": "dimension",
-      "$value": "{size.4}"
-    }
-  },
-  "stroke": {
-    "control": {
-      "$type": "dimension",
-      "$value": "{size.1}"
-    },
-    "focus": {
-      "$type": "dimension",
-      "$value": "{size.2}"
-    },
-    "focus-offset": {
-      "$type": "dimension",
-      "$value": "{size.2}"
-    }
-  },
-  "font": {
-    "family": {
-      "ui": {
-        "$type": "fontFamily",
-        "$value": "{font.family.sans}"
-      },
-      "code": {
-        "$type": "fontFamily",
-        "$value": "{font.family.mono}"
-      }
-    },
-    "weight": {
-      "control": {
-        "$type": "fontWeight",
-        "$value": "{font.weight.medium}"
-      },
-      "body": {
-        "$type": "fontWeight",
-        "$value": "{font.weight.regular}"
-      },
-      "heading": {
-        "$type": "fontWeight",
-        "$value": "{font.weight.semibold}"
-      }
-    }
-  },
-  "icon": {
-    "variant": {
-      "$type": "string",
-      "$value": "line",
-      "$description": "Default UI/UX Icons variant for every icon that doesn't set one."
-    },
-    "weight": {
-      "$type": "string",
-      "$value": "regular",
-      "$description": "Default UI/UX Icons weight for every icon that doesn't set one."
     }
   }
 }

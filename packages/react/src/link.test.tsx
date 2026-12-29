@@ -32,8 +32,8 @@ describe("Link", () => {
   it("underlines an inline link and flows it with the sentence's font", async () => {
     const screen = await render(
       <p style={{ font: "italic 19px serif" }}>
-        See the <Link href="/notes/" inline label="release notes" trailingIcon={IconArrowRight} />{" "}
-        for details.
+        See the <Link href="/notes/" inline label="release notes" iconEnd={IconArrowRight} /> for
+        details.
       </p>,
     );
     const link = screen.getByRole("link", { name: "release notes" }).element();
@@ -49,10 +49,8 @@ describe("Link", () => {
     await screen.unmount();
   });
 
-  it("shows a trailing icon on a link on its own", async () => {
-    const screen = await render(
-      <Link href="/all/" label="View all" trailingIcon={IconArrowRight} />,
-    );
+  it("shows its end icon on a link on its own", async () => {
+    const screen = await render(<Link href="/all/" label="View all" iconEnd={IconArrowRight} />);
     const link = screen.getByRole("link", { name: "View all" }).element();
     expect(link.querySelector("svg")).not.toBeNull();
     const results = await axe.run(screen.container);

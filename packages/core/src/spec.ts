@@ -9,18 +9,19 @@ import {
   type JsonSchema,
   propSchema,
   requireOneOfConstraints,
+  requiresConstraints,
   stateSchema,
 } from "./json-schema.ts";
 import { initialStateValue, payloadFitProblem, validateProps, validateState } from "./validate.ts";
 
-export const SPEC_VERSION = 5;
+export const SPEC_VERSION = 6;
 
 /** The longest key a spec node may have. */
 const MAX_KEY_LENGTH = 200;
 
 /**
  * A declarative description of one component instance, as an agent writes it:
- * `{ component: "uiux.button", props: { label: "Run" }, slots: { leadingIcon: { type: "icon", id: "play" } },
+ * `{ component: "uiux.button", props: { label: "Run" }, slots: { icon: { type: "icon", id: "play" } },
  *    events: { press: { action: "analysis.run" } } }`. Content slots take a node, or a list of
  * nodes when they take several. `component` is an id; an Engine component may be named by its
  * alias, `button`.
@@ -631,12 +632,18 @@ function nodeSchema(
       additionalProperties: false,
     };
   }
-  const constraints = requireOneOfConstraints(contract).map((constraint) => ({
-    anyOf: constraint.props.map((name) => {
-      const group = Object.hasOwn(contract.slots ?? {}, name) ? "slots" : "props";
-      return { required: [group], properties: { [group]: { required: [name] } } };
-    }),
-  }));
+  const has = (name: string): JsonSchema => {
+    const group = Object.hasOwn(contract.slots ?? {}, name) ? "slots" : "props";
+    return { required: [group], properties: { [group]: { required: [name] } } };
+  };
+  const constraints: JsonSchema[] = [
+    ...requireOneOfConstraints(contract).map(({ props }) => ({ anyOf: props.map(has) })),
+    ...requiresConstraints(contract).map(({ prop, requires }) => ({
+      if: has(prop),
+      // biome-ignore lint/suspicious/noThenProperty: a JSON Schema keyword
+      then: has(requires),
+    })),
+  ];
   const object = (properties: Record<string, JsonSchema>, required: string[]): JsonSchema => ({
     type: "object",
     properties,

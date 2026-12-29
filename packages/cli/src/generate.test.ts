@@ -135,14 +135,14 @@ describe("generate", () => {
 
   describe("with token overrides", () => {
     const overrides = {
-      tokenOverridesVersion: 2,
+      tokenOverridesVersion: 3,
       engineVersion: ENGINE_VERSION,
       namespace: "acme",
       primitives: {
         acme: { brand: { "600": { $type: "color", $value: parseHex("#5b3df5") } } },
       },
       overrides: {
-        theme: {
+        "color-mode": {
           light: {
             color: { action: { primary: { bg: { $type: "color", $value: "{acme.brand.600}" } } } },
           },
@@ -157,12 +157,12 @@ describe("generate", () => {
       write(overrides);
       const { manifest, warnings } = await projectArtifacts(root, withTokens());
       expect(warnings).toEqual([]);
-      const theme = manifest.tokens.collections.find(({ id }) => id === "theme");
-      const bg = theme?.tokens.find(({ path }) => path === "color.action.primary.bg");
+      const colors = manifest.tokens.collections.find(({ id }) => id === "color-mode");
+      const bg = colors?.tokens.find(({ path }) => path === "color.action.primary.bg");
       expect(bg?.values.light).toEqual({ alias: "acme.brand.600" });
       expect(bg?.values.dark).toEqual({ alias: "palette.blue.600" });
       expect(bg?.defaults).toEqual({ light: { alias: "palette.blue.600" } });
-      const fg = theme?.tokens.find(({ path }) => path === "color.action.primary.fg");
+      const fg = colors?.tokens.find(({ path }) => path === "color.action.primary.fg");
       expect(fg).not.toHaveProperty("defaults");
       const ids = manifest.tokens.collections.map(({ id }) => id);
       expect(ids.at(-1)).toBe("acme.primitives");
@@ -179,7 +179,7 @@ describe("generate", () => {
         "src/uiuxengine/uiuxengine.css",
       );
       const block =
-        ':where(:root), [data-uiux-theme="light"] {\n  --uiux-color-action-primary-bg: var(--acme-brand-600);\n}';
+        ':where(:root), [data-uiux-color-mode="light"] {\n  --uiux-color-action-primary-bg: var(--acme-brand-600);\n}';
       expect(css).toContain(":root {\n  --acme-brand-600: #5b3df5;\n}");
       expect(css?.indexOf(block)).toBeLessThan(css?.indexOf(".uiux-empty-state") ?? 0);
       expect(plain).not.toContain("--acme-brand-600");
@@ -193,7 +193,7 @@ describe("generate", () => {
           "Invalid token overrides:",
           "  uiuxengine.tokens.json namespace: \"palette\" is a system token root, so it can't be a namespace. Rename the namespace in uiuxengine.tokens.json and in the ids of the project's components.",
           '  uiuxengine.tokens.json primitives.acme: Project primitives go in one group named after the namespace, "palette".',
-          "  uiuxengine.tokens.json overrides.styles: Only theme and density can be overridden.",
+          "  uiuxengine.tokens.json overrides.styles: Only color-mode, theme and density can be overridden.",
         ].join("\n"),
       );
       writeFileSync(join(root, "uiuxengine.tokens.json"), "{");
@@ -208,7 +208,7 @@ describe("generate", () => {
       write(pale);
       const { warnings } = await generate(root, withTokens(), { check: true });
       expect(warnings[0]).toMatch(
-        /^uiuxengine\.tokens\.json overrides\.theme\.light: color\.action\.primary\.fg on color\.action\.primary\.bg is 1\.\d\d:1/,
+        /^uiuxengine\.tokens\.json overrides\.color-mode\.light: color\.action\.primary\.fg on color\.action\.primary\.bg is 1\.\d\d:1/,
       );
     });
   });

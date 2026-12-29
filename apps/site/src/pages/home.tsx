@@ -22,7 +22,7 @@ const emptyStateSpec = {
     action: {
       component: "uiux.button",
       props: { variant: "primary", label: "Create report" },
-      slots: { leadingIcon: { type: "icon", id: "plus" } },
+      slots: { icon: { type: "icon", id: "plus" } },
       events: { press: { action: "reports.create" } },
     },
   },
@@ -76,8 +76,8 @@ export function homePage(data: SiteData): Page {
             <figure className="channel">
               <figcaption>In React</figcaption>
               <p className="muted">
-                Live. The theme and density switches at the top of the page change it, as they would
-                in your app.
+                Live. The color mode and density switches at the top of the page change it, as they
+                would in your app.
               </p>
               <Island name="showcase" props={{}} />
             </figure>
@@ -109,10 +109,10 @@ export function homePage(data: SiteData): Page {
         </section>
 
         <div className="features">
-          <section className="feature" aria-labelledby="themes">
-            <h2 id="themes">Themes and density</h2>
+          <section className="feature" aria-labelledby="modes">
+            <h2 id="modes">Color mode and density</h2>
             <p>
-              Light and dark themes and three densities are tokens, set with an attribute on any
+              Light and dark colors and three densities are tokens, set with an attribute on any
               element. Size stays local to a component; density comes from where it sits.
             </p>
             <LinkButton

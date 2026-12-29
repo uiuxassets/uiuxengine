@@ -1,6 +1,6 @@
 import { alias } from "./helpers.ts";
-import type { PrimitiveTokenPath, SameShape } from "./theme.ts";
-import type { TokenGroup } from "./types.ts";
+import type { PrimitiveTokenPath } from "./primitives.ts";
+import type { SameShape, TokenGroup } from "./types.ts";
 
 type Size = PrimitiveTokenPath & `size.${string}`;
 

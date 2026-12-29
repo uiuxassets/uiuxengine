@@ -1,5 +1,5 @@
-/* The site's own layout. Colors, type and sizes come from Engine tokens, so the theme and density
-   switches restyle the whole page. */
+/* The site's own layout. Colors, type and sizes come from Engine tokens, so the color mode and
+   density switches restyle the whole page. */
 
 *,
 *::before,
@@ -7,7 +7,7 @@
   box-sizing: border-box;
 }
 
-/* Text colors the Engine has no tokens for yet, readable on the canvas and surfaces of each theme */
+/* Text colors the Engine has no tokens for yet, readable on the canvas and surfaces of each color mode */
 
 /* The page's own density sets the spacing, not a stage's or a preview's */
 :root {
@@ -28,7 +28,7 @@
 }
 
 :root,
-[data-uiux-theme="light"] {
+[data-uiux-color-mode="light"] {
   --site-string: var(--uiux-palette-blue-600);
   --site-number: var(--uiux-palette-red-700);
   --site-keyword: var(--uiux-palette-violet-500);
@@ -36,7 +36,7 @@
   --site-current-bg: var(--uiux-color-bg-canvas);
 }
 
-[data-uiux-theme="dark"] {
+[data-uiux-color-mode="dark"] {
   --site-string: var(--uiux-palette-blue-300);
   --site-number: var(--uiux-palette-red-400);
   --site-keyword: var(--uiux-palette-violet-400);
@@ -44,7 +44,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-uiux-theme]) {
+  :root:not([data-uiux-color-mode]) {
     --site-string: var(--uiux-palette-blue-300);
     --site-number: var(--uiux-palette-red-400);
     --site-keyword: var(--uiux-palette-violet-400);
@@ -958,7 +958,7 @@ summary {
   margin-inline-start: auto;
 }
 
-/* The stage paints its own canvas, so that its theme shows even when it differs from the page's */
+/* The stage paints its own canvas, so that its color mode shows even when it differs from the page's */
 .stage {
   display: flex;
   flex-wrap: wrap;

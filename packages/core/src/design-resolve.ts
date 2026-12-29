@@ -238,7 +238,8 @@ export function emittedAttributes(design: DesignDefinition): [name: string, sour
   const attributes: [string, string][] = [
     ["part", "the parts"],
     ["indicator", "the slot indicator"],
-    ["theme", "the theme mode"],
+    ["theme", "the theme, which is reserved"],
+    ["color-mode", "the color mode"],
     ["density", "the density mode"],
   ];
   for (const axis of design.axes) attributes.push([kebab(axis), `the axis "${axis}"`]);

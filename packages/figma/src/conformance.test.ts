@@ -117,6 +117,11 @@ describe.each(definitions)("$contract.id in Figma", ({ contract, design, shipped
         presences.filter((_, index) => combination.split(",")[index] === "true"),
       );
       for (const constraint of contract.constraints ?? []) {
+        if (constraint.kind === "requires") {
+          const { prop, requires } = constraint;
+          if (!presences.includes(prop) || !presences.includes(requires)) continue;
+          expect(!present.has(prop) || present.has(requires), combination).toBe(true);
+        }
         if (constraint.kind !== "requireOneOf") continue;
         if (!constraint.props.every((prop) => presences.includes(prop))) continue;
         expect(
@@ -257,7 +262,7 @@ describe("sync plan for every definition", () => {
 });
 
 describe("the duotone accent", () => {
-  it("is the theme token UI/UX Icons reads, defined in every theme mode", () => {
+  it("is the color token UI/UX Icons reads, defined in every color mode", () => {
     const svg = createRequire(import.meta.url).resolve(
       "@uiuxicons/core/svg/duotone-regular/gear.svg",
     );
@@ -265,10 +270,10 @@ describe("the duotone accent", () => {
       `var(${cssVar("color.icon.accent")}, currentColor)`,
     );
     const resolver = createTokenResolver(collections);
-    const theme = collections.find((collection) => collection.id === "theme");
-    expect(theme?.modes.length).toBeGreaterThan(0);
-    for (const mode of theme?.modes ?? []) {
-      expect(resolver.resolve("color.icon.accent", { theme: mode })).toBeDefined();
+    const colors = collections.find((collection) => collection.id === "color-mode");
+    expect(colors?.modes.length).toBeGreaterThan(0);
+    for (const mode of colors?.modes ?? []) {
+      expect(resolver.resolve("color.icon.accent", { "color-mode": mode })).toBeDefined();
     }
   });
 });

@@ -1,6 +1,6 @@
 /*
  * Browser-only segmented control behavior. This file is hand-written and is not synchronized to
- * Figma. Visual design belongs in segmentedControl.design.ts.
+ * Figma. Visual design belongs in segmented-control.design.ts.
  */
 
 /* Forced colors remove box shadows, which draw the generated stroke. */

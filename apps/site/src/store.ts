@@ -107,12 +107,12 @@ function choice<const T extends string>(
   };
 }
 
-export const THEMES = ["system", "light", "dark"] as const;
+export const COLOR_MODES = ["system", "light", "dark"] as const;
 export const DENSITIES = ["compact", "standard", "comfortable"] as const;
-export type Theme = (typeof THEMES)[number];
+export type ColorMode = (typeof COLOR_MODES)[number];
 export type Density = (typeof DENSITIES)[number];
 
-export const theme = choice("uiuxengine.theme", THEMES, "system");
+export const colorMode = choice("uiuxengine.color-mode", COLOR_MODES, "system");
 export const density = choice("uiuxengine.density", DENSITIES, "standard");
 
 /** The panels a person can collapse, in the order they collapse as space shrinks. */
@@ -215,18 +215,18 @@ export const panelAttribute = (panel: Panel) => `data-${panel}-closed`;
 export const sizeProperty = (panel: Panel) => `--${panel}-size`;
 
 /**
- * Applies the saved theme, density and layout to the root element before the page paints, with
+ * Applies the saved color mode, density and layout to the root element before the page paints, with
  * the checks `parse` makes. Inlined into every page's head.
  */
-export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${theme.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.uiuxTheme=t;if(d==="compact"||d==="comfortable")r.dataset.uiuxDensity=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
+export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${colorMode.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.uiuxColorMode=t;if(d==="compact"||d==="comfortable")r.dataset.uiuxDensity=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
 
 /** Sets the root element's attributes from the store, now and whenever a setting changes. */
 export function applySettings(): void {
   const root = document.documentElement;
   const apply = () => {
-    const chosenTheme = store.get(theme);
-    if (chosenTheme === "system") delete root.dataset.uiuxTheme;
-    else root.dataset.uiuxTheme = chosenTheme;
+    const chosenMode = store.get(colorMode);
+    if (chosenMode === "system") delete root.dataset.uiuxColorMode;
+    else root.dataset.uiuxColorMode = chosenMode;
     const chosenDensity = store.get(density);
     if (chosenDensity === "standard") delete root.dataset.uiuxDensity;
     else root.dataset.uiuxDensity = chosenDensity;
@@ -239,7 +239,7 @@ export function applySettings(): void {
     }
   };
   apply();
-  for (const setting of [theme, density, layout] as Setting<unknown>[]) {
+  for (const setting of [colorMode, density, layout] as Setting<unknown>[]) {
     store.subscribe(setting, apply);
   }
 }

@@ -28,7 +28,7 @@ Menu, Input and Field, and Dialog, with trustworthy runtime state, attributable 
 
 ## Milestone 7: the reference workbench and the token loop (0.5.2, released)
 
-A workbench on every component and block page, and project theme and density overrides that reach CSS, the manifest and Figma ([ADR 0038](adr/0038-reference-application.md), [ADR 0039](adr/0039-project-token-overrides.md)).
+A workbench on every component and block page, and project token overrides that reach CSS, the manifest and Figma ([ADR 0038](adr/0038-reference-application.md), [ADR 0039](adr/0039-project-token-overrides.md)).
 
 ## Milestone 8: the reference application shell (done, deployed with 0.5.2)
 

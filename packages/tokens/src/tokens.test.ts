@@ -96,7 +96,7 @@ describe("collections", () => {
 describe("composite tokens", () => {
   const composites = flattenTokens(styles.tokens.value);
 
-  it("resolves every field of every composite in every theme and density", () => {
+  it("resolves every field of every composite in every color mode and density", () => {
     expect(composites.length).toBeGreaterThan(0);
     for (const modes of allModeSelections()) {
       for (const { path } of composites) {
@@ -111,8 +111,9 @@ describe("composite tokens", () => {
     }
   });
 
-  it("follows the theme and density of the tokens it refers to", () => {
-    const shadow = (theme: string) => resolver.resolveComposite("shadow.raised", { theme });
+  it("follows the color mode and density of the tokens it refers to", () => {
+    const shadow = (colorMode: string) =>
+      resolver.resolveComposite("shadow.raised", { "color-mode": colorMode });
     expect(shadow("light")).not.toEqual(shadow("dark"));
     const size = (density: string) =>
       resolver.resolveComposite("text.control.md", { density }).value;
@@ -173,8 +174,24 @@ describe("composite tokens", () => {
   });
 });
 
+describe("the color mode and the theme", () => {
+  const paths = (id: string) => {
+    const collection = collections.find((candidate) => candidate.id === id);
+    return flattenTokens(collection?.tokens[collection.defaultMode] ?? {}).map(({ path }) => path);
+  };
+
+  it("split the look: every color changes with the mode, and nothing else does (ADR 0058)", () => {
+    expect(paths("color-mode").every((path) => path.startsWith("color."))).toBe(true);
+    expect(paths("theme").some((path) => path.startsWith("color."))).toBe(false);
+  });
+
+  it("leave the theme without an attribute while there's one theme", () => {
+    expect(emitTokensCSS(collections)).not.toContain("data-uiux-theme");
+  });
+});
+
 describe("icon defaults", () => {
-  it("is line / regular in every theme and density mode", () => {
+  it("is line / regular in every mode", () => {
     for (const modes of allModeSelections()) {
       expect(iconDefaults(modes)).toEqual({ variant: "line", weight: "regular" });
     }
@@ -182,14 +199,14 @@ describe("icon defaults", () => {
 });
 
 describe("contrast", () => {
-  it("meets WCAG AA for every pair in every theme", () => {
+  it("meets WCAG AA for every pair in every color mode", () => {
     expect(contrastProblems(collections)).toEqual([]);
   });
 
   it("tests every pair the components draw, text at 4.5 and indicators at 3", () => {
     for (const { foreground, background } of contrastPairs) {
-      expect(resolver.collectionOf(foreground)?.id).toBe("theme");
-      expect(resolver.collectionOf(background)?.id).toBe("theme");
+      expect(resolver.collectionOf(foreground)?.id).toBe("color-mode");
+      expect(resolver.collectionOf(background)?.id).toBe("color-mode");
     }
     expect(new Set(contrastPairs.map(({ minimum }) => minimum))).toEqual(new Set([4.5, 3]));
   });
@@ -282,8 +299,8 @@ describe("emitTokensCSS", () => {
   const css = emitTokensCSS(collections);
 
   it("puts default modes on :root and other modes behind attributes", () => {
-    expect(css).toContain(':where(:root), [data-uiux-theme="light"] {');
-    expect(css).toContain('[data-uiux-theme="dark"] {');
+    expect(css).toContain(':where(:root), [data-uiux-color-mode="light"] {');
+    expect(css).toContain('[data-uiux-color-mode="dark"] {');
     expect(css).toContain(':where(:root), [data-uiux-density="standard"] {');
     expect(css).toContain('[data-uiux-density="compact"] {');
     expect(css).toContain("@media (prefers-color-scheme: dark)");

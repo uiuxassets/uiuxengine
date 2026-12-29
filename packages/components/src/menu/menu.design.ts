@@ -23,7 +23,7 @@ export const menuDesign = defineDesign({
           label: { prop: "label", placeholder: "Actions" },
           accessibleLabel: { prop: "accessibleLabel" },
           disabled: { prop: "disabled" },
-          leadingIcon: { prop: "icon" },
+          icon: { prop: "icon" },
         },
       },
       {

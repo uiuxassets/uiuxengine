@@ -6,14 +6,14 @@ Accepted
 
 ## Context
 
-Tokens must drive CSS, Figma variables and external tooling, with themes and density as modes. The Design Tokens Community Group format is the emerging interchange standard. Figma variables hold only colors, numbers, strings and booleans.
+Tokens must drive CSS, Figma variables and external tooling, with light and dark and density as modes. The Design Tokens Community Group format is the emerging interchange standard. Figma variables hold only colors, numbers, strings and booleans.
 
 ## Decision
 
 - Tokens are authored in TypeScript, in DTCG shape, with helpers for colors and dimensions.
-- Three collections: `primitives` (one mode), `theme` (light, dark) and `density` (compact, standard, comfortable). Every mode of a collection defines the same tokens.
-- Only types that map to Figma variables are allowed. Composite tokens wait until they are needed and will map to Figma styles.
-- Output: `tokens.css` with `--uiux-*` variables selected by `data-uiux-theme` and `data-uiux-density`, one DTCG JSON file per collection mode, and the token section of the manifest.
+- Single tokens are in four collections: `primitives` and `theme` (one mode each), `color-mode` (light, dark) and `density` (compact, standard, comfortable). What each means is in [ADR 0058](0058-color-mode-and-theme.md). Every mode of a collection defines the same tokens.
+- Only types that map to Figma variables are allowed. Composite tokens map to Figma styles ([ADR 0013](0013-composite-tokens.md)).
+- Output: `tokens.css` with `--uiux-*` variables selected by `data-uiux-color-mode` and `data-uiux-density`, one DTCG JSON file per collection mode, and the token section of the manifest.
 - No Style Dictionary for now. The emitters are small and owned.
 
 ## Consequences

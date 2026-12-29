@@ -96,7 +96,7 @@ export interface TokenCollection {
   name: string;
   modes: readonly string[];
   defaultMode: string;
-  /** The CSS attribute that selects a mode, for example `data-uiux-theme`. Absent for single-mode collections. */
+  /** The CSS attribute that selects a mode, for example `data-uiux-color-mode`. Absent for single-mode collections. */
   modeAttribute?: string;
   tokens: Readonly<Record<string, TokenGroup>>;
 }
@@ -110,3 +110,8 @@ export interface TokenRef {
 export type TokenPaths<T> = {
   [K in keyof T & string]: T[K] extends { $type: TokenType } ? K : `${K}.${TokenPaths<T[K]>}`;
 }[keyof T & string];
+
+/** Requires a mode to define exactly the same token paths as the reference mode. */
+export type SameShape<T> = {
+  [K in keyof T]: T[K] extends Token ? Token : SameShape<T[K]>;
+};

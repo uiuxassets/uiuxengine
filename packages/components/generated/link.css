@@ -21,14 +21,14 @@
   font-weight: var(--uiux-font-weight-body);
 }
 
-.uiux-link > [data-uiux-part="trailing-icon"] {
+.uiux-link > [data-uiux-part="icon-end"] {
   display: inline-flex;
   flex: none;
   width: var(--uiux-icon-size-sm);
   height: var(--uiux-icon-size-sm);
 }
 
-.uiux-link > [data-uiux-part="trailing-icon"] > svg {
+.uiux-link > [data-uiux-part="icon-end"] > svg {
   display: block;
   width: 100%;
   height: 100%;

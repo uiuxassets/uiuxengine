@@ -55,7 +55,7 @@ describe("LinkButton", () => {
 
   it("names an icon-only link by its accessible label", async () => {
     const screen = await render(
-      <LinkButton href="/next/" accessibleLabel="Next guide" leadingIcon={IconArrowRight} />,
+      <LinkButton href="/next/" accessibleLabel="Next guide" icon={IconArrowRight} />,
     );
     await expect.element(screen.getByRole("link", { name: "Next guide" })).toBeVisible();
     const results = await axe.run(screen.container);

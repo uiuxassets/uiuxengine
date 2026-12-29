@@ -31,7 +31,7 @@ describe("EmptyState", () => {
     const cases = previewCases(emptyStateContract, emptyStateDesign);
     const screen = await render(
       <IconCatalogProvider resolve={icons}>
-        <div data-uiux-theme="light">
+        <div data-uiux-color-mode="light">
           {cases.map((preview, index) => (
             <div key={index} data-case={index}>
               <EmptyState
@@ -65,7 +65,7 @@ describe("EmptyState", () => {
   it("wraps a long description at the block's maximum width", async () => {
     const description = Array.from({ length: 40 }, (_, index) => `word${index}`).join(" ");
     const screen = await render(
-      <div data-uiux-theme="light" style={{ width: 800 }}>
+      <div data-uiux-color-mode="light" style={{ width: 800 }}>
         <EmptyState title="No reports yet" description={description} />
       </div>,
     );

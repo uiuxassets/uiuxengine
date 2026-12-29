@@ -78,7 +78,7 @@ Density stays the Engine's UI scale, as Linear's font size setting and Radix's `
 
 In standard, headings are 14, 16, 20 and 24 px. A heading is always a step larger than body text at the same suffix, and semibold, so a title stands out from its body in every density.
 
-The theme gains `font.weight.heading` (semibold) and `font.family.code` (the mono family), in both themes.
+The theme gains `font.weight.heading` (semibold) and `font.family.code` (the mono family).
 
 ### Components
 

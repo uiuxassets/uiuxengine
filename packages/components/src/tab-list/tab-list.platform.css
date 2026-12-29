@@ -1,6 +1,6 @@
 /*
  * Browser-only tab list behavior. This file is hand-written and is not synchronized to Figma.
- * Visual design belongs in tabList.design.ts.
+ * Visual design belongs in tab-list.design.ts.
  */
 
 /* Tabs wrap rather than scroll, which would clip their focus rings. */

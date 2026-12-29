@@ -10,28 +10,28 @@ To use the Engine in a project, start with the [docs](https://uiuxengine.com/doc
 
 ## What works today
 
-| Capability                                                                            | Status      |
-| ------------------------------------------------------------------------------------- | ----------- |
-| Design tokens with light/dark themes and compact/standard/comfortable density         | Implemented |
-| Framework-independent component contracts and design definitions                      | Implemented |
-| Component CSS generated from design definitions                                       | Implemented |
-| `uiuxengine.manifest.json`: one machine-readable description of tokens and components | Implemented |
-| React Button with UI/UX Icons                                                         | Implemented |
-| Figma planner for variables and component sets                                        | Implemented |
-| Declarative spec validation and rendering                                             | Implemented |
-| Composition, state dimensions, typography and shadow tokens, identity across renames  | Implemented |
-| Namespaced definition sets, so projects and packages add their own components         | Implemented |
-| Blocks as owned source: the Empty State, a local registry and the `uiuxengine` CLI    | Implemented |
-| Figma sync of any project, from a bundle file or localhost                            | Implemented |
-| Agent index, `llms.txt` and a read-only MCP server                                    | Implemented |
-| Release tooling, immutable registry snapshots, the uiuxengine.com site                | Implemented |
-| Packages on npm, the registry and docs live on uiuxengine.com                         | Published   |
+| Capability                                                                                       | Status      |
+| ------------------------------------------------------------------------------------------------ | ----------- |
+| Design tokens with light and dark color modes and three densities                                | Implemented |
+| Framework-independent component contracts and design definitions                                 | Implemented |
+| Component CSS generated from design definitions                                                  | Implemented |
+| `uiuxengine.manifest.json`: one machine-readable description of tokens and components            | Implemented |
+| React components with UI/UX Icons ([the list](docs/ARCHITECTURE.md#component-lists-implemented)) | Implemented |
+| Figma planner for variables and component sets                                                   | Implemented |
+| Declarative spec validation and rendering                                                        | Implemented |
+| Composition, state dimensions, typography and shadow tokens, identity across renames             | Implemented |
+| Namespaced definition sets, so projects and packages add their own components                    | Implemented |
+| Blocks as owned source: the Empty State, a local registry and the `uiuxengine` CLI               | Implemented |
+| Figma sync of any project, from a bundle file or localhost                                       | Implemented |
+| Agent index, `llms.txt` and a read-only MCP server                                               | Implemented |
+| Release tooling, immutable registry snapshots, the uiuxengine.com site                           | Implemented |
+| Packages on npm, the registry and docs live on uiuxengine.com                                    | Published   |
 
 ## Repository layout
 
 ```text
 packages/
-  tokens/       @uiuxengine/tokens      design tokens, themes, density, CSS variables
+  tokens/       @uiuxengine/tokens      design tokens, color modes, density, CSS variables
   core/         @uiuxengine/core        contract, design, manifest and spec models (no framework)
   components/   @uiuxengine/components  component definitions and generated CSS
   react/        @uiuxengine/react       React components and the spec renderer

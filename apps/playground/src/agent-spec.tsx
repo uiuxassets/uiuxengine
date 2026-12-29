@@ -27,13 +27,13 @@ const initialSpec = [
   {
     component: "button",
     props: { variant: "primary", label: "Run analysis" },
-    slots: { leadingIcon: { type: "icon", id: "play" } },
+    slots: { icon: { type: "icon", id: "play" } },
     events: { press: { action: "analysis.run" } },
   },
   {
     component: "button",
     props: { variant: "ghost", accessibleLabel: "Filter results" },
-    slots: { leadingIcon: { type: "icon", id: "filter" } },
+    slots: { icon: { type: "icon", id: "filter" } },
     events: { press: { action: "results.filter" } },
   },
 ];

@@ -65,7 +65,9 @@ export const SITE_PAIRS: readonly ContrastPair[] = [
 const resolver = createTokenResolver(collections);
 
 /** The collections a file may override, with their modes. */
-export const EDITABLE = collections.filter(({ id }) => id === "theme" || id === "density");
+export const EDITABLE = collections.filter(({ id }) =>
+  ["color-mode", "theme", "density"].includes(id),
+);
 
 /** Every token a file may override, with its collection and type. */
 export const editableTokens = EDITABLE.flatMap((collection) =>
@@ -108,7 +110,7 @@ export function isEmpty(file: TokenOverrides): boolean {
   return Object.keys(file.primitives).length === 0 && Object.keys(file.overrides).length === 0;
 }
 
-/** The docs' pairs the file takes below AA, in any theme. */
+/** The docs' pairs the file takes below AA, in either color mode. */
 export function siteProblems(file: TokenOverrides): ContrastProblem[] {
   return contrastProblems(applyTokenOverrides(collections, file), SITE_PAIRS);
 }
@@ -123,12 +125,12 @@ export function toStored(file: TokenOverrides, scope: Scope, engine: string): St
   };
 }
 
-/** The properties to set inline on a stage in the given modes. */
 /** Resolves tokens as the editor shows them: the Engine's collections with the file applied. */
 export function previewResolver(file: TokenOverrides): TokenResolver {
   return createTokenResolver(applyTokenOverrides(collections, file));
 }
 
+/** The properties to set inline on a stage in the given modes. */
 export function stageProperties(
   file: TokenOverrides,
   modes: ModeSelection,
@@ -136,8 +138,10 @@ export function stageProperties(
   return tokenOverrideProperties(collections, file, modes);
 }
 
-/** The file as a project would save it: canonical, two-space indented. */
-/** A primitive from what was typed: `#rrggbb` for a color, pixels for a dimension. */
+/**
+ * A primitive from what was typed: `#rrggbb` for a color, pixels for a dimension, milliseconds for
+ * a duration.
+ */
 export function primitiveOf(type: TokenType, text: string): { token: Token } | { error: string } {
   const value = text.trim();
   if (type === "color") {
@@ -154,7 +158,14 @@ export function primitiveOf(type: TokenType, text: string): { token: Token } | {
     }
     return { token: { $type: "dimension", $value: { value: pixels, unit: "px" } } };
   }
-  return { error: `Only colors and dimensions can be typed, not ${type}.` };
+  if (type === "duration") {
+    const milliseconds = Number(value.replace(/ms$/, ""));
+    if (value === "" || !Number.isFinite(milliseconds) || milliseconds < 0) {
+      return { error: "Type a duration as a number of milliseconds, 0 or more." };
+    }
+    return { token: { $type: "duration", $value: { value: milliseconds, unit: "ms" } } };
+  }
+  return { error: `Only colors, dimensions and durations can be typed, not ${type}.` };
 }
 
 /** The primitive a file points a token at in a mode, if it overrides it there. */
@@ -169,6 +180,7 @@ export function overrideOf(
   return typeof value === "string" && isAlias(value) ? aliasTarget(value) : undefined;
 }
 
+/** The file as a project would save it: canonical, two-space indented. */
 export function exportFile(file: TokenOverrides): string {
   return `${JSON.stringify(file, null, 2)}\n`;
 }

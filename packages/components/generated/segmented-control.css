@@ -53,10 +53,10 @@
 
 @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
   .uiux-segmented-control[data-uiux-indicator] > [data-uiux-part="segments"]::before {
-    transition: background-color var(--uiux-duration-fast) ease-out, box-shadow var(--uiux-duration-fast) ease-out;
+    transition: background-color var(--uiux-duration-feedback) ease-out, box-shadow var(--uiux-duration-feedback) ease-out;
   }
 
   .uiux-segmented-control[data-uiux-indicator="moving"] > [data-uiux-part="segments"]::before {
-    transition: left var(--uiux-duration-normal) ease-out, top var(--uiux-duration-normal) ease-out, width var(--uiux-duration-normal) ease-out, height var(--uiux-duration-normal) ease-out, background-color var(--uiux-duration-fast) ease-out, box-shadow var(--uiux-duration-fast) ease-out;
+    transition: left var(--uiux-duration-movement) ease-out, top var(--uiux-duration-movement) ease-out, width var(--uiux-duration-movement) ease-out, height var(--uiux-duration-movement) ease-out, background-color var(--uiux-duration-feedback) ease-out, box-shadow var(--uiux-duration-feedback) ease-out;
   }
 }

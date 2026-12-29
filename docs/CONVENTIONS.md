@@ -14,7 +14,7 @@
 | ---------------- | --------------------------------------------------------------- | --------------------------------------------- |
 | Namespace        | one word, `[a-z][a-z0-9]*`; `uiux` is UI/UX's; not a token root | `uiux`, `acme`                                |
 | Component id     | `{namespace}.{name}`, the name in kebab-case                    | `uiux.button`, `acme.data-grid`               |
-| Part id          | kebab-case, stable forever                                      | `leading-icon`                                |
+| Part id          | kebab-case, stable forever                                      | `icon`                                        |
 | Token path       | dot-separated, kebab-case segments                              | `color.action.primary.bg-hover`               |
 | CSS class        | `{namespace}-{name}`                                            | `uiux-button`, `acme-data-grid`               |
 | CSS variable     | `--uiux-` plus a system token path, `--` plus a project's path  | `--uiux-color-fg-default`, `--acme-brand-600` |
@@ -25,7 +25,8 @@
 | State dimension  | `data-uiux-{dimension}="{value}"`                               | `data-uiux-pointer="hover"`                   |
 | Presence         | `data-uiux-has-{prop}`                                          | `data-uiux-has-label`                         |
 | Anatomy          | `data-uiux-part="{part}"`                                       | `data-uiux-part="label"`                      |
-| Modes            | `data-uiux-theme`, `data-uiux-density`                          | `data-uiux-theme="dark"`                      |
+| Modes            | `data-uiux-color-mode`, `data-uiux-density`                     | `data-uiux-color-mode="dark"`                 |
+| Icon slot        | `icon`, the primary icon; `iconEnd`, after the primary content  | `icon`, `iconEnd`                             |
 | Icon id          | the UI/UX Icons name                                            | `chevron-down`                                |
 | Event            | camelCase, what happened                                        | `press`, `valueChange`                        |
 | State            | camelCase; its event is `{state}Change`                         | `value`, `open`                               |
@@ -38,6 +39,8 @@ Part ids, component ids and token paths are identities for Figma sync and agents
 ## Definitions
 
 - Contracts, designs and tokens are plain data built with helpers (`prop.enum`, `token`, `px`). Never put functions in them.
+- A component's folder and files are named after its id, in kebab-case: `uiux.tab-list` is in `tab-list/`, and its CSS is `tab-list.css`. Its contract's `name` is the same in camelCase, `tabList`, which `validateContract` checks.
+- An icon slot is `icon` or `iconEnd`, never named by side or role ([COMPONENT-MODEL.md](COMPONENT-MODEL.md#contract)).
 - A component folder contains `{name}.contract.ts`, `{name}.design.ts`, `{name}.platform.css` and tests. Platform CSS holds what the design model can't express, such as cursors, transitions and forced-colors styles, and is part of `components.css`.
 - After changing a definition, run `pnpm generate` and commit the generated files.
 
@@ -65,9 +68,9 @@ An interactive component also:
 - A test skips an engine only for a platform preference, not an Engine defect, with a comment naming the preference: WebKit on macOS moves Tab to buttons only when the system's "Press Tab to highlight each item" is on.
 - Conformance suites run the same checks over every shipped definition and over the test-only definitions in `@uiuxengine/fixtures`:
   - definitions: valid contract and design, plain data, placeholders for every part, tokens that resolve in every mode, deterministic CSS (`packages/components/src/conformance.test.ts`);
-  - React: every preview case renders the designed parts, classes and data attributes, gives every part its designed fill or color, and makes parts that fill span their parent, in both themes, with no axe violations or console errors (`packages/react/src/conformance.test.tsx`);
+  - React: every preview case renders the designed parts, classes and data attributes, gives every part its designed fill or color, and makes parts that fill span their parent, in both color modes, with no axe violations or console errors (`packages/react/src/conformance.test.tsx`);
   - React also checks that a forced state fires no event, opens no popover and moves no focus;
-  - Figma planner: one variant per axis combination and state, unique node ids, no variant root that fills, only icons UI/UX Icons publishes in the placed style and weight, nothing to do right after an apply, and for fixtures nothing reported as unsupported (`packages/figma/src/conformance.test.ts`).
+  - Figma planner: one variant per axis combination and state, unique node ids, no variant root that fills, only icons UI/UX Icons publishes in the placed variant and weight, nothing to do right after an apply, and for fixtures nothing reported as unsupported (`packages/figma/src/conformance.test.ts`).
 - Visual regression compares screenshots of every component's preview cases and a few site views with committed references, in Chromium on Linux only ([ADR 0046](adr/0046-visual-regression.md)). `pnpm test:visual` runs it in CI's `visual` job and skips on other platforms. To change references, run the Screenshots workflow on your branch, look at every image in its `visual-references` artifact, and commit the right ones into `packages/react/visual/__screenshots__/` and `apps/site/visual/__screenshots__/`. When the job fails, its `visual-diffs` artifact holds each actual and diff image.
 - The committed files in `generated/` are the golden output. `pnpm generate:check` fails when they are out of date, and review shows exactly what changed, so there are no snapshots of them.
 - Use a fixture, not a shipped component, to test a model capability that no shipped component uses yet.

@@ -1,20 +1,24 @@
 # Theming and density
 
-Colors, radius, type and spacing are design tokens, published as CSS variables. A theme and a density are sets of token values that you choose with an attribute on any element, and every component follows them, in React and in Figma.
+Colors, radius, type, spacing and motion are design tokens, published as CSS variables. Every component follows them, in React and in Figma. You choose between their values in three ways:
+
+- **Color mode** is light or dark, and only changes colors.
+- **Density** is how tightly your application is set.
+- **Theme** is the whole look: colors, radius, strokes, fonts, motion and icon style. The Engine has one, and [your own values](#your-own-theme-and-density) change it.
 
 Try the switches at the top of this page: they set the same attributes on this site.
 
-## Themes
+## Color mode
 
 ```html
-<html data-uiux-theme="light">
-<html data-uiux-theme="dark">
+<html data-uiux-color-mode="light">
+<html data-uiux-color-mode="dark">
 ```
 
-Without `data-uiux-theme`, the theme follows the system preference (`prefers-color-scheme`). The attribute works on any element, so a panel can be dark inside a light page:
+Without `data-uiux-color-mode`, colors follow the system preference (`prefers-color-scheme`). The attribute works on any element, so a panel can be dark inside a light page:
 
 ```html
-<aside data-uiux-theme="dark">…</aside>
+<aside data-uiux-color-mode="dark">…</aside>
 ```
 
 ## Density
@@ -27,7 +31,7 @@ Density is a property of the application, not of a component. It changes control
 <html data-uiux-density="comfortable">
 ```
 
-Without `data-uiux-density`, density is `standard`. Like themes, it applies to the subtree of the element that sets it, so a dense table can sit in a standard page.
+Without `data-uiux-density`, density is `standard`. Like the color mode, it applies to the subtree of the element that sets it, so a dense table can sit in a standard page.
 
 Text sizes come from one type ramp that each density shifts by a step: body and control text at `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable. Components use text styles by role, such as `text.body.md`, `text.control.md` and `text.heading.md`, rather than font sizes.
 
@@ -44,7 +48,7 @@ Variables are named `--uiux-` and the token's path with dashes, for example:
 | `radius.control`          | `--uiux-radius-control`          |
 | `control.height.md`       | `--uiux-control-height-md`       |
 
-Tokens come in four collections: `primitives` (the raw palette and scales), `theme` (semantic colors and type, in light and dark), `density` (sizes, in three densities) and `styles` (composite typography and shadows). Components only use semantic tokens, never primitives, so changing a semantic token changes every component that uses it.
+Tokens come in five collections: `primitives` (the raw palette and scales), `color-mode` (semantic colors, in light and dark), `theme` (radius, strokes, fonts, icon style and motion), `density` (sizes, in three densities) and `styles` (composite typography and shadows). Components only use semantic tokens, never primitives, so changing a semantic token changes every component that uses it.
 
 Use the variables in your own CSS to match the Engine:
 
@@ -61,12 +65,12 @@ The tokens are also published without components: `@uiuxengine/tokens/tokens.css
 
 ## Your own theme and density
 
-A token override file changes theme and density tokens for your whole project: its CSS, its manifest, and the Figma variables the plugin syncs. Make one in the [token editor](/tokens/), which previews every change on sample components and on each component's page, and exports `uiuxengine.tokens.json`:
+A token override file changes color, theme and density tokens for your whole project: its CSS, its manifest, and the Figma variables the plugin syncs. Make one in the [token editor](/tokens/), which previews every change on sample components and on each component's page, and exports `uiuxengine.tokens.json`:
 
 ```json
 {
-  "$schema": "https://uiuxengine.com/schema/tokens-v2/token-overrides.json",
-  "tokenOverridesVersion": 2,
+  "$schema": "https://uiuxengine.com/schema/tokens-v3/token-overrides.json",
+  "tokenOverridesVersion": 3,
   "engineVersion": "0.10.0",
   "namespace": "acme",
   "primitives": {
@@ -85,16 +89,21 @@ A token override file changes theme and density tokens for your whole project: i
     }
   },
   "overrides": {
+    "color-mode": {
+      "light": {
+        "color": {
+          "action": { "primary": { "bg": { "$type": "color", "$value": "{acme.brand.600}" } } }
+        }
+      }
+    },
     "density": {
       "compact": {
         "control": { "height": { "md": { "$type": "dimension", "$value": "{size.32}" } } }
       }
     },
     "theme": {
-      "light": {
-        "color": {
-          "action": { "primary": { "bg": { "$type": "color", "$value": "{acme.brand.600}" } } }
-        }
+      "default": {
+        "duration": { "movement": { "$type": "duration", "$value": "{duration.fast}" } }
       }
     }
   }
@@ -113,28 +122,32 @@ npx @uiuxengine/cli generate
 
 What the file can say:
 
-- **Overrides** point a `theme` or `density` token, in one mode, at a primitive of the same type: one of the Engine's, such as `palette.blue.700` or `size.32`, or one of yours. They never hold a value of their own, so every value has a name designers can find in Figma.
-- **Your primitives** are colors (`#rrggbb` or `#rrggbbaa`) and pixel dimensions, under your namespace. The Engine's primitives can't be changed, because every Engine token that points at one would change with it.
+- **Overrides** point a `color-mode`, `theme` or `density` token, in one mode, at a primitive of the same type: one of the Engine's, such as `palette.blue.700` or `size.32`, or one of yours. They never hold a value of their own, so every value has a name designers can find in Figma.
+- **Your primitives** are colors (`#rrggbb` or `#rrggbbaa`), pixel dimensions and durations in milliseconds, under your namespace. The Engine's primitives can't be changed, because every Engine token that points at one would change with it.
 - **Checks.** `generate` refuses a token or primitive that doesn't exist, a value of the wrong type, and a control height below 24 px, the WCAG 2.2 target size. It follows a token the Engine renamed and says so. It warns when text or an indicator drops below AA contrast.
 
-Your primitives become the variables `--acme-brand-600` and so on, and the overrides follow the Engine's CSS in the generated file, in every mode they name, including the system dark theme. In Figma, the plugin updates the Engine's variables in place and adds your primitives as an "Acme primitives" collection, hidden from publishing like the Engine's. Remove an override and the next sync puts the Engine's value back.
+Your primitives become the variables `--acme-brand-600` and so on, and the overrides follow the Engine's CSS in the generated file, in every mode they name, including the system's dark mode. In Figma, the plugin updates the Engine's variables in place and adds your primitives as an "Acme primitives" collection, hidden from publishing like the Engine's. Remove an override and the next sync puts the Engine's value back.
 
-New themes and densities, as extra modes, aren't supported yet.
+`theme` has one mode, `default`. More themes and densities aren't supported yet.
+
+## Motion
+
+Two theme tokens set how long a change takes: `duration.feedback` for a control's answer to the pointer, and `duration.movement` for something that moves, such as the underline of a tab list. People who ask their system for reduced motion get no transitions, whatever you set.
 
 ## Changing tokens in CSS
 
-For a change in your app only, override a semantic variable after the Engine's stylesheet. This selector applies the value in every theme, including the system one:
+For a change in your app only, override a semantic variable after the Engine's stylesheet. This selector applies the value in light and dark, whether the page or the system chooses:
 
 ```css
-:root:not([data-uiux-theme]),
-[data-uiux-theme] {
+:root:not([data-uiux-color-mode]),
+[data-uiux-color-mode] {
   --uiux-color-action-primary-bg: #6d28d9;
   --uiux-color-action-primary-bg-hover: #5b21b6;
   --uiux-color-action-primary-bg-pressed: #4c1d95;
 }
 ```
 
-To set a value for one theme only, use `[data-uiux-theme="dark"]`, and for the system dark theme, `:root:not([data-uiux-theme])` inside `@media (prefers-color-scheme: dark)`.
+To set a color for one mode only, use `[data-uiux-color-mode="dark"]`, and for the system's dark mode, `:root:not([data-uiux-color-mode])` inside `@media (prefers-color-scheme: dark)`.
 
 CSS overrides change your app, not your Figma file, which keeps the Engine's tokens. To change both, use a token override file.
 

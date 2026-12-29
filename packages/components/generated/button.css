@@ -29,14 +29,14 @@
   height: 100%;
 }
 
-.uiux-button > [data-uiux-part="leading-icon"] {
+.uiux-button > [data-uiux-part="icon"] {
   display: inline-flex;
   flex: none;
   width: var(--uiux-icon-size-md);
   height: var(--uiux-icon-size-md);
 }
 
-.uiux-button > [data-uiux-part="leading-icon"] > svg {
+.uiux-button > [data-uiux-part="icon"] > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -50,14 +50,14 @@
   font-weight: var(--uiux-font-weight-control);
 }
 
-.uiux-button > [data-uiux-part="trailing-icon"] {
+.uiux-button > [data-uiux-part="icon-end"] {
   display: inline-flex;
   flex: none;
   width: var(--uiux-icon-size-md);
   height: var(--uiux-icon-size-md);
 }
 
-.uiux-button > [data-uiux-part="trailing-icon"] > svg {
+.uiux-button > [data-uiux-part="icon-end"] > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -85,13 +85,13 @@
 }
 
 /* size-sm */
-.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="leading-icon"] {
+.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="icon"] {
   width: var(--uiux-icon-size-sm);
   height: var(--uiux-icon-size-sm);
 }
 
 /* size-sm */
-.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="trailing-icon"] {
+.uiux-button:where([data-uiux-size="sm"]) > [data-uiux-part="icon-end"] {
   width: var(--uiux-icon-size-sm);
   height: var(--uiux-icon-size-sm);
 }
@@ -118,19 +118,19 @@
 }
 
 /* size-lg */
-.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="leading-icon"] {
+.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="icon"] {
   width: var(--uiux-icon-size-lg);
   height: var(--uiux-icon-size-lg);
 }
 
 /* size-lg */
-.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="trailing-icon"] {
+.uiux-button:where([data-uiux-size="lg"]) > [data-uiux-part="icon-end"] {
   width: var(--uiux-icon-size-lg);
   height: var(--uiux-icon-size-lg);
 }
 
-/* leading-icon-sm */
-.uiux-button:where([data-uiux-size="sm"][data-uiux-has-leading-icon]) {
+/* icon-sm */
+.uiux-button:where([data-uiux-size="sm"][data-uiux-has-icon]) {
   padding-inline-start: var(--uiux-control-padding-icon-sm);
 }
 
@@ -139,13 +139,13 @@
   padding-inline-start: var(--uiux-control-padding-icon-sm);
 }
 
-/* trailing-icon-sm */
-.uiux-button:where([data-uiux-size="sm"][data-uiux-has-trailing-icon]) {
+/* icon-end-sm */
+.uiux-button:where([data-uiux-size="sm"][data-uiux-has-icon-end]) {
   padding-inline-end: var(--uiux-control-padding-icon-sm);
 }
 
-/* leading-icon-md */
-.uiux-button:where([data-uiux-size="md"][data-uiux-has-leading-icon]) {
+/* icon-md */
+.uiux-button:where([data-uiux-size="md"][data-uiux-has-icon]) {
   padding-inline-start: var(--uiux-control-padding-icon-md);
 }
 
@@ -154,13 +154,13 @@
   padding-inline-start: var(--uiux-control-padding-icon-md);
 }
 
-/* trailing-icon-md */
-.uiux-button:where([data-uiux-size="md"][data-uiux-has-trailing-icon]) {
+/* icon-end-md */
+.uiux-button:where([data-uiux-size="md"][data-uiux-has-icon-end]) {
   padding-inline-end: var(--uiux-control-padding-icon-md);
 }
 
-/* leading-icon-lg */
-.uiux-button:where([data-uiux-size="lg"][data-uiux-has-leading-icon]) {
+/* icon-lg */
+.uiux-button:where([data-uiux-size="lg"][data-uiux-has-icon]) {
   padding-inline-start: var(--uiux-control-padding-icon-lg);
 }
 
@@ -169,8 +169,8 @@
   padding-inline-start: var(--uiux-control-padding-icon-lg);
 }
 
-/* trailing-icon-lg */
-.uiux-button:where([data-uiux-size="lg"][data-uiux-has-trailing-icon]) {
+/* icon-end-lg */
+.uiux-button:where([data-uiux-size="lg"][data-uiux-has-icon-end]) {
   padding-inline-end: var(--uiux-control-padding-icon-lg);
 }
 

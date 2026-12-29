@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://uiuxengine.com/schema/tokens-v2/token-overrides.json",
+  "$id": "https://uiuxengine.com/schema/tokens-v3/token-overrides.json",
   "title": "UI/UX Engine token overrides",
-  "description": "A project's primitives, and the Engine theme and density tokens it points at them, per mode.",
+  "description": "A project's primitives, and the Engine color, theme and density tokens it points at them, per mode.",
   "type": "object",
   "required": [
     "tokenOverridesVersion",
@@ -16,7 +16,7 @@
       "description": "This schema."
     },
     "tokenOverridesVersion": {
-      "const": 2,
+      "const": 3,
       "description": "The version of this file's format."
     },
     "engineVersion": {
@@ -31,7 +31,7 @@
     },
     "primitives": {
       "type": "object",
-      "description": "One group, named after the namespace, of colors and dimensions.",
+      "description": "One group, named after the namespace, of colors, dimensions and durations.",
       "maxProperties": 1,
       "additionalProperties": {
         "$ref": "#/$defs/primitiveGroup"
@@ -42,6 +42,9 @@
       "description": "Collection, then mode, then a DTCG group of aliases to primitives.",
       "additionalProperties": false,
       "properties": {
+        "color-mode": {
+          "$ref": "#/$defs/modes"
+        },
         "theme": {
           "$ref": "#/$defs/modes"
         },
@@ -114,6 +117,28 @@
               "$ref": "#/$defs/extensions"
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "$type",
+            "$value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "$type": {
+              "const": "duration"
+            },
+            "$value": {
+              "$ref": "#/$defs/duration"
+            },
+            "$description": {
+              "type": "string"
+            },
+            "$extensions": {
+              "$ref": "#/$defs/extensions"
+            }
+          }
         }
       ]
     },
@@ -165,6 +190,23 @@
         },
         "unit": {
           "const": "px"
+        }
+      }
+    },
+    "duration": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "const": "ms"
         }
       }
     },

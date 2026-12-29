@@ -47,9 +47,14 @@ import { Group } from "./workbench.tsx";
 
 const DEFAULT = "(default)";
 const FIRST = "color.action.primary.bg";
-const THEMES = ["inherit", "light", "dark"] as const;
+const COLOR_MODES = ["inherit", "light", "dark"] as const;
 const DENSITIES = ["inherit", "compact", "standard", "comfortable"] as const;
-const TYPED: readonly TokenType[] = ["color", "dimension"];
+const TYPED: readonly TokenType[] = ["color", "dimension", "duration"];
+const TYPED_EXAMPLES: Partial<Record<TokenType, string>> = {
+  color: "#5b3df5",
+  dimension: "32",
+  duration: "160",
+};
 
 const engine = createTokenResolver(collections);
 const names = new Map(
@@ -117,7 +122,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
   const [issues, setIssues] = useState<TokenIssue[]>([]);
   const [message, setMessage] = useState<string>();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [theme, setTheme] = useState<string>("inherit");
+  const [colorMode, setColorMode] = useState<string>("inherit");
   const [density, setDensity] = useState<string>("inherit");
 
   useEffect(() => {
@@ -172,13 +177,17 @@ export function TokenEditor({ guide }: TokenEditorProps) {
   const reached = dependentsOf(tokens(), entry.path);
   const typed = TYPED.includes(entry.type);
 
+  /** A label for one mode's control. A collection with one mode has nothing to tell apart. */
+  const inMode = (label: string, mode: string) =>
+    collection.modes.length > 1 ? `${label}, ${mode}` : label;
+
   const applyValue = (mode: string) => {
     const parsed = primitiveOf(entry.type, draft(`mode:${entry.path}:${mode}`));
     if ("error" in parsed) {
-      setIssues([{ path: `${entry.path} (${mode})`, message: parsed.error }]);
+      setIssues([{ path: inMode(entry.path, mode), message: parsed.error }]);
       return;
     }
-    const name = `custom.${entry.path.replaceAll(".", "-")}-${mode}`;
+    const name = `custom.${[...entry.path.split("."), ...(collection.modes.length > 1 ? [mode] : [])].join("-")}`;
     const withValue = withPrimitive(file, name, parsed.token) as unknown as TokenOverrides;
     const next = withOverride(
       withValue,
@@ -221,7 +230,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
   };
 
   const stageModes = {
-    theme: theme === "inherit" ? (page.theme as string) : theme,
+    "color-mode": colorMode === "inherit" ? (page["color-mode"] as string) : colorMode,
     density: density === "inherit" ? (page.density as string) : density,
   };
   const properties = scope === "preview" ? stageProperties(file, stageModes) : {};
@@ -233,9 +242,12 @@ export function TokenEditor({ guide }: TokenEditorProps) {
           Preview
         </h2>
         <Toolbar className="stage-bar" accessibleLabel="Stage">
-          <Field label="Stage theme">
-            <Select value={theme} onValueChange={({ value }) => setTheme(value ?? "inherit")}>
-              {THEMES.map((value) => (
+          <Field label="Stage color mode">
+            <Select
+              value={colorMode}
+              onValueChange={({ value }) => setColorMode(value ?? "inherit")}
+            >
+              {COLOR_MODES.map((value) => (
                 <Option
                   key={value}
                   value={value}
@@ -258,7 +270,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
         </Toolbar>
         <div
           className="stage token-stage"
-          data-uiux-theme={theme === "inherit" ? undefined : theme}
+          data-uiux-color-mode={colorMode === "inherit" ? undefined : colorMode}
           data-uiux-density={density === "inherit" ? undefined : density}
           style={properties}
         >
@@ -321,7 +333,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
             const key = `mode:${entry.path}:${mode}`;
             return (
               <div key={mode} className="token-edit-mode">
-                <p className="inspector-name">{mode}</p>
+                {collection.modes.length > 1 ? <p className="inspector-name">{mode}</p> : null}
                 <dl className="token-modes">
                   <div>
                     <dt>Default</dt>
@@ -338,7 +350,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                     </dd>
                   </div>
                 </dl>
-                <Field label={`Points at, ${mode}`}>
+                <Field label={inMode("Points at", mode)}>
                   <Select
                     value={reference ?? DEFAULT}
                     onValueChange={({ value }) =>
@@ -361,10 +373,10 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                 </Field>
                 {typed ? (
                   <div className="token-value">
-                    <Field label={`New value, ${mode}`}>
+                    <Field label={inMode("New value", mode)}>
                       <Input
                         value={draft(key)}
-                        placeholder={entry.type === "color" ? "#5b3df5" : "32"}
+                        placeholder={TYPED_EXAMPLES[entry.type] ?? ""}
                         onValueChange={({ value }) => setDraft(key, value)}
                       />
                     </Field>

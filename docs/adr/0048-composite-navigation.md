@@ -2,13 +2,13 @@
 
 ## Status
 
-Proposed, for Milestone 9's second group (0.6.0). It closes the gap log's "One choice among a few" and "Tabs".
+Accepted for 0.6.0, Milestone 9's second group. It closes the gap log's "One choice among a few" and "Tabs". Its [screen reader pass](#screen-reader-pass) is still owed.
 
 ## Context
 
 Three of the shell's stand-ins are composites, one tab stop holding several controls that the arrow keys move between ([GAPS.md](../GAPS.md)):
 
-- **The theme and density switches** in the top bar are Buttons with `aria-pressed`, one pressed at a time. That's one choice among a few, a radio group, announced as unrelated toggle buttons.
+- **The color mode and density switches** in the top bar are Buttons with `aria-pressed`, one pressed at a time. That's one choice among a few, a radio group, announced as unrelated toggle buttons.
 - **The bottom panel's switch** between React, Spec and Events is the same kind of Buttons, and on the narrow tier the inspector and the bottom panel are stacked below the stage. Both are tabs.
 - **The stage bars** above the workbench's and the token editor's stages are rows of Selects and Buttons, each its own tab stop. That's a toolbar.
 
@@ -151,7 +151,7 @@ A container declares an indicator on the content slot that holds its items:
 
 The tab list declares `{ state: "selected", part: "indicator" }` on its `tabs` slot, which slides the underline.
 
-- **`state`** is the item state the indicator follows. **`part`** is the item's frame that has the look. **`duration`**, a duration token, is how long a move takes, and defaults to `duration.normal`.
+- **`state`** is the item state the indicator follows. **`part`** is the item's frame that has the look. **`duration`**, a duration token, is how long a move takes, and defaults to `duration.movement`.
 - **The look stays on the item.** The indicator draws what the item's design gives `part` while `state` is on: its fill, stroke, shadow and radius, in each pointer state. Nothing is written twice. A customization of the segment's checked look moves with the indicator, and Figma keeps drawing it on the item's variants.
 - **Validation:**
   - The slot takes several items.
@@ -170,7 +170,7 @@ The tab list declares `{ state: "selected", part: "indicator" }` on its `tabs` s
 - Its `::before` is the layer. It sits under the items, at `--_uiux-indicator-x`, `--_uiux-indicator-y`, `--_uiux-indicator-width` and `--_uiux-indicator-height`, and shows only while the root has `data-uiux-indicator`.
 - For each combination of the item's states other than focus, the layer takes the look of `part`, through `:has(> .uiux-segment:where([data-uiux-checked]))` and the like. The CSS writes only the combinations that differ from what an earlier rule already gives.
 - While the layer is shown, the item's own fill and stroke under `part` are transparent, so the look isn't drawn twice.
-- The position and size transition over the indicator's `duration`, only while the root's `data-uiux-indicator` is `moving`. The position is `left` and `top`, not `translate`: WebKit runs a `translate` transition on its compositor, ahead of `width` on the main thread, so a layer that moves right and narrows passed its destination before settling back. The fill and stroke always transition over `duration.fast`, as the item's own do.
+- The position and size transition over the indicator's `duration`, only while the root's `data-uiux-indicator` is `moving`. The position is `left` and `top`, not `translate`: WebKit runs a `translate` transition on its compositor, ahead of `width` on the main thread, so a layer that moves right and narrows passed its destination before settling back. The fill and stroke always transition over `duration.feedback`, as the item's own do.
 
 The properties start with `_` because they're private to the generated CSS and the renderer, and aren't tokens. `indicatorSelectors(contract, design, definitions)` gives a renderer the slot's and the items' selectors, and `INDICATOR_PROPERTIES` the property names, so a renderer builds no selector itself.
 
@@ -197,9 +197,9 @@ Figma has no motion between variants of an item in a frame. The segment's and th
 
 A theme token, `radius.control-inner`, is the radius of a control inside a track: `max(0, radius.control - CONTROL_TRACK_INSET)`. `CONTROL_TRACK_INSET` is 2 px, exported from `@uiuxengine/tokens`. The track's padding uses the constant, and a segment's root uses the token, which aliases `size.4`, so the corners are 4 px inside a 6 px track. Curves are concentric only when the inner radius is the outer radius minus the distance between them; with `radius.control` on both, the gap at each corner was wider than along the sides.
 
-Semantic tokens alias primitives, so the token can't be computed from `radius.control`. As for `control.padding-icon`, a test checks the relation in every theme, and `checkTokenOverrides` warns when an override changes `radius.control` without `radius.control-inner`.
+Semantic tokens alias primitives, so the token can't be computed from `radius.control`. As for `control.padding-icon`, a test checks the relation, and `checkTokenOverrides` warns when an override changes `radius.control` without `radius.control-inner`.
 
-The track's stroke is an inset box shadow, drawn inside the padding, so it doesn't move the curves, and a segment is 1 px from the stroke. Segments are 1 px apart too, the inset minus `stroke.control`, which a test checks in every theme. So the space around the checked segment is the same on every side.
+The track's stroke is an inset box shadow, drawn inside the padding, so it doesn't move the curves, and a segment is 1 px from the stroke. Segments are 1 px apart too, the inset minus `stroke.control`, which a test checks. So the space around the checked segment is the same on every side.
 
 ### Compatibility with ADR 0045
 
@@ -231,7 +231,7 @@ The browser tests check roles, names, the checked and selected states, the relat
 
 ### Site
 
-- The theme and density switches are segmented controls, and their tests read the checked state instead of `aria-pressed`.
+- The color mode and density switches are segmented controls, and their tests read the checked state instead of `aria-pressed`.
 - The bottom panel's switch is a TabList with a panel for each view.
 - On the narrow tier, Tabs switch between the inspector and the output. Without JavaScript, the two stay stacked.
 - The stage bars are Toolbars.

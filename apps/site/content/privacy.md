@@ -7,7 +7,7 @@ Basic Atom, a company registered in France, makes UI/UX Engine and is responsibl
 ## When you visit
 
 - There are no analytics, no advertising and no tracking, and reading the site sets no cookies.
-- Your theme, density, panel sizes and token edits are saved in your browser and never sent to us.
+- Your color mode, density, panel sizes and token edits are saved in your browser and never sent to us.
 - Cloudflare delivers the site and the free registry, and receives your IP address to do so, as any host does.
 
 ## When you sign in

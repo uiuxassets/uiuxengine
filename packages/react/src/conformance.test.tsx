@@ -34,8 +34,9 @@ import {
   token,
 } from "@uiuxengine/tokens";
 import axe from "axe-core";
-import { type ComponentType, type ReactNode, useId } from "react";
+import { type ComponentType, type CSSProperties, type ReactNode, useId } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { commands } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { IconCatalogProvider, type IconSource, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
@@ -236,6 +237,26 @@ function fillGap(
   return Math.round(content - used);
 }
 
+/** Every transition and animation under an element, its pseudo-elements included. */
+function motionIn(root: Element): { part: string; kind: string; seconds: number }[] {
+  return [...root.querySelectorAll<Element>("*")].flatMap((element) =>
+    [undefined, "::before"].flatMap((pseudo) => {
+      const style = getComputedStyle(element, pseudo);
+      const part = element.closest<HTMLElement>("[data-uiux-part]")?.dataset.uiuxPart ?? "root";
+      const longest = (durations: string) =>
+        Math.max(...durations.split(",").map((duration) => Number.parseFloat(duration)));
+      const animation = style.animationName === "none" ? 0 : longest(style.animationDuration);
+      return [
+        { part, kind: "transition", seconds: longest(style.transitionDuration) },
+        { part, kind: "animation", seconds: animation },
+      ].filter(({ seconds }) => seconds > 0);
+    }),
+  );
+}
+
+/** Shipped components with nothing that moves, in them or in the components they contain. */
+const STILL = new Set(["uiux.menu-item", "uiux.option"]);
+
 /** What the browser computes for a declaration, for comparing literal values with tokens. */
 function computed(
   property: "boxShadow" | "fontFamily" | "outlineWidth" | "outlineOffset" | "paddingInlineStart",
@@ -260,12 +281,12 @@ describe("composite tokens in React", () => {
   const px = (path: string, modes: ModeSelection) =>
     (resolver.resolve(path, modes).value as { value: number }).value;
 
-  for (const theme of ["light", "dark"]) {
+  for (const colorMode of ["light", "dark"]) {
     for (const density of ["compact", "standard", "comfortable"]) {
-      it(`follow data-uiux-theme="${theme}" and data-uiux-density="${density}"`, async () => {
-        const modes = { theme, density };
+      it(`follow data-uiux-color-mode="${colorMode}" and data-uiux-density="${density}"`, async () => {
+        const modes = { "color-mode": colorMode, density };
         const screen = await render(
-          <div data-uiux-theme={theme} data-uiux-density={density}>
+          <div data-uiux-color-mode={colorMode} data-uiux-density={density}>
             <Fixture definition={card} title="Title" description="Text" />
             <Fixture definition={card} title="Title" selected />
           </div>,
@@ -370,8 +391,42 @@ describe.each(entries)("$contract.id in React", (entry) => {
     expect(document.activeElement).toBe(before);
   });
 
-  for (const theme of ["light", "dark"]) {
-    it(`renders every preview case in the ${theme} theme as designed, with no axe violations`, async () => {
+  it("moves for as long as the theme says, and not at all when motion is reduced", async () => {
+    const long = { "--uiux-duration-feedback": "5s", "--uiux-duration-movement": "5s" };
+    const screen = await render(
+      <IconCatalogProvider resolve={() => <svg viewBox="0 0 16 16" aria-hidden="true" />}>
+        <div style={long as CSSProperties}>
+          {cases.map((preview, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the case list is static
+            <div key={index} {...container}>
+              {within(
+                preview.props,
+                <Component {...asElements(entry, preview.props)} {...fixed} {...preview.forced} />,
+              )}
+            </div>
+          ))}
+        </div>
+      </IconCatalogProvider>,
+    );
+    const transitions = motionIn(screen.container).filter(({ kind }) => kind === "transition");
+    if (components.some((shipped) => shipped.contract.id === contract.id)) {
+      expect(transitions.length > 0).toBe(!STILL.has(contract.id));
+    }
+    expect(transitions.filter(({ seconds }) => seconds !== 5)).toEqual([]);
+    await commands.emulateMedia({ reducedMotion: "reduce" });
+    try {
+      // Button's spinner still signals progress, slower.
+      const slow = { part: "spinner", kind: "animation", seconds: 2.4 };
+      const left = motionIn(screen.container);
+      expect(left.filter((motion) => JSON.stringify(motion) !== JSON.stringify(slow))).toEqual([]);
+      if (contract.id === "uiux.button") expect(left).toContainEqual(slow);
+    } finally {
+      await commands.emulateMedia({ reducedMotion: null });
+    }
+  });
+
+  for (const colorMode of ["light", "dark"]) {
+    it(`renders every preview case in ${colorMode} as designed, with no axe violations`, async () => {
       const error = vi.spyOn(console, "error");
       const warn = vi.spyOn(console, "warn");
       const screen = await render(
@@ -380,7 +435,7 @@ describe.each(entries)("$contract.id in React", (entry) => {
         >
           {/* The pointer stays where an earlier test file left it, and mustn't hover a case. */}
           <div
-            data-uiux-theme={theme}
+            data-uiux-color-mode={colorMode}
             style={{
               background: "var(--uiux-color-bg-canvas)",
               color: "var(--uiux-color-fg-default)",
@@ -617,7 +672,7 @@ describe("text layout in React", () => {
 
   it("wraps the card's description at the card's width and stops at three lines", async () => {
     const screen = await render(
-      <div data-uiux-theme="light" style={{ width: 600 }}>
+      <div data-uiux-color-mode="light" style={{ width: 600 }}>
         <Fixture definition={card} title="Title" description={long} />
       </div>,
     );
@@ -632,7 +687,7 @@ describe("text layout in React", () => {
 
   it("truncates a list item's label to one line inside its row", async () => {
     const screen = await render(
-      <div data-uiux-theme="light" style={{ width: 240 }}>
+      <div data-uiux-color-mode="light" style={{ width: 240 }}>
         <Fixture definition={listItem} value="long" label={long} />
       </div>,
     );
@@ -735,7 +790,7 @@ describe("composed CSS", () => {
     try {
       const screen = await render(
         <IconCatalogProvider resolve={(ref) => <svg data-icon={ref.id} aria-hidden="true" />}>
-          <div data-uiux-theme="light">
+          <div data-uiux-color-mode="light">
             <Fixture definition={shell} heading="Folders" />
             <Fixture definition={listItem} value="inbox" label="Inbox" detail="12 unread" />
           </div>

@@ -36,7 +36,7 @@ export interface VariablePlan {
 }
 
 export interface CollectionPlan {
-  /** Engine id of the collection, for example `theme`. */
+  /** Engine id of the collection, for example `color-mode`. */
   id: string;
   name: string;
   modes: string[];
@@ -283,7 +283,7 @@ export interface ComponentSetPlan {
   hash: string;
   description: string;
   /**
-   * The set's background, by Engine id: the theme's canvas, so variants without a fill of their
+   * The set's background, by Engine id: the canvas color, so variants without a fill of their
    * own show the way they do in an app. Absent when the manifest has no canvas color.
    */
   fill?: string;

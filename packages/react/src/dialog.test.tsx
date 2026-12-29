@@ -31,7 +31,7 @@ function Harness({
 }: Partial<DialogProps> & { refuse?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div data-uiux-theme="light" style={{ height: 3000 }}>
+    <div data-uiux-color-mode="light" style={{ height: 3000 }}>
       <button type="button" onClick={() => setOpen(true)}>
         Open
       </button>
@@ -75,7 +75,7 @@ function WithInitialFocus() {
 function FromMenu() {
   const [open, setOpen] = useState(false);
   return (
-    <div data-uiux-theme="light">
+    <div data-uiux-color-mode="light">
       <Menu label="Actions" onItemPress={() => setOpen(true)}>
         <MenuItem value="rename" label="Rename…" />
       </Menu>
@@ -90,7 +90,7 @@ function Rows({ fallback }: { fallback: boolean }) {
   const [target, setTarget] = useState<string | null>(null);
   const after = useRef<HTMLButtonElement | null>(null);
   return (
-    <div data-uiux-theme="light">
+    <div data-uiux-color-mode="light">
       {rows.map((row) => (
         <button key={row} type="button" onClick={() => setTarget(row)}>
           Delete {row}
@@ -123,7 +123,7 @@ function Rows({ fallback }: { fallback: boolean }) {
 function Unmounting() {
   const [shown, setShown] = useState(false);
   return (
-    <div data-uiux-theme="light">
+    <div data-uiux-color-mode="light">
       <button type="button" onClick={() => setShown(true)}>
         Open
       </button>
@@ -262,7 +262,7 @@ describe("Dialog", () => {
   it("closes an uncontrolled dialog from its close button", async () => {
     const onOpenChange = vi.fn();
     const { isOpen } = await renderDialog(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Dialog title="Notice" defaultOpen onOpenChange={onOpenChange} />
       </div>,
     );
@@ -391,7 +391,7 @@ describe("Dialog", () => {
   it("renders a forced preview in place, without modality or focus", async () => {
     const before = document.activeElement;
     const screen = await render(
-      <div data-uiux-theme="light">
+      <div data-uiux-color-mode="light">
         <Dialog title="Preview" data-uiux-open="" />
       </div>,
     );

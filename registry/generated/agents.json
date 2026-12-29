@@ -6,7 +6,7 @@
       "id": "uiux.button",
       "alias": "button",
       "name": "button",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "Triggers an action. Renders a native button.",
       "guidelines": [
@@ -19,7 +19,7 @@
       "className": "uiux-button",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.button@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.button@0.2.0",
         "title": "button",
         "description": "Triggers an action. Renders a native button.",
         "type": "object",
@@ -65,16 +65,21 @@
             "type": "boolean",
             "default": false
           },
-          "leadingIcon": {
+          "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon before the label."
+            "description": "The primary icon: before the label, or on its own."
           },
-          "trailingIcon": {
+          "iconEnd": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label."
+            "description": "Icon after the label. Needs a label."
           }
         },
         "additionalProperties": false,
+        "dependentRequired": {
+          "iconEnd": [
+            "label"
+          ]
+        },
         "allOf": [
           {
             "anyOf": [
@@ -99,12 +104,7 @@
               },
               {
                 "required": [
-                  "leadingIcon"
-                ]
-              },
-              {
-                "required": [
-                  "trailingIcon"
+                  "icon"
                 ]
               }
             ]
@@ -154,11 +154,11 @@
           "label": "Button"
         },
         "slots": {
-          "leadingIcon": {
+          "icon": {
             "type": "icon",
             "id": "plus"
           },
-          "trailingIcon": {
+          "iconEnd": {
             "type": "icon",
             "id": "chevron-down"
           }
@@ -170,7 +170,7 @@
       "id": "uiux.input",
       "alias": "input",
       "name": "input",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "source": "npm",
       "description": "A single line of text that a person types. Takes part in forms like a native input.",
       "guidelines": [
@@ -182,7 +182,7 @@
       "className": "uiux-input",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.input@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.input@0.2.0",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
@@ -213,7 +213,7 @@
             "type": "string",
             "maxLength": 120
           },
-          "autocomplete": {
+          "autoComplete": {
             "description": "What the browser may fill in, such as 'email' or 'off'.",
             "type": "string",
             "maxLength": 120
@@ -248,9 +248,9 @@
             "type": "boolean",
             "default": false
           },
-          "leadingIcon": {
+          "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Shown before the text."
+            "description": "Icon before the value or placeholder."
           }
         },
         "additionalProperties": false,
@@ -342,7 +342,7 @@
           "accessibleLabel": "Input"
         },
         "slots": {
-          "leadingIcon": {
+          "icon": {
             "type": "icon",
             "id": "envelope"
           }
@@ -490,7 +490,7 @@
           },
           "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon before the trigger's label."
+            "description": "The trigger's primary icon: before its label, or on its own."
           },
           "items": {
             "description": "The commands, in order.",
@@ -1149,8 +1149,8 @@
       "source": "npm",
       "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
       "guidelines": [
-        "Use for two to five short options that change something at once, such as a theme. For more, or longer, options use a select.",
-        "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Theme'.",
+        "Use for two to five short options that change something at once, such as the color mode. For more, or longer, options use a select.",
+        "Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Color mode'.",
         "The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.",
         "Don't put one in a toolbar: both use the arrow keys."
       ],
@@ -1424,7 +1424,7 @@
       "id": "uiux.link",
       "alias": "link",
       "name": "link",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
       "guidelines": [
@@ -1437,7 +1437,7 @@
       "className": "uiux-link",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.link@0.2.0",
         "title": "link",
         "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
         "type": "object",
@@ -1457,9 +1457,9 @@
             "type": "boolean",
             "default": false
           },
-          "trailingIcon": {
+          "iconEnd": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label, for a link on its own. An inline link doesn't show it."
+            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
           }
         },
         "required": [
@@ -1504,7 +1504,7 @@
           "href": "home"
         },
         "slots": {
-          "trailingIcon": {
+          "iconEnd": {
             "type": "icon",
             "id": "arrow-right"
           }
@@ -1516,7 +1516,7 @@
       "id": "uiux.link-button",
       "alias": "link-button",
       "name": "linkButton",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "A link that looks like a Button. Renders a native link.",
       "guidelines": [
@@ -1529,7 +1529,7 @@
       "className": "uiux-link-button",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link-button@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.link-button@0.2.0",
         "title": "linkButton",
         "description": "A link that looks like a Button. Renders a native link.",
         "type": "object",
@@ -1570,19 +1570,24 @@
             "type": "string",
             "maxLength": 160
           },
-          "leadingIcon": {
+          "icon": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon before the label."
+            "description": "The primary icon: before the label, or on its own."
           },
-          "trailingIcon": {
+          "iconEnd": {
             "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label."
+            "description": "Icon after the label. Needs a label."
           }
         },
         "required": [
           "href"
         ],
         "additionalProperties": false,
+        "dependentRequired": {
+          "iconEnd": [
+            "label"
+          ]
+        },
         "allOf": [
           {
             "anyOf": [
@@ -1607,12 +1612,7 @@
               },
               {
                 "required": [
-                  "leadingIcon"
-                ]
-              },
-              {
-                "required": [
-                  "trailingIcon"
+                  "icon"
                 ]
               }
             ]
@@ -1655,11 +1655,11 @@
           "href": "home"
         },
         "slots": {
-          "leadingIcon": {
+          "icon": {
             "type": "icon",
             "id": "plus"
           },
-          "trailingIcon": {
+          "iconEnd": {
             "type": "icon",
             "id": "chevron-down"
           }

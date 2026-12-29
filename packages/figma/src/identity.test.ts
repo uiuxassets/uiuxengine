@@ -89,7 +89,7 @@ describe("identity across renames", () => {
     const added = [...after].filter((id) => !before.has(id));
     expect([...before].every((id) => after.has(id))).toBe(true);
     expect(added.length).toBeGreaterThan(0);
-    expect(added.every((id) => id.endsWith("/trailing-icon"))).toBe(true);
+    expect(added.every((id) => id.endsWith("/icon-end"))).toBe(true);
   });
 
   it("turns each rename into an update of the renamed thing only", () => {
@@ -139,7 +139,7 @@ describe("identity across renames", () => {
     expect(byStatus(direct, "conflict")).toEqual([]);
     expect(byStatus(stepwise, "conflict")).toEqual([]);
     expect(byStatus(direct, "create")).toEqual(byStatus(stepwise, "create"));
-    expect(byStatus(direct, "create").every((id) => id.endsWith("/trailing-icon"))).toBe(true);
+    expect(byStatus(direct, "create").every((id) => id.endsWith("/icon-end"))).toBe(true);
   });
 
   it("swaps two names without mixing up the variables", () => {
@@ -157,10 +157,10 @@ describe("identity across renames", () => {
 
   it("gives a reused former name its own identity", () => {
     const properties = badge(third).properties;
-    expect(properties).toContainEqual(expect.objectContaining({ name: "icon", key: "trailing" }));
+    expect(properties).toContainEqual(expect.objectContaining({ name: "icon", key: "iconEnd" }));
     expect(properties).toContainEqual(expect.objectContaining({ name: "glyph", key: "icon" }));
     expect(properties).toContainEqual(
-      expect.objectContaining({ name: "showIcon", key: "showTrailing" }),
+      expect.objectContaining({ name: "showIcon", key: "showIconEnd" }),
     );
   });
 

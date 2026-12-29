@@ -244,12 +244,7 @@ export function Document({
               <Sidebar nav={nav} page={page} label={section?.label ?? page.title} link={link} />
             ) : null}
           </div>
-          <main
-            id="main"
-            tabIndex={-1}
-            className={page.inspector ? "with-inspector" : undefined}
-            data-workbench={page.workbench ? "" : undefined}
-          >
+          <main id="main" tabIndex={-1} className={page.inspector ? "with-inspector" : undefined}>
             {page.body}
           </main>
           {outline ? (

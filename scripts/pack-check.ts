@@ -4,7 +4,7 @@
  * in a new project, checks that exports and source maps resolve, that each ships its license and
  * README and no tests or secrets, that they depend on each other by the one version, and that
  * everything they install has an allowed license. Then it runs both executables, typechecks an app
- * against the shipped types, bundles it, renders it with the built code, and checks nested themes and
+ * against the shipped types, bundles it, renders it with the built code, and checks nested color modes and
  * the duotone icon accent in Chromium. It also plans a Figma sync of the shipped fixtures. Run
  * `pnpm build` first.
  *
@@ -140,7 +140,7 @@ export const actions = createActionRegistry({
 export const spec = {
   component: "button",
   props: { variant: "primary", label: "Run analysis" },
-  slots: { leadingIcon: { type: "icon", id: "play" } },
+  slots: { icon: { type: "icon", id: "play" } },
   events: { press: { action: "analysis.run" } },
 };
 
@@ -164,7 +164,7 @@ export const engineVersion: string = manifest.engineVersion;
 export function App() {
   return (
     <IconCatalogProvider icons={{ play: IconPlay }}>
-      <Button variant="primary" label="Save" leadingIcon={IconPlay} onPress={() => {}} />
+      <Button variant="primary" label="Save" icon={IconPlay} onPress={() => {}} />
       <SpecRenderer spec={spec} actions={actions} />
       <SpecRenderer spec={periodSpec} actions={actions} />
       <Select name="fruit" accessibleLabel="Fruit" defaultValue="pear" onValueChange={() => {}}>
@@ -325,14 +325,14 @@ declare const process: { stdout: { write(text: string): void } };
     ],
   );
 
-  console.log("Checking nested themes and the icon accent in a browser…");
+  console.log("Checking nested color modes and the icon accent in a browser…");
   writeFileSync(
     join(project, "out/browser/index.html"),
     `<!doctype html>
 <link rel="stylesheet" href="browser.css" />
 <style>:root { --uiux-color-icon-accent: rgb(255, 0, 0); }</style>
-<section id="light" data-uiux-theme="light"><section id="dark-in-light" data-uiux-theme="dark"></section></section>
-<section id="dark" data-uiux-theme="dark"><section id="light-in-dark" data-uiux-theme="light"></section></section>
+<section id="light" data-uiux-color-mode="light"><section id="dark-in-light" data-uiux-color-mode="dark"></section></section>
+<section id="dark" data-uiux-color-mode="dark"><section id="light-in-dark" data-uiux-color-mode="light"></section></section>
 <div id="root"></div>
 <script src="browser.js"></script>
 `,

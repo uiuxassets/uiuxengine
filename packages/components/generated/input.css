@@ -16,7 +16,7 @@
   color: var(--uiux-color-fg-default);
 }
 
-.uiux-input > [data-uiux-part="leading-icon"] {
+.uiux-input > [data-uiux-part="icon"] {
   display: inline-flex;
   flex: none;
   width: var(--uiux-icon-size-md);
@@ -24,7 +24,7 @@
   color: var(--uiux-color-fg-muted);
 }
 
-.uiux-input > [data-uiux-part="leading-icon"] > svg {
+.uiux-input > [data-uiux-part="icon"] > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -67,6 +67,6 @@
 }
 
 /* disabled */
-.uiux-input:where([data-uiux-disabled]) > [data-uiux-part="leading-icon"] {
+.uiux-input:where([data-uiux-disabled]) > [data-uiux-part="icon"] {
   color: var(--uiux-color-action-disabled-fg);
 }

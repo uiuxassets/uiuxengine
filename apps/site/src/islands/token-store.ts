@@ -76,21 +76,24 @@ function pageModes(): ModeSelection {
   const root = document.documentElement;
   const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   return {
-    theme: root.dataset.uiuxTheme ?? (dark ? "dark" : "light"),
+    "color-mode": root.dataset.uiuxColorMode ?? (dark ? "dark" : "light"),
     density: root.dataset.uiuxDensity ?? "standard",
   };
 }
 
-/** The theme and density the page shows, following the switches and the system. */
+/** The color mode and density the page shows, following the switches and the system. */
 export function usePageModes(): ModeSelection {
-  const [modes, setModes] = useState<ModeSelection>({ theme: "light", density: "standard" });
+  const [modes, setModes] = useState<ModeSelection>({
+    "color-mode": "light",
+    density: "standard",
+  });
   useEffect(() => {
     const update = () => setModes(pageModes());
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-uiux-theme", "data-uiux-density"],
+      attributeFilter: ["data-uiux-color-mode", "data-uiux-density"],
     });
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     media.addEventListener("change", update);
