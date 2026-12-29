@@ -22,14 +22,14 @@ UI/UX Engine is a framework-independent interface SDK. One serializable definiti
 - Contracts, design definitions and tokens are pure data. No functions, classes or non-JSON values.
 - Ids are full `namespace.name` ids everywhere but specs, where Engine aliases are allowed. A new definition belongs to a definition set in its own namespace.
 - A block is a definition plus React source in `registry/blocks/<name>/`. No package depends on `registry/`, and blocks, fixtures and the site import only public entry points.
-- Never edit `registry/releases/` or a released schema in `registry/schema/`. A released snapshot or schema never changes; a fix is a new release, and a new item format gets a new schema folder.
+- Never edit `registry/releases/` or a released schema in `registry/schema/`; a fix is a new release, and a new item format gets a new schema folder. Snapshots stay forever. A released schema that no snapshot and no current format names may be removed with a release, until there are outside users.
 - The site's guides are in `apps/site/content/`. Commands in docs run Engine tools by their scoped names: `npx @uiuxengine/cli …` and `npx @uiuxengine/mcp`.
 - `access` is registry metadata only. Never let it reach a definition, the manifest, CSS or Figma, and keep commercial code, credentials and Pro files out of this repository. Public docs and ADRs say what Pro includes, never how its service is built, run or sold: a decision about how the service or Pro is built is recorded in the private repository ([docs/COMMERCIAL.md](docs/COMMERCIAL.md#public-and-private)).
 - The MCP server only reads. Its tools never write files or install anything.
 - Never hand-edit files in `generated/`. Change the source definition and run `pnpm generate`.
 - Use UI/UX Icons through `@uiuxicons/*` packages only, with per-icon imports (`@uiuxicons/react/icons/<name>`). Never import the barrel, copy SVGs, or add another icon library.
 - Icon ids must exist in `@uiuxicons/core/uiuxicons.json`. Don't guess names.
-- There are no outside users yet. Compatibility covers only what is published: npm versions, registry snapshots and released schemas. Figma files are recreated, not migrated. Docs and ADRs say what is true now, with no notes about earlier versions.
+- There are no outside users yet, so prefer the clean rule over compatibility: rename or remove what is wrong, with no aliases, fallbacks or migrations, and name the break in the changelog. Only what is published stays as it was: npm versions and registry snapshots. Figma files are recreated, not migrated. Docs and ADRs say what is true now, with no notes about earlier versions. This ends with the first outside users, not with 1.0 ([ADR 0009](docs/adr/0009-version-policy.md)).
 - Don't add dependencies, packages or abstractions without a concrete need. Record significant decisions as an ADR.
 - Never push, publish to npm, tag a release, change repository settings or deploy without explicit approval.
 - Before finishing: `pnpm lint && pnpm typecheck && pnpm test`. After changing the CLI, the MCP server, a block or what packages export, also `pnpm build && pnpm pack:check && pnpm block:check`.

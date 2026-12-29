@@ -2,7 +2,7 @@
 
 UI/UX Engine is an interface engine for professional, information-dense applications. Its foundation is open source under the MIT license. Each component is described once, as data, and that description drives the React component developers use, the native Figma component designers use, and the JSON specs agents write.
 
-> **Early preview.** Version 0.6.0 proves the architecture end to end with the [components](/components/) the Engine ships, from the [Button](/components/button/) and the [Select](/components/select/) to the application shell's Tabs, Toolbar and Splitter, and one block, the [Empty State](/blocks/empty-state/). APIs may change in any minor version before 1.0.
+> **Early preview.** The current version proves the architecture end to end with the [components](/components/) the Engine ships, from the [Button](/components/button/) and the [Select](/components/select/) to the application shell's Tabs, Toolbar and Splitter, and one block, the [Empty State](/blocks/empty-state/). APIs may change in any minor version before 1.0.
 
 ## One definition, three projections
 

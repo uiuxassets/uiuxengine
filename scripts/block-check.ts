@@ -11,7 +11,7 @@
  *   node scripts/block-check.ts                       keeps nothing
  *   node scripts/block-check.ts --keep                keeps the project, with its Figma bundle,
  *                                                     and prints its path
- *   node scripts/block-check.ts --published 0.1.0     checks a release from outside
+ *   node scripts/block-check.ts --published 0.9.0     checks a release from outside
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -47,12 +47,9 @@ const block = "src/blocks/empty-state";
 
 const flag = process.argv.indexOf("--published");
 const release = flag === -1 ? undefined : process.argv[flag + 1];
-if (flag !== -1 && !release) throw new Error("--published needs a version, such as 0.1.0.");
+if (flag !== -1 && !release) throw new Error("--published needs a version, such as 0.9.0.");
 /** The hosted snapshot a release check installs from; a local check uses the generated registry. */
 const hosted = release ? releaseRegistry(release) : undefined;
-/** Token override files arrived in 0.5.0 (ADR 0039). */
-const [releaseMajor = 0, releaseMinor = 0] = (release ?? "").split(".").map(Number);
-const tokensSupported = !release || releaseMajor > 0 || releaseMinor >= 5;
 
 const playground = readJson("apps/playground/package.json");
 const react = readJson("packages/react/package.json");
@@ -723,8 +720,7 @@ declare const process: { stdout: { write(text: string): void } };
     ['"Nothing to show"'],
   );
 
-  if (tokensSupported) checkTokenLoop(project, engine, outputs);
-  else console.log(`Skipping token overrides, which ${release} doesn't have…`);
+  checkTokenLoop(project, engine, outputs);
 
   console.log(
     "The Empty State installs, generates, renders, syncs and upgrades outside the workspace.",

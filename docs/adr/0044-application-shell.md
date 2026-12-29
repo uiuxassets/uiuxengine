@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, for Milestone 8, and deployed with 0.5.2. It amends the layout of [ADR 0038](0038-reference-application.md), which otherwise stays, and keeps [ADR 0021](0021-site.md): the site is still static HTML built from the definitions, with islands.
+Accepted, for Milestone 8, and deployed with 0.5.2. It decides the layout for [ADR 0038](0038-reference-application.md), and keeps [ADR 0021](0021-site.md): the site is static HTML built from the definitions, with islands.
 
 Every acceptance criterion below but the screen reader pass is tested in Chromium, Firefox and WebKit. The maintainer accepted the ADR with the [screen reader pass](#screen-reader-pass) still owed, as Select's NVDA pass is.
 

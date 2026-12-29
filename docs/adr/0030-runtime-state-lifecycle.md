@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for 0.4.0. Amends [ADR 0024](0024-component-state-and-events.md), [ADR 0027](0027-overlays.md) and [ADR 0028](0028-runtime-state-and-actions.md). It follows the [review of 0.3.0](../reviews/0.3.0.md).
+Accepted. It completes the state model of [ADR 0024](0024-component-state-and-events.md), [ADR 0027](0027-overlays.md) and [ADR 0028](0028-runtime-state-and-actions.md), and follows the [review of 0.3.0](../reviews/0.3.0.md).
 
 - **Reviewed at Checkpoint A.** The review kept the recommended options: a reset returns to the value at appearance, and a disabled selection is submitted.
 - **Implemented for 0.4.0.** Everything below, including the outcome observer and the stricter payload fit. The patch candidates were meant for a 0.3.1, which was never published; [the audit before 0.4.0](../reviews/pre-0.4.0.md) folded it into 0.4.0.

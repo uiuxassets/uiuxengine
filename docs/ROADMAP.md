@@ -16,7 +16,7 @@ The Empty State, a definition plus React source, through the CLI and its lockfil
 
 ## Milestone 4: open-source distribution (done, published as 0.1.0)
 
-The six packages on npm, an immutable registry snapshot for each release, and uiuxengine.com as a static site built from the definitions (ADRs [0019](adr/0019-releases.md) to [0021](adr/0021-site.md)).
+The packages on npm, an immutable registry snapshot for each release, and uiuxengine.com as a static site built from the definitions (ADRs [0019](adr/0019-releases.md) to [0021](adr/0021-site.md)).
 
 ## Milestone 5: interaction foundation (0.3.0, released)
 

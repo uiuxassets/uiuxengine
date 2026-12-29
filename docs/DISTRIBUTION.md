@@ -1,6 +1,6 @@
 # Distribution
 
-Status: **Implemented**, and published as 0.5.2. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
+Status: **Implemented** and published. Releases follow [RELEASING.md](RELEASING.md); publishing requires explicit approval.
 
 ## Two channels
 
@@ -105,10 +105,10 @@ Every field is optional. `tokens` names a token override file ([ADR 0039](adr/00
   "items": {
     "uiux.empty-state": {
       "name": "empty-state",
-      "version": "0.1.0",
-      "hash": "501888…",
-      "source": "https://uiuxengine.com/r/v/0.5.0/empty-state.json",
-      "engine": "0.5.0",
+      "version": "0.2.0",
+      "hash": "0306a0…",
+      "source": "https://uiuxengine.com/r/v/0.9.0/empty-state.json",
+      "engine": "0.9.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": { "src/blocks/empty-state/empty-state.tsx": "3f0c…" }
@@ -139,7 +139,7 @@ It lists the project's definitions as `installed` and the registry's other items
 - the installed block, the project's component and an app typecheck, bundle and render, directly and from specs by full id, and an unknown id renders nothing;
 - the MCP server reports what is installed, and `uiuxengine figma` writes a bundle with the project's components and icons;
 - an upgrade over edited files updates the untouched file, keeps an edit, reports a conflict, and records new hashes only for what it wrote;
-- from 0.5.0, a token override file with a project primitive generates the same bytes twice, the manifest resolves every overridden token to what the site's token editor shows, the CSS covers every mode including the system dark theme, a Figma plan against a file synced with the Engine updates only the overridden variables and adds only the project's collection, with nothing left after an apply, and the editor exports the file it imports unchanged.
+- a token override file with a project primitive generates the same bytes twice, the manifest resolves every overridden token to what the site's token editor shows, the CSS covers every mode including the system dark theme, a Figma plan against a file synced with the Engine updates only the overridden variables and adds only the project's collection, with nothing left after an apply, and the editor exports the file it imports unchanged.
 
 ## Versioning
 

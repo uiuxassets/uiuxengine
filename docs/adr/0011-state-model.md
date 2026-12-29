@@ -88,11 +88,10 @@ The self-test checks against the real API, and all of these hold:
 - **Card**: pointer (rest and hover), focus and selected, 8 variants. Hovering a selected card drops its shadow, so stroke, shadow and ring meet in one part. Its focus ring has a 2px offset.
 - **List item**: pointer (rest, hover and pressed) and disabled, which suppresses pointer, so each size has 4 variants instead of 6. It's an `option` with `aria-disabled`, and the conformance suite renders it inside a `listbox`.
 - **Badge**: selected as a prop dimension.
-- **Button**: pointer (rest, hover and pressed), focus, disabled and loading. Disabled suppresses pointer and focus, because a disabled native button can't take focus. Loading suppresses only pointer, so a loading button stays focusable. That gives 10 state combinations, and 120 variants across its 4 variants and 3 sizes, 48 of them focused. Its focus ring has a 2px offset, as in the browser. `aria-busy` comes from `semantics.states`.
+- **Button**: pointer (rest, hover and pressed), focus, disabled and loading. Disabled suppresses pointer and focus, because a disabled native button can't take focus. Loading suppresses only pointer, so a loading button stays focusable. That gives 10 state combinations. How many variants they become in Figma is decided in [ADR 0029](0029-figma-variant-budget.md). Its focus ring has a 2px offset, as in the browser. `aria-busy` comes from `semantics.states`.
 
 ## Consequences
 
-- Nothing has been published, so the manifest version stays 1 ([ADR 0009](0009-version-policy.md)). Button's Figma set is recreated once on this model, in a duplicate file first. After the first publish, changes update in place through the keys ([ADR 0012](0012-rename-identity.md)).
 - `PreviewCase` has `states` and `forced` attributes instead of `forcedState`.
 - Shipped components get their role and ARIA states from the contract rather than by hand.
 - Hover and pressed stay design-tool previews. Focus is the one dimension that also needs keyboard tests, and those belong to each renderer.

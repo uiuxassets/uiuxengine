@@ -4,8 +4,6 @@
 
 Accepted. The Figma self-test passes with the styled card fixture.
 
-- **Amended for 0.5.0 by [ADR 0042](0042-type-ramp.md).** The text styles are caption, body, control, heading and code, read from one type ramp in the `density` collection. Its tokens are `font.size.*` and `font.line-height.*`.
-
 ## Context
 
 `TokenType` in `packages/tokens/src/types.ts` held only values that a Figma variable can hold. Composite types, such as typography and shadows, were left out on purpose. As a result:
@@ -24,7 +22,7 @@ Figma variables can't hold composites. Text styles and effect styles can, and th
   - `typography` holds `fontFamily`, `fontSize`, `lineHeight` and `fontWeight`. More fields, such as letter spacing, are additive.
   - `shadow` is always a list of layers, the first drawn on top. Each layer is `{ color, offsetX, offsetY, blur, spread, inset? }`.
 - **Every field is an alias to a single-value token of the field's type.** `createTokenResolver` rejects literals, aliases to the wrong type, and a composite that is itself an alias. `inset: true` is part of the type but rejected until something needs an inner shadow.
-- **Composites live in a mode-less `styles` collection.** They follow theme and density through the tokens they refer to. A composite can't refer to different tokens in different modes; when that's needed, add a mode-dependent single-value token and refer to it.
+- **Composites live in a mode-less `styles` collection.** They follow theme and density through the tokens they refer to. A composite can't refer to different tokens in different modes; when that's needed, add a mode-dependent single-value token and refer to it. The text styles are caption, body, control, heading and code, read from the type ramp in the `density` collection ([ADR 0042](0042-type-ramp.md)).
 - `resolveComposite(path, modes)` resolves every field. A test resolves each composite for every theme and density combination.
 
 ### Design definitions
@@ -65,12 +63,10 @@ The self-test checks against the real API, and all of these hold:
 
 ### Fixture
 
-The card's title uses `text.control.md`, its description and meta use `text.body.md`, and its root has `shadow.raised` together with its stroke. Its selected rule changes only the stroke.
+The card uses typography tokens for its text, and its root has `shadow.raised` together with its stroke. Its selected rule changes only the stroke.
 
 ## Consequences
 
-- The manifest gains two token types, with composite fields as `{ alias }` objects like other aliases. Nothing has been published, so the manifest version stays 1 ([ADR 0009](0009-version-policy.md)).
+- The manifest has two composite token types, with fields as `{ alias }` objects like other aliases.
 - Text components can use named type styles instead of repeating bindings. Button's label uses `text.control.<size>`.
 - `emitCSS` needs the token collections, to expand composites.
-- The "Composite tokens aren't synced yet" note in the sync report is gone.
-- Syncing the Engine manifest creates five styles and three tokens in Figma (`color.shadow.ambient`, `color.shadow.key`, `font.weight.body`), plus four translucent black primitives.

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. It amends [ADR 0021](0021-site.md) for the site's host, its response headers, the paths it leaves to other deployments and its deploy.
+Accepted. It decides, for the site of [ADR 0021](0021-site.md), the host, its response headers, the paths it leaves to other deployments and its deploy.
 
 ## Context
 

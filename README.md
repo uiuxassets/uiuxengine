@@ -4,7 +4,7 @@ The interface engine for humans and machines.
 
 UI/UX Engine is a framework-independent interface SDK for professional, information-dense applications. Its foundation is open source under the MIT license. Each component is described once, as serializable data, and that description drives every representation: React components for developers, native Figma components for designers, and validated declarative specs for agents.
 
-> **Status: early preview, version 0.6.0.** The architecture is proven with the components listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#component-lists-implemented) and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
+> **Status: early preview.** The architecture is proven with the components listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#component-lists-implemented) and one block, the Empty State. The packages are published on npm, the docs and registry are on [uiuxengine.com](https://uiuxengine.com), and all APIs may change before 1.0.
 
 To use the Engine in a project, start with the [docs](https://uiuxengine.com/docs/).
 
@@ -35,9 +35,9 @@ packages/
   core/         @uiuxengine/core        contract, design, manifest and spec models (no framework)
   components/   @uiuxengine/components  component definitions and generated CSS
   react/        @uiuxengine/react       React components and the spec renderer
-  cli/          @uiuxengine/cli         the engine command: add, upgrade, generate and figma
+  cli/          @uiuxengine/cli         the uiuxengine command: add, upgrade, generate and figma
   mcp/          @uiuxengine/mcp         read-only MCP server for coding agents
-  figma/        @uiuxengine/figma       the Figma planner: manifest to Figma plan and diff (private, unstable)
+  figma/        @uiuxengine/figma       the Figma planner: manifest to Figma plan and diff (unstable)
   fixtures/     test-only components that prove the model in every projection (private)
 registry/       blocks as source, the registry generated from them, and a snapshot per release
 apps/
