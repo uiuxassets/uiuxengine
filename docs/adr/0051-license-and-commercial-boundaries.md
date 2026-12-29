@@ -96,7 +96,7 @@ Each category below is stated as a license. None of them says who owns a file or
 
 - A capability is done in Figma when the planner maps it with parity to the resolved design, with no warnings and only the documented limitations, as the conformance tests check. Each component's record keeps its Figma mapping.
 - Applying it in a file is verified where the plugin is maintained. This repository's release doesn't wait for that verification.
-- The manifest records `engineVersion`, so a plugin can tell which Engine produced it and refuse one it can't apply.
+- The manifest has a `manifestVersion`, so a plugin can refuse one it can't read. Its `engineVersion` records which Engine produced it, for people to see.
 
 ### Contributions
 

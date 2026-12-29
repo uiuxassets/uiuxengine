@@ -18,9 +18,9 @@ A project names one JSON file in `uiuxengine.config.ts`, as `tokens: "uiuxengine
 
 ```json
 {
-  "$schema": "https://uiuxengine.com/schema/tokens-v1/token-overrides.json",
-  "format": 1,
-  "engine": "0.9.0",
+  "$schema": "https://uiuxengine.com/schema/tokens-v2/token-overrides.json",
+  "tokenOverridesVersion": 2,
+  "engineVersion": "0.10.0",
   "namespace": "acme",
   "primitives": {
     "acme": {
@@ -54,9 +54,9 @@ A project names one JSON file in `uiuxengine.config.ts`, as `tokens: "uiuxengine
 }
 ```
 
-- **The envelope.** `format` is an integer that goes up under the rules of [ADR 0009](0009-version-policy.md): when a reader of the previous format would misread the new one. `engine` is the Engine version the file was written for, which the check compares with the installed one. `namespace` follows the definition-set rule (`NAMESPACE_PATTERN`). `$schema` is optional.
+- **The envelope.** `tokenOverridesVersion` is the version of the file's format, under the rules of [ADR 0009](0009-version-policy.md). The check refuses any other version, and any field it doesn't know. `engineVersion` is the Engine version the file was written for, which the check compares with the installed one. `namespace` follows the definition-set rule (`NAMESPACE_PATTERN`). `$schema` is optional.
 - **DTCG inside.** `primitives`, and each mode section of `overrides`, is a DTCG group shaped like the files `emitDtcgFiles` writes, with `$type`, `$value`, `{alias}`, `$description` and `$extensions.uiuxengine.key`. Values use the same objects: a color is `{colorSpace: "srgb", components, alpha, hex}`, and a dimension is `{value, unit: "px"}`. The file as a whole isn't a DTCG theming document. If DTCG's work on themes and modes becomes the standard, an adapter can read and write it.
-- **A JSON Schema per format.** `@uiuxengine/tokens` exports `tokenOverridesSchema`, and `pnpm generate` writes it to `registry/schema/tokens-v1/token-overrides.json`, which the site serves at `/schema/tokens-v1/`. It's a new folder: released schemas are never edited, and the item format's `v<n>` folders stay what they are. A later format gets `tokens-v2/`.
+- **A JSON Schema per version.** `@uiuxengine/tokens` exports `tokenOverridesSchema`, and `pnpm generate` writes it to `registry/schema/tokens-v2/token-overrides.json`, which the site serves at `/schema/tokens-v2/`. The number in the folder is `tokenOverridesVersion`, so a later version gets a folder of its own, apart from the item format's `v<n>` folders.
 
 ### Terms
 

@@ -65,9 +65,9 @@ A token override file changes theme and density tokens for your whole project: i
 
 ```json
 {
-  "$schema": "https://uiuxengine.com/schema/tokens-v1/token-overrides.json",
-  "format": 1,
-  "engine": "0.9.0",
+  "$schema": "https://uiuxengine.com/schema/tokens-v2/token-overrides.json",
+  "tokenOverridesVersion": 2,
+  "engineVersion": "0.10.0",
   "namespace": "acme",
   "primitives": {
     "acme": {

@@ -44,8 +44,8 @@ A component entry changes which token one binding points at:
 
 ```json
 {
-  "format": 2,
-  "engine": "0.6.0",
+  "tokenOverridesVersion": 3,
+  "engineVersion": "0.10.0",
   "namespace": "acme",
   "primitives": {
     "acme": { "brand": { "700": { "$type": "color", "$value": { "hex": "#4a2fd6" } } } }
@@ -105,7 +105,7 @@ There is no component token for every CSS property. Every binding a design has c
 
 - **CSS.** `emitTokenOverridesCSS` also emits, for each entry, the block `emitCSS` writes for that case, with only the customized declaration. It loads after the Engine's styles with the same selectors, so it wins without raising specificity.
 - **One API.** The site's preview and `uiuxengine generate` call the same functions, as for global overrides, so the workbench and a project can't disagree.
-- **The format goes up to 2.** A reader of format 1 would ignore the `components` section and misread the file, so ADR 0009's rule raises `format`, and the schema gets a new folder, `tokens-v2/`. Readers keep accepting format 1.
+- **`tokenOverridesVersion` goes up to 3.** A reader of version 2 refuses the `components` section, so ADR 0009's rule raises the number, and the schema gets a new folder, `tokens-v3/`.
 
 ### Deferred
 

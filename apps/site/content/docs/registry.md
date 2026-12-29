@@ -17,15 +17,15 @@ The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<v
 
 ```json
 {
-  "$schema": "https://uiuxengine.com/schema/v2/registry-item.json",
-  "itemFormat": 2,
+  "$schema": "https://uiuxengine.com/schema/v3/registry-item.json",
+  "itemFormat": 3,
   "kind": "block",
   "name": "empty-state",
   "id": "uiux.empty-state",
   "version": "0.2.0",
   "title": "Empty State",
   "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
-  "engine": "^0.9.0",
+  "engineRange": "^0.10.0",
   "license": "MIT",
   "access": "free",
   "hash": "0306a03c…",
@@ -48,7 +48,7 @@ The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<v
 | `name`         | The item's folder name, in kebab-case.                                               |
 | `id`           | The definition's full id, `namespace.name`.                                          |
 | `version`      | The item's version.                                                                  |
-| `engine`       | The Engine versions the item was made and checked for.                               |
+| `engineRange`  | The Engine versions the item was made and checked for.                               |
 | `license`      | The license of the files.                                                            |
 | `access`       | `free` or `pro`. Information for registries; it changes nothing in the files.        |
 | `hash`         | The SHA-256 of the installable content.                                              |
@@ -58,19 +58,21 @@ The Engine's is at [`/r/`](/r/registry.json) for the latest release and `/r/v/<v
 | `definition`   | The files, among `files`, that export the contract and the design.                   |
 | `files`        | The files, each with a `path` relative to the item's folder and its `content`.       |
 
+Every field but `$schema` is required, and a field that isn't in the table is refused.
+
 `add` writes each file to `<blocks>/<name>/<path>`, which is `src/blocks/empty-state/empty-state.tsx` with the default settings. A path is plain: letters, digits, `.`, `_` and `-` in segments separated by `/`, at most 200 characters, with no segment that starts with a dot. No two files may share a path, compared without case.
 
-The index, `registry.json`, has a `name`, an optional `homepage` and `items`: each item as in its own file, without `$schema` and without file contents.
+The index, `registry.json`, has a `name`, an optional `homepage` and `items`: each item as in its own file, without `$schema` and without file contents. It is as strict about fields.
 
 ## Three version numbers
 
-- **`itemFormat`** is the format of the file. It goes up when a reader of the previous format would misread the new one, and each format has its own schema URL, `/schema/v<itemFormat>/`. The CLI reads one format and names both when an item is in another.
+- **`itemFormat`** is the format of the file. It goes up when a reader of the previous format would misread or refuse the new one, which includes any new field, and each format has its own schema URL, `/schema/v<itemFormat>/`. The CLI reads one format and names both when an item is in another.
 - **`version`** is the item's. It goes up when the content changes, and so the hash. Within a format, two items with the same name and version have the same hash.
-- **`engine`** is the range of Engine versions the item works with: `^x.y.z`, or comparators (`>=`, `>`, `<=`, `<`, `=`) separated by spaces. Declare only versions the item has been run with. `add` and `upgrade` refuse an item whose range doesn't include the project's Engine.
+- **`engineRange`** is the range of Engine versions the item works with: `^x.y.z`, or comparators (`>=`, `>`, `<=`, `<`, `=`) separated by spaces. Declare only versions the item has been run with. `add` and `upgrade` refuse an item whose range doesn't include the project's Engine.
 
 ## The content hash
 
-The hash covers what a project installs: `kind`, `name`, `id`, `version`, `license`, `dependencies`, `requires`, `icons`, `definition` and `files`. It leaves out `$schema`, `itemFormat`, `title`, `description`, `engine` and `access`, so a registry can correct a description, widen a range or change access without a new version.
+The hash covers what a project installs: `kind`, `name`, `id`, `version`, `license`, `dependencies`, `requires`, `icons`, `definition` and `files`. It leaves out `$schema`, `itemFormat`, `title`, `description`, `engineRange` and `access`, so a registry can correct a description, widen a range or change access without a new version.
 
 To compute it:
 
@@ -113,8 +115,8 @@ The lockfile records the hash of each installed item, and the MCP server reports
 
 The CLI checks every item and index before it uses any of it, because a registry may be anyone's. It checks in two layers:
 
-- **Structure**: the fields, their types and values, the patterns of names, ids, packages, icons and paths, and that lists have no duplicates. The JSON Schemas check the same rules, so a schema-valid item passes this layer.
-- **Meaning**: what a schema can't express. `engine` parses as a range, no two files share a destination, `definition` names files the item ships, and the hash matches the content.
+- **Structure**: the fields, with no others, their types and values, the patterns of names, ids, packages, icons and paths, and that lists have no duplicates. The JSON Schemas check the same rules, so a schema-valid item passes this layer.
+- **Meaning**: what a schema can't express. `engineRange` parses as a range, no two files share a destination, `definition` names files the item ships, and the hash matches the content.
 
 Before `add` writes a file, it also checks that the destination is inside the item's folder.
 
@@ -152,8 +154,8 @@ Answer an item with `401` when the token is missing or no longer valid, and the 
 
 The schemas are [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) and work with any validator for it:
 
-- [`/schema/v2/registry-item.json`](/schema/v2/registry-item.json), an item.
-- [`/schema/v2/registry.json`](/schema/v2/registry.json), the index.
+- [`/schema/v3/registry-item.json`](/schema/v3/registry-item.json), an item.
+- [`/schema/v3/registry.json`](/schema/v3/registry.json), the index.
 
 A released schema is never edited, and a new format gets a new folder. During the early preview, a schema that no released registry uses may be removed.
 
