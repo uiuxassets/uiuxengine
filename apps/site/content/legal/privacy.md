@@ -2,7 +2,7 @@
 
 What UI/UX Engine stores about you, why, and for how long. This site, the packages, the CLI and the free registry need no account.
 
-Basic Atom, a company registered in France, makes UI/UX Engine and is responsible for this data. Write to [hello@uiuxengine.com](mailto:hello@uiuxengine.com) about anything here.
+[Basic Atom](/legal/notice/), a company registered in France, makes UI/UX Engine and is responsible for this data. Write to [hello@uiuxengine.com](mailto:hello@uiuxengine.com) about anything here.
 
 ## When you visit
 
@@ -42,4 +42,4 @@ You can also complain to the data protection authority where you live. In France
 
 ## Changes
 
-Every change to this page is in its [public history](https://github.com/uiuxassets/uiuxengine/commits/main/apps/site/content/privacy.md).
+Every change to this page is in its [public history](https://github.com/uiuxassets/uiuxengine/commits/main/apps/site/content/legal/privacy.md).

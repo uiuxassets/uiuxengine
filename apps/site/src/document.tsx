@@ -275,7 +275,7 @@ export function Document({
                 <a href={link("/llms.txt")}>llms.txt</a>
               </li>
               <li>
-                <a href={link("/docs/licensing/")}>Licensing</a>
+                <a href={link("/legal/")}>Legal</a>
               </li>
               <li>
                 <a href={`${REPOSITORY_URL}/blob/main/SECURITY.md`}>Security</a>
@@ -284,7 +284,7 @@ export function Document({
                 <a href={link("/pro/")}>Pro</a>
               </li>
               <li>
-                <a href={link("/privacy/")}>Privacy</a>
+                <a href={link("/legal/privacy/")}>Privacy</a>
               </li>
               <li>
                 <a href={REPOSITORY_URL}>GitHub</a>
