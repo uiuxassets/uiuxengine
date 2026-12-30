@@ -9,7 +9,7 @@ The [MIT License](LICENSE) is a copyright license. It covers the code in this re
 
 ## What you can do
 
-- Use the Engine in personal and commercial projects, with or without credit.
+- Use the Engine in personal and commercial projects. You don't have to credit it visibly, but keep the copyright and license notices, as the MIT License requires.
 - Say that your project is built with UI/UX Engine.
 - Publish your own components and blocks for the Engine under your own name and namespace.
 - Fork the repository and publish your own version under a different name and logo.

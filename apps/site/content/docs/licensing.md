@@ -1,6 +1,6 @@
 # Licensing
 
-UI/UX Engine's foundation is open source under the MIT license: the packages, the CLI, the MCP server, the free blocks, the Figma planner and the code of this site. Use it in personal and commercial projects, with or without credit. [Pro](/pro/) is commercially licensed.
+UI/UX Engine's foundation is open source under the MIT license: the packages, the CLI, the MCP server, the free blocks, the Figma planner and the code of this site. Use it in personal and commercial projects. You don't have to credit it visibly, but keep the copyright and license notices, as the MIT License requires. [Pro](/pro/) is commercially licensed.
 
 ## What MIT covers
 
