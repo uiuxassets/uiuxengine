@@ -24,4 +24,4 @@ npm install @uiuxengine/tokens
 
 Most apps get this CSS through `@uiuxengine/react/styles.css`. See [Theming and density](https://uiuxengine.com/docs/theming/).
 
-MIT licensed. "UI/UX Engine" is a trademark of UI/UX Assets; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).
+MIT licensed. "UI/UX Engine" is a trademark of Basic Atom; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).

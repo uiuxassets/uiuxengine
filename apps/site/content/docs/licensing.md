@@ -31,7 +31,7 @@ Icons that a sync places come from UI/UX Icons, under its license, and so do the
 
 ## Trademarks
 
-"UI/UX Engine", "UI/UX Icons" and "UI/UX Assets" are trademarks of UI/UX Assets. The MIT license covers the code, not the names or logos.
+"UI/UX Engine" and "UI/UX Icons" are trademarks of Basic Atom. The MIT license covers the code, not the names or logos.
 
 - You can say your project is built with UI/UX Engine, and publish your own components and blocks under your own name and namespace.
 - A fork, or a product built from the code, needs its own name and logo, and can't present itself as official or use the `uiux` namespace.

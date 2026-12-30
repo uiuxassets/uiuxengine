@@ -26,7 +26,7 @@ Seven packages are published: `tokens`, `core`, `components`, `react`, `cli`, `m
   - Named by a snapshot: kept forever.
   - Named only by published packages: it may be removed with a release until the first outside users, and is kept forever after that.
   - Never released: free to change.
-- **Compatibility starts with the first outside users,** whether that is before 1.0 or not. They are people outside UI/UX Assets whose projects or Figma files depend on the Engine, paying Pro customers among them. From then on, a rename has a record and a deprecation window, and a format change comes with an upgrade path. This record changes to say so when it happens.
+- **Compatibility starts with the first outside users,** whether that is before 1.0 or not. They are people outside Basic Atom whose projects or Figma files depend on the Engine, paying Pro customers among them. From then on, a rename has a record and a deprecation window, and a format change comes with an upgrade path. This record changes to say so when it happens.
 - Releases follow [ADR 0019](0019-releases.md). With one version for everything, no Changesets-style tooling is needed.
 
 ## Consequences

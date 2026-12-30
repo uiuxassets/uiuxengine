@@ -26,4 +26,4 @@ export function Toolbar() {
 - [Components](https://uiuxengine.com/components/)
 - [Specs for agents](https://uiuxengine.com/docs/agents/)
 
-MIT licensed. "UI/UX Engine" is a trademark of UI/UX Assets; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).
+MIT licensed. "UI/UX Engine" is a trademark of Basic Atom; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).

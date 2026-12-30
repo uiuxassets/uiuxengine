@@ -20,4 +20,4 @@ The server loads your project's `uiuxengine.config.ts` and block definitions, so
 
 See [Agents and MCP](https://uiuxengine.com/docs/agents/).
 
-MIT licensed. "UI/UX Engine" is a trademark of UI/UX Assets; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).
+MIT licensed. "UI/UX Engine" is a trademark of Basic Atom; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).
