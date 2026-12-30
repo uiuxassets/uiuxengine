@@ -158,6 +158,18 @@ ${urls.join("\n")}
 `;
 }
 
+/** Where to report a vulnerability (RFC 9116). It has to expire within a year of this build. */
+function securityTxt(now: Date): string {
+  const expires = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, 1));
+  return `Contact: https://github.com/uiuxassets/uiuxengine/security/advisories/new
+Contact: mailto:hello@uiuxengine.com
+Expires: ${expires.toISOString().replace(".000", "")}
+Preferred-Languages: en
+Canonical: ${SITE_URL}/.well-known/security.txt
+Policy: https://github.com/uiuxassets/uiuxengine/blob/main/SECURITY.md
+`;
+}
+
 export interface BuiltSite {
   pages: RenderedPage[];
   /** The folder `/r/` was copied from: the latest snapshot, or `registry/generated`. */
@@ -277,6 +289,8 @@ export async function buildSite(options: {
     join(dist, "robots.txt"),
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
+  mkdirSync(join(dist, ".well-known"));
+  writeFileSync(join(dist, ".well-known/security.txt"), securityTxt(new Date()));
   const hashedFiles = readdirSync(join(dist, "assets")).map((file) => `/assets/${file}`);
   writeFileSync(
     join(dist, "_headers"),

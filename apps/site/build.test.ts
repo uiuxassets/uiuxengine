@@ -343,6 +343,16 @@ describe("the built site", () => {
     }
   });
 
+  it("says where to report a vulnerability, for less than a year", () => {
+    const text = readFileSync(join(out, ".well-known/security.txt"), "utf8");
+    expect(text).toContain("Contact: mailto:hello@uiuxengine.com\n");
+    expect(text).toContain(`Canonical: ${SITE_URL}/.well-known/security.txt\n`);
+    const expires = Date.parse(/^Expires: (\S+)$/m.exec(text)?.[1] ?? "");
+    const days = (expires - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(days).toBeGreaterThan(300);
+    expect(days).toBeLessThan(365);
+  });
+
   it("leaves the paths of other deployments empty", () => {
     const files = filesUnder(out).map((file) => `/${file}`);
     for (const reserved of RESERVED_PATHS) {

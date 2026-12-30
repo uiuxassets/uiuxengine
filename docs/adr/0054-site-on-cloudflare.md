@@ -33,6 +33,10 @@ The build writes `_headers` into `dist/`:
 - **Caching:** each file with a content hash in its name for a year and `immutable`, by its exact path. Everything else for 5 minutes, snapshots under `/r/v/` included.
 - **No long cache for a path pattern.** Cloudflare applies a rule to its 404 page too, and while a deploy rolls out, some requests for a new file still reach the previous version. A long cache on `/assets/*` or `/r/v/*` would let a browser keep that 404 for a year. Snapshots never change ([ADR 0020](0020-registry-snapshots.md)), but a rule for each one would reach Cloudflare's limit of 100 rules, and the CLI keeps no HTTP cache.
 
+### Security contact
+
+- **`/.well-known/security.txt`** says where to report a vulnerability, as [SECURITY.md](../../SECURITY.md) does. It expires 10 to 11 months after the build, so the site is built at least that often.
+
 ### Reserved paths
 
 - **`/api/` and `/account/` belong to other deployments on the same hostname.** The site never has a file under either, and a build test fails if it does. A request to them never reaches the site's assets, so the site's 404 page doesn't answer there either.
