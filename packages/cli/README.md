@@ -13,7 +13,7 @@ npx @uiuxengine/cli generate
 ```
 
 - **`add <item>`** copies a block's files into `src/blocks/` and records their hashes in `uiuxengine.lock.json`. By default it reads the registry released with your Engine version, at `https://uiuxengine.com/r/v/<version>/`.
-- **`upgrade <item>`** updates untouched files, keeps your edits and reports conflicts. It never overwrites an edit silently.
+- **`upgrade <item>`** updates untouched files, keeps your edits and reports conflicts. It never overwrites an edit silently, and never goes back to an older version unless you pass `--allow-older`.
 - **`generate`** writes `src/uiuxengine/uiuxengine.css` and `uiuxengine.manifest.json` from the Engine, your installed blocks and your own definition sets. `--check` fails when they are stale.
 - **`figma`** writes a bundle the UI/UX Engine Figma plugin imports, or serves it on localhost with `--serve`.
 - **`login [registry]`** and **`logout [registry]`** sign in to a registry that asks for it. The token stays in your user configuration folder, never in the project. In CI, set `UIUXENGINE_TOKEN` for uiuxengine.com.

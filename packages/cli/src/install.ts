@@ -5,12 +5,12 @@ import { findCredential } from "./credentials.ts";
 import { type LockedItem, readLockfile, writeLockfile } from "./lockfile.ts";
 import { isInside } from "./paths.ts";
 import { fileHash, type RegistryItem } from "./registry-item.ts";
-import { satisfies } from "./semver.ts";
+import { isOlder, satisfies } from "./semver.ts";
 import {
   checkSource,
   ENGINE_REGISTRY,
   itemLocation,
-  readItem,
+  readOffer,
   releaseRegistry,
   sourceOf,
 } from "./source.ts";
@@ -48,6 +48,10 @@ export interface InstallReport {
   files: FileChange[];
   /** Packages the item imports that the project's `package.json` doesn't list. */
   missingDependencies: string[];
+  /** When the registry withdrew this version, as it says it. The files were installed. */
+  withdrawn?: string;
+  /** An older version the registry offers instead. The upgrade then changed nothing. */
+  offered?: string;
 }
 
 export interface InstallOptions {
@@ -55,6 +59,8 @@ export interface InstallOptions {
   registry?: string;
   /** Files, relative to the project, whose conflicts the item's version resolves. */
   overwrite?: readonly string[];
+  /** Lets an upgrade go back to an older version, when that is what the registry offers. */
+  allowOlder?: boolean;
 }
 
 /** The version of `@uiuxengine/core` the project has installed. */
@@ -168,7 +174,7 @@ export async function add(
   const registry = options.registry ?? config.registry ?? releaseRegistry(engine);
   const location = itemLocation(root, ref, registry);
   checkSource(location);
-  const item = await readItem(location, findCredential(location));
+  const { item, ...notice } = await readOffer(location, findCredential(location));
   checkEngine(item, engine);
   const lock = readLockfile(root);
   if (lock.items[item.id]) {
@@ -205,6 +211,7 @@ export async function add(
     version: item.version,
     files: changes,
     missingDependencies: missingDependencies(root, item),
+    ...notice,
   };
 }
 
@@ -214,6 +221,9 @@ export async function add(
  * doesn't touch stay, and files both changed are conflicts, left alone unless listed in
  * `overwrite`. The lockfile records new hashes only for files the upgrade wrote, so a conflict
  * stays a conflict until it is resolved.
+ *
+ * A registry can offer an older version than the installed one, for example after it withdrew
+ * that one. The upgrade then changes nothing, unless `allowOlder` is set (ADR 0060).
  */
 export async function upgrade(
   root: string,
@@ -233,8 +243,18 @@ export async function upgrade(
     ? itemLocation(root, installed.name, registry)
     : itemLocation(root, installed.source, undefined);
   checkSource(location);
-  const item = await readItem(location, findCredential(location));
+  const { item, ...notice } = await readOffer(location, findCredential(location));
   if (item.id !== id) throw new Error(`${location} is ${item.id}, not ${id}.`);
+  if (!options.allowOlder && isOlder(item.version, installed.version)) {
+    return {
+      id,
+      name: item.name,
+      version: installed.version,
+      files: [],
+      missingDependencies: [],
+      offered: item.version,
+    };
+  }
   checkEngine(item, engine);
   checkRequires(root, item);
 
@@ -292,5 +312,6 @@ export async function upgrade(
     from: installed.version,
     files: changes,
     missingDependencies: missingDependencies(root, item),
+    ...notice,
   };
 }

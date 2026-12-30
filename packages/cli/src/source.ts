@@ -85,7 +85,11 @@ export function checkSource(location: string): void {
 /** The command that signs in to the registry an item's URL is in. */
 function loginCommand(location: string): string {
   if (isInBase(LOGIN_REGISTRY, location)) return "npx @uiuxengine/cli login";
-  const folder = new URL(".", location);
+  // An exact version is one level deeper, at `<registry>/<name>/<version>.json` (ADR 0060).
+  const folder = new URL(
+    /\/[^/]+\/\d+\.\d+\.\d+\.json$/.test(new URL(location).pathname) ? ".." : ".",
+    location,
+  );
   const registry = `${folder.origin}${folder.pathname}`;
   // The URL can come from a lockfile, so nothing in it that a shell reads goes into a command.
   return `npx @uiuxengine/cli login ${/^[\w.:/~%-]+$/.test(registry) ? registry : "<registry>"}`;
@@ -114,9 +118,17 @@ function refusal(
   return undefined;
 }
 
-async function readText(location: string, credential?: Credential): Promise<string> {
-  if (!isUrl(location)) return readFileSync(location, "utf8");
-  const { status, text } = await request(
+/** The header a registry answers with for a version it has withdrawn, with the date (ADR 0060). */
+const WITHDRAWN_HEADER = "x-uiux-withdrawn";
+
+interface Answer {
+  text: string;
+  withdrawn?: string;
+}
+
+async function readAnswer(location: string, credential?: Credential): Promise<Answer> {
+  if (!isUrl(location)) return { text: readFileSync(location, "utf8") };
+  const { status, text, headers } = await request(
     location,
     credential ? { base: credential.base, token: credential.token } : {},
   );
@@ -125,16 +137,20 @@ async function readText(location: string, credential?: Credential): Promise<stri
       refusal(location, status, text, credential) ?? `${location} answered ${status}.`,
     );
   }
-  return text;
+  const withdrawn = headers.get(WITHDRAWN_HEADER);
+  return { text, ...(withdrawn === null ? {} : { withdrawn: printable(withdrawn) }) };
 }
 
-async function readJson(location: string, credential?: Credential): Promise<unknown> {
-  const text = await readText(location, credential);
+function parseJson(text: string, location: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
     throw new Error(`${location} isn't valid JSON.`);
   }
+}
+
+async function readJson(location: string): Promise<unknown> {
+  return parseJson((await readAnswer(location)).text, location);
 }
 
 /** Reads a registry's `registry.json` from its folder, relative to the project, or URL. */
@@ -175,10 +191,22 @@ export async function readRegistryAgents(
   };
 }
 
+/** An item as its registry offers it. */
+export interface Offer {
+  item: RegistryItem;
+  /** What the registry says about when it withdrew this version, if it did. */
+  withdrawn?: string;
+}
+
 /**
  * Reads an item from a path or an HTTP URL, and checks all of it before anything uses it. Only
  * `add` and `upgrade` pass a credential, so nothing else sends one (ADR 0055).
  */
+export async function readOffer(location: string, credential?: Credential): Promise<Offer> {
+  const { text, ...notice } = await readAnswer(location, credential);
+  return { item: checkItem(parseJson(text, location), location), ...notice };
+}
+
 export async function readItem(location: string, credential?: Credential): Promise<RegistryItem> {
-  return checkItem(await readJson(location, credential), location);
+  return (await readOffer(location, credential)).item;
 }

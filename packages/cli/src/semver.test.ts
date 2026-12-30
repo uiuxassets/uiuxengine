@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { satisfies } from "./semver.ts";
+import { isOlder, satisfies } from "./semver.ts";
 
 describe("satisfies", () => {
   it.each([
@@ -25,5 +25,14 @@ describe("satisfies", () => {
     expect(() => satisfies("0.1.0", "~0.1.0")).toThrow('"~0.1.0" isn\'t a version range.');
     expect(() => satisfies("0.1.0", "^0.1")).toThrow("isn't a version range");
     expect(() => satisfies("latest", "^0.1.0")).toThrow('"latest" isn\'t a version.');
+  });
+});
+
+describe("isOlder", () => {
+  it("compares versions by number, and calls nothing it can't read older", () => {
+    expect(isOlder("0.9.0", "0.10.0")).toBe(true);
+    expect(isOlder("0.10.0", "0.9.0")).toBe(false);
+    expect(isOlder("1.0.0", "1.0.0")).toBe(false);
+    expect(isOlder("latest", "1.0.0")).toBe(false);
   });
 });

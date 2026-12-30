@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type AgentDefinition, addCommand, fileHash, type RegistryIndex } from "@uiuxengine/cli";
+import {
+  type AgentDefinition,
+  addCommand,
+  fileHash,
+  isOlder,
+  type LockedItem,
+  type RegistryIndex,
+} from "@uiuxengine/cli";
 import {
   type Issue,
   type JsonSchema,
@@ -35,6 +42,10 @@ const iconNames = new Set(catalog.icons.map((icon) => icon.name));
 const iconCombinations = new Set(
   catalog.variants.flatMap((variant) => catalog.weights.map((weight) => `${variant}-${weight}`)),
 );
+
+/** Whether `upgrade` would change an installed item. It never goes back on its own (ADR 0060). */
+const hasUpgrade = (locked: LockedItem, item: { hash: string; version: string }) =>
+  locked.hash !== item.hash && !isOlder(item.version, locked.version);
 
 function registryItems(state: ProjectState): IndexEntry[] {
   return state.registry?.index.items ?? [];
@@ -238,7 +249,7 @@ export const tools: readonly Tool[] = [
     name: "list_registry_items",
     title: "List registry items",
     description:
-      "Lists the items of the project's registry, with which ones are installed, at which version, and whether an upgrade is available: whether the registry's content (files, npm packages, required items, icons, license or definition files) differs from what was installed.",
+      "Lists the items of the project's registry, with which ones are installed, at which version, and whether an upgrade is available: whether the registry's content (files, npm packages, required items, icons, license or definition files) differs from what was installed, in a version that isn't older.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     run: (state) => ({
       ...registryStatus(state),
@@ -253,7 +264,7 @@ export const tools: readonly Tool[] = [
           access: item.access,
           status: (locked ? "installed" : "available") as Status,
           ...(locked
-            ? { installedVersion: locked.version, upgradeAvailable: locked.hash !== item.hash }
+            ? { installedVersion: locked.version, upgradeAvailable: hasUpgrade(locked, item) }
             : { install: installCommand(state, item) }),
         };
       }),
@@ -263,7 +274,7 @@ export const tools: readonly Tool[] = [
     name: "get_registry_item",
     title: "Get a registry item",
     description:
-      "Gets one registry item by name: the files it copies into its folder in the project's blocks folder, the npm packages they import, the Engine versions it was made for, its icons, license and access, and the project's installed state: whether an upgrade is available, which means its content differs from what was installed, and which installed files have been edited.",
+      "Gets one registry item by name: the files it copies into its folder in the project's blocks folder, the npm packages they import, the Engine versions it was made for, its icons, license and access, and the project's installed state: whether an upgrade is available, which means its content differs from what was installed, in a version that isn't older, and which installed files have been edited.",
     inputSchema: {
       type: "object",
       properties: {
@@ -283,7 +294,7 @@ export const tools: readonly Tool[] = [
         ...(locked
           ? {
               installedVersion: locked.version,
-              upgradeAvailable: locked.hash !== item.hash,
+              upgradeAvailable: hasUpgrade(locked, item),
               editedFiles: editedFiles(state, item.id),
             }
           : { install: installCommand(state, item) }),

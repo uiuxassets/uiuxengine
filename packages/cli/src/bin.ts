@@ -22,6 +22,7 @@ Options:
   --registry <dir|url>   Registry to read items from (default: registry in uiuxengine.config.ts,
                          or else uiuxengine.com/r/v/<the project's Engine version>)
   --overwrite <file>     With upgrade: resolve this file's conflict with the new version
+  --allow-older          With upgrade: go back when the registry offers an older version
   --check                With generate: write nothing, fail if files are out of date
   --out <file>           With figma: where to write the bundle (default: uiuxengine.figma.json)
   --serve                With figma: serve the plugin on localhost instead of writing a file
@@ -32,6 +33,11 @@ Options:
 function print(report: InstallReport, verb: string): void {
   const from = report.from && report.from !== report.version ? ` (from ${report.from})` : "";
   console.log(`${verb} ${report.id} ${report.version}${from}`);
+  if (report.withdrawn !== undefined) {
+    console.warn(
+      `Warning: the registry has withdrawn ${report.name} ${report.version} (${report.withdrawn}). Upgrade when it offers a newer version.`,
+    );
+  }
   for (const { path, status } of report.files) console.log(`  ${status.padEnd(11)} ${path}`);
   if (report.missingDependencies.length > 0) {
     console.log(`Install the packages it imports: ${report.missingDependencies.join(" ")}`);
@@ -44,6 +50,7 @@ async function main(): Promise<number> {
     options: {
       registry: { type: "string" },
       overwrite: { type: "string", multiple: true },
+      "allow-older": { type: "boolean" },
       check: { type: "boolean" },
       out: { type: "string" },
       serve: { type: "boolean" },
@@ -73,6 +80,7 @@ async function main(): Promise<number> {
   const options = {
     ...(values.registry ? { registry: values.registry } : {}),
     ...(values.overwrite ? { overwrite: values.overwrite } : {}),
+    ...(values["allow-older"] ? { allowOlder: true } : {}),
   };
 
   switch (command) {
@@ -83,7 +91,14 @@ async function main(): Promise<number> {
         command === "add"
           ? await add(root, config, ref, options)
           : await upgrade(root, config, ref, options);
-      print(report, command === "add" ? "Added" : "Upgraded");
+      if (report.offered) {
+        console.log(
+          `Kept ${report.id} ${report.version}, and changed nothing: the registry offers ${report.offered}, which is older. It may have withdrawn ${report.version}. To go back to ${report.offered}, pass --allow-older.`,
+        );
+        return 0;
+      }
+      const verb = command === "add" ? "Added" : values["allow-older"] ? "Installed" : "Upgraded";
+      print(report, verb);
       const conflicts = report.files.filter(({ status }) => status === "conflict");
       if (conflicts.length > 0) {
         console.log(

@@ -533,6 +533,8 @@ describe("add and upgrade", () => {
   it("name the login command for a missing, expired or revoked credential", async () => {
     const expected = `needs you to sign in. Run npx @uiuxengine/cli login ${base}.`;
     await expect(add(root, config, `${base}button.json`)).rejects.toThrow(expected);
+    answers["/api/r/button/1.0.0.json"] = { status: 401 };
+    await expect(add(root, config, `${base}button/1.0.0.json`)).rejects.toThrow(expected);
     saveCredential(base, "revoked");
     await expect(add(root, config, `${base}button.json`)).rejects.toThrow(expected);
 
@@ -547,6 +549,21 @@ describe("add and upgrade", () => {
     await expect(add(root, config, `${LOGIN_REGISTRY}button.json`)).rejects.toThrow(
       "refused the token in UIUXENGINE_TOKEN",
     );
+  });
+
+  it("say when the registry has withdrawn the version, and install it", async () => {
+    await signIn();
+    const { text } = await request(`${base}button.json`, { base, token: "token-1" });
+    answers["/api/r/button/0.1.0.json"] = {
+      body: JSON.parse(text),
+      headers: { "x-uiux-withdrawn": "2026-12-30T10:00:00.000Z" },
+    };
+    const report = await add(root, config, `${base}button/0.1.0.json`);
+    expect(report.withdrawn).toBe("2026-12-30T10:00:00.000Z");
+    expect(report.files.every(({ status }) => status === "added")).toBe(true);
+    expect((await upgrade(root, config, "button")).withdrawn).toBe("2026-12-30T10:00:00.000Z");
+    const latest = await upgrade(root, config, "button", { registry: base });
+    expect(latest.withdrawn).toBeUndefined();
   });
 
   it("show why the registry refused an item", async () => {
