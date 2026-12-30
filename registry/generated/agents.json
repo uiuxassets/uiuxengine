@@ -1,6 +1,6 @@
 {
   "agentIndexVersion": 1,
-  "engineVersion": "0.11.0",
+  "engineVersion": "0.11.1",
   "definitions": [
     {
       "id": "uiux.button",

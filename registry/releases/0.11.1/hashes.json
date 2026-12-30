@@ -1,0 +1,9 @@
+{
+  "version": "0.11.1",
+  "files": {
+    "empty-state.json": "53e5b459d75bf37f9967606eef761de8c4c12bc1923f2377974b0aae1d5265a8",
+    "registry.json": "4bb32eaa316d29339efb173039822493c191f56cc525e28ffd163d6cebacdd5d",
+    "agents.json": "4a2afc257afe630907a30c20001656930279b38b0bb1027368084ed3cc0db729",
+    "llms.txt": "8b3ff7bc4a7ee64bce67c3c85027043121a475f7d9ad2716a226824629aae90e"
+  }
+}
