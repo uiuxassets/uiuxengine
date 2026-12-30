@@ -7,7 +7,7 @@
  *   pnpm site:build --preview    from registry/generated, before a release; never deployed
  *
  * With `SITE_ACCOUNTS=on`, the top bar links to accounts (ADR 0056). With `SITE_CATALOGUE=<folder>`,
- * the site lists the Pro items of that catalogue (ADR 0059).
+ * the site lists the Pro items of that catalogue, with their live previews and the prices (ADR 0059).
  */
 import {
   cpSync,
@@ -190,6 +190,7 @@ export async function buildSite(options: {
   // pnpm runs this in `apps/site`, and names the folder it was called from.
   const catalogue = named && resolve(process.env.INIT_CWD ?? process.cwd(), named);
   const blocks = registry.items.map(({ name }) => name);
+  const pro = catalogue ? readCatalogue(catalogue, blocks) : undefined;
   const data: SiteData = {
     version: ENGINE_VERSION,
     released,
@@ -197,7 +198,8 @@ export async function buildSite(options: {
     content: readContent(),
     preview: options.preview,
     accounts: options.accounts ?? SITE_ACCOUNTS,
-    pro: catalogue ? readCatalogue(catalogue, blocks) : [],
+    pro: pro?.items ?? [],
+    offer: pro?.offer,
   };
 
   const configFile = join(siteRoot, "vite.config.ts");
@@ -276,7 +278,10 @@ export async function buildSite(options: {
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
   const hashedFiles = readdirSync(join(dist, "assets")).map((file) => `/assets/${file}`);
-  writeFileSync(join(dist, "_headers"), siteHeaders(pages, hashedFiles.sort()));
+  writeFileSync(
+    join(dist, "_headers"),
+    siteHeaders(pages, hashedFiles.sort(), pro?.offer.previews),
+  );
   return { pages, registry: registryFolder };
 }
 

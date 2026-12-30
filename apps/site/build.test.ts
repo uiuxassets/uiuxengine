@@ -8,7 +8,9 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, posix } from "node:path";
 import { ENGINE_VERSION } from "@uiuxengine/components";
@@ -80,6 +82,28 @@ const proItem = {
   engineRange: "^0.11.0",
 };
 
+/** Stands for the previews' own site: a page that says which modes its address asks for. */
+const PREVIEW_PAGE = `<!doctype html><html lang="en"><title>Preview</title><input aria-label="Search">
+<output></output><script src="/show.js"></script></html>`;
+const PREVIEW_SCRIPT = `const show = () => { document.querySelector("output").textContent = location.hash; };
+addEventListener("hashchange", show); show();`;
+let previews: { origin: string; close: () => void };
+
+async function servePreviews(): Promise<typeof previews> {
+  const server = createServer((request, response) => {
+    const script = request.url === "/show.js";
+    response.setHeader("content-type", script ? "text/javascript" : "text/html");
+    response.end(script ? PREVIEW_SCRIPT : PREVIEW_PAGE);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return { origin: `http://127.0.0.1:${port}`, close: () => server.close() };
+}
+
+const prices = { solo: { eur: 11, usd: 12 }, team: { eur: 2200, usd: 23 } };
+/** A whole catalogue with these items. */
+const withItems = (items: unknown) => ({ items, prices, previews: previews.origin });
+
 function writeCatalogue(content: unknown, image: Buffer | string = PNG): void {
   writeFileSync(join(catalogue, "pro-catalogue.json"), JSON.stringify(content));
   for (const mode of ["light", "dark"]) {
@@ -90,11 +114,13 @@ function writeCatalogue(content: unknown, image: Buffer | string = PNG): void {
 beforeAll(async () => {
   site = await buildSite({ preview, outDir: out, accounts: false, catalogue: undefined });
   await buildSite({ preview, outDir: withAccounts, accounts: true, catalogue: undefined });
-  writeCatalogue({ items: [proItem] });
-  await buildSite({ preview, outDir: withPro, accounts: false, catalogue });
+  previews = await servePreviews();
+  writeCatalogue(withItems([proItem]));
+  await buildSite({ preview, outDir: withPro, accounts: true, catalogue });
 }, 120_000);
 
 afterAll(() => {
+  previews.close();
   rmSync(out, { recursive: true, force: true });
   rmSync(withPro, { recursive: true, force: true });
   rmSync(catalogue, { recursive: true, force: true });
@@ -152,6 +178,8 @@ describe("the built site", () => {
         "/legal/",
         "/legal/notice/",
         "/legal/privacy/",
+        "/legal/pro-license/",
+        "/legal/terms-of-sale/",
         "/404.html",
       ]),
     );
@@ -243,7 +271,9 @@ describe("the built site", () => {
       const absolute = [
         ...html(path).matchAll(/<a [^>]*href="(https:\/\/uiuxengine\.com[^"]*)"/g),
       ].map((match) => match[1]);
-      expect(absolute, path).toEqual([]);
+      // These are also read outside the site: the license is a file in each Pro block.
+      const kept = ["/legal/pro-license/", "/legal/terms-of-sale/"].includes(path);
+      if (!kept) expect(absolute, path).toEqual([]);
     }
   });
 
@@ -330,7 +360,8 @@ describe("the built site", () => {
       const island = page.match(/<div data-island="signIn".*?<\/a><\/div>/s)?.[0] ?? "";
       expect(island, path).toMatch(/<a [^>]*href="\/account\/"/);
       expect(island, path).toContain("Sign in");
-      expect(html(path), path).not.toContain("/account/");
+      // The Terms of Sale say where to buy and cancel, whatever the build.
+      if (!path.startsWith("/legal/")) expect(html(path), path).not.toContain("/account/");
     }
     expect(filesUnder(withAccounts)).toEqual(filesUnder(out));
   });
@@ -357,6 +388,7 @@ describe("the built site", () => {
     }
     expect(directives.get("style-src-attr")).toEqual(["'unsafe-inline'"]);
     expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
+    expect(directives.get("frame-src")).toEqual(["'none'"]);
   });
 
   it("caches hashed assets for a year, and the rest for 5 minutes, with paths it has no file for", () => {
@@ -445,32 +477,72 @@ describe("Pro items", () => {
     expect(read("sitemap.xml")).toContain(`${SITE_URL}/blocks/test-panel/`);
   });
 
+  it("have a live preview that the policy allows, and no code in the page", () => {
+    const policy = headersFor("/", read("_headers"))["content-security-policy"];
+    expect(policy).toContain(`; frame-src ${previews.origin};`);
+    const page = read("blocks/test-panel/index.html");
+    expect(unescapeHtml(page)).toContain(`"preview":"${previews.origin}/test-panel/"`);
+    expect(page).not.toContain("<iframe");
+    expect(page).not.toContain("/api/source");
+  });
+
+  it("come with the prices on /pro/, which has none without a catalogue", () => {
+    const page = read("pro/index.html");
+    const text = page.replace(/<[^>]+>/g, "");
+    expect(text).toContain("€11 or $12 a year, before tax");
+    expect(text).toContain("€2,200 or $23 a year, before tax");
+    expect(text).toContain(
+      "Pro is available to businesses and independent professionals for professional use.",
+    );
+    expect(page).toContain('href="../account/buy?size=solo"');
+    expect(page).toContain('href="../account/buy?size=team"');
+    expect(page).toContain('href="../legal/pro-license/#2-what-you-acquire"');
+    expect(html("/pro/").replace(/<[^>]+>/g, "")).not.toMatch(/[€$]\d|\ba year, before tax/);
+  });
+
+  it("link from /pro/ to clauses the legal pages have", () => {
+    const links = [...html("/pro/").matchAll(/href="\.\.(\/legal\/[a-z-]+\/)#([^"]+)"/g)];
+    expect(links.length).toBeGreaterThan(8);
+    for (const [, path = "", id] of links) expect(html(path)).toContain(` id="${id}"`);
+  });
+
   it("leave the registry as it is", () => {
     for (const file of filesUnder(join(out, "r"))) {
       expect(read(`r/${file}`), file).toBe(readFileSync(join(out, "r", file), "utf8"));
     }
   });
 
+  const whole = { items: [proItem], prices, previews: "https://preview.example.com" };
+  const item = (changes: object) => ({ ...whole, items: [{ ...proItem, ...changes }] });
+
   it.each<[string, unknown, (Buffer | string)?]>([
-    ["another field", { items: [{ ...proItem, source: "export {}" }] }],
-    ["another field beside the list", { items: [proItem], definition: {} }],
-    ["a missing field", { items: [{ ...proItem, title: undefined }] }],
-    ["a field that isn't text", { items: [{ ...proItem, description: { text: "" } }] }],
-    ["a name that is a path", { items: [{ ...proItem, name: "../secret" }] }],
-    ["a free block's name", { items: [{ ...proItem, name: "empty-state" }] }],
-    ["an item twice", { items: [proItem, proItem] }],
-    ["another kind", { items: [{ ...proItem, kind: "template" }] }],
-    ["a range the CLI can't read", { items: [{ ...proItem, engineRange: "latest" }] }],
-    ["an image that isn't a PNG", { items: [proItem] }, "export const secret = 1;"],
-    ["an image over 1 MB", { items: [proItem] }, Buffer.concat([PNG, Buffer.alloc(1_000_000)])],
+    ["another field", item({ source: "export {}" })],
+    ["another field beside the list", { ...whole, definition: {} }],
+    ["a missing field", item({ title: undefined })],
+    ["a field that isn't text", item({ description: { text: "" } })],
+    ["a name that is a path", item({ name: "../secret" })],
+    ["a free block's name", item({ name: "empty-state" })],
+    ["an item twice", { ...whole, items: [proItem, proItem] }],
+    ["another kind", item({ kind: "template" })],
+    ["a range the CLI can't read", item({ engineRange: "latest" })],
+    ["no prices", { ...whole, prices: undefined }],
+    ["one price missing", { ...whole, prices: { solo: prices.solo } }],
+    ["a third size", { ...whole, prices: { ...prices, enterprise: prices.team } }],
+    ["a price with cents", { ...whole, prices: { ...prices, solo: { eur: 11.5, usd: 12 } } }],
+    ["a price that is text", { ...whole, prices: { ...prices, solo: { eur: "11", usd: 12 } } }],
+    ["previews at a path", { ...whole, previews: "https://preview.example.com/a" }],
+    ["previews without HTTPS", { ...whole, previews: "http://preview.example.com" }],
+    ["previews at another directive", { ...whole, previews: "https://a.example; script-src *" }],
+    ["an image that isn't a PNG", whole, "export const secret = 1;"],
+    ["an image over 1 MB", whole, Buffer.concat([PNG, Buffer.alloc(1_000_000)])],
   ])("stop the build with %s", (_case, content, image) => {
     writeCatalogue(content, image);
     expect(() => readCatalogue(catalogue, ["empty-state"])).toThrow();
   });
 
   it("stop the build with an image that links elsewhere", () => {
-    writeCatalogue({ items: [proItem] });
-    expect(readCatalogue(catalogue, [])).toHaveLength(1);
+    writeCatalogue(whole);
+    expect(readCatalogue(catalogue, []).items).toHaveLength(1);
     const image = join(catalogue, "test-panel-dark.png");
     rmSync(image);
     symlinkSync(join(catalogue, "test-panel-light.png"), image);
@@ -1506,7 +1578,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
     });
 
     it("shows a Pro item's image for the color mode, without errors or accessibility violations", async () => {
-      const pro = await serveSite(withPro);
+      const pro = await serveSite(withPro, { session: { signedIn: false } });
       for (const [mode, other] of [
         ["light", "dark"],
         ["dark", "light"],
@@ -1519,17 +1591,200 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           if (message.type() === "error") errors.push(message.text());
         });
         page.on("pageerror", (error) => errors.push(error.message));
-        for (const path of ["/blocks/", "/blocks/test-panel/"]) {
-          await page.goto(`${pro.origin}${path}`);
-          await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-          expect(await page.locator(`.pro-image-${mode}`).isVisible(), path).toBe(true);
-          expect(await page.locator(`.pro-image-${other}`).isVisible(), path).toBe(false);
-          expect(await axeViolations(page), `${path} in ${mode}`).toEqual([]);
-        }
+        await page.goto(`${pro.origin}/blocks/`);
+        await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+        expect(await page.locator(`.pro-image-${mode}`).isVisible()).toBe(true);
+        expect(await page.locator(`.pro-image-${other}`).isVisible()).toBe(false);
+        expect(await axeViolations(page), mode).toEqual([]);
+        await page.goto(`${pro.origin}/pro/`);
+        expect(await axeViolations(page), `/pro/ in ${mode}`).toEqual([]);
         expect(errors).toEqual([]);
         await own.close();
       }
       await pro.close();
+    });
+
+    describe("a Pro item's page", () => {
+      let pro: Awaited<ReturnType<typeof serveSite>> | undefined;
+      beforeAll(async () => {
+        pro = await serveSite(withPro, { session: { signedIn: false } });
+      });
+      afterAll(() => pro?.close());
+
+      async function visit(
+        source?: Parameters<Page["route"]>[1],
+        options: Parameters<Browser["newContext"]>[0] = {},
+      ) {
+        const own = await browser.newContext({ colorScheme: "light", ...options });
+        const page = await own.newPage();
+        await page.addInitScript(reportViolations);
+        const errors: string[] = [];
+        page.on("console", (message) => {
+          const ofSource = message.location().url.includes("/api/source/");
+          if (message.type() === "error" && !ofSource) errors.push(message.text());
+        });
+        page.on("pageerror", (error) => errors.push(error.message));
+        let asked = 0;
+        await page.route("**/api/source/**", (route, request) => {
+          asked += 1;
+          return source ? source(route, request) : route.abort();
+        });
+        await page.goto(`${pro?.origin}/blocks/test-panel/`);
+        const code = page.getByRole("tab", { name: "Code", exact: true });
+        const panel = page.getByRole("tabpanel", { name: "Code", exact: true });
+        return { page, code, panel, errors, asked: () => asked, close: () => own.close() };
+      }
+
+      it("previews the block, resized by keyboard and by device, without losing its state", async () => {
+        const { page, errors, asked, close } = await visit();
+        const inside = page.frameLocator(".pro-frame iframe");
+        const modes = inside.locator("output");
+        const bar = page.locator(".pro-bar");
+        const width = async () =>
+          Math.round((await page.locator(".pro-frame").boundingBox())?.width ?? 0);
+        await expect.poll(() => modes.textContent()).toBe("#mode=light&density=standard");
+        await inside.getByLabel("Search").fill("kept");
+        const full = await width();
+
+        await bar.getByRole("radio", { name: "Dark" }).check({ force: true });
+        await expect.poll(() => modes.textContent()).toBe("#mode=dark&density=standard");
+        await bar.getByRole("radio", { name: "Phone" }).check({ force: true });
+        await expect.poll(width).toBe(375);
+        const handle = page.getByRole("separator", { name: "Resize the preview's width" });
+        await handle.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect.poll(width).toBe(384);
+        expect(await bar.getByRole("radio", { name: "Phone" }).isChecked()).toBe(false);
+        await bar.getByRole("radio", { name: "Desktop" }).check({ force: true });
+        await expect.poll(width).toBe(full);
+        await page.getByRole("separator", { name: "Resize the preview's height" }).focus();
+        await page.keyboard.press("ArrowDown");
+        await expect
+          .poll(async () =>
+            Math.round((await page.locator(".pro-frame").boundingBox())?.height ?? 0),
+          )
+          .toBe(432);
+        expect(await inside.getByLabel("Search").inputValue()).toBe("kept");
+
+        // Nobody asks for the code before opening its tab.
+        expect(asked()).toBe(0);
+        // Before axe, which writes to every frame, and Firefox reports what this one doesn't take.
+        expect(errors).toEqual([]);
+        expect(await axeViolations(page)).toEqual([]);
+        await close();
+      });
+
+      it("resizes by dragging over the frame", async () => {
+        const { page, close } = await visit();
+        const box = async () => page.locator(".pro-frame").boundingBox();
+        await page.locator(".pro-frame iframe").waitFor();
+        const before = await box();
+        if (!before) throw new Error("The preview has no box.");
+        const x = before.x + before.width;
+        const y = before.y + 100;
+        await page.mouse.move(x - 2, y);
+        await page.mouse.down();
+        await page.mouse.move(x - 102, y, { steps: 5 });
+        await page.mouse.up();
+        await expect
+          .poll(async () => Math.abs(before.width - 100 - ((await box())?.width ?? 0)))
+          .toBeLessThanOrEqual(8);
+        await close();
+      });
+
+      it("shows a member each file and version, as text", async () => {
+        const files = (version: string) => [
+          { path: "test-panel.tsx", content: `export const v = "${version}";\n// <img src=x>` },
+          { path: "LICENSE.md", content: "The license of <b>this</b> block." },
+        ];
+        const { page, code, panel, errors, close } = await visit((route, request) => {
+          const version = request.url().includes("/0.1.0.json") ? "0.1.0" : "0.2.0";
+          return route.fulfill({
+            json: {
+              name: "test-panel",
+              version,
+              versions: ["0.2.0", "0.1.0"],
+              files: files(version),
+            },
+          });
+        });
+        await code.click();
+        const shown = panel.locator("code.hljs");
+        await expect.poll(() => shown.textContent()).toBe(files("0.2.0")[0]?.content);
+        await expect.poll(() => shown.locator(".hljs-keyword").count()).toBeGreaterThan(0);
+        expect(await axeViolations(page)).toEqual([]);
+
+        await panel.getByRole("combobox", { name: "Version" }).click();
+        await page.getByRole("option", { name: "0.1.0" }).click();
+        await expect.poll(() => shown.textContent()).toBe(files("0.1.0")[0]?.content);
+        await panel.getByRole("combobox", { name: "File" }).click();
+        await page.getByRole("option", { name: "LICENSE.md" }).click();
+        await expect.poll(() => shown.textContent()).toBe(files("0.1.0")[1]?.content);
+        expect(await shown.locator("b, img").count()).toBe(0);
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      const refusal = (reason: string, downloadable: string | null) => ({
+        status: 403,
+        json: { error: `Said by the service: ${reason}.`, reason, downloadable },
+      });
+      it.each<[string, Parameters<Page["route"]>[1], string, string[]]>([
+        [
+          "someone signed out",
+          (route) =>
+            route.fulfill({ status: 401, json: { error: "Sign in.", reason: "signed-out" } }),
+          "Members read and copy this block's code here.",
+          ["Get Pro", "Sign in"],
+        ],
+        [
+          "someone without a membership",
+          (route) => route.fulfill(refusal("no-membership", null)),
+          "Your account has no Pro membership.",
+          ["Get Pro"],
+        ],
+        [
+          "a former member with another version",
+          (route) => route.fulfill(refusal("not-acquired", "0.1.0")),
+          "Said by the service: not-acquired.",
+          ["Show version 0.1.0"],
+        ],
+        [
+          "anyone when the service is down",
+          (route) => route.fulfill({ status: 503, body: "Unavailable" }),
+          "The code couldn't be loaded.",
+          ["Try again"],
+        ],
+      ])("tells %s what to do", async (_case, answer, message, actions) => {
+        const { page, code, panel, errors, close } = await visit(answer);
+        await code.click();
+        await expect.poll(() => panel.getByRole("status").textContent()).toContain(message);
+        // One at a time: reading the list at once here crashes Playwright's Firefox 1.65.
+        const shown = panel.locator("a, button");
+        expect(await shown.count()).toBe(actions.length);
+        for (const [index, action] of actions.entries()) {
+          expect(await shown.nth(index).textContent()).toBe(action);
+        }
+        const signIn = panel.getByRole("link", { name: "Sign in" });
+        if (actions.includes("Sign in")) {
+          expect(await signIn.getAttribute("href")).toBe("/account/?next=/blocks/test-panel/");
+        }
+        expect(await panel.locator("code").count()).toBe(0);
+        expect(await axeViolations(page)).toEqual([]);
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("shows the image without JavaScript, and fits a screen 320 px wide", async () => {
+        const plain = await visit(undefined, { javaScriptEnabled: false });
+        expect(await plain.page.locator(".pro-image-light").isVisible()).toBe(true);
+        expect(await plain.page.locator(".pro-item .needs-script").first().isVisible()).toBe(false);
+        await plain.close();
+        const { page, close } = await visit(undefined, { viewport: { width: 320, height: 640 } });
+        await page.locator(".pro-frame iframe").waitFor();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        await close();
+      });
     });
 
     describe("with accounts on", () => {

@@ -26,17 +26,32 @@ Signing in sets one cookie, which keeps you signed in. Sign-in links and the tok
 
 We store your account because you ask for one, and the rest because we have a legitimate interest in keeping accounts secure and the service working.
 
-Pro isn't for sale yet. Before it is, this page will say what a purchase and a Pro download store.
+## When you buy Pro
+
+| What                                                                                         | Why                                                | How long                                                                                     |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Your full name, your business name, and which versions of the legal texts you accepted, when | To know who the agreement is with, and to prove it | Five years after your last paid year ends, or after your account is deleted if that's sooner |
+| The same, when you didn't complete the purchase                                              | To complete it if you come back to it              | 30 days                                                                                      |
+| Your membership's size, paid years, refunds and payment disputes                             | To know which versions you may download            | Until your account is deleted                                                                |
+| For each Pro item you open or download, its version, the time and the device or key          | To look into misuse                                | 90 days                                                                                      |
+
+We need your names, the membership and what you accepted to carry out our agreement with you. We keep the proof of it, and the downloads, because we have a legitimate interest in defending our rights and preventing misuse.
+
+Payments are made to Sold through Link, LLC, a Stripe company. It asks for your billing address, payment details and VAT number if you have one, and decides by itself how it uses them, under [Stripe's privacy policy](https://stripe.com/privacy). We can see your name, email address, billing address, VAT number, payments and the last digits of a card in Stripe, and never the full card number. We keep the accounting records of a sale for ten years, as French law requires.
 
 ## Who else handles it
 
-Cloudflare runs the service for us, stores its database in the EU, and sends the sign-in emails. It keeps a record of each email's recipient and subject for 31 days. Emails and error logs may be processed outside the EU, under Cloudflare's data processing agreement. We share your data with no one else, and never sell it.
+- **Cloudflare** runs the service for us, stores its database in the EU, and sends the emails. It keeps a record of each email's recipient and subject for 31 days. Emails and error logs may be processed outside the EU, under Cloudflare's data processing agreement.
+- **Stripe** handles payments and memberships. It also processes data outside the EU, with the safeguards its privacy policy describes.
+- **Backblaze** stores a daily backup of the database in the EU, for 30 days. We encrypt each backup before it's sent, and Backblaze can't read it.
+
+We share your data with no one else, unless the law requires it, and never sell it.
 
 ## Your rights
 
 You can ask to see your data, correct it, receive a copy, object to how it's used, or have it deleted. Write to [hello@uiuxengine.com](mailto:hello@uiuxengine.com) from the account's address, and we'll answer within a month.
 
-Deleting an account deletes everything linked to it. Backups keep it for up to 30 days more.
+Deleting an account deletes everything linked to it, except the proof of a purchase and the accounting records, for the times above. Backups keep the rest for up to 30 days more. A deleted account can no longer download Pro items, so download what you acquired first. Your license doesn't end.
 
 You can also complain to the data protection authority where you live. In France that is the [CNIL](https://www.cnil.fr/).
 

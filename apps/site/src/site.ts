@@ -16,6 +16,18 @@ export interface SiteData {
   accounts: boolean;
   /** The Pro items to list, or none (ADR 0059). */
   pro: readonly ProItem[];
+  /** What the same catalogue says of the membership, or undefined without one. */
+  offer: ProOffer | undefined;
+}
+
+/** A year's price before tax, in whole units of each currency. */
+export type Price = Readonly<Record<"eur" | "usd", number>>;
+
+/** What the catalogue says besides its items: the prices, and where the live previews are. */
+export interface ProOffer {
+  prices: Readonly<Record<"solo" | "team", Price>>;
+  /** The previews' own origin, such as `https://preview.uiuxengine.com`. */
+  previews: string;
 }
 
 /** What the site knows of a Pro item: this, and a light and a dark image of it. */

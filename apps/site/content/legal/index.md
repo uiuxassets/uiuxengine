@@ -17,4 +17,7 @@ The packages, the CLI, the MCP server, the free blocks and this site's code are 
 
 ## Pro
 
-[Pro](/pro/) isn't for sale yet. It will have its own license agreement and terms of sale, published here before it is. The MIT License doesn't cover it.
+[Pro](/pro/) is sold to businesses and independent professionals. The MIT License doesn't cover its source code.
+
+- [Pro License Agreement](/legal/pro-license/): what you may do with Pro source code, and what you keep.
+- [Terms of Sale](/legal/terms-of-sale/): who may buy, price, renewal, cancellation, refunds and support.

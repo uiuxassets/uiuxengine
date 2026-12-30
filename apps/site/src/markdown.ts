@@ -1,27 +1,10 @@
-import hljs from "highlight.js/lib/core";
-import bash from "highlight.js/lib/languages/bash";
-import css from "highlight.js/lib/languages/css";
-import json from "highlight.js/lib/languages/json";
-import typescript from "highlight.js/lib/languages/typescript";
-import xml from "highlight.js/lib/languages/xml";
 import MarkdownIt from "markdown-it";
+import { escapeHtml, highlight } from "./highlight.ts";
 import { islandHtml } from "./island.tsx";
 import { type Heading, href } from "./site.ts";
 
-hljs.registerLanguage("bash", bash);
-hljs.registerLanguage("css", css);
-hljs.registerLanguage("json", json);
-hljs.registerLanguage("typescript", typescript);
-hljs.registerLanguage("html", xml);
-hljs.registerAliases(["sh", "shell"], { languageName: "bash" });
-hljs.registerAliases(["ts", "tsx", "js", "jsx"], { languageName: "typescript" });
-
 /** Guides are trusted repository files, but they still can't carry raw HTML. */
 const markdown = new MarkdownIt({ html: false, linkify: false, typographer: false });
-
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
 
 export function slug(text: string): string {
   return text
@@ -34,9 +17,7 @@ export function slug(text: string): string {
 /** A code block with highlighting and a copy button, the same in guides and generated pages. */
 export function codeBlockHtml(code: string, language = ""): string {
   const text = code.replace(/\n+$/, "");
-  const highlighted = hljs.getLanguage(language)
-    ? hljs.highlight(text, { language, ignoreIllegals: true }).value
-    : escapeHtml(text);
+  const highlighted = highlight(text, language);
   const label = language ? ` data-language="${escapeHtml(language)}"` : "";
   return `<div class="code"${label}><pre tabindex="0"><code class="hljs">${highlighted}</code></pre>${islandHtml("copy", {})}</div>`;
 }

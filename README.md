@@ -87,6 +87,6 @@ UI/UX Engine uses [UI/UX Icons](https://uiuxicons.com) as its default icon libra
 
 ## License
 
-[MIT](LICENSE), for the packages, the CLI, the MCP server and free blocks. Pro, planned, will be commercially licensed ([COMMERCIAL.md](docs/COMMERCIAL.md)). UI/UX Icons is licensed separately under its own MIT license.
+[MIT](LICENSE), for the packages, the CLI, the MCP server and free blocks. Pro is commercially licensed ([COMMERCIAL.md](docs/COMMERCIAL.md)). UI/UX Icons is licensed separately under its own MIT license.
 
 "UI/UX Engine" and "UI/UX Icons" are trademarks of Basic Atom. The license covers the code, not the names: forks and derived products need their own names.
