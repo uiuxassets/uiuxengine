@@ -135,7 +135,7 @@ Decided:
 
 - The Engine's packages, the Figma planner, the CLI, the MCP server, the site's code and free blocks: MIT ([LICENSE](../LICENSE)). The reasons, and what would reopen the choice, are in [ADR 0051](adr/0051-license-and-commercial-boundaries.md).
 - The official Figma plugins and the official UI/UX Engine library: Pro's commercial license ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)). The UI/UX Icons Figma library comes with Pro, and its icons stay MIT.
-- "UI/UX Engine" and "UI/UX Icons" are trademarks of UI/UX Assets. The MIT license covers the code, not the names: forks and derived products use their own names.
+- "UI/UX Engine" and "UI/UX Icons" are trademarks of Basic Atom. The MIT license covers the code, not the names: forks and derived products use their own names.
 
 Hypotheses, not decisions, and subject to legal review before anything is sold:
 

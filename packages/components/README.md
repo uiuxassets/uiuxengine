@@ -19,4 +19,4 @@ import manifest from "@uiuxengine/components/uiuxengine.manifest.json" with { ty
 
 See [Components](https://uiuxengine.com/components/).
 
-MIT licensed. "UI/UX Engine" is a trademark of UI/UX Assets; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).
+MIT licensed. "UI/UX Engine" is a trademark of Basic Atom; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).

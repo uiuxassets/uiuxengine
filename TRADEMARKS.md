@@ -1,10 +1,10 @@
 # Trademarks
 
-The [MIT License](LICENSE) is a copyright license. It covers the code in this repository, including the packages, the CLI, the MCP server, the free blocks, the Figma planner and the code that builds uiuxengine.com. It does not grant any rights to the UI/UX Engine, UI/UX Icons or UI/UX Assets names or logos.
+The [MIT License](LICENSE) is a copyright license. It covers the code in this repository, including the packages, the CLI, the MCP server, the free blocks, the Figma planner and the code that builds uiuxengine.com. It does not grant any rights to the UI/UX Engine or UI/UX Icons names or logos, which belong to Basic Atom.
 
 ## Names and logos
 
-- The names "UI/UX Engine", "UI/UX Icons" and "UI/UX Assets"
+- The names "UI/UX Engine" and "UI/UX Icons"
 - Their logos
 
 ## What you can do
@@ -16,9 +16,9 @@ The [MIT License](LICENSE) is a copyright license. It covers the code in this re
 
 ## What you cannot do
 
-- Publish a fork, mirror or derivative under the UI/UX Engine or UI/UX Assets name or logo.
+- Publish a fork, mirror or derivative under the UI/UX Engine or UI/UX Icons name or logo.
 - Use the `uiux` namespace for your own definitions, or present your blocks as official.
 - Host a copy of uiuxengine.com that keeps the name or logo, or present any copy as the official site.
-- Use the names or logos in a way that suggests endorsement by, or affiliation with, UI/UX Engine or UI/UX Assets.
+- Use the names or logos in a way that suggests endorsement by, or affiliation with, UI/UX Engine or UI/UX Icons.
 
 Questions about using the names or logos: [hello@uiuxengine.com](mailto:hello@uiuxengine.com).

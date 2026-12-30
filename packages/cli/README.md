@@ -22,4 +22,4 @@ A block is source code your app runs. Install blocks from registries you trust, 
 
 See [Blocks and the CLI](https://uiuxengine.com/docs/blocks/).
 
-MIT licensed. "UI/UX Engine" is a trademark of UI/UX Assets; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).
+MIT licensed. "UI/UX Engine" is a trademark of Basic Atom; see [TRADEMARKS.md](https://github.com/uiuxassets/uiuxengine/blob/main/TRADEMARKS.md).

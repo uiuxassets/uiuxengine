@@ -10,6 +10,7 @@ Upgrades never go back to an older version ([ADR 0060](docs/adr/0060-older-and-w
 - **A warning for a withdrawn version.** A registry can say that it has withdrawn a version it still serves, with the header `x-uiux-withdrawn`. `add` and `upgrade` show it.
 - **The sign-in hint** for `<registry>/<name>/<version>.json` names the registry's address, not the folder of the version.
 - `@uiuxengine/cli` exports `isOlder`.
+- **Basic Atom owns the copyright and the names.** Every `LICENSE` and README says so. The license is still MIT.
 
 ## 0.11.0
 
