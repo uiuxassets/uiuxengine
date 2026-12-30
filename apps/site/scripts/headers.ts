@@ -26,8 +26,12 @@ export function scriptHash(source: string): string {
 /**
  * A policy that allows only the site's own files, and the inline scripts its pages run. Styles
  * added at runtime are constructed stylesheets, so only `style` attributes need `unsafe-inline`.
+ * `previews` is the one other origin a page may frame, where Pro's live previews are (ADR 0059).
  */
-export function contentSecurityPolicy(pages: readonly { html: string }[]): string {
+export function contentSecurityPolicy(
+  pages: readonly { html: string }[],
+  previews?: string,
+): string {
   const hashes = [...new Set(pages.flatMap((page) => inlineScripts(page.html).map(scriptHash)))];
   return [
     "default-src 'self'",
@@ -37,6 +41,7 @@ export function contentSecurityPolicy(pages: readonly { html: string }[]): strin
     "img-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
+    `frame-src ${previews ?? "'none'"}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -55,6 +60,7 @@ export function contentSecurityPolicy(pages: readonly { html: string }[]): strin
 export function siteHeaders(
   pages: readonly { html: string }[],
   hashedFiles: readonly string[],
+  previews?: string,
 ): string {
   const longCache = hashedFiles.map(
     (path) => `
@@ -64,7 +70,7 @@ ${path}
 `,
   );
   return `/*
-  Content-Security-Policy: ${contentSecurityPolicy(pages)}
+  Content-Security-Policy: ${contentSecurityPolicy(pages, previews)}
   Strict-Transport-Security: max-age=${HSTS_MAX_AGE}
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

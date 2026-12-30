@@ -13,6 +13,7 @@ import { Fragment } from "react";
 import { PRO_REGISTRY_URL, REPOSITORY_URL } from "../config.ts";
 import { designs, siteComponents } from "../definitions.ts";
 import { Island } from "../island.tsx";
+import { ProImages } from "../islands/pro-item.tsx";
 import type { WorkbenchProps } from "../islands/workbench.tsx";
 import { CodeBlock, Section } from "../parts.tsx";
 import { href, type Page, type ProItem, type SiteData } from "../site.ts";
@@ -422,25 +423,13 @@ function definitionPage(
   };
 }
 
-/** An item's light and dark image, of which the page's color mode shows one. */
-function ProImages({ item, path }: { item: ProItem; path: string }) {
-  return (["light", "dark"] as const).map((mode) => (
-    <img
-      key={mode}
-      className={`pro-image pro-image-${mode}`}
-      src={href(path, `/images/pro/${item.name}-${mode}.png`)}
-      width={item.image.width}
-      height={item.image.height}
-      alt={`${item.title} in an example application`}
-      loading="lazy"
-    />
-  ));
-}
-
 const proPath = (item: ProItem) => `/blocks/${item.name}/`;
 
-/** A Pro item's page: what the catalogue says of it, and nothing of its definition (ADR 0059). */
-function proItemPage(item: ProItem): Page {
+/**
+ * A Pro item's page: what the catalogue says of it, its live preview, which is another site in a
+ * frame, and its code, which the browser asks the account service for (ADR 0059).
+ */
+function proItemPage(item: ProItem, data: SiteData): Page {
   const path = proPath(item);
   return {
     path,
@@ -456,7 +445,22 @@ function proItemPage(item: ProItem): Page {
           <h1>{item.title}</h1>
           <p className="lead">{item.description}</p>
         </header>
-        <ProImages item={item} path={path} />
+        <Island
+          name="proItem"
+          className="pro-item"
+          props={{
+            name: item.name,
+            title: item.title,
+            images: {
+              light: href(path, `/images/pro/${item.name}-light.png`),
+              dark: href(path, `/images/pro/${item.name}-dark.png`),
+              ...item.image,
+            },
+            preview: `${data.offer?.previews}/${item.name}/`,
+            proPage: href(path, "/pro/"),
+            accounts: data.accounts,
+          }}
+        />
         <div className="reference">
           <Section title="Install" id="install">
             <p>
@@ -469,7 +473,8 @@ function proItemPage(item: ProItem): Page {
             />
             <p>
               The CLI copies the block's files into <code>src/blocks/{item.name}/</code>, as it does
-              for every block. They are yours to edit, and work without an account. See{" "}
+              for every block. They work without an account, and you can edit them, under the{" "}
+              <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>. See{" "}
               <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
             </p>
           </Section>
@@ -521,7 +526,14 @@ function indexPage(
           ))}
           {pro.map((item) => (
             <li key={item.name} className="card">
-              <ProImages item={item} path={path} />
+              <ProImages
+                title={item.title}
+                images={{
+                  light: href(path, `/images/pro/${item.name}-light.png`),
+                  dark: href(path, `/images/pro/${item.name}-dark.png`),
+                  ...item.image,
+                }}
+              />
               <h2>
                 <a href={href(path, proPath(item))}>{item.title}</a>
               </h2>
@@ -596,6 +608,6 @@ export function definitionPages(data: SiteData): Page[] {
     ...components.map(({ page }) => page),
     indexPage("blocks", blocks, data.pro),
     ...blocks.map(({ page }) => page),
-    ...data.pro.map(proItemPage),
+    ...data.pro.map((item) => proItemPage(item, data)),
   ];
 }

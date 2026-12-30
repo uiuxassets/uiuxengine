@@ -1,39 +1,64 @@
 # Pro
 
-Pro is the planned commercial part of UI/UX Engine: a membership that adds what a project needs beyond the open-source foundation. It's planned, not available yet.
+Pro is a yearly membership with blocks for applications, delivered as source code you keep. They build on the same open foundation as everything else in UI/UX Engine.
+
+## What you get
+
+- **The source of every Pro block,** in your project, to change as you like. [The blocks](/blocks/) with a Pro badge are the ones available today, each with a live preview.
+- **Every version released during your year,** installed and upgraded with the same CLI as the free blocks, keeping your edits.
+- **Help by email.**
+
+A Pro block has a contract, a design and React source, with the same tokens, color modes, density and icons as everything else in the Engine. Once installed, it works offline, with no license check and no service behind it.
+
+Buy a membership for what it includes today. We don't promise how many blocks will follow, or when.
+
+## Questions
+
+### Can I use Pro in client projects?
+
+Yes, in any number of them. A client gets the source as part of the finished product and may change it there, but not reuse it elsewhere. See [work for clients](/legal/pro-license/#5-work-for-clients).
+
+### Can I use it in our own design system?
+
+Yes, if only the people your membership covers build with it. A library, template, theme or builder for others isn't allowed. See [what you may not do](/legal/pro-license/#6-what-you-may-not-do).
+
+### Who does a membership cover?
+
+Solo is for one person. Team is for up to 25 people working for one organization, contractors included. People who only review, test or use what you build don't count. See [Solo and Team](/legal/pro-license/#4-solo-and-team).
+
+### What happens when the membership ends?
+
+You keep every version you acquired: those released during your paid years, and the newest of each block when a year started. You can use, change, ship and download them again. New blocks and versions need an active membership. See [what you acquire](/legal/pro-license/#2-what-you-acquire).
+
+### Does it renew?
+
+Yes, every year, until you cancel. You're reminded by email first, and can cancel at any time from your account. See [renewal](/legal/terms-of-sale/#6-renewal) and [cancellation](/legal/terms-of-sale/#7-cancellation).
+
+### Can I get a refund?
+
+Yes, in full, within 14 days of each yearly payment. The right to use versions that only that year gave you then ends. Earlier years aren't affected. See [refunds](/legal/terms-of-sale/#8-refunds).
+
+### Do you add tax?
+
+Prices are before tax. Checkout adds the tax for your country and shows the total before you pay. If your business has a VAT number, enter it there. See [price and payment](/legal/terms-of-sale/#4-price-and-payment).
+
+### Can I buy it for personal use?
+
+No. Pro is for businesses and independent professionals, freelancers included. The open-source Engine has everything a personal project needs. See [who may buy](/legal/terms-of-sale/#1-who-may-buy).
 
 ## What stays free
 
-Under the MIT license, with no account:
+Under the [MIT license](/docs/licensing/), with no account:
 
 - the packages, the CLI, the MCP server, the registry format, and the standard components and blocks;
 - customizing in code: token overrides, component entries and your own components;
 - this site and its workbench, exporting `uiuxengine.tokens.json` included;
 - `uiuxengine figma`, which writes your project's Figma bundle.
 
-Everything already released stays MIT, in every version that published it.
+Everything already released stays MIT, in every version that published it, and nothing in the open-source Engine depends on Pro.
 
-## What Pro will include
+## Coming to Pro
 
-Pro will be one product, built on the same open foundation. It may include:
+The Figma plugins and libraries, application templates and more tooling are planned as part of Pro. They aren't available yet, and their terms come with them.
 
-- the Figma plugins and libraries: the UI/UX Engine plugin, which syncs your project into Figma, the official UI/UX Engine library, the UI/UX Icons Figma library, and the UI/UX Icons plugin, which keeps it current;
-- advanced components and application blocks, such as a data explorer;
-- application templates and premium design resources;
-- enhanced tooling and automation across code, Figma and agents.
-
-## The same architecture
-
-A Pro block is a block: a contract, a design and React source, with the same tokens, color modes, density, icons, Figma sync and specs as everything else. It's built on the public packages only, so nothing it needs is privileged, and the CLI installs and upgrades it the same way, with the same lockfile. Once downloaded, the source is yours to edit and works offline, with no runtime license checks.
-
-Pro components and blocks will appear in this site's own lists, with a Pro badge and a preview. An account will be needed only for Pro: to see and install Pro source, and to use Pro's tooling. Pro source will come from a registry that checks access, never from this site's build or the open-source repository.
-
-## The membership
-
-Pro will be a membership. When it ends, you keep the source you've installed, to use, change and ship, and the Figma assets you've generated, and your application keeps working with no service or license check. New items, new versions and Pro's tooling need an active membership. The license terms aren't written yet.
-
-## Status
-
-Pro isn't for sale yet. It becomes available when it's ready, and this page will then say what a membership includes. See the [roadmap](https://github.com/uiuxassets/uiuxengine/blob/main/docs/ROADMAP.md) and the [changelog](/changelog/).
-
-Questions about Pro: [hello@uiuxengine.com](mailto:hello@uiuxengine.com).
+Questions: [hello@uiuxengine.com](mailto:hello@uiuxengine.com).

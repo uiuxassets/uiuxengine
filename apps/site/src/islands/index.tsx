@@ -4,6 +4,7 @@ import { icons } from "../icons.ts";
 import { CopyButton } from "./copy.tsx";
 import { Matrix } from "./matrix.tsx";
 import { PanelSplitter } from "./panel-sizes.tsx";
+import { ProItem } from "./pro-item.tsx";
 import { Settings } from "./settings.tsx";
 import { Showcase } from "./showcase.tsx";
 import { SignIn } from "./sign-in.tsx";
@@ -19,6 +20,7 @@ export const islands = {
   copy: CopyButton,
   matrix: Matrix,
   panelSplitter: PanelSplitter,
+  proItem: ProItem,
   settings: Settings,
   showcase: Showcase,
   signIn: SignIn,

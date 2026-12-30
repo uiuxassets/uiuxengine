@@ -17,7 +17,7 @@ The plugin previews every change before applying it, and after applying it reads
 
 ## Get the plugin
 
-The UI/UX Engine plugin comes with [Pro](/pro/), which is planned. It syncs your project and the official UI/UX Engine Figma library, and the UI/UX Icons plugin keeps the UI/UX Icons Figma library current. Both libraries come with Pro too. What stays open source is on [Licensing](/docs/licensing/#figma).
+The UI/UX Engine plugin is planned as part of [Pro](/pro/), and isn't available yet. It syncs your project and the official UI/UX Engine Figma library, and the UI/UX Icons plugin keeps the UI/UX Icons Figma library current. Both libraries come with Pro too. What stays open source is on [Licensing](/docs/licensing/#figma).
 
 ## Sync your project from a file
 

@@ -1,16 +1,16 @@
 # Commercial strategy
 
-Status: **Planned.** The only commercial structure in this repository is the `access` field of registry items. No accounts, billing, licensing servers, private registries or commercial code exist here, and none belongs here.
+The only commercial structure in this repository is the `access` field of registry items. No accounts, billing, licensing servers, private registries or commercial code exist here, and none belongs here.
 
 This document holds three kinds of statement, and says which is which:
 
 - **Decisions** that accepted ADRs and the code already hold, such as access as metadata and one registry format.
 - **Policy** in [ADR 0051](adr/0051-license-and-commercial-boundaries.md), accepted for 0.7.0.
-- **Hypotheses:** the terms of the Pro license, and what Pro will add. None is a commitment.
+- **Hypotheses:** what Pro will add. None is a commitment.
 
 ## Structure
 
-Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open foundation, and one commercial product. Nothing in the Pro list is available yet.
+Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open foundation, and one commercial product. [uiuxengine.com/pro/](https://uiuxengine.com/pro/) says what Pro includes today.
 
 **Free, under MIT, in this repository:**
 
@@ -19,7 +19,7 @@ Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open f
 - The documentation site and its workbench, with no account. Exporting `uiuxengine.tokens.json` is part of that.
 - The Figma planner ([ADR 0052](adr/0052-figma-planner-package.md)), the manifest and Figma bundle formats, `uiuxengine figma`, and every planner-level Figma check.
 
-**Pro, under a commercial license, planned:** one product that adds what a project needs beyond the open foundation. It may include advanced components, application blocks, premium design resources, application templates, and enhanced tooling and automation across code, Figma and agents. Everything designers use in Figma is part of it:
+**Pro, under a commercial license:** one product that adds what a project needs beyond the open foundation. It may include advanced components, application blocks, premium design resources, application templates, and enhanced tooling and automation across code, Figma and agents. Everything designers use in Figma is part of it:
 
 - the official Figma plugin, UI/UX Engine, which syncs a project's definitions and an official library;
 - the official Figma library, with the Engine's components, variables and styles;
@@ -69,8 +69,8 @@ Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma). Each
 - **The plugins** are Pro and live outside this repository. The planner they build on stays here, under MIT.
 - **Engine-provided assets** that a plugin generates in a person's file from the open-source definitions, and the Figma counterparts of free blocks, are licensed under MIT, as the definitions are.
 - **User-created content** is what a person designs in their own file. UI/UX Engine claims no ownership of it, and no additional rights over it, merely because it was made with the Engine or its tools. Existing intellectual property rights and third-party license obligations are unaffected.
-- **Pro assets** are commercially licensed: Figma components generated from Pro definitions, complete application design files and Pro templates. Their terms are subject to legal review. What a customer has generated stays usable after a membership ends.
-- **The official libraries** come with Pro: the Engine's maintained Figma library, under Pro's license, and the UI/UX Icons Figma library, whose icons stay MIT under UI/UX Icons' notice. The terms are subject to legal review. Neither is published yet.
+- **Pro assets** are commercially licensed: Figma components generated from Pro definitions, complete application design files and Pro templates. Their terms come with their release. What a customer has generated stays usable after a membership ends.
+- **The official libraries** come with Pro: the Engine's maintained Figma library, under Pro's license, and the UI/UX Icons Figma library, whose icons stay MIT under UI/UX Icons' notice. Their terms come with their release. Neither is published yet.
 - **The definitions** stay MIT. Nothing here claims an exclusive right over them, or stops anyone from generating Figma files of their own from them, with the planner or with tools of their own.
 - **A capability is done in Figma** when the planner maps it with parity to the resolved design, as the conformance tests check. Applying it in a file is verified where the plugin is maintained, and this repository's release doesn't wait for that.
 
@@ -95,19 +95,16 @@ The public repository says what Pro is. The private one says how it is built, ru
 
 ## On uiuxengine.com
 
-Today, **`/pro/`** is a static page that says what Pro will be. It has no prices, accounts, forms or checkout, and its text is in [apps/site/content/pro.md](../apps/site/content/pro.md).
-
-Planned, for when Pro is available:
-
 - **The site stays public and static,** built from this repository. Everything on it works signed out, and when Pro's service is down.
-- **One catalogue.** Pro components and blocks appear in the same lists as free ones, with a Pro badge and a preview. Their source is shown to a signed-in member.
+- **One catalogue.** Pro blocks appear in the same lists as free ones, with a Pro badge. Each has a page with a live preview, and shows its source to a signed-in member ([ADR 0059](adr/0059-pro-items-on-the-site.md)).
 - **An account is needed only for Pro:** seeing and installing Pro source, and using Pro's tooling. The workbench and its token export need none.
-- **`/pro/` is the product page,** with what a membership includes, its price and checkout once Pro is on sale.
+- **`/pro/` is the product page,** with what a membership includes, answers that link to the exact clause, and the prices. Its text is in [apps/site/content/pro.md](../apps/site/content/pro.md), and the prices come from outside this repository when the site is built.
+- **The legal texts are pages of the site,** under [`/legal/`](https://uiuxengine.com/legal/), from [apps/site/content/legal/](../apps/site/content/legal/): the legal notice, the privacy policy, the Pro License Agreement and the Terms of Sale. Each has a version and a date.
 - **Pro's sign-in and registry are a separate service,** built from the private repository. The free site doesn't depend on it, and a test checks that the site's output holds no Pro item, credential or source file.
 
 ## How Pro is delivered
 
-Planned. Delivery uses the existing item model: a Pro block is installed and upgraded by the same CLI and lockfile as a free one, from a registry that checks access. The CLI signs in to such a registry with `uiuxengine login`, as it does to any that asks for it ([ADR 0055](adr/0055-registry-credentials.md)).
+Delivery uses the existing item model: a Pro block is installed and upgraded by the same CLI and lockfile as a free one, from a registry that checks access. The CLI signs in to such a registry with `uiuxengine login`, as it does to any that asks for it ([ADR 0055](adr/0055-registry-credentials.md)).
 
 ## The reference application and Pro
 
@@ -123,7 +120,7 @@ Pro is established before Milestone 10 resumes, in the private repository, with 
 
 ## Purchases
 
-Planned. Pro is sold as a membership, through a merchant of record that handles payment and sales tax. The provider is named when checkout exists. No prices or rates appear in this repository.
+Pro is sold as a yearly membership, to businesses and independent professionals, through a merchant of record that handles payment and sales tax. The [Terms of Sale](../apps/site/content/legal/terms-of-sale.md) say who does what. No prices or rates appear in this repository.
 
 ## Hypotheses
 
@@ -137,12 +134,11 @@ Decided:
 - The official Figma plugins and the official UI/UX Engine library: Pro's commercial license ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)). The UI/UX Icons Figma library comes with Pro, and its icons stay MIT.
 - "UI/UX Engine" and "UI/UX Icons" are trademarks of Basic Atom. The MIT license covers the code, not the names: forks and derived products use their own names.
 
-Hypotheses, not decisions, and subject to legal review before anything is sold:
+- **Pro's source:** the [Pro License Agreement](../apps/site/content/legal/pro-license.md). Each Pro block installs with a copy.
+- **Two words.** The membership is what renews. The license is the text that says what a member may do with acquired source, and it doesn't end with the membership.
+- **What a paid year acquires:** every version released during it, and each item's newest version when it started, downloaded or not. The member keeps those, to use, change and ship. A full refund undoes only its own year. New items, new versions and Pro's tooling need an active membership.
 
-- **Two words.** The membership is what renews. The license is the text that says what a member may do with acquired source, and it doesn't end.
-- **When a membership ends,** the customer keeps the acquired source, to use, change and ship, and the Figma assets already generated. New Pro items, new versions and Pro's tooling need an active membership.
-- **What the Pro license has to cover:** commercial use, changing the source, redistribution, sharing with collaborators, use by one person or by an organization, refunds and disputes, what lasts after a membership ends, and the MIT notices of the open-source code a Pro item includes. Redistributing Pro source as a block library or template is not expected to be allowed.
-- **Pro Figma assets:** who may generate Figma components from a Pro definition, and who may share or publish the resulting library, is open.
+Open, until they are released: the terms of Pro's Figma assets, such as who may share or publish a library made from Pro definitions.
 
 ## Pricing
 
