@@ -71,7 +71,7 @@ export interface RequestOptions {
 export async function request(
   location: string,
   { base, token, form }: RequestOptions = {},
-): Promise<{ status: number; text: string }> {
+): Promise<{ status: number; text: string; headers: Headers }> {
   if (token !== undefined && base === undefined) throw new Error("A credential needs its base.");
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const reach = async <T>(answer: Promise<T>): Promise<T> => {
@@ -119,6 +119,6 @@ export async function request(
     }
     const text = await reach(response.text());
     if (text.length > MAX_BYTES) throw new Error(`${location} is larger than ${MAX_BYTES} bytes.`);
-    return { status: response.status, text };
+    return { status: response.status, text, headers: response.headers };
   }
 }

@@ -42,6 +42,7 @@
   installedSets
   type InstallOptions
   type InstallReport
+  isOlder
   ITEM_FORMAT
   ITEM_NAME_PATTERN
   ITEM_SCHEMA_URL

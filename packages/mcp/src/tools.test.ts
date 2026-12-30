@@ -250,6 +250,7 @@ describe("registry items", () => {
     expect(upgradeAvailable({})).toBe(false);
     expect(upgradeAvailable({ dependencies: [...original.dependencies, "clsx"] })).toBe(true);
     expect(upgradeAvailable({ icons: [] })).toBe(true);
+    expect(upgradeAvailable({ icons: [], version: "0.0.1" })).toBe(false);
     expect(upgradeAvailable({ engineRange: "^9.0.0" })).toBe(false);
     expect(upgradeAvailable({ title: "Another title", access: "pro" })).toBe(false);
   });

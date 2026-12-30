@@ -326,4 +326,24 @@ describe("upgrade", () => {
     expect(read("button.tsx")).toBe(v1["button.tsx"]);
     expect(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).toBe(before);
   });
+
+  it("never goes back to an older version, unless told to", async () => {
+    publish({ ...v1, "button.tsx": "export const view = 2;\n" }, "^0.1.0", "0.2.0");
+    await upgrade(root, config, "button");
+    // The older version doesn't fit this Engine either, which isn't worth an error.
+    publish(v1, "^0.0.9");
+    const before = readFileSync(join(root, "uiuxengine.lock.json"), "utf8");
+    const kept = await upgrade(root, config, "button");
+    expect(kept).toMatchObject({ version: "0.2.0", offered: "0.1.0", files: [] });
+    expect(kept.from).toBeUndefined();
+    expect(read("button.tsx")).toBe("export const view = 2;\n");
+    expect(readFileSync(join(root, "uiuxengine.lock.json"), "utf8")).toBe(before);
+
+    publish(v1);
+    const back = await upgrade(root, config, "button", { allowOlder: true });
+    expect(back).toMatchObject({ version: "0.1.0", from: "0.2.0" });
+    expect(back.offered).toBeUndefined();
+    expect(statuses(back)["button.tsx"]).toBe("updated");
+    expect(readLockfile(root).items["uiux.button"]?.version).toBe("0.1.0");
+  });
 });

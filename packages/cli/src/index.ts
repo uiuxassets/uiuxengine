@@ -66,7 +66,7 @@ export {
   type RegistryItem,
   registryIndex,
 } from "./registry-item.ts";
-export { satisfies } from "./semver.ts";
+export { isOlder, satisfies } from "./semver.ts";
 export {
   ENGINE_REGISTRY,
   itemLocation,

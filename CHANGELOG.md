@@ -2,6 +2,15 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.11.1
+
+Upgrades never go back to an older version ([ADR 0060](docs/adr/0060-older-and-withdrawn-versions.md)). No component, block or format changes.
+
+- **`uiuxengine upgrade`** changes nothing when the registry offers an older version than the installed one, and says so. Before, it installed the older one. `--allow-older` goes back on purpose. The MCP server no longer reports an older version as an upgrade.
+- **A warning for a withdrawn version.** A registry can say that it has withdrawn a version it still serves, with the header `x-uiux-withdrawn`. `add` and `upgrade` show it.
+- **The sign-in hint** for `<registry>/<name>/<version>.json` names the registry's address, not the folder of the version.
+- `@uiuxengine/cli` exports `isOlder`.
+
 ## 0.11.0
 
 Icon slots have two names, light and dark are a color mode instead of a theme, and motion can be customized ([ADR 0058](docs/adr/0058-color-mode-and-theme.md)). This is a clean break, without aliases for the old names. No component changes how it looks.

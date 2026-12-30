@@ -77,6 +77,8 @@ npx @uiuxengine/cli upgrade empty-state
 
 It exits with an error while conflicts remain. Merge the new version into your file by hand, or take it with `--overwrite <file>`.
 
+`upgrade` never replaces a version with an older one. If the registry offers an older version, for example because it withdrew yours, `upgrade` tells you and changes nothing. To go back, pass `--allow-older`.
+
 ## Configure it
 
 Every setting is optional. Put them in `uiuxengine.config.ts` at the project root:

@@ -15,6 +15,12 @@ function compare(a: Version, b: Version): number {
   return 0;
 }
 
+/** Whether `version` comes before `other`. False when either isn't `major.minor.patch`. */
+export function isOlder(version: string, other: string): boolean {
+  const [a, b] = [parse(version), parse(other)];
+  return a !== undefined && b !== undefined && compare(a, b) < 0;
+}
+
 /** The upper bound of a caret range: the next version that may break. */
 function caretLimit([major, minor, patch]: Version): Version {
   if (major > 0) return [major + 1, 0, 0];

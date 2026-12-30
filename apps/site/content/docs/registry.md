@@ -109,7 +109,7 @@ the serialized string is:
 
 and the hash is `9622017af78ed67046cd06438f40b33a0f053b5ec84a6ff9dfb900f46d741de9`.
 
-The lockfile records the hash of each installed item, and the MCP server reports an upgrade when the registry's hash differs from it.
+The lockfile records the hash of each installed item, and the MCP server reports an upgrade when the registry's hash differs from it and its version isn't older.
 
 ## Validation
 
@@ -121,6 +121,12 @@ The CLI checks every item and index before it uses any of it, because a registry
 Before `add` writes a file, it also checks that the destination is inside the item's folder.
 
 An item can't be named `registry`, `agents` or `auth`, which are the registry's own files.
+
+## Exact and withdrawn versions
+
+`<name>.json` is the version a registry offers. A registry can also serve each version at `<name>/<version>.json`, which `add` takes as a URL.
+
+A registry that finds a serious problem in a version stops offering it at `<name>.json`. If it still serves the exact version, it answers with the header `x-uiux-withdrawn` and the date it was withdrawn, such as `2027-01-15T09:00:00.000Z`. The CLI installs that version and shows a warning.
 
 ## Sign-in
 
