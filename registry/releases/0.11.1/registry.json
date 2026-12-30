@@ -1,0 +1,45 @@
+{
+  "$schema": "https://uiuxengine.com/schema/v3/registry.json",
+  "name": "uiuxengine",
+  "homepage": "https://uiuxengine.com",
+  "items": [
+    {
+      "itemFormat": 3,
+      "kind": "block",
+      "name": "empty-state",
+      "id": "uiux.empty-state",
+      "version": "0.2.0",
+      "title": "Empty State",
+      "description": "Says that a view has nothing to show yet, and offers the action that fills it.",
+      "engineRange": "^0.11.1",
+      "license": "MIT",
+      "access": "free",
+      "hash": "0306a03ce00a22a3a2f551c4cccb7319f9895dd9e599b2ea72e7bc426fea43aa",
+      "dependencies": [
+        "@uiuxengine/core",
+        "@uiuxengine/react",
+        "@uiuxengine/tokens",
+        "react"
+      ],
+      "requires": [],
+      "icons": [
+        "inbox"
+      ],
+      "definition": {
+        "contract": "empty-state.contract.ts",
+        "design": "empty-state.design.ts"
+      },
+      "files": [
+        {
+          "path": "empty-state.contract.ts"
+        },
+        {
+          "path": "empty-state.design.ts"
+        },
+        {
+          "path": "empty-state.tsx"
+        }
+      ]
+    }
+  ]
+}
