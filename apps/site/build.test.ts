@@ -38,7 +38,8 @@ import { serveSite } from "./scripts/serve.ts";
 import { SITE_URL } from "./src/config.ts";
 import { islands } from "./src/islands/index.tsx";
 import { TOKEN_SHEET } from "./src/islands/token-store.ts";
-import { UNGROUPED } from "./src/site.ts";
+import { LEGAL } from "./src/pages/other.tsx";
+import { href, UNGROUPED } from "./src/site.ts";
 
 const released = releasedVersions();
 const generated = join(siteRoot, "../../registry/generated");
@@ -148,11 +149,25 @@ describe("the built site", () => {
         "/blocks/empty-state/",
         "/changelog/",
         "/pro/",
-        "/privacy/",
+        "/legal/",
+        "/legal/notice/",
+        "/legal/privacy/",
         "/404.html",
       ]),
     );
     for (const path of paths) expect(html(path)).toMatch(/^<!doctype html>/i);
+  });
+
+  it("reaches every legal text from the hub, and the hub from every page", () => {
+    const files = readdirSync(join(siteRoot, "content/legal")).map((file) => file.slice(0, -3));
+    expect(files.sort()).toEqual(LEGAL.map(({ name }) => name as string).sort());
+    for (const { path } of LEGAL.slice(1)) {
+      expect(html("/legal/"), path).toContain(`href="..${path}"`);
+    }
+    for (const { path, hidden } of site.pages) {
+      const to = hidden ? "legal/" : href(path, "/legal/");
+      expect(html(path), path).toContain(`<a href="${to}">Legal</a>`);
+    }
   });
 
   it("puts every component in a group of the sidebar", () => {

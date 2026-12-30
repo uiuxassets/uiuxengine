@@ -6,11 +6,12 @@ import { href, type Page, type SiteData } from "../site.ts";
 function markdownPage(data: SiteData, name: string, path: string, files?: string): Page {
   const source = data.content[name];
   if (source === undefined) throw new Error(`${name} is missing.`);
-  const { title, description, html } = renderMarkdown(source, path, files);
+  const { title, description, html, headings } = renderMarkdown(source, path, files);
   return {
     path,
     title,
     description,
+    outline: path.startsWith("/legal/") ? headings : [],
     body: (
       <article className="page">
         <h1>{title}</h1>
@@ -28,8 +29,15 @@ export function proPage(data: SiteData): Page {
   return markdownPage(data, "pro", "/pro/");
 }
 
-export function privacyPage(data: SiteData): Page {
-  return markdownPage(data, "privacy", "/privacy/");
+/** The legal texts, in the hub's order, by their file in `content/legal/`. */
+export const LEGAL = [
+  { name: "index", path: "/legal/" },
+  { name: "notice", path: "/legal/notice/" },
+  { name: "privacy", path: "/legal/privacy/" },
+] as const;
+
+export function legalPages(data: SiteData): Page[] {
+  return LEGAL.map(({ name, path }) => markdownPage(data, `legal/${name}`, path));
 }
 
 export function notFoundPage(): Page {
