@@ -1,0 +1,70 @@
+/* Generated from the uiux.stack design definition. Do not edit. */
+
+.uiux-stack {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  color: var(--uiux-color-fg-default);
+}
+
+:where(.uiux-stack) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-stack > [data-uiux-part="items"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uiux-layout-gap-md);
+  align-self: stretch;
+}
+
+@property --_uiux-row {
+  syntax: "*";
+  inherits: false;
+}
+
+/* direction-horizontal */
+.uiux-stack:where([data-uiux-direction="horizontal"]) > [data-uiux-part="items"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* gap-sm */
+.uiux-stack:where([data-uiux-gap="sm"]) > [data-uiux-part="items"] {
+  gap: var(--uiux-layout-gap-sm);
+}
+
+/* gap-lg */
+.uiux-stack:where([data-uiux-gap="lg"]) > [data-uiux-part="items"] {
+  gap: var(--uiux-layout-gap-lg);
+}
+
+/* align-center */
+.uiux-stack:where([data-uiux-align="center"]) > [data-uiux-part="items"] {
+  align-items: center;
+}
+
+/* align-end */
+.uiux-stack:where([data-uiux-align="end"]) > [data-uiux-part="items"] {
+  align-items: flex-end;
+}
+
+/* justify-end */
+.uiux-stack:where([data-uiux-justify="end"]) > [data-uiux-part="items"] {
+  justify-content: flex-end;
+}
+
+/* justify-space-between */
+.uiux-stack:where([data-uiux-justify="space-between"]) > [data-uiux-part="items"] {
+  justify-content: space-between;
+}
+
+/* direction-horizontal */
+.uiux-stack:where([data-uiux-direction="horizontal"]) > [data-uiux-part="items"] > * {
+  --_uiux-row: 1 1 var(--_uiux-minimum, 0px);
+}

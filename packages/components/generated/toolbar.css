@@ -9,10 +9,16 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-toolbar) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-toolbar > [data-uiux-part="items"] {
   display: flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: flex-end;
   gap: var(--uiux-control-gap-lg);
+  flex-wrap: wrap;
 }

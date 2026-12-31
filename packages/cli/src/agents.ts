@@ -1,5 +1,6 @@
 import { components as engineComponents } from "@uiuxengine/components";
 import {
+  acceptedIds,
   type ComponentContract,
   type ContentItem,
   componentAlias,
@@ -45,7 +46,7 @@ export interface AgentDefinition {
   schema: JsonSchema;
   /** The events it reports, each with JSON Schema for its payload, which bound actions take. */
   events: AgentEvent[];
-  /** JSON Schema for the controllable state a spec node may set in `state`. */
+  /** JSON Schema for a spec node's `state`: first values, or the shared state to follow. */
   state?: JsonSchema;
   /** A valid spec built from the design's placeholders. */
   example: SpecNode;
@@ -59,6 +60,8 @@ export interface AgentEvent {
   description?: string;
   /** JSON Schema for the payload. `{ "not": {} }` when the event reports nothing. */
   payload: JsonSchema;
+  /** Whether it is a person choosing to do something, which can open a modal component. */
+  activation?: true;
 }
 
 export interface AgentIndex {
@@ -101,6 +104,48 @@ function itemSpec(item: ContentItem, contracts: ReadonlyMap<string, ComponentCon
   };
 }
 
+/**
+ * A modal component's example with what opens and closes it (ADR 0063): a Button before it in a
+ * Stack, and each item that a person can activate. Without a Stack and a Button, the component
+ * declares the state itself, for the host's spec to move up.
+ */
+function openedByButton(
+  example: SpecNode,
+  open: string,
+  contracts: ReadonlyMap<string, ComponentContract>,
+): SpecNode {
+  const closes = (value: IconRef | SpecNode): IconRef | SpecNode => {
+    if (!("component" in value)) return value;
+    const events = Object.entries(contracts.get(value.component)?.events ?? {});
+    const activation = events.find(([, def]) => def.activation)?.[0];
+    return activation ? { ...value, events: { [activation]: { set: { [open]: false } } } } : value;
+  };
+  const slots = Object.fromEntries(
+    Object.entries(example.slots ?? {}).map(([name, value]) => [
+      name,
+      Array.isArray(value) ? (value.map(closes) as SpecNode[]) : closes(value),
+    ]),
+  );
+  const modal: SpecNode = { ...example, state: { [open]: { shared: open } }, slots };
+  if (!contracts.has("uiux.stack") || !contracts.has("uiux.button")) {
+    return { ...modal, shared: { [open]: false } };
+  }
+  return {
+    component: "uiux.stack",
+    shared: { [open]: false },
+    slots: {
+      items: [
+        {
+          component: "uiux.button",
+          props: { label: "Open" },
+          events: { press: { set: { [open]: true } } },
+        },
+        modal,
+      ],
+    },
+  };
+}
+
 /** Item fields the index reads, so a registry index entry without file contents is enough. */
 export type IndexedItem = Pick<RegistryItem, "name" | "id" | "access">;
 
@@ -112,7 +157,8 @@ const npmIds = new Set<string>(engineComponents.map(({ contract }) => contract.i
  * With `usable`, the components a spec can use, a placeholder item a spec can't use is replaced
  * with an example of the first one the slot accepts that it can, which the slot's owner names
  * when it labels the slot's item. `definitions` says which of a nested item's props are slots, and
- * defaults to the components a spec can use.
+ * defaults to the components a spec can use. A modal component's example starts with the Button that
+ * opens it.
  */
 export function exampleSpec(
   component: ManifestComponent,
@@ -126,7 +172,9 @@ export function exampleSpec(
     const def = contract.slots?.[slot];
     if (!usableById || def?.kind !== "content") return [...placeholder];
     if (placeholder.every((item) => usableById.has(item.component))) return [...placeholder];
-    const substitute = def.accepts.map((id) => usableById.get(id)).find(Boolean);
+    const substitute = acceptedIds(def)
+      .map((id) => usableById.get(id))
+      .find(Boolean);
     if (!substitute) return [];
     const example = exampleSpec(substitute, usable, definitions);
     if (contract.semantics.slots?.[slot]?.labelledBy !== undefined && example.props) {
@@ -184,11 +232,12 @@ export function exampleSpec(
     if (def.kind === "text" && def.required) props[prop] ??= prop;
     if (def.kind === "destination" && def.required) props[prop] ??= "home";
   }
-  return {
+  const example: SpecNode = {
     component: contract.id,
     ...(Object.keys(props).length > 0 ? { props } : {}),
     ...(Object.keys(slots).length > 0 ? { slots } : {}),
   };
+  return contract.modal ? openedByButton(example, contract.modal.open, contracts) : example;
 }
 
 /**
@@ -222,6 +271,7 @@ export function contractDefinition(
       name,
       ...(def.description ? { description: def.description } : {}),
       payload: payloadSchema(def.payload),
+      ...(def.activation ? { activation: true as const } : {}),
     })),
     ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
       ? { state: stateSchema(contract) }
@@ -290,6 +340,15 @@ export function llmsTxt(index: AgentIndex): string {
     "> Framework-independent interface components. One serializable definition per component drives React, Figma and declarative specs.",
     "",
     `Engine ${index.engineVersion}. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.`,
+    "",
+    "## Specs",
+    "",
+    "- A spec is one node or a list of them: `{ component, key?, shared?, props?, state?, slots?, events? }`. Lay a screen out with `stack`.",
+    '- `shared` names state for a node and everything below it, each with a first value: `{ "email": "", "confirming": false }`.',
+    '- `state` takes a first value, or follows shared state both ways: `{ "value": { "shared": "email" } }`.',
+    '- An event sets shared state, runs an action the host registered, or both: `{ "press": { "action": "settings.save", "payload": { "email": { "shared": "email" } }, "set": { "confirming": false } } }`.',
+    "- A dialog opens only when a person activates something, such as a Button's press, that sets the shared boolean its `open` follows to `true`. That boolean starts as `false`.",
+    "- There are no expressions, conditions or templates.",
   ];
   for (const source of ["npm", "registry", "project"] as const) {
     const definitions = index.definitions.filter((definition) => definition.source === source);
@@ -320,7 +379,10 @@ export function llmsTxt(index: AgentIndex): string {
         (definition.state?.properties as Record<string, unknown> | undefined) ?? {},
       );
       if (state.length > 0) {
-        lines.push("", `State a spec may set: ${state.map((name) => `\`${name}\``).join(", ")}.`);
+        lines.push(
+          "",
+          `State a spec may set or follow: ${state.map((name) => `\`${name}\``).join(", ")}.`,
+        );
       }
       if (definition.install) lines.push("", `Install: \`${definition.install}\``);
       lines.push("", "Example spec:", "", "```json", JSON.stringify(definition.example), "```");

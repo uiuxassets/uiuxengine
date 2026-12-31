@@ -54,6 +54,8 @@ describe("validateSpec", () => {
         contract: chip,
         props: { tone: "accent", label: "Open" },
         state: {},
+        follows: {},
+        shared: {},
         slots: { icon: { type: "icon", id: "check" } },
         events: { press: { action: "filter.apply" } },
       },

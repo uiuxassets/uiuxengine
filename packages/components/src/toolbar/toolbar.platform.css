@@ -3,8 +3,7 @@
  * Visual design belongs in toolbar.design.ts.
  */
 
-/* Items wrap onto another row in a narrow container, and stay one tab stop. */
+/* Lets the row be narrower than its items, so they wrap. */
 .uiux-toolbar > [data-uiux-part="items"] {
-  flex-wrap: wrap;
   min-inline-size: 0;
 }

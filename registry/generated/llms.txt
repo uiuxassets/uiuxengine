@@ -4,6 +4,15 @@
 
 Engine 0.12.0. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
 
+## Specs
+
+- A spec is one node or a list of them: `{ component, key?, shared?, props?, state?, slots?, events? }`. Lay a screen out with `stack`.
+- `shared` names state for a node and everything below it, each with a first value: `{ "email": "", "confirming": false }`.
+- `state` takes a first value, or follows shared state both ways: `{ "value": { "shared": "email" } }`.
+- An event sets shared state, runs an action the host registered, or both: `{ "press": { "action": "settings.save", "payload": { "email": { "shared": "email" } }, "set": { "confirming": false } } }`.
+- A dialog opens only when a person activates something, such as a Button's press, that sets the shared boolean its `open` follows to `true`. That boolean starts as `false`.
+- There are no expressions, conditions or templates.
+
 ## Components
 
 ### uiux.button (alias `button`)
@@ -38,7 +47,7 @@ A single line of text that a person types. Takes part in forms like a native inp
 
 Events: `valueChange` (value), `valueCommit` (value).
 
-State a spec may set: `value`.
+State a spec may set or follow: `value`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -60,7 +69,7 @@ Several lines of text that a person types. Takes part in forms like a native tex
 
 Events: `valueChange` (value), `valueCommit` (value).
 
-State a spec may set: `value`.
+State a spec may set or follow: `value`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -98,7 +107,7 @@ A button that opens a list of commands. Pressing an item runs its command; a men
 
 Events: `itemPress` (value), `openChange` (open).
 
-State a spec may set: `open`.
+State a spec may set or follow: `open`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -136,7 +145,7 @@ Chooses one option from a list that opens below a button. Takes part in forms li
 
 Events: `valueChange` (value), `openChange` (open).
 
-State a spec may set: `value`, `open`.
+State a spec may set or follow: `value`, `open`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -157,7 +166,7 @@ Turns one choice on or off, in a box with a check. Takes part in forms like a na
 
 Events: `checkedChange` (checked).
 
-State a spec may set: `checked`.
+State a spec may set or follow: `checked`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -194,7 +203,7 @@ Chooses one of a few options, all shown side by side. Takes part in forms like n
 
 Events: `valueChange` (value).
 
-State a spec may set: `value`.
+State a spec may set or follow: `value`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -218,6 +227,23 @@ Example spec:
 
 ```json
 {"component":"uiux.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}
+```
+
+### uiux.toolbar (alias `toolbar`)
+
+A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.
+
+- Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.
+- Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.
+- It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.
+- A tab list and a toolbar can share a bar. Put them side by side, never one in the other.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.toolbar","props":{"accessibleLabel":"Toolbar"},"slots":{"items":[{"component":"uiux.button","props":{"variant":"secondary","label":"Run"}},{"component":"uiux.button","props":{"variant":"ghost","label":"Reset"}}]}}
 ```
 
 ### uiux.code-block (alias `code-block`)
@@ -288,6 +314,55 @@ Example spec:
 {"component":"uiux.badge","props":{"label":"Badge"}}
 ```
 
+### uiux.heading (alias `heading`)
+
+Names a screen or a part of it.
+
+- Use one title for a screen, section for its parts, and group inside a section.
+- Pick the level by what the heading names, never by its size.
+- Say what the part is for in a few words, for example 'Notifications'.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.heading","props":{"text":"Notifications"}}
+```
+
+### uiux.text (alias `text`)
+
+A paragraph of plain text.
+
+- Use for what a person needs to read to decide or to go on. Help for one control goes in its field.
+- Write one short paragraph. Use a heading to name a part, never a text on its own.
+- Use muted for what someone can skip.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.text","props":{"text":"Choose what you want to hear about."}}
+```
+
+### uiux.stack (alias `stack`)
+
+Lays out any components in a column or a row, with even space between them.
+
+- Use a column for a form or a screen, and a row for actions or short controls that belong together.
+- Use sm between things that belong together, md between fields, and lg between the parts of a screen.
+- A row wraps when it runs out of room, so it needs no other layout for a narrow screen.
+- Use as few as the layout needs. A stack in a stack in a stack is often one column with headings.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.stack","slots":{"items":[{"component":"uiux.button","props":{"variant":"primary","label":"Save"}},{"component":"uiux.button","props":{"label":"Cancel"}}]}}
+```
+
 ### uiux.disclosure (alias `disclosure`)
 
 A label that shows and hides the content under it, in the page.
@@ -299,7 +374,7 @@ A label that shows and hides the content under it, in the page.
 
 Events: `openChange` (open).
 
-State a spec may set: `open`.
+State a spec may set or follow: `open`.
 
 Install: `npm install @uiuxengine/react`
 
@@ -307,6 +382,28 @@ Example spec:
 
 ```json
 {"component":"uiux.disclosure","props":{"label":"Label"},"slots":{"content":[{"component":"uiux.field","props":{"label":"Name"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}]}}
+```
+
+### uiux.dialog (alias `dialog`)
+
+A modal dialog for a decision or a short task. The rest of the page waits until it closes.
+
+- Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.
+- The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.
+- Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.
+- Set dismissible to false only for a decision a person must make. One of the actions must then close it.
+- In a spec, open follows a shared boolean that starts as false. A Button's press sets it to true, and the actions set it to false.
+
+Events: `openChange` (open).
+
+State a spec may set or follow: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.stack","shared":{"open":false},"slots":{"items":[{"component":"uiux.button","props":{"label":"Open"},"events":{"press":{"set":{"open":true}}}},{"component":"uiux.dialog","props":{"title":"Title","description":"Description"},"slots":{"content":[{"component":"uiux.field","props":{"label":"Name"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}],"actions":[{"component":"uiux.button","props":{"variant":"secondary","label":"Cancel"},"events":{"press":{"set":{"open":false}}}},{"component":"uiux.button","props":{"variant":"primary","label":"Confirm"},"events":{"press":{"set":{"open":false}}}}]},"state":{"open":{"shared":"open"}}}]}}
 ```
 
 ## Blocks

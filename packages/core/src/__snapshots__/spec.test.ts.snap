@@ -76,16 +76,49 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
               "properties": {
                 "press": {
                   "additionalProperties": false,
+                  "anyOf": [
+                    {
+                      "required": [
+                        "action",
+                      ],
+                    },
+                    {
+                      "required": [
+                        "set",
+                      ],
+                    },
+                  ],
+                  "dependentRequired": {
+                    "payload": [
+                      "action",
+                    ],
+                  },
                   "properties": {
                     "action": {
                       "enum": [
                         "filter.apply",
                       ],
                     },
+                    "payload": {
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "shared": {
+                            "pattern": "^[a-z][a-zA-Z0-9]*$",
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "shared",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "object",
+                    },
+                    "set": {
+                      "$ref": "#/$defs/shared",
+                    },
                   },
-                  "required": [
-                    "action",
-                  ],
                   "type": "object",
                 },
               },
@@ -118,6 +151,9 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
               },
               "type": "object",
             },
+            "shared": {
+              "$ref": "#/$defs/shared",
+            },
             "slots": {
               "additionalProperties": false,
               "properties": {
@@ -136,8 +172,33 @@ exports[`toSpecSchema > restricts components, icons and actions to the registry 
         },
       ],
     },
+    "shared": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "boolean",
+              "string",
+              "number",
+              "null",
+            ],
+          },
+          {
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+        ],
+      },
+      "description": "Shared state by name, each with a value whose type is its kind.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$",
+      },
+      "type": "object",
+    },
   },
-  "$id": "urn:uiuxengine:spec@6",
+  "$id": "urn:uiuxengine:spec@7",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "One component instance or an array of them.",
   "oneOf": [

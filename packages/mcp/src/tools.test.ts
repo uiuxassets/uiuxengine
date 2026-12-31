@@ -94,6 +94,7 @@ describe("list_definitions", () => {
         status: "installed",
       }),
       expect.objectContaining({ id: "uiux.field", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.toolbar", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.code-block", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.link", source: "npm", status: "installed" }),
       expect.objectContaining({
@@ -102,7 +103,11 @@ describe("list_definitions", () => {
         status: "installed",
       }),
       expect.objectContaining({ id: "uiux.badge", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.heading", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.text", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.stack", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.disclosure", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.dialog", source: "npm", status: "installed" }),
       expect.objectContaining({
         id: "uiux.empty-state",
         source: "registry",
@@ -124,11 +129,16 @@ describe("list_definitions", () => {
       expect.objectContaining({ id: "uiux.segment", status: "installed" }),
       expect.objectContaining({ id: "uiux.segmented-control", status: "installed" }),
       expect.objectContaining({ id: "uiux.field", status: "installed" }),
+      expect.objectContaining({ id: "uiux.toolbar", status: "installed" }),
       expect.objectContaining({ id: "uiux.code-block", status: "installed" }),
       expect.objectContaining({ id: "uiux.link", status: "installed" }),
       expect.objectContaining({ id: "uiux.link-button", status: "installed" }),
       expect.objectContaining({ id: "uiux.badge", status: "installed" }),
+      expect.objectContaining({ id: "uiux.heading", status: "installed" }),
+      expect.objectContaining({ id: "uiux.text", status: "installed" }),
+      expect.objectContaining({ id: "uiux.stack", status: "installed" }),
       expect.objectContaining({ id: "uiux.disclosure", status: "installed" }),
+      expect.objectContaining({ id: "uiux.dialog", status: "installed" }),
       expect.objectContaining({
         id: "uiux.empty-state",
         source: "registry",
@@ -346,19 +356,28 @@ describe("validate_spec", () => {
     ).toEqual({ ok: true, components: ["uiux.button"] });
   });
 
-  it("accepts a menu and an input, and rejects a dialog, which its contract keeps out of specs", async () => {
-    for (const id of ["menu", "input"]) {
+  it("accepts a menu, an input and a dialog a person opens, and rejects a tab list, which its contract keeps out of specs", async () => {
+    for (const id of ["menu", "input", "dialog"]) {
       const definition = await run(installed, "get_definition", { id });
       expect(await run(installed, "validate_spec", { spec: definition.example })).toMatchObject({
         ok: true,
       });
     }
-    const result = await run(installed, "validate_spec", {
-      spec: { component: "dialog", props: { title: "Hi" } },
-    });
+    const result = await run(installed, "validate_spec", { spec: { component: "tab-list" } });
     expect(result).toMatchObject({
       ok: false,
-      issues: [{ code: "unknown_component", message: '"uiux.dialog" can\'t be used in specs.' }],
+      issues: [{ code: "unknown_component", message: '"uiux.tab-list" can\'t be used in specs.' }],
+    });
+  });
+
+  it("limits a dialog in an agent's spec, and not in a host's", async () => {
+    const spec = { component: "dialog", props: { title: "Hi" }, state: { open: true } };
+    expect(await run(installed, "validate_spec", { spec })).toMatchObject({
+      ok: false,
+      issues: [{ code: "constraint", path: "state.open" }],
+    });
+    expect(await run(installed, "validate_spec", { spec, author: "host" })).toMatchObject({
+      ok: true,
     });
   });
 

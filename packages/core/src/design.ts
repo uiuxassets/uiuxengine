@@ -24,7 +24,10 @@ export interface Layout {
   align?: "start" | "center" | "end";
   /** Main-axis distribution of children. Defaults to `start`. */
   justify?: "start" | "center" | "end" | "space-between";
+  /** Between children, and between rows when it wraps. */
   gap?: Dimension;
+  /** Children that don't fit move to another row. Only for a horizontal frame. */
+  wraps?: true;
   padding?: Padding;
   width?: Sizing;
   height?: Sizing;

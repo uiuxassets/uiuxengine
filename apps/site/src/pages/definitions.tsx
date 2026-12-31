@@ -1,5 +1,6 @@
 import type { AgentDefinition, RegistryItem } from "@uiuxengine/cli";
 import {
+  acceptedIds,
   type ComponentContract,
   componentClass,
   inSpecs,
@@ -43,7 +44,7 @@ function typeOf(prop: PropDef): string {
 
 function slotType(slot: SlotDef): string {
   if (slot.kind === "icon") return "icon";
-  return `${slot.multiple ? "list of " : ""}${slot.accepts.join(", ")}`;
+  return `${slot.multiple ? "list of " : ""}${slot.accepts === "any" ? "any component" : slot.accepts.join(", ")}`;
 }
 
 const npmComponents = new Set(reactComponents.map(({ contract }) => contract.id));
@@ -189,7 +190,7 @@ function containerOf(
   for (const candidate of definitions) {
     const contract = contractOf(candidate.id);
     const accepts = Object.values(contract?.slots ?? {}).some(
-      (slot) => slot.kind === "content" && slot.accepts.includes(definition.id),
+      (slot) => slot.kind === "content" && acceptedIds(slot).includes(definition.id),
     );
     if (contract && accepts) {
       return {
@@ -228,7 +229,7 @@ function workbenchProps(
   const examples: Record<string, SpecNode> = {};
   for (const slot of Object.values(contract.slots ?? {})) {
     if (slot.kind !== "content" || slot.multiple) continue;
-    for (const accepted of slot.accepts) {
+    for (const accepted of acceptedIds(slot)) {
       const found = data.registry.agents.definitions.find(({ id }) => id === accepted);
       if (found) examples[accepted] = found.example as SpecNode;
     }

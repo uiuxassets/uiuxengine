@@ -70,8 +70,11 @@ export interface IconSlotDef {
  */
 export interface ContentSlotDef {
   kind: "content";
-  /** Contract ids of the components the slot takes. */
-  accepts: readonly string[];
+  /**
+   * Contract ids of the components the slot takes, or `"any"` for every component but those that are
+   * items of a collection, which mean nothing outside their owner (ADR 0062).
+   */
+  accepts: readonly string[] | "any";
   multiple?: boolean;
   description?: string;
   /** At least one item. */
@@ -101,6 +104,20 @@ export type PayloadDef = Readonly<Record<string, PayloadFieldDef>>;
 export interface EventDef {
   description?: string;
   payload?: PayloadDef;
+  /**
+   * Whether it is a person choosing to do something, as a press is. A changed value, a field losing
+   * focus and a list opening aren't. Only such an event opens a modal component in an agent's spec
+   * (ADR 0063).
+   */
+  activation?: true;
+}
+
+/** How a component that takes over the page is shown, and how a person leaves it (ADR 0063). */
+export interface ModalDescriptor {
+  /** A controllable boolean state: whether it is shown. */
+  open: string;
+  /** A boolean prop: whether a person can leave it. */
+  dismissible: string;
 }
 
 interface StateBase {
@@ -122,7 +139,7 @@ export interface BooleanStateDef extends StateBase {
 /** Text whose empty value is `null`, so that `""` is a value like any other. */
 export interface TextStateDef extends StateBase {
   kind: "text";
-  /** Defaults to `null`. */
+  /** Defaults to `null`. With a string, its event may report text only. */
   initial?: string | null;
 }
 
@@ -307,6 +324,8 @@ export interface ComponentContract {
   state?: Readonly<Record<string, StateDef>>;
   /** Present on contracts whose instances are items of a collection. */
   item?: ItemDescriptor;
+  /** Present on components that take over the page while they are shown. */
+  modal?: ModalDescriptor;
   semantics: Semantics;
   constraints?: readonly Constraint[];
   /**
@@ -380,7 +399,7 @@ export const slot = {
   },
   content<
     const O extends {
-      accepts: readonly string[];
+      accepts: readonly string[] | "any";
       multiple?: boolean;
       description?: string;
       required?: boolean;

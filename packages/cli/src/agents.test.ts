@@ -23,9 +23,9 @@ describe("agentIndex", () => {
   it("has Menu, MenuItem and Input, and leaves out the components their contracts keep out of specs", () => {
     const ids = agentIndex(manifest).definitions.map((definition) => definition.id);
     expect(ids).toEqual(expect.arrayContaining(["uiux.menu", "uiux.menu-item", "uiux.input"]));
-    expect(manifest.components.map(({ id }) => id)).toContain("uiux.dialog");
-    expect(ids).not.toContain("uiux.dialog");
-    expect(llmsTxt(agentIndex(manifest))).not.toContain("uiux.dialog");
+    expect(manifest.components.map(({ id }) => id)).toContain("uiux.tab-list");
+    expect(ids).not.toContain("uiux.tab-list");
+    expect(llmsTxt(agentIndex(manifest))).not.toContain("uiux.tab-list");
   });
 
   it("gives Menu and Field examples that use the components they contain", () => {
@@ -34,6 +34,25 @@ describe("agentIndex", () => {
     expect(menu.items.map(({ component }) => component)).toContain("uiux.menu-item");
     const field = examples.get("uiux.field")?.slots as { control: { component: string } };
     expect(field.control.component).toBe("uiux.input");
+  });
+
+  // ADR 0063: an agent's dialog opens only when a person activates something.
+  it("gives Dialog an example with the Button that opens it, and actions that close it", () => {
+    const dialog = agentIndex(manifest).definitions.find(({ id }) => id === "uiux.dialog");
+    expect(dialog?.example).toMatchObject({
+      component: "uiux.stack",
+      shared: { open: false },
+      slots: {
+        items: [
+          { component: "uiux.button", events: { press: { set: { open: true } } } },
+          {
+            component: "uiux.dialog",
+            state: { open: { shared: "open" } },
+            slots: { actions: [{ events: { press: { set: { open: false } } } }, {}] },
+          },
+        ],
+      },
+    });
   });
 
   // ADR 0033: the design previews a field with an input. Here, its contract keeps Input out.

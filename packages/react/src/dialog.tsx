@@ -13,6 +13,7 @@ import {
 import { useControllableState } from "./behavior/controllable.ts";
 import { Button } from "./button.tsx";
 import { isDev } from "./dev.ts";
+import { HeadingLevelProvider } from "./heading.tsx";
 import { renderParts } from "./parts.tsx";
 import { useComponent } from "./use-component.ts";
 
@@ -153,12 +154,15 @@ export function Dialog({
     requestClose();
   };
   const onClose = (event: SyntheticEvent<HTMLDialogElement>) => {
+    // The event comes later, and the dialog can be open again by then, as when StrictMode remounts it.
+    if (event.currentTarget.open) return;
     restoreFocus(event.currentTarget, invoker.current, returnFocus);
     if (!open) return;
     setClosedByPlatform(true);
     openState.request(false);
   };
 
+  const held = children ?? content;
   const { props, rootProps } = useComponent(
     dialogContract,
     dialogDesign,
@@ -168,7 +172,11 @@ export function Dialog({
       size,
       dismissible,
       closeLabel,
-      content: children ?? content,
+      // The dialog's own title is an `h2` (ADR 0064).
+      content:
+        held === undefined ? undefined : (
+          <HeadingLevelProvider level={3}>{held}</HeadingLevelProvider>
+        ),
       actions,
     },
     className,

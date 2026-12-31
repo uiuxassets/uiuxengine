@@ -1,4 +1,6 @@
 import {
+  acceptedIds,
+  acceptsComponent,
   applyDefaults,
   type ComponentContract,
   type ContentItem,
@@ -47,6 +49,7 @@ import {
   nodeIssues,
   nodeSpec,
   type SpecNode,
+  shownSpec,
   startNode,
   type WorkbenchNode,
   withScenario,
@@ -337,7 +340,7 @@ function Bench({
   const holderDesign = container ? designs.get(container.id) : undefined;
   if (container && holder && holderDesign) {
     const slotName = Object.entries(holder.contract.slots ?? {}).find(
-      ([, slot]) => slot.kind === "content" && slot.accepts.includes(contract.id),
+      ([, slot]) => slot.kind === "content" && acceptsComponent(slot, contract),
     )?.[0];
     const base = startNode(holder.contract, holderDesign, container.example);
     const key = contract.item?.key;
@@ -547,7 +550,7 @@ function Bench({
                 <CodeBlock
                   className="panel-code"
                   accessibleLabel="Spec"
-                  code={JSON.stringify(spec, null, 2)}
+                  code={JSON.stringify(shownSpec(node, contracts, start, example), null, 2)}
                 />
               </TabPanel>
               {hasEvents ? (
@@ -793,7 +796,7 @@ function Inspector({
                 </div>
               );
             }
-            const choices = slot.def.accepts.filter((accepted) => examples[accepted]);
+            const choices = acceptedIds(slot.def).filter((accepted) => examples[accepted]);
             if (!slot.def.multiple && choices.length > 1) {
               const current = items[0]?.component ?? NONE;
               return (

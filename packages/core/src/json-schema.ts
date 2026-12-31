@@ -8,6 +8,7 @@ import type {
   StateDef,
 } from "./contract.ts";
 import { ICON_ID_PATTERN } from "./icon.ts";
+import { SHARED_NAME } from "./spec-shared.ts";
 
 export type JsonSchema = { [key: string]: unknown };
 
@@ -95,11 +96,27 @@ export function stateValueSchema(def: StateDef): JsonSchema {
   }
 }
 
-/** A JSON Schema for the initial values of a contract's controllable state, as a spec sets them. */
+/** A JSON Schema for a reference to shared state (ADR 0063). */
+export const sharedRefSchema: JsonSchema = {
+  type: "object",
+  properties: { shared: { type: "string", pattern: SHARED_NAME.source } },
+  required: ["shared"],
+  additionalProperties: false,
+};
+
+/**
+ * A JSON Schema for a contract's controllable state, as a spec sets it: a first value, or the name
+ * of the shared state it follows.
+ */
 export function stateSchema(contract: ComponentContract): JsonSchema {
   const properties: Record<string, JsonSchema> = {};
   for (const [name, def] of Object.entries(contract.state ?? {})) {
-    if (def.event !== undefined) properties[name] = stateValueSchema(def);
+    if (def.event === undefined) continue;
+    const { description, ...value } = stateValueSchema(def);
+    properties[name] = {
+      ...(description ? { description } : {}),
+      anyOf: [value, sharedRefSchema],
+    };
   }
   return { type: "object", properties, additionalProperties: false };
 }
@@ -135,7 +152,10 @@ export function toJSONSchema(contract: ComponentContract): JsonSchema {
     if (def.kind === "content") {
       const item: JsonSchema = {
         type: "object",
-        properties: { component: { enum: [...def.accepts] }, props: { type: "object" } },
+        properties: {
+          component: def.accepts === "any" ? { type: "string" } : { enum: [...def.accepts] },
+          props: { type: "object" },
+        },
         required: ["component"],
         additionalProperties: false,
       };

@@ -6,6 +6,7 @@ import {
   dialogContract,
   disclosureContract,
   fieldContract,
+  headingContract,
   inputContract,
   linkButtonContract,
   linkContract,
@@ -16,10 +17,12 @@ import {
   segmentedControlContract,
   selectContract,
   splitterContract,
+  stackContract,
   tabContract,
   tabListContract,
   tabPanelContract,
   textareaContract,
+  textContract,
   toolbarContract,
 } from "@uiuxengine/components";
 import type {
@@ -38,6 +41,7 @@ import { CodeBlock } from "./code-block.tsx";
 import { Dialog } from "./dialog.tsx";
 import { Disclosure } from "./disclosure.tsx";
 import { Field } from "./field.tsx";
+import { Heading } from "./heading.tsx";
 import { Input } from "./input.tsx";
 import { Link } from "./link.tsx";
 import { LinkButton } from "./link-button.tsx";
@@ -48,7 +52,9 @@ import { Segment } from "./segment.tsx";
 import { SegmentedControl } from "./segmented-control.tsx";
 import { Select } from "./select.tsx";
 import { Splitter } from "./splitter.tsx";
+import { Stack } from "./stack.tsx";
 import { Tab, TabList, TabPanel } from "./tabs.tsx";
+import { Text } from "./text.tsx";
 import { Textarea } from "./textarea.tsx";
 import { Toolbar } from "./toolbar.tsx";
 
@@ -118,6 +124,9 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: linkContract, component: Link }),
   defineReactComponent({ contract: linkButtonContract, component: LinkButton }),
   defineReactComponent({ contract: badgeContract, component: Badge }),
+  defineReactComponent({ contract: headingContract, component: Heading }),
+  defineReactComponent({ contract: textContract, component: Text }),
+  defineReactComponent({ contract: stackContract, component: Stack }),
   defineReactComponent({ contract: disclosureContract, component: Disclosure }),
   defineReactComponent({ contract: tabPanelContract, component: TabPanel }),
   defineReactComponent({ contract: dialogContract, component: Dialog }),

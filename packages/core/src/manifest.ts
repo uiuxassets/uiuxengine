@@ -16,7 +16,7 @@ import {
   tokenKey,
   UIUX_NAMESPACE,
 } from "@uiuxengine/tokens";
-import { dependencies, orderByDependency } from "./composition.ts";
+import { acceptedIds, dependencies, orderByDependency } from "./composition.ts";
 import type { ComponentContract } from "./contract.ts";
 import type { DesignDefinition } from "./design.ts";
 import { walkDesign } from "./design.ts";
@@ -32,7 +32,7 @@ import { validateContract } from "./validate.ts";
  * rules on present props and padding per side (ADR 0041). 4 names the icon axis `variant`, in
  * icon defaults and references (ADR 0053).
  */
-export const MANIFEST_VERSION = 5;
+export const MANIFEST_VERSION = 6;
 
 /** The fields of a composite, each an alias to a token path. */
 export type ManifestCompositeFields = Record<string, { alias: string }>;
@@ -321,7 +321,7 @@ export function createManifest(input: ManifestInput): EngineManifest {
       }),
     ];
     for (const [name, slot] of Object.entries(contract.slots ?? {})) {
-      for (const id of slot.kind === "content" ? slot.accepts : []) {
+      for (const id of slot.kind === "content" ? acceptedIds(slot) : []) {
         if (!contracts.has(id))
           issues.push({
             code: "invalid_definition",

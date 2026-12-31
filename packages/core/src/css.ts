@@ -22,6 +22,7 @@ import {
   type PartOverride,
   type RuleCondition,
   type Sizing,
+  type SlotNode,
   type StateDimension,
   type StateValues,
   type Stroke,
@@ -95,6 +96,7 @@ function layoutDeclarations(layout: Partial<Layout>, parent: Container | undefin
   if (layout.align) out.push(["align-items", ALIGN[layout.align]]);
   if (layout.justify) out.push(["justify-content", JUSTIFY[layout.justify]]);
   if (layout.gap !== undefined) out.push(["gap", length(layout.gap)]);
+  if (layout.wraps) out.push(["flex-wrap", "wrap"]);
   if (layout.padding?.x !== undefined) out.push(["padding-inline", length(layout.padding.x)]);
   if (layout.padding?.start !== undefined) {
     out.push(["padding-inline-start", length(layout.padding.start)]);
@@ -292,6 +294,28 @@ function baseDeclarations(
       ];
   }
 }
+
+/**
+ * How a root that fills takes part in a row that holds any component (ADR 0062). The row can't tell
+ * which of its items fill, so it offers each one `ROW_PROPERTY`, and only a root that fills uses it:
+ * it grows from its minimum width, and moves to the next row when there's less room than that.
+ */
+const ROW_PROPERTY = "--_uiux-row";
+const MINIMUM_PROPERTY = "--_uiux-minimum";
+
+/** For a root that fills. No specificity, so any other `flex` on the element wins. */
+function rowItemBlock(root: string, layout: Layout): string {
+  return block(`:where(${root})`, [
+    [MINIMUM_PROPERTY, layout.minWidth ? length(layout.minWidth) : "0px"],
+    ["flex", `var(${ROW_PROPERTY}, 0 1 auto)`],
+  ]);
+}
+
+/** For a slot that takes any component, while it's a row. */
+const ROW_ITEMS: Declarations = [[ROW_PROPERTY, `1 1 var(${MINIMUM_PROPERTY}, 0px)`]];
+
+/** Keeps what a row offers its items from reaching what's inside them. */
+const ROW_REGISTRATION = `@property ${ROW_PROPERTY} {\n  syntax: "*";\n  inherits: false;\n}`;
 
 /** Undoes what a fill set on an axis of a child laid out by `parent`. */
 function undoFill(axis: "width" | "height", parent: Container): Declarations {
@@ -539,6 +563,18 @@ export function emitCSS(
     const selector = partSelector(root, node.id);
     const declarations = baseDeclarations(node, parent, expand, shadowed.has(node.id));
     if (declarations.length > 0) blocks.push(block(selector, declarations));
+    if (!parent && node.kind === "frame" && node.layout.width === "fill") {
+      blocks.push(rowItemBlock(root, node.layout));
+    }
+    if (takesAny(contract, node)) {
+      const rows = design.rules.some(
+        (rule) => rule.set[node.id]?.layout?.direction === "horizontal",
+      );
+      if (rows || node.layout.direction === "horizontal") blocks.push(ROW_REGISTRATION);
+      if (node.layout.direction === "horizontal") {
+        blocks.push(block(`${selector} > *`, ROW_ITEMS));
+      }
+    }
     if (node.kind === "slot" && node.items) {
       const items = layoutDeclarations(node.items, node);
       if (items.length > 0) blocks.push(block(`${selector} > *`, items));
@@ -590,7 +626,7 @@ export function emitCSS(
     }
   }
 
-  blocks.push(...turnedBlocks(design, nodes, partSelector, root, condition));
+  blocks.push(...turnedBlocks(contract, design, nodes, partSelector, root, condition));
 
   const indicated = indicatorSlot(design);
   if (indicated?.indicator) {
@@ -609,6 +645,7 @@ export function emitCSS(
  * turned direction, under both conditions.
  */
 function turnedBlocks(
+  contract: ComponentContract,
   design: DesignDefinition,
   nodes: ReadonlyMap<string, DesignNode>,
   partSelector: (rootSelector: string, id: string) => string,
@@ -630,7 +667,13 @@ function turnedBlocks(
       const to: Container = { layout: { ...node.layout, direction } };
       const when = condition(rule.when);
       if (node.kind === "slot") {
-        add(rule.id, when, id, " > *", turnedSizing(node.items ?? {}, node, to));
+        const items = turnedSizing(node.items ?? {}, node, to);
+        const row: Declarations = takesAny(contract, node)
+          ? direction === "horizontal"
+            ? ROW_ITEMS
+            : [[ROW_PROPERTY, "initial"]]
+          : [];
+        add(rule.id, when, id, " > *", [...items, ...row]);
         continue;
       }
       for (const child of node.children) {
@@ -652,6 +695,13 @@ function turnedBlocks(
     }
   }
   return blocks;
+}
+
+/** Whether a node is the frame of a slot that takes any component. */
+function takesAny(contract: ComponentContract, node: DesignNode): node is SlotNode {
+  if (node.kind !== "slot") return false;
+  const slot = contract.slots?.[node.source.slot];
+  return slot?.kind === "content" && slot.accepts === "any";
 }
 
 /** What a rule's own sizing of a child is while another rule turns its parent. */

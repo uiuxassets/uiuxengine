@@ -22,8 +22,8 @@ import { controlsOf } from "./src/workbench/controls.ts";
 import {
   forcedAttributes,
   nodeIssues,
-  nodeSpec,
   type SpecNode,
+  shownSpec,
   startNode,
   withScenario,
 } from "./src/workbench/node.ts";
@@ -110,7 +110,8 @@ describe("the workbench", () => {
       const node = startNode(contract, design, examples.get(contract.id));
       expect(nodeIssues(contract, node)).toEqual([]);
       if (inSpecs(contract)) {
-        expect(validateSpec(nodeSpec(node, contracts), registry).ok).toBe(true);
+        const spec = shownSpec(node, contracts, node, examples.get(contract.id));
+        expect(validateSpec(spec, registry).ok).toBe(true);
       }
     },
   );
@@ -169,10 +170,12 @@ describe("the workbench", () => {
       expect(contract && design, id).toBeTruthy();
       if (!contract || !design) continue;
       for (const scenario of list) {
-        const node = withScenario(startNode(contract, design, examples.get(id)), scenario);
+        const start = startNode(contract, design, examples.get(id));
+        const node = withScenario(start, scenario);
         expect(nodeIssues(contract, node), `${id}: ${scenario.title}`).toEqual([]);
         if (inSpecs(contract)) {
-          const result = validateSpec(nodeSpec(node, contracts), registry);
+          const spec = shownSpec(node, contracts, start, examples.get(id));
+          const result = validateSpec(spec, registry);
           expect(result.ok ? [] : result.issues, `${id}: ${scenario.title}`).toEqual([]);
         }
       }

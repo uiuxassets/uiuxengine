@@ -1,0 +1,9 @@
+/*
+ * Browser-only heading behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in heading.design.ts.
+ */
+
+/* The design decides the space around it, not the browser. */
+.uiux-heading {
+  margin: 0;
+}

@@ -184,7 +184,7 @@ export const tools: readonly Tool[] = [
     name: "list_definitions",
     title: "List definitions",
     description:
-      'Lists the component and block definitions for specs: the ones the project has installed, which specs may use, and the ones only its registry has, which the project has to add first. Those with access "pro" need a UI/UX Engine Pro membership. Components whose contracts keep them out of specs, such as Dialog, aren\'t listed.',
+      'Lists the component and block definitions for specs: the ones the project has installed, which specs may use, and the ones only its registry has, which the project has to add first. Those with access "pro" need a UI/UX Engine Pro membership. Components whose contracts keep them out of specs, such as Tab List, aren\'t listed.',
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     run: (state) => {
       const installed = new Set(state.installed.definitions.map(({ id }) => id));
@@ -219,7 +219,7 @@ export const tools: readonly Tool[] = [
     name: "get_definition",
     title: "Get a definition",
     description:
-      "Gets one definition by id or Engine alias: description, usage guidelines, the JSON Schema of its props, the events it reports with their payloads, the state a spec may set, an example spec, its CSS class and how to install it, and whether the project has it.",
+      "Gets one definition by id or Engine alias: description, usage guidelines, the JSON Schema of its props, the events it reports with their payloads, the state a spec may set or follow, an example spec, its CSS class and how to install it, and whether the project has it.",
     inputSchema: {
       type: "object",
       properties: { id: { type: "string", description: "A full id, or an Engine alias." } },
@@ -331,7 +331,7 @@ export const tools: readonly Tool[] = [
       properties: {
         spec: {
           description:
-            "One spec node or a list of them: { component, key?, props?, state?, slots?, events? }.",
+            "One spec node or a list of them: { component, key?, shared?, props?, state?, slots?, events? }. shared names state for a node and everything below it. A state follows it with { shared: name }, an event sets it with set, and an action's payload reads it.",
         },
         actions: {
           type: "array",
@@ -379,7 +379,7 @@ export const tools: readonly Tool[] = [
           type: "string",
           enum: ["agent", "host"],
           description:
-            "Who writes the spec, as the host will render it. An agent's spec may bind only allowAgent actions and name only allowAgent destinations. Defaults to agent.",
+            "Who writes the spec, as the host will render it. An agent's spec may bind only allowAgent actions and name only allowAgent destinations, and a dialog in it opens only through a person's activation. Defaults to agent.",
         },
       },
       required: ["spec"],

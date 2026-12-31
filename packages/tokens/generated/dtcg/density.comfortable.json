@@ -134,5 +134,21 @@
         "$value": "{size.20}"
       }
     }
+  },
+  "layout": {
+    "gap": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{size.10}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{size.20}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{size.32}"
+      }
+    }
   }
 }

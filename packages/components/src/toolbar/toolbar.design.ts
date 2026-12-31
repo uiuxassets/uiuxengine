@@ -16,7 +16,12 @@ export const toolbarDesign = defineDesign({
         id: "items",
         kind: "slot",
         source: { slot: "items" },
-        layout: { direction: "horizontal", align: "end", gap: token("control.gap.lg") },
+        layout: {
+          direction: "horizontal",
+          align: "end",
+          gap: token("control.gap.lg"),
+          wraps: true,
+        },
         placeholder: [
           { component: "uiux.button", props: { variant: "secondary", label: "Run" } },
           { component: "uiux.button", props: { variant: "ghost", label: "Reset" } },

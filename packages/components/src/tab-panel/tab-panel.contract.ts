@@ -3,7 +3,7 @@ import { defineContract, prop, slot } from "@uiuxengine/core";
 export const tabPanelContract = defineContract({
   id: "uiux.tab-panel",
   name: "tabPanel",
-  version: "0.2.0",
+  version: "0.3.0",
   description: "What one tab shows. It stays mounted and hidden while another tab is selected.",
   guidelines: [
     "Put it inside the same Tabs root as its tab list, anywhere the layout needs it.",
@@ -19,19 +19,7 @@ export const tabPanelContract = defineContract({
   },
   slots: {
     content: slot.content({
-      accepts: [
-        "uiux.field",
-        "uiux.input",
-        "uiux.textarea",
-        "uiux.select",
-        "uiux.checkbox",
-        "uiux.segmented-control",
-        "uiux.menu",
-        "uiux.button",
-        "uiux.toolbar",
-        "uiux.code-block",
-        "uiux.disclosure",
-      ],
+      accepts: "any",
       multiple: true,
       description: "What the panel holds.",
     }),

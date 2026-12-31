@@ -1,4 +1,4 @@
-import type { ComponentContract } from "./contract.ts";
+import type { ComponentContract, ContentSlotDef } from "./contract.ts";
 import {
   type ContentItem,
   type DesignDefinition,
@@ -14,6 +14,22 @@ export function isContentItem(value: unknown): value is ContentItem {
     !Array.isArray(value) &&
     typeof (value as ContentItem).component === "string"
   );
+}
+
+/**
+ * The contract ids a content slot names. None for a slot that takes any component, so it places no
+ * dependency: a container can hold itself (ADR 0062).
+ */
+export function acceptedIds(slot: Pick<ContentSlotDef, "accepts">): readonly string[] {
+  return slot.accepts === "any" ? [] : slot.accepts;
+}
+
+/** Whether a content slot takes a component. */
+export function acceptsComponent(
+  slot: Pick<ContentSlotDef, "accepts">,
+  contract: Pick<ComponentContract, "id" | "item">,
+): boolean {
+  return slot.accepts === "any" ? contract.item === undefined : slot.accepts.includes(contract.id);
 }
 
 /** The items of a content slot's value, in order: none, the one item, or the list. */
@@ -57,7 +73,7 @@ export function dependencies(
     if (node.kind === "instance") ids.add(node.component);
     if (node.kind === "slot") {
       const slot = contract.slots?.[node.source.slot];
-      for (const id of slot?.kind === "content" ? slot.accepts : []) ids.add(id);
+      for (const id of slot?.kind === "content" ? acceptedIds(slot) : []) ids.add(id);
       for (const item of node.placeholder ?? []) ids.add(item.component);
     }
   });

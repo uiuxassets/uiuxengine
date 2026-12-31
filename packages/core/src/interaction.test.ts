@@ -207,7 +207,10 @@ describe("component state", () => {
       ["unknown_state", "state.nope"],
     ]);
     expect(stateSchema(picker)).toMatchObject({
-      properties: { open: { type: "boolean" }, value: { type: ["string", "null"] } },
+      properties: {
+        open: { anyOf: [{ type: "boolean" }, { required: ["shared"] }] },
+        value: { anyOf: [{ type: ["string", "null"] }, { required: ["shared"] }] },
+      },
       additionalProperties: false,
     });
   });
@@ -402,7 +405,9 @@ describe("specs with state, keys and payloads", () => {
   it("describes key and state in the spec schema, and requires part labels", () => {
     const schema = JSON.stringify(toSpecSchema({ components: [optionalLabel, choice] }));
     expect(schema).toContain('"key":{');
-    expect(schema).toContain('"state":{"type":"object","properties":{"open":{"type":"boolean"}');
+    expect(schema).toContain(
+      '"state":{"type":"object","properties":{"open":{"anyOf":[{"type":"boolean"}',
+    );
     expect(schema).toContain('"required":["accessibleLabel"]');
   });
 });

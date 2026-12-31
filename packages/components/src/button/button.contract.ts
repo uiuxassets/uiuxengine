@@ -3,7 +3,7 @@ import { defineContract, event, prop, requireOneOf, requires, slot } from "@uiux
 export const buttonContract = defineContract({
   id: "uiux.button",
   name: "button",
-  version: "0.2.0",
+  version: "0.3.0",
   description: "Triggers an action. Renders a native button.",
   guidelines: [
     "Use primary for the single most important action in a view, secondary for other actions, ghost in dense toolbars, danger for destructive actions.",
@@ -37,6 +37,7 @@ export const buttonContract = defineContract({
   events: {
     press: event({
       description: "The button was activated by pointer, keyboard or an authorized agent.",
+      activation: true,
     }),
   },
   // Native `disabled` states disablement. While loading, the renderer adds `aria-disabled` so the

@@ -30,6 +30,8 @@ import { disclosureDesign } from "./disclosure/disclosure.design.ts";
 import { fieldContract } from "./field/field.contract.ts";
 import { fieldDesign } from "./field/field.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
+import { headingContract } from "./heading/heading.contract.ts";
+import { headingDesign } from "./heading/heading.design.ts";
 import { inputContract } from "./input/input.contract.ts";
 import { inputDesign } from "./input/input.design.ts";
 import { linkContract } from "./link/link.contract.ts";
@@ -50,12 +52,16 @@ import { selectContract } from "./select/select.contract.ts";
 import { selectDesign } from "./select/select.design.ts";
 import { splitterContract } from "./splitter/splitter.contract.ts";
 import { splitterDesign } from "./splitter/splitter.design.ts";
+import { stackContract } from "./stack/stack.contract.ts";
+import { stackDesign } from "./stack/stack.design.ts";
 import { tabContract } from "./tab/tab.contract.ts";
 import { tabDesign } from "./tab/tab.design.ts";
 import { tabListContract } from "./tab-list/tab-list.contract.ts";
 import { tabListDesign } from "./tab-list/tab-list.design.ts";
 import { tabPanelContract } from "./tab-panel/tab-panel.contract.ts";
 import { tabPanelDesign } from "./tab-panel/tab-panel.design.ts";
+import { textContract } from "./text/text.contract.ts";
+import { textDesign } from "./text/text.design.ts";
 import { textareaContract } from "./textarea/textarea.contract.ts";
 import { textareaDesign } from "./textarea/textarea.design.ts";
 import { toolbarContract } from "./toolbar/toolbar.contract.ts";
@@ -76,6 +82,8 @@ export { disclosureDesign } from "./disclosure/disclosure.design.ts";
 export { fieldContract } from "./field/field.contract.ts";
 export { fieldDesign } from "./field/field.design.ts";
 export { ENGINE_VERSION } from "./generated/version.ts";
+export { headingContract } from "./heading/heading.contract.ts";
+export { headingDesign } from "./heading/heading.design.ts";
 export { inputContract } from "./input/input.contract.ts";
 export { inputDesign } from "./input/input.design.ts";
 export { linkContract } from "./link/link.contract.ts";
@@ -96,12 +104,16 @@ export { selectContract } from "./select/select.contract.ts";
 export { selectDesign } from "./select/select.design.ts";
 export { splitterContract } from "./splitter/splitter.contract.ts";
 export { splitterDesign } from "./splitter/splitter.design.ts";
+export { stackContract } from "./stack/stack.contract.ts";
+export { stackDesign } from "./stack/stack.design.ts";
 export { tabContract } from "./tab/tab.contract.ts";
 export { tabDesign } from "./tab/tab.design.ts";
 export { tabListContract } from "./tab-list/tab-list.contract.ts";
 export { tabListDesign } from "./tab-list/tab-list.design.ts";
 export { tabPanelContract } from "./tab-panel/tab-panel.contract.ts";
 export { tabPanelDesign } from "./tab-panel/tab-panel.design.ts";
+export { textContract } from "./text/text.contract.ts";
+export { textDesign } from "./text/text.design.ts";
 export { textareaContract } from "./textarea/textarea.contract.ts";
 export { textareaDesign } from "./textarea/textarea.design.ts";
 export { toolbarContract } from "./toolbar/toolbar.contract.ts";
@@ -127,6 +139,9 @@ export const components = [
   { contract: linkContract, design: linkDesign },
   { contract: linkButtonContract, design: linkButtonDesign },
   { contract: badgeContract, design: badgeDesign },
+  { contract: headingContract, design: headingDesign },
+  { contract: textContract, design: textDesign },
+  { contract: stackContract, design: stackDesign },
   { contract: disclosureContract, design: disclosureDesign },
   { contract: tabPanelContract, design: tabPanelDesign },
   { contract: dialogContract, design: dialogDesign },

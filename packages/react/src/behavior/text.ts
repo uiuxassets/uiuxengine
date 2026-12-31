@@ -36,7 +36,7 @@ export function useTextValue<E extends TextElement>(options: {
     const form = control?.form;
     if (!control) return;
     const onCommit = () => onValueCommit?.({ value: control.value });
-    const onReset = () => request(initial);
+    const onReset = () => request(initial ?? "");
     control.addEventListener("change", onCommit);
     form?.addEventListener("reset", onReset);
     return () => {
