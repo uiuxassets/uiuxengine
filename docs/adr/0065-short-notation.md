@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. It recommends not building a notation now. The notation is written down here, so that it can be built if the evidence changes.
+Accepted. No notation is built now. It is written down here, so that it can be built if the evidence changes.
 
 ## Context
 
