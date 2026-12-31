@@ -135,6 +135,15 @@ describe("agentIndex", () => {
     );
   });
 
+  it("lists what each prop and slot takes, so a spec can be written from the text alone", () => {
+    const text = llmsTxt(agentIndex(manifest));
+    expect(text).toContain("Props: `direction` (`vertical` or `horizontal`), `gap` (`sm` or `md`");
+    expect(text).toContain("Slots: `items` (any component, several, required).");
+    expect(text).toContain("`actions` (`uiux.button`, several).");
+    expect(text).toContain("Slots: `icon` (an icon), `iconEnd` (an icon).");
+    expect(text).not.toContain("undefined");
+  });
+
   it("marks definitions with a registry item, with their install command and access", () => {
     const [button] = agentIndex(manifest, [item], { registry: "./r" }).definitions;
     expect(button).toMatchObject({

@@ -334,6 +334,38 @@ const sections: Record<DefinitionSource, string> = {
   project: "Project components",
 };
 
+/** A definition's props and slots, each with what it takes, from its JSON Schema. */
+function fieldLines(schema: JsonSchema): string[] {
+  const required = (schema.required ?? []) as readonly string[];
+  const props: string[] = [];
+  const slots: string[] = [];
+  for (const [name, field] of Object.entries((schema.properties ?? {}) as Fields)) {
+    const item = field.items ?? field;
+    const slot = field.$ref !== undefined ? "an icon" : item.properties && accepted(item);
+    const values = field.enum?.map((value) => `\`${value}\``).join(" or ");
+    const takes = slot ? `${slot}${field.items ? ", several" : ""}` : (values ?? field.type);
+    const text = `\`${name}\` (${takes}${required.includes(name) ? ", required" : ""})`;
+    (slot ? slots : props).push(text);
+  }
+  return [
+    ...(props.length > 0 ? ["", `Props: ${props.join(", ")}.`] : []),
+    ...(slots.length > 0 ? ["", `Slots: ${slots.join(", ")}.`] : []),
+  ];
+}
+
+interface Field {
+  type?: string;
+  enum?: readonly unknown[];
+  $ref?: string;
+  items?: Field;
+  properties?: { component?: { enum?: readonly string[] } };
+}
+type Fields = Readonly<Record<string, Field>>;
+
+/** The components a content slot takes. */
+const accepted = (item: Field) =>
+  item.properties?.component?.enum?.map((id) => `\`${id}\``).join(" or ") ?? "any component";
+
 /** The index as an `llms.txt`: a summary, then each definition with its guidelines and example. */
 export function llmsTxt(index: AgentIndex): string {
   const lines = [
@@ -367,6 +399,7 @@ export function llmsTxt(index: AgentIndex): string {
       if (definition.guidelines.length > 0) {
         lines.push("", ...definition.guidelines.map((guideline) => `- ${guideline}`));
       }
+      lines.push(...fieldLines(definition.schema));
       if (definition.events.length > 0) {
         const events = definition.events.map((event) => {
           const fields = Object.keys(
