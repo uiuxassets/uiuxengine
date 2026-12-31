@@ -842,6 +842,24 @@
   {
     "kind": "token",
     "scope": "tokens",
+    "key": "layout.gap.sm",
+    "name": "layout.gap.sm"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "layout.gap.md",
+    "name": "layout.gap.md"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
+    "key": "layout.gap.lg",
+    "name": "layout.gap.lg"
+  },
+  {
+    "kind": "token",
+    "scope": "tokens",
     "key": "text.caption",
     "name": "text.caption"
   },
@@ -2367,6 +2385,257 @@
     "key": "label",
     "name": "label",
     "component": "uiux.badge"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.heading",
+    "name": "uiux.heading"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.heading",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.heading"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.heading",
+    "key": "text",
+    "name": "text",
+    "component": "uiux.heading"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.heading/props",
+    "key": "text",
+    "name": "text",
+    "component": "uiux.heading"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.heading/props",
+    "key": "level",
+    "name": "level",
+    "component": "uiux.heading"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.heading/props/level",
+    "key": "title",
+    "name": "title",
+    "component": "uiux.heading",
+    "prop": "level"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.heading/props/level",
+    "key": "section",
+    "name": "section",
+    "component": "uiux.heading",
+    "prop": "level"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.heading/props/level",
+    "key": "group",
+    "name": "group",
+    "component": "uiux.heading",
+    "prop": "level"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.text",
+    "name": "uiux.text"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.text",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.text"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.text",
+    "key": "text",
+    "name": "text",
+    "component": "uiux.text"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.text/props",
+    "key": "text",
+    "name": "text",
+    "component": "uiux.text"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.text/props",
+    "key": "tone",
+    "name": "tone",
+    "component": "uiux.text"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.text/props/tone",
+    "key": "default",
+    "name": "default",
+    "component": "uiux.text",
+    "prop": "tone"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.text/props/tone",
+    "key": "muted",
+    "name": "muted",
+    "component": "uiux.text",
+    "prop": "tone"
+  },
+  {
+    "kind": "component",
+    "scope": "components",
+    "key": "uiux.stack",
+    "name": "uiux.stack"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.stack",
+    "key": "root",
+    "name": "root",
+    "component": "uiux.stack"
+  },
+  {
+    "kind": "part",
+    "scope": "uiux.stack",
+    "key": "items",
+    "name": "items",
+    "component": "uiux.stack"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.stack/props",
+    "key": "direction",
+    "name": "direction",
+    "component": "uiux.stack"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/direction",
+    "key": "vertical",
+    "name": "vertical",
+    "component": "uiux.stack",
+    "prop": "direction"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/direction",
+    "key": "horizontal",
+    "name": "horizontal",
+    "component": "uiux.stack",
+    "prop": "direction"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.stack/props",
+    "key": "gap",
+    "name": "gap",
+    "component": "uiux.stack"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/gap",
+    "key": "sm",
+    "name": "sm",
+    "component": "uiux.stack",
+    "prop": "gap"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/gap",
+    "key": "md",
+    "name": "md",
+    "component": "uiux.stack",
+    "prop": "gap"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/gap",
+    "key": "lg",
+    "name": "lg",
+    "component": "uiux.stack",
+    "prop": "gap"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.stack/props",
+    "key": "align",
+    "name": "align",
+    "component": "uiux.stack"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/align",
+    "key": "start",
+    "name": "start",
+    "component": "uiux.stack",
+    "prop": "align"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/align",
+    "key": "center",
+    "name": "center",
+    "component": "uiux.stack",
+    "prop": "align"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/align",
+    "key": "end",
+    "name": "end",
+    "component": "uiux.stack",
+    "prop": "align"
+  },
+  {
+    "kind": "prop",
+    "scope": "uiux.stack/props",
+    "key": "justify",
+    "name": "justify",
+    "component": "uiux.stack"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/justify",
+    "key": "start",
+    "name": "start",
+    "component": "uiux.stack",
+    "prop": "justify"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/justify",
+    "key": "end",
+    "name": "end",
+    "component": "uiux.stack",
+    "prop": "justify"
+  },
+  {
+    "kind": "value",
+    "scope": "uiux.stack/props/justify",
+    "key": "space-between",
+    "name": "space-between",
+    "component": "uiux.stack",
+    "prop": "justify"
+  },
+  {
+    "kind": "slot",
+    "scope": "uiux.stack/props",
+    "key": "items",
+    "name": "items",
+    "component": "uiux.stack"
   },
   {
     "kind": "component",

@@ -2,7 +2,7 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
-## Unreleased
+## 0.13.0
 
 A spec can be a whole screen: laid out, with fields, a submit and a dialog ([ADR 0062](docs/adr/0062-layout-container.md), [ADR 0063](docs/adr/0063-shared-state.md), [ADR 0064](docs/adr/0064-heading-and-text.md)).
 

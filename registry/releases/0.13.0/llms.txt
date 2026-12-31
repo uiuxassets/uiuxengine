@@ -1,0 +1,497 @@
+# UI/UX Engine
+
+> Framework-independent interface components. One serializable definition per component drives React, Figma and declarative specs.
+
+Engine 0.13.0. A spec names a component by its full id; Engine components also accept their alias. Validate specs before rendering them.
+
+## Specs
+
+- A spec is one node or a list of them: `{ component, key?, shared?, props?, state?, slots?, events? }`. Lay a screen out with `stack`.
+- `shared` names state for a node and everything below it, each with a first value: `{ "email": "", "confirming": false }`.
+- `state` takes a first value, or follows shared state both ways: `{ "value": { "shared": "email" } }`.
+- An event sets shared state, runs an action the host registered, or both: `{ "press": { "action": "settings.save", "payload": { "email": { "shared": "email" } }, "set": { "confirming": false } } }`.
+- A dialog opens only when a person activates something, such as a Button's press, that sets the shared boolean its `open` follows to `true`. That boolean starts as `false`.
+- There are no expressions, conditions or templates.
+- Write the JSON without indentation or line breaks: the same spec then takes half the tokens.
+
+## Components
+
+### uiux.button (alias `button`)
+
+Triggers an action. Renders a native button.
+
+- Use primary for the single most important action in a view, secondary for other actions, ghost in dense toolbars, danger for destructive actions.
+- Labels are short verbs or verb phrases, for example 'Run analysis'.
+- Icon-only buttons need an accessibleLabel that says what the button does.
+- Use loading while the action runs. The button stays focusable and ignores presses.
+- Size is local to the button. Density comes from the surrounding application, never from a prop.
+
+Props: `variant` (`primary` or `secondary` or `ghost` or `danger`), `size` (`sm` or `md` or `lg`), `label` (string), `accessibleLabel` (string), `disabled` (boolean), `loading` (boolean).
+
+Slots: `icon` (an icon), `iconEnd` (an icon).
+
+Events: `press`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.button","props":{"label":"Button"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
+```
+
+### uiux.input (alias `input`)
+
+A single line of text that a person types. Takes part in forms like a native input.
+
+- Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.
+- The placeholder is an example of what to type, not a label, and it disappears as a person types.
+- Act on valueCommit, when a person leaves the field or presses Enter, rather than on every keystroke.
+- Use type number for an amount a person may step up or down. A code made of digits, such as a postcode, is text.
+- Set invalid while the host shows a validation message for it. The input doesn't set it by itself.
+
+Props: `type` (`text` or `email` or `url` or `tel` or `number`), `accessibleLabel` (string), `placeholder` (string), `name` (string), `autoComplete` (string), `required` (boolean), `minLength` (integer), `maxLength` (integer), `min` (number), `max` (number), `step` (number), `readOnly` (boolean), `disabled` (boolean), `invalid` (boolean).
+
+Slots: `icon` (an icon).
+
+Events: `valueChange` (value), `valueCommit` (value).
+
+State a spec may set or follow: `value`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"icon":{"type":"icon","id":"envelope"}}}
+```
+
+### uiux.textarea (alias `textarea`)
+
+Several lines of text that a person types. Takes part in forms like a native textarea.
+
+- Use it when an answer may take more than one line, and an input when it can't.
+- Name every textarea: put it in a field, or use accessibleLabel or a label element that points at its id.
+- Set rows to about the length of the answer you expect.
+- Act on valueCommit, when a person leaves the field, rather than on every keystroke.
+- Set invalid while the host shows a validation message for it. The textarea doesn't set it by itself.
+
+Props: `accessibleLabel` (string), `placeholder` (string), `font` (`ui` or `code`), `rows` (integer), `name` (string), `autoComplete` (string), `required` (boolean), `minLength` (integer), `maxLength` (integer), `readOnly` (boolean), `disabled` (boolean), `invalid` (boolean).
+
+Events: `valueChange` (value), `valueCommit` (value).
+
+State a spec may set or follow: `value`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.textarea","props":{"placeholder":"Placeholder","accessibleLabel":"Textarea"}}
+```
+
+### uiux.menu-item (alias `menu-item`)
+
+One command in a menu.
+
+- Use only inside a menu.
+- Labels are short verbs or verb phrases, for example 'Duplicate'. End with an ellipsis when the command asks for more before it runs, for example 'Rename…'.
+- Values are unique within a menu and stay the same when labels change; the menu reports the value of the item that was pressed.
+- Disable an item that can't run now rather than removing it. It stays focusable, so people still find it and hear that it's unavailable.
+
+Props: `value` (string, required), `label` (string, required), `disabled` (boolean).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.menu-item","props":{"label":"Menu item","value":"value"}}
+```
+
+### uiux.menu (alias `menu`)
+
+A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.
+
+- Use for commands, for example 'Duplicate' or 'Archive'. Links that navigate, such as site navigation, belong in a navigation list, not a menu.
+- The trigger's label names the group of commands, for example 'Actions'. An icon-only trigger needs an accessibleLabel.
+- Keep menus short and flat. Put the commands people use most first.
+- A command that needs confirmation or more input opens a dialog from itemPress. The menu has closed and focus is on its trigger by then.
+
+Props: `variant` (`primary` or `secondary` or `ghost` or `danger`), `size` (`sm` or `md` or `lg`), `label` (string), `accessibleLabel` (string), `disabled` (boolean).
+
+Slots: `icon` (an icon), `items` (`uiux.menu-item`, several, required).
+
+Events: `itemPress` (value), `openChange` (open).
+
+State a spec may set or follow: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.menu","props":{"label":"Actions"},"slots":{"items":[{"component":"uiux.menu-item","props":{"value":"duplicate","label":"Duplicate"}},{"component":"uiux.menu-item","props":{"value":"rename","label":"Rename…"}},{"component":"uiux.menu-item","props":{"value":"archive","label":"Archive"}}]}}
+```
+
+### uiux.option (alias `option`)
+
+One choice in a select's list.
+
+- Use only inside a select.
+- Values are unique within a select and stay the same when labels change; the label is what people read.
+- Disable an option that can't be chosen now rather than removing it, so the list keeps its shape.
+
+Props: `value` (string, required), `label` (string, required), `disabled` (boolean).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.option","props":{"label":"Option","value":"value"}}
+```
+
+### uiux.select (alias `select`)
+
+Chooses one option from a list that opens below a button. Takes part in forms like a native select.
+
+- Use for choosing one of several known options. For two options, consider a switch or radio buttons.
+- Name every select: put it in a field, or use accessibleLabel or a label element that points at its id. In a spec, a field or accessibleLabel names it.
+- The placeholder says what to choose, for example 'Choose a region'. It isn't a label.
+- Set invalid while the host shows a validation message for it. The select doesn't set it by itself.
+- Keep options short. Long lists scroll; a select is not a search field.
+
+Props: `accessibleLabel` (string), `placeholder` (string), `name` (string), `required` (boolean), `disabled` (boolean), `invalid` (boolean).
+
+Slots: `options` (`uiux.option`, several, required).
+
+Events: `valueChange` (value), `openChange` (open).
+
+State a spec may set or follow: `value`, `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.select","props":{"placeholder":"Choose an option","accessibleLabel":"Select"},"slots":{"options":[{"component":"uiux.option","props":{"value":"apple","label":"Apple"}},{"component":"uiux.option","props":{"value":"banana","label":"Banana"}},{"component":"uiux.option","props":{"value":"cherry","label":"Cherry"}}]}}
+```
+
+### uiux.checkbox (alias `checkbox`)
+
+Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.
+
+- Use a checkbox for a choice a person composes and then submits or applies, such as a filter or a setting in a form.
+- The label says what checking it does, for example 'Email me the changelog'. Avoid negatives such as 'Don't email me'.
+- In a field, the field's label names it and its own label describes it.
+- Set invalid while the host shows why the choice is wrong, as for any field.
+
+Props: `label` (string), `accessibleLabel` (string), `name` (string), `value` (string), `required` (boolean), `disabled` (boolean), `invalid` (boolean).
+
+Events: `checkedChange` (checked).
+
+State a spec may set or follow: `checked`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.checkbox","props":{"label":"Label"}}
+```
+
+### uiux.segment (alias `segment`)
+
+One choice in a segmented control.
+
+- Use only inside a segmented control.
+- Labels are one or two words, for example 'Light' or 'Dark'. Values stay the same when labels change.
+- Disable a choice that can't be made now rather than removing it, so the control keeps its shape.
+
+Props: `value` (string, required), `label` (string, required), `disabled` (boolean).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.segment","props":{"label":"Segment","value":"value"}}
+```
+
+### uiux.segmented-control (alias `segmented-control`)
+
+Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.
+
+- Use for two to five short options that change something at once, such as the color mode. For more, or longer, options use a select.
+- Name every segmented control with accessibleLabel or an element its aria-labelledby points at, for example a visible 'Color mode'.
+- The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.
+- Don't put one in a toolbar: both use the arrow keys.
+
+Props: `accessibleLabel` (string), `name` (string), `required` (boolean), `disabled` (boolean).
+
+Slots: `segments` (`uiux.segment`, several, required).
+
+Events: `valueChange` (value).
+
+State a spec may set or follow: `value`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.segmented-control","props":{"accessibleLabel":"Segmented control"},"slots":{"segments":[{"component":"uiux.segment","props":{"value":"system","label":"System"}},{"component":"uiux.segment","props":{"value":"light","label":"Light"}},{"component":"uiux.segment","props":{"value":"dark","label":"Dark"}}]}}
+```
+
+### uiux.field (alias `field`)
+
+Gives one control a visible label, a description and an error message, and relates them to it.
+
+- Use a field for every input, textarea or select that has a visible label, and for a checkbox that needs a description or an error.
+- Keep the label short. Put instructions and formats in the description.
+- Set invalid and error together while the host shows why the value is wrong. Say how to fix it.
+
+Props: `label` (string, required), `description` (string), `error` (string), `invalid` (boolean).
+
+Slots: `control` (`uiux.input` or `uiux.textarea` or `uiux.select` or `uiux.checkbox`, required).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}
+```
+
+### uiux.toolbar (alias `toolbar`)
+
+A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.
+
+- Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.
+- Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.
+- It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.
+- A tab list and a toolbar can share a bar. Put them side by side, never one in the other.
+
+Props: `accessibleLabel` (string).
+
+Slots: `items` (`uiux.button` or `uiux.select` or `uiux.menu` or `uiux.field`, several, required).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.toolbar","props":{"accessibleLabel":"Toolbar"},"slots":{"items":[{"component":"uiux.button","props":{"variant":"secondary","label":"Run"}},{"component":"uiux.button","props":{"variant":"ghost","label":"Reset"}}]}}
+```
+
+### uiux.code-block (alias `code-block`)
+
+Code a person reads and copies, with its line breaks, and a button that copies it.
+
+- Give it the exact text to copy, without a prompt such as '$' in front of a command.
+- Set accessibleLabel to what the code is when a page has several blocks, such as 'Install command'.
+- It shows code. Use a textarea with the code font for code a person edits.
+
+Props: `code` (string, required), `accessibleLabel` (string), `copyable` (boolean), `copyLabel` (string), `copiedText` (string), `failedText` (string).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.code-block","props":{"code":"const answer = 42;","accessibleLabel":"Code block"}}
+```
+
+### uiux.link (alias `link`)
+
+A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.
+
+- A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.
+- Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.
+- A call to action that looks like a button is a LinkButton.
+- Labels say where the link goes, for example 'Read the installation guide'.
+- In a spec, href names a destination the host registers. An unknown destination is rejected.
+
+Props: `href` (string, required), `label` (string, required), `inline` (boolean).
+
+Slots: `iconEnd` (an icon).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.link","props":{"label":"Link","href":"home"},"slots":{"iconEnd":{"type":"icon","id":"arrow-right"}}}
+```
+
+### uiux.link-button (alias `link-button`)
+
+A link that looks like a Button. Renders a native link.
+
+- Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.
+- It has a Button's variants and sizes. Pick its emphasis as for a Button.
+- A link in or beside text is a Link.
+- Labels say where the link goes, for example 'Read the installation guide'.
+- In a spec, href names a destination the host registers. An unknown destination is rejected.
+
+Props: `href` (string, required), `variant` (`primary` or `secondary` or `ghost` or `danger`), `size` (`sm` or `md` or `lg`), `label` (string), `accessibleLabel` (string).
+
+Slots: `icon` (an icon), `iconEnd` (an icon).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
+```
+
+### uiux.badge (alias `badge`)
+
+A short word next to something that says what kind it is, such as Pro or Draft.
+
+- Use one or two words. A sentence belongs in the text around it.
+- It isn't a control: use a button or a link for something a person can press.
+- Put it next to what it describes, so that it's read together with it.
+
+Props: `label` (string, required).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.badge","props":{"label":"Badge"}}
+```
+
+### uiux.heading (alias `heading`)
+
+Names a screen or a part of it.
+
+- Use one title for a screen, section for its parts, and group inside a section.
+- Pick the level by what the heading names, never by its size.
+- Say what the part is for in a few words, for example 'Notifications'.
+
+Props: `text` (string, required), `level` (`title` or `section` or `group`).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.heading","props":{"text":"Notifications"}}
+```
+
+### uiux.text (alias `text`)
+
+A paragraph of plain text.
+
+- Use for what a person needs to read to decide or to go on. Help for one control goes in its field.
+- Write one short paragraph. Use a heading to name a part, never a text on its own.
+- Use muted for what someone can skip.
+
+Props: `text` (string, required), `tone` (`default` or `muted`).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.text","props":{"text":"Choose what you want to hear about."}}
+```
+
+### uiux.stack (alias `stack`)
+
+Lays out any components in a column or a row, with even space between them.
+
+- Use a column for a form or a screen, and a row for actions or short controls that belong together.
+- Use sm between things that belong together, md between fields, and lg between the parts of a screen.
+- A row wraps when it runs out of room, so it needs no other layout for a narrow screen.
+- Use as few as the layout needs. A stack in a stack in a stack is often one column with headings.
+
+Props: `direction` (`vertical` or `horizontal`), `gap` (`sm` or `md` or `lg`), `align` (`start` or `center` or `end`), `justify` (`start` or `end` or `space-between`).
+
+Slots: `items` (any component, several, required).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.stack","slots":{"items":[{"component":"uiux.button","props":{"variant":"primary","label":"Save"}},{"component":"uiux.button","props":{"label":"Cancel"}}]}}
+```
+
+### uiux.disclosure (alias `disclosure`)
+
+A label that shows and hides the content under it, in the page.
+
+- Use it for content most people don't need, such as advanced settings. Show what everyone needs.
+- The label says what is inside, for example 'Advanced settings', not 'Show more'.
+- Don't hide an error in a closed disclosure. Open it when something inside needs attention.
+- Use tabs to choose one of several views, and a dialog for a task that needs attention now.
+
+Props: `label` (string, required).
+
+Slots: `content` (any component, several).
+
+Events: `openChange` (open).
+
+State a spec may set or follow: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.disclosure","props":{"label":"Label"},"slots":{"content":[{"component":"uiux.field","props":{"label":"Name"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}]}}
+```
+
+### uiux.dialog (alias `dialog`)
+
+A modal dialog for a decision or a short task. The rest of the page waits until it closes.
+
+- Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.
+- The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.
+- Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.
+- Set dismissible to false only for a decision a person must make. One of the actions must then close it.
+- In a spec, open follows a shared boolean that starts as false. A Button's press sets it to true, and the actions set it to false.
+
+Props: `title` (string, required), `description` (string), `size` (`sm` or `md` or `lg`), `dismissible` (boolean), `closeLabel` (string).
+
+Slots: `content` (any component, several), `actions` (`uiux.button`, several).
+
+Events: `openChange` (open).
+
+State a spec may set or follow: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.stack","shared":{"open":false},"slots":{"items":[{"component":"uiux.button","props":{"label":"Open"},"events":{"press":{"set":{"open":true}}}},{"component":"uiux.dialog","props":{"title":"Title","description":"Description"},"slots":{"content":[{"component":"uiux.field","props":{"label":"Name"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}],"actions":[{"component":"uiux.button","props":{"variant":"secondary","label":"Cancel"},"events":{"press":{"set":{"open":false}}}},{"component":"uiux.button","props":{"variant":"primary","label":"Confirm"},"events":{"press":{"set":{"open":false}}}}]},"state":{"open":{"shared":"open"}}}]}}
+```
+
+## Blocks
+
+### uiux.empty-state (alias `empty-state`)
+
+Says that a view has nothing to show yet, and offers the action that fills it.
+
+- Use it in place of a list, table or result that is empty, not for errors or loading.
+- The title says what is missing, for example 'No reports yet'. The description says why, or what to do next.
+- Offer at most one action: the one that fills the view, as a primary button.
+- Use size sm inside panels, table cells and sidebars, and md for a whole page or view.
+
+Props: `size` (`sm` or `md`), `title` (string, required), `description` (string).
+
+Slots: `icon` (an icon), `action` (`uiux.button`).
+
+Install: `npx @uiuxengine/cli add empty-state`
+
+Example spec:
+
+```json
+{"component":"uiux.empty-state","props":{"title":"No items yet","description":"Items you create appear here."},"slots":{"icon":{"type":"icon","id":"inbox"},"action":{"component":"uiux.button","props":{"variant":"primary","label":"Create item"}}}}
+```
