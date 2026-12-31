@@ -13,7 +13,7 @@ import {
 import { Badge, Disclosure, reactComponents } from "@uiuxengine/react";
 import { Fragment } from "react";
 import { PRO_REGISTRY_URL, REPOSITORY_URL } from "../config.ts";
-import { designs, siteComponents } from "../definitions.ts";
+import { designs, siteComponents, words } from "../definitions.ts";
 import { Island } from "../island.tsx";
 import { StaticPreview } from "../islands/matrix.tsx";
 import { type ItemImages, ProImages } from "../islands/stage.tsx";
@@ -22,12 +22,6 @@ import { CodeBlock, Section } from "../parts.tsx";
 import { href, type Page, type ProItem, type SiteData } from "../site.ts";
 import { reactExample } from "../workbench/code.ts";
 import { nodeSpec, type SpecNode, startNode } from "../workbench/node.ts";
-
-const pascal = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
-const words = (name: string) =>
-  pascal(name)
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/-(\w)/g, (_, letter: string) => ` ${letter.toUpperCase()}`);
 
 function typeOf(prop: PropDef): string {
   switch (prop.kind) {
@@ -280,8 +274,8 @@ function Identity({ definition }: { definition: AgentDefinition }) {
 
 /**
  * The page of a component or a block, free or Pro. A Pro block's contract is public, so its page has
- * the same parts, except what needs the design or the component: the state matrix and the live
- * editor of its spec (ADR 0059).
+ * the same parts, except what needs the design or the component: the state matrix, and its
+ * own spec among the screens of the Agent tab (ADR 0059).
  */
 function definitionPage(definition: AgentDefinition, origin: Origin, data: SiteData): Page {
   const { item, pro, container } = origin;
@@ -406,35 +400,22 @@ function definitionPage(definition: AgentDefinition, origin: Origin, data: SiteD
           <Reference contract={contract} />
 
           <Section title="As a spec" id="spec">
-            {inSpecs(contract) && pro ? (
-              <>
-                <p>
-                  Agents describe interfaces as JSON specs. Once the block is installed, a spec like
-                  this one validates against its contract and renders.
-                </p>
-                <CodeBlock code={JSON.stringify(example, null, 2)} language="json" />
-              </>
-            ) : inSpecs(contract) ? (
+            {inSpecs(contract) ? (
               <>
                 <p>
                   Agents describe interfaces as JSON specs. A spec renders only after it validates
                   against the installed contracts, the approved icons, and the host's actions and
-                  destinations. Edit it to see.
+                  destinations.
                   {container
                     ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
-                    : null}
+                    : null}{" "}
+                  {pro
+                    ? "This one does once the block is installed."
+                    : "Edit it in the Agent tab above, or start from a whole screen there."}
                 </p>
-                <Island
-                  name="spec"
-                  props={
-                    container
-                      ? {
-                          spec: container.example,
-                          label: `${title}s in a spec`,
-                          root: href(path, "/"),
-                        }
-                      : { spec: example, label: `${title} spec`, root: href(path, "/") }
-                  }
+                <CodeBlock
+                  code={JSON.stringify(container?.example ?? example, null, 2)}
+                  language="json"
                 />
               </>
             ) : (

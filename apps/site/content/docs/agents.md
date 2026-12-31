@@ -68,6 +68,67 @@ A spec is JSON that describes an interface with your installed components:
 
 Components are named by their full id. Engine components also accept a short alias, such as `button`. A spec is one node or an array of nodes.
 
+## Lay out a screen
+
+A `stack` holds any components, in a column or a row, and `heading` and `text` say what they are for. `shared` names state that several nodes use: a field shows it, a press sets it, and an action takes it.
+
+```json
+{
+  "component": "stack",
+  "shared": { "email": "", "inviting": false },
+  "slots": {
+    "items": [
+      { "component": "heading", "props": { "text": "Team", "level": "title" } },
+      {
+        "component": "button",
+        "props": { "label": "Invite a teammate" },
+        "events": { "press": { "set": { "inviting": true } } }
+      },
+      {
+        "component": "dialog",
+        "props": { "title": "Invite a teammate" },
+        "state": { "open": { "shared": "inviting" } },
+        "slots": {
+          "content": [
+            {
+              "component": "field",
+              "props": { "label": "Email" },
+              "slots": {
+                "control": {
+                  "component": "input",
+                  "props": { "type": "email" },
+                  "state": { "value": { "shared": "email" } }
+                }
+              }
+            }
+          ],
+          "actions": [
+            {
+              "component": "button",
+              "props": { "label": "Send", "variant": "primary" },
+              "events": {
+                "press": {
+                  "action": "team.invite",
+                  "payload": { "email": { "shared": "email" } },
+                  "set": { "inviting": false }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+- **Shared state reaches the node that declares it and everything below it.** A binding sends the payload as it was before `set` changes anything. There are no expressions, conditions or templates.
+- **An agent's dialog opens only when a person activates something,** such as a Button's press. It starts closed, and a person can always leave it.
+- **One press can send several fields.** So `allowAgent` on an action that takes personal data is a decision about everything a person may type on a screen the agent wrote. Leave it out when the agent shouldn't choose what is asked.
+- **Headings continue your page's.** A `title` is an `h2` unless you say otherwise: put `<HeadingLevelProvider level={3}>` from `@uiuxengine/react` around the renderer when the page already has an `h2` above it.
+
+Every component and block page has an **Agent** tab in its bottom panel, with whole screens to edit and the instructions to give an agent.
+
 ## Render specs in your app
 
 `SpecRenderer` renders a spec with your production components, only after the whole spec validates against what your app controls: the components you pass, the icons in your catalog, and the actions and destinations you register.
@@ -145,4 +206,4 @@ const actions = createActionRegistry({
 
 `describeRuntime` from `@uiuxengine/react/runtime` returns all of it as JSON: your components with their events, payloads and the state a spec may set, the actions the spec's author may bind with their payloads (pass `author: "host"` to list them all), your icons, and a JSON Schema for a whole spec restricted to them, ready to put in an agent's prompt or tool definition.
 
-Edit the spec on the [Empty State](/blocks/empty-state/) page to see validation at work.
+Edit a spec in the Agent tab of the [Empty State](/blocks/empty-state/) page to see validation at work.

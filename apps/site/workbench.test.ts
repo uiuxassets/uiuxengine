@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import { designs, siteComponents } from "./src/definitions.ts";
 import { destinations, destinationURL, withURLs } from "./src/destinations.ts";
 import { icons } from "./src/icons.ts";
+import { screenActions, screens } from "./src/screens.ts";
 import { reactExample } from "./src/workbench/code.ts";
 import { controlsOf } from "./src/workbench/controls.ts";
 import {
@@ -67,6 +68,21 @@ const entries = siteComponents.map(({ contract }) => {
   const design = designs.get(contract.id);
   if (!design) throw new Error(`The site has no design for ${contract.id}.`);
   return { contract, design };
+});
+
+describe("the playground's screens", () => {
+  it.each(screens)("$name is a valid spec by an agent", ({ spec }) => {
+    const result = validateSpec(
+      spec,
+      specRegistry({
+        components: siteComponents.map(({ contract }) => contract),
+        icons: Object.keys(icons),
+        actions: screenActions,
+        destinations,
+      }),
+    );
+    expect(result.ok ? [] : result.issues).toEqual([]);
+  });
 });
 
 describe("the workbench", () => {

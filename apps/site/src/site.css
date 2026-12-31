@@ -1187,6 +1187,20 @@ code.block {
   margin: 0;
 }
 
+.playground {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-gap);
+  padding: var(--site-gutter);
+}
+
+.playground > .uiux-field {
+  max-width: 14rem;
+}
+
 .events {
   flex: 1;
   min-height: 0;

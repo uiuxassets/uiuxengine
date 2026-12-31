@@ -225,6 +225,11 @@ interface ElementSemantics {
   states?: Readonly<Record<string, AriaState>>;
   /** A text prop that names the element (`aria-label`), when no visible text does. */
   label?: string;
+  /**
+   * A text prop that names the element by being shown in the native `label` around it, such as a
+   * Checkbox's `label`.
+   */
+  visibleLabel?: string;
   /** Whether more than one item can be selected (`aria-multiselectable`). */
   multiselectable?: boolean;
   /**

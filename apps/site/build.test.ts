@@ -856,7 +856,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       await page.close();
     });
 
-    it("renders a spec only while it validates, and runs its actions", async () => {
+    it("keeps the last valid spec beside the issues of the text, and runs its actions", async () => {
       const { page } = await open("/");
       const demo = page.locator(".spec");
       const input = demo.getByRole("textbox");
@@ -867,7 +867,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
       await input.fill('{ "component": "uiux.empty-state", "props": {} }');
       await expect.poll(() => demo.locator(".issues").count()).toBe(1);
-      expect(await demo.getByRole("button", { name: "Create report" }).count()).toBe(0);
+      expect(await demo.getByRole("button", { name: "Create report" }).count()).toBe(1);
 
       await input.fill("{");
       await expect.poll(() => demo.locator(".issues").textContent()).toMatch(/^spec /);
@@ -876,6 +876,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
     it("hydrates a Select from a spec that opens, chooses and keeps its choice", async () => {
       const { page, errors } = await open("/components/select/");
+      await page.locator("#bottom-panel").getByRole("tab", { name: "Agent" }).click();
       const demo = page.locator(".spec");
       const select = demo.getByRole("combobox", { name: "Select" });
       expect(await select.textContent()).toBe("Choose an option");
@@ -889,6 +890,34 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       const spec = JSON.parse(await input.inputValue());
       await input.fill(JSON.stringify({ ...spec, props: { ...spec.props, placeholder: "Pick" } }));
       await expect.poll(() => select.textContent()).toBe("Banana");
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
+    it("runs a whole screen in the Agent tab: shared fields, a Dialog and a submit", async () => {
+      const { page, errors } = await open("/components/button/");
+      const panel = page.locator("#bottom-panel");
+      await panel.getByRole("tab", { name: "Agent" }).click();
+      await panel.getByRole("combobox", { name: "Screen" }).click();
+      await page.getByRole("option", { name: "Account settings" }).click();
+      const output = panel.locator(".spec-output");
+      await output.getByRole("textbox", { name: "Email" }).fill("grace@example.com");
+      await output.getByRole("button", { name: "Save" }).click();
+      await expect
+        .poll(() => output.locator(".spec-log").textContent())
+        .toBe('settings.save ran, from human, with {"email":"grace@example.com","plan":"team"}.');
+      await output.getByRole("button", { name: "Close account" }).click();
+      const dialog = page.getByRole("dialog", { name: "Close your account?" });
+      await dialog.getByRole("button", { name: "Request closure" }).click();
+      await expect.poll(() => dialog.count()).toBe(0);
+      await expect
+        .poll(() => output.locator(".spec-log").textContent())
+        .toBe("account.requestClose ran, from human.");
+
+      await panel.locator("summary", { hasText: "Instructions for an agent" }).click();
+      expect(await panel.locator(".playground code").first().textContent()).toContain(
+        "/llms.txt first",
+      );
       expect(errors).toEqual([]);
       await page.close();
     });

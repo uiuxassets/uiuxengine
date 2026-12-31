@@ -8,9 +8,12 @@ import {
   event,
   prop,
   slot,
+  specRegistry,
   state,
+  toSpecSchema,
   validateContract,
   validateDesign,
+  validateSpec,
 } from "./index.ts";
 
 const box = defineContract({
@@ -141,5 +144,49 @@ describe("a text state that starts as text", () => {
     expect(messages(input("", true))).toEqual([]);
     expect(messages(input(undefined, true))).toEqual([]);
     expect(messages(input(undefined, false))).toEqual(["state.value"]);
+  });
+});
+
+describe("a part named by the label around it", () => {
+  const box = defineContract({
+    id: "test.tick",
+    name: "tick",
+    version: "1.0.0",
+    props: { label: prop.text(), accessibleLabel: prop.text() },
+    semantics: {
+      role: "generic",
+      nativeElement: "label",
+      parts: {
+        input: {
+          role: "checkbox",
+          nativeElement: "input",
+          nativeType: "checkbox",
+          label: "accessibleLabel",
+          visibleLabel: "label",
+        },
+      },
+      labelable: "input",
+    },
+  });
+  const registry = specRegistry({ components: [box], icons: [], actions: {} });
+  const issues = (props: object) => {
+    const result = validateSpec({ component: "test.tick", props }, registry);
+    return result.ok ? [] : result.issues.map(({ path, message }) => `${path}: ${message}`);
+  };
+
+  it("needs either name in a spec, and not both", () => {
+    expect(messages(box)).toEqual([]);
+    expect(issues({ label: "Comments" })).toEqual([]);
+    expect(issues({ accessibleLabel: "Comments" })).toEqual([]);
+    expect(issues({})).toEqual([
+      `props.label: Required in a spec: a spec can't point at a label, so "label" or "accessibleLabel" names the component.`,
+    ]);
+    const schema = toSpecSchema({ components: [box] });
+    expect(JSON.stringify(schema)).toContain('"anyOf":[{"required":["props"]');
+  });
+
+  it("needs a root that is a label", () => {
+    const semantics = { ...box.semantics, nativeElement: "div" as const };
+    expect(messages({ ...box, semantics })).toEqual(["semantics.parts.input.visibleLabel"]);
   });
 });

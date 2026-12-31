@@ -5865,13 +5865,13 @@
       "id": "uiux.checkbox",
       "namespace": "uiux",
       "name": "checkbox",
-      "version": "0.1.0",
-      "hash": "1d5a4ec8d9db7c",
+      "version": "0.2.0",
+      "hash": "072e0402f2b520",
       "className": "uiux-checkbox",
       "contract": {
         "id": "uiux.checkbox",
         "name": "checkbox",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
         "guidelines": [
           "Use a checkbox for a choice a person composes and then submits or applies, such as a filter or a setting in a form.",
@@ -5945,6 +5945,7 @@
               "nativeType": "checkbox",
               "covers": "box",
               "label": "accessibleLabel",
+              "visibleLabel": "label",
               "states": {
                 "checked": "aria-checked",
                 "invalid": "aria-invalid"
@@ -6269,7 +6270,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.checkbox@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.checkbox@0.2.0",
         "title": "checkbox",
         "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
         "type": "object",

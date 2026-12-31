@@ -256,13 +256,17 @@ function checkKeyOf(
 }
 
 /**
- * Props that name a semantic part, such as a Select's `accessibleLabel`. A spec has no ids, so it
- * can't point at a label outside the component, and these props are the only way to name a part,
- * unless the node is the item of a slot its owner labels, such as a Field's control.
+ * The props that name a semantic part, any of which will do, such as a Select's `accessibleLabel`,
+ * or a Checkbox's `label` or `accessibleLabel`. A spec has no ids, so it can't point at a label
+ * outside the component, and these props are the only way to name a part, unless the node is the
+ * item of a slot its owner labels, such as a Field's control.
  */
-function partLabelProps(contract: ComponentContract): string[] {
-  const labels = Object.values(contract.semantics.parts ?? {}).map((part) => part.label);
-  return [...new Set(labels.filter((label): label is string => label !== undefined))];
+function partNames(contract: ComponentContract): string[][] {
+  const names = new Map<string, string[]>();
+  for (const { label, visibleLabel } of Object.values(contract.semantics.parts ?? {})) {
+    if (label !== undefined) names.set(label, visibleLabel ? [visibleLabel, label] : [label]);
+  }
+  return [...names.values()];
 }
 
 function validateEvents(
@@ -577,12 +581,14 @@ function validateNode(
     issues.push({ ...issue, path: issue.path ? joinPath(path, `${group}.${issue.path}`) : path });
   }
   if (result.ok) checkDestinations(contract, result.value, path, walk);
-  for (const label of labelled ? [] : partLabelProps(contract)) {
-    if (merged[label] !== undefined || contract.props[label]?.required) continue;
+  for (const names of labelled ? [] : partNames(contract)) {
+    if (names.some((name) => merged[name] !== undefined || contract.props[name]?.required)) {
+      continue;
+    }
     issues.push({
       code: "missing_required",
-      path: joinPath(path, `props.${label}`),
-      message: `Required in a spec: a spec can't point at a label, so "${label}" names the component.`,
+      path: joinPath(path, `props.${names[0]}`),
+      message: `Required in a spec: a spec can't point at a label, so ${names.map((name) => `"${name}"`).join(" or ")} names the component.`,
     });
   }
 
@@ -785,7 +791,7 @@ function nodeSchema(
   const slots: Record<string, JsonSchema> = {};
   const requiredProps: string[] = [];
   const requiredSlots: string[] = [];
-  const labels = labelled ? [] : partLabelProps(contract);
+  const names = labelled ? [] : partNames(contract);
   for (const [name, def] of Object.entries(contract.props)) {
     props[name] =
       def.kind === "destination"
@@ -795,7 +801,8 @@ function nodeSchema(
             ...(options.destinations ? { enum: [...options.destinations] } : { minLength: 1 }),
           }
         : propSchema(def);
-    if (def.required || labels.includes(name)) requiredProps.push(name);
+    if (def.required || names.some((any) => any.length === 1 && any[0] === name))
+      requiredProps.push(name);
   }
   for (const [name, def] of Object.entries(contract.slots ?? {})) {
     const description = def.description ? { description: def.description } : {};
@@ -839,6 +846,7 @@ function nodeSchema(
     return { required: [group], properties: { [group]: { required: [name] } } };
   };
   const constraints: JsonSchema[] = [
+    ...names.filter((any) => any.length > 1).map((any) => ({ anyOf: any.map(has) })),
     ...requireOneOfConstraints(contract).map(({ props }) => ({ anyOf: props.map(has) })),
     ...requiresConstraints(contract).map(({ prop, requires }) => ({
       if: has(prop),

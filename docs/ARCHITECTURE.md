@@ -59,26 +59,33 @@ Private, not published:
 
 `components` in `@uiuxengine/components` is the one list of definitions, and this table is the one inventory of it that other docs point to:
 
-| Component        | Id                       | In specs                                                                                         |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------ |
-| Button           | `uiux.button`            | Yes                                                                                              |
-| Input            | `uiux.input`             | Yes                                                                                              |
-| MenuItem         | `uiux.menu-item`         | Yes                                                                                              |
-| Menu             | `uiux.menu`              | Yes                                                                                              |
-| Option           | `uiux.option`            | Yes                                                                                              |
-| Select           | `uiux.select`            | Yes                                                                                              |
-| Checkbox         | `uiux.checkbox`          | Yes                                                                                              |
-| Segment          | `uiux.segment`           | Yes                                                                                              |
-| SegmentedControl | `uiux.segmented-control` | Yes                                                                                              |
-| Tab              | `uiux.tab`               | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
-| TabList          | `uiux.tab-list`          | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
-| Field            | `uiux.field`             | Yes                                                                                              |
-| Toolbar          | `uiux.toolbar`           | No, until a spec can hold other components in one ([ADR 0048](adr/0048-composite-navigation.md)) |
-| TabPanel         | `uiux.tab-panel`         | No, until a spec can have several roots ([ADR 0048](adr/0048-composite-navigation.md))           |
-| Dialog           | `uiux.dialog`            | No: its contract sets `specs: false` ([ADR 0036](adr/0036-spec-eligibility.md))                  |
-| Splitter         | `uiux.splitter`          | No: its contract sets `specs: false` ([ADR 0049](adr/0049-splitter.md))                          |
-| Link             | `uiux.link`              | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
-| LinkButton       | `uiux.link-button`       | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                         |
+| Component        | Id                       | In specs                                                                                 |
+| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
+| Button           | `uiux.button`            | Yes                                                                                      |
+| Input            | `uiux.input`             | Yes                                                                                      |
+| MenuItem         | `uiux.menu-item`         | Yes                                                                                      |
+| Menu             | `uiux.menu`              | Yes                                                                                      |
+| Option           | `uiux.option`            | Yes                                                                                      |
+| Select           | `uiux.select`            | Yes                                                                                      |
+| Checkbox         | `uiux.checkbox`          | Yes                                                                                      |
+| Segment          | `uiux.segment`           | Yes                                                                                      |
+| SegmentedControl | `uiux.segmented-control` | Yes                                                                                      |
+| Tab              | `uiux.tab`               | No: its contract sets `specs: false` ([ADR 0048](adr/0048-composite-navigation.md))      |
+| TabList          | `uiux.tab-list`          | No: its contract sets `specs: false` ([ADR 0048](adr/0048-composite-navigation.md))      |
+| Field            | `uiux.field`             | Yes                                                                                      |
+| Toolbar          | `uiux.toolbar`           | Yes                                                                                      |
+| TabPanel         | `uiux.tab-panel`         | No: its contract sets `specs: false` ([ADR 0048](adr/0048-composite-navigation.md))      |
+| Dialog           | `uiux.dialog`            | Yes, opened by a person's action ([ADR 0063](adr/0063-shared-state.md#dialogs-in-specs)) |
+| Splitter         | `uiux.splitter`          | No: its contract sets `specs: false` ([ADR 0049](adr/0049-splitter.md))                  |
+| Link             | `uiux.link`              | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                 |
+| LinkButton       | `uiux.link-button`       | Yes, with destinations the host registers ([ADR 0050](adr/0050-link.md))                 |
+| Badge            | `uiux.badge`             | Yes                                                                                      |
+| Heading          | `uiux.heading`           | Yes                                                                                      |
+| Text             | `uiux.text`              | Yes                                                                                      |
+| Stack            | `uiux.stack`             | Yes                                                                                      |
+| Textarea         | `uiux.textarea`          | Yes                                                                                      |
+| Disclosure       | `uiux.disclosure`        | Yes                                                                                      |
+| CodeBlock        | `uiux.code-block`        | Yes                                                                                      |
 
 The registry's one block, the Empty State (`uiux.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
 

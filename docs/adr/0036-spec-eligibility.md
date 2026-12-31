@@ -18,16 +18,16 @@ Menu, MenuItem and Input were on the list until actions knew who wrote a spec. [
 
 - **A contract says it.** `ComponentContract` gains `specs?: false`. Without it, specs may use the component. `validateContract` rejects any other value. The reason belongs in a comment next to it and in the component's ADR, because it's for the people who maintain the definition.
 - **The manifest carries it**, because it carries the contract.
-- **`validateSpec` enforces it, whatever registry it's given.** A node whose contract says `specs: false` is reported as `unknown_component` with the message `"uiux.dialog" can't be used in specs.`, at any depth. It isn't listed among the available components.
+- **`validateSpec` enforces it, whatever registry it's given.** A node whose contract says `specs: false` is reported as `unknown_component` with the message `"uiux.splitter" can't be used in specs.`, at any depth. It isn't listed among the available components.
 - **Everything derived leaves it out.** `toSpecSchema`, `describeRuntime`, `specComponents`, the agent index, `llms.txt` and the MCP server's `list_definitions` read the contract through `inSpecs`.
 - **One registry builder.** `specRegistry` in core builds what `validateSpec` takes, for `SpecRenderer`, the MCP server's `validate_spec`, the agent index's tests and the playground. It defaults the author to `"agent"`, knows only the actions it's given, and refuses two components with one id.
-- **Dialog** says `specs: false`. Every other Engine component may be used in specs.
+- **Tabs and Splitter** say `specs: false`: a tab and its panel are related by ids that a host gives them ([ADR 0048](0048-composite-navigation.md)), and a Splitter sizes the host's panels ([ADR 0049](0049-splitter.md)). Every other Engine component may be used in specs, Dialog under the rules of [ADR 0063](0063-shared-state.md#dialogs-in-specs).
 
 ## Alternatives considered
 
 - **Keep the list, and pass it to `validateSpec`.** Every validator would still need to be given it, and a host's own definitions still couldn't opt out.
 - **A reason string, `specs: { allowed: false, reason }`.** A reason in data would reach agents, which are told only what they may use. The people who need it read the contract's source.
-- **Leave eligibility to the host.** A host can already pass fewer components. What a definition knows about itself, such as a dialog that would take over the page, shouldn't depend on every host knowing it.
+- **Leave eligibility to the host.** A host can already pass fewer components. What a definition knows about itself, such as a tab whose panel is elsewhere, shouldn't depend on every host knowing it.
 
 ## Compatibility
 

@@ -226,6 +226,8 @@ export function exampleSpec(
   });
   const name = nameInWords(contract.name);
   for (const semantics of [contract.semantics, ...Object.values(contract.semantics.parts ?? {})]) {
+    // A name that is shown already names it, and a second one would hide it from a screen reader.
+    if (semantics.visibleLabel && props[semantics.visibleLabel] !== undefined) continue;
     if (semantics.label) props[semantics.label] ??= name;
   }
   for (const [prop, def] of Object.entries(contract.props)) {
@@ -349,6 +351,7 @@ export function llmsTxt(index: AgentIndex): string {
     '- An event sets shared state, runs an action the host registered, or both: `{ "press": { "action": "settings.save", "payload": { "email": { "shared": "email" } }, "set": { "confirming": false } } }`.',
     "- A dialog opens only when a person activates something, such as a Button's press, that sets the shared boolean its `open` follows to `true`. That boolean starts as `false`.",
     "- There are no expressions, conditions or templates.",
+    "- Write the JSON without indentation or line breaks: the same spec then takes half the tokens.",
   ];
   for (const source of ["npm", "registry", "project"] as const) {
     const definitions = index.definitions.filter((definition) => definition.source === source);

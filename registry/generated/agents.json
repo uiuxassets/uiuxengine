@@ -1215,7 +1215,7 @@
       "id": "uiux.checkbox",
       "alias": "checkbox",
       "name": "checkbox",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
       "guidelines": [
@@ -1227,7 +1227,7 @@
       "className": "uiux-checkbox",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.checkbox@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.checkbox@0.2.0",
         "title": "checkbox",
         "description": "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
         "type": "object",
@@ -1348,8 +1348,7 @@
       "example": {
         "component": "uiux.checkbox",
         "props": {
-          "label": "Label",
-          "accessibleLabel": "Checkbox"
+          "label": "Label"
         }
       },
       "install": "npm install @uiuxengine/react"

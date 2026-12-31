@@ -12,6 +12,7 @@ Engine 0.12.0. A spec names a component by its full id; Engine components also a
 - An event sets shared state, runs an action the host registered, or both: `{ "press": { "action": "settings.save", "payload": { "email": { "shared": "email" } }, "set": { "confirming": false } } }`.
 - A dialog opens only when a person activates something, such as a Button's press, that sets the shared boolean its `open` follows to `true`. That boolean starts as `false`.
 - There are no expressions, conditions or templates.
+- Write the JSON without indentation or line breaks: the same spec then takes half the tokens.
 
 ## Components
 
@@ -173,7 +174,7 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.checkbox","props":{"label":"Label","accessibleLabel":"Checkbox"}}
+{"component":"uiux.checkbox","props":{"label":"Label"}}
 ```
 
 ### uiux.segment (alias `segment`)

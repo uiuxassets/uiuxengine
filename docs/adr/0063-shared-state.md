@@ -61,7 +61,7 @@ So a press that sends a value and clears it sends what was there.
 
 - a name nothing above declares, or that is declared twice on one path;
 - a state, a `set` value or a payload field whose kind doesn't match;
-- a text that can be `null` in a required field that can't take it. A text can be `null` when its first value or a `set` is, or when an event of a component that follows it can report `null`, as Select's can;
+- a text that can be `null` in a field that can't take it, whether or not the field is required. A text can be `null` when its first value or a `set` is, or when an event of a component that follows it can report `null`, as Select's can. Input and Textarea only ever report text, and their contracts say so: a text state whose first value is a string may leave `nullable` out of its event;
 - a first value or a `set` value that isn't the key of an item, where the state it reaches has to be one, as Select's value has.
 
 A payload field given by both the event and `payload` takes the one in `payload`. The host's checks at dispatch stay as they are. The JSON Schema describes the shapes, and can't check names, as it can't check depth.

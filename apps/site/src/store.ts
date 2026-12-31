@@ -120,7 +120,7 @@ export const PANELS = ["sidebar", "inspector", "bottom"] as const;
 export type Panel = (typeof PANELS)[number];
 
 /** What the workbench's bottom panel shows. Only a component with events has them, and only a block its source. */
-export const OUTPUT_VIEWS = ["react", "spec", "events", "source"] as const;
+export const OUTPUT_VIEWS = ["react", "spec", "agent", "events", "source"] as const;
 export type OutputView = (typeof OUTPUT_VIEWS)[number];
 
 /** What the narrow tier shows below the stage, where the inspector and the output take turns. */
