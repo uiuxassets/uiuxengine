@@ -4,7 +4,7 @@ A comparison of the Engine with tools that work at the same layers, written whil
 
 ## Scope and method
 
-- **Tools.** UI SDK, shadcn/ui, json-render and A2UI, and Figma's MCP server with Code Connect, as documented on their sites on 6 December 2026.
+- **Tools.** UI SDK, shadcn/ui, json-render and A2UI, and Figma's MCP server with Code Connect, as documented on their sites on 6 December 2026. OpenUI, ReUI and MUI, and what changed in the others, on 31 December 2026.
 - **The Engine's position.** One serializable definition per component, styled with tokens, synced to Figma as native components and variables, and rendered from specs that are validated against contracts, icons and authorized actions. None of the tools below covers all four.
 - **Outcomes.** Each finding is **adopt** (on the roadmap), **consider** (waits for evidence in the [gap log](../GAPS.md)) or **skip**.
 
@@ -41,7 +41,46 @@ Figma's MCP server gives agents the design context of a selection. For a compone
 - **Adopt:** each component set's description carries the import and an example in JSX, taken from the agent index, so an agent reading a Figma file writes Engine code on any plan.
 - **Consider:** generating Code Connect files from the definitions, when a team on a paid plan asks for it.
 
+**Since then:** the server also writes to the canvas, with `use_figma`, and manages a file's guidelines in bulk since 16 December 2026. Code Connect 2.2.0 came out on 9 December.
+
+- **Consider:** what our own plugin adds once any agent can draw in a file. The answer is exactness: the planner gives the same nodes, variables and ids from the same definition each time, and a second sync changes only what changed. An agent that draws from a description gives neither.
+- **Consider:** a component's guidelines in Figma's own format, from the contract, when a team that uses them asks.
+
+## OpenUI
+
+[OpenUI](https://www.openui.com) (Thesys) is a language for interfaces that a model writes, OpenUI Lang, with a renderer that draws it line by line as it streams. It works with a project's own components as well as its own. Its benchmark, over 46 interfaces, reports 1,362 output tokens on average, 58% fewer than json-render and 52% fewer than A2UI. These are its own figures, and nobody here has repeated them. A paid cloud adds a gateway, automatic repair and review.
+
+- **Adopt:** measuring. Once specs can lay out several components, the same screens are written as our specs, A2UI and OpenUI Lang, and their tokens counted (Milestone 11). The result decides whether exporting contracts to either format is worth an ADR.
+- **Consider:** drawing a spec while it streams. A spec is validated as a whole today, which is what makes it safe to act on.
+- **Skip:** a language of our own. A spec is JSON that any tool can check against a schema, and the contracts, not the syntax, are what the Engine adds.
+
+## ReUI
+
+[ReUI](https://reui.io) builds on shadcn/ui: 1,265 free components and patterns, 27 primitives of its own, and 726 Pro blocks in 83 categories. Each comes on a choice of base, Base UI, Radix or UI SDK. It has a free MCP server, skills and a free Figma kit. A Pro block has the same live preview as a free one, for everyone, with only its source and install locked. A category page carries a brief for agents, Markdown and the query to use over MCP.
+
+- **Adopt:** the same page for free and Pro, with only the source locked ([ADR 0059](../adr/0059-pro-items-on-the-site.md)).
+- **Consider:** a brief for agents on each list page, once there are enough blocks to choose between. `llms.txt` has each block's guidelines today.
+- **Skip:** competing on the number of blocks. One of ours is a definition that also reaches Figma and specs, which costs more to make and is worth more to keep.
+
+## MUI
+
+[MUI](https://mui.com) released version 9 in April 2026. Its paid components, such as the Data Grid's Pro and Premium versions, have public documentation and API pages, and run in public demos. Its MCP server has tools to read the docs, and one that generates React code with an API key.
+
+- **Adopt:** public documentation of what is paid, which MUI has had for years. A contract is a block's API page.
+- **Informs:** Milestone 13. The Data Grid's free, Pro and Premium features are a tested list of what people expect of a data table, and in what order.
+- **Skip:** a server that generates code. Ours only reads, and the agent writes.
+
+## What changed in the others
+
+- **UI SDK** has behaviors for the same six frameworks, and ReUI now offers it as a base, beside Base UI and Radix. That makes it a layer others build on, not a competitor of the Engine's definitions.
+- **A2UI** has renderers for React, Lit, Angular, Flutter, SwiftUI and Compose. It is the closest to a common format for interfaces that agents send.
+- **json-render** binds state in its specs and exports code.
+- **shadcn/ui** added registries from private GitHub repositories in August 2026, and components for agentic interfaces, such as Trace and Code Block, in October.
+
 ## What this leaves the Engine to do best
+
+The tools above each make one part easier: behaviors, blocks, generated interfaces or drawing in Figma. None holds one definition that design, code and agents all follow. The largest gap on the Engine's side is that a spec has one root component, so an agent can fill in a component and not yet compose a screen.
+
 
 - Customization that reaches every channel: a component and a theme changed once, visually, and exported as configuration that reaches React, the manifest, Figma and agents (Milestone 10).
 - Dense, accessible application patterns built on one foundation, demonstrated by the site's shell (Milestones 8, 9 and 12).
