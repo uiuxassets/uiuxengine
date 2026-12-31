@@ -717,46 +717,21 @@ thead th {
 
 /* Code */
 
-.code {
-  position: relative;
+[data-island="code"] {
   margin: 0 0 var(--uiux-size-16);
-  border-radius: 8px;
-  background: var(--uiux-color-bg-surface);
-  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
 }
 
-.code pre {
-  margin: 0;
-  padding: var(--site-gutter);
-  padding-inline-end: calc(var(--uiux-control-height-sm) + var(--uiux-size-6) + var(--site-gap));
-  overflow: auto;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  border-radius: 8px;
-}
-
-.channel .code {
+.channel [data-island="code"] {
   margin: 0;
 }
 
-.channel .code pre {
+.channel .uiux-code-block > [data-uiux-part="scroll"] {
   max-height: 320px;
 }
 
-.copy {
-  position: absolute;
-  top: var(--uiux-size-6);
-  right: var(--uiux-size-6);
-  display: flex;
-  align-items: center;
-  gap: var(--uiux-size-6);
-}
-
-/* The status sits over the code, so it has the block's surface */
-.copy-status {
-  font-size: 0.8rem;
-  color: var(--uiux-color-fg-muted);
-  background: var(--uiux-color-bg-surface);
+/* Copying needs script, and the block keeps its room for the button */
+[data-island]:not([data-ready]) .uiux-code-block > [data-uiux-part="copy"] {
+  visibility: hidden;
 }
 
 .hljs-keyword,
@@ -843,13 +818,8 @@ code.block {
   margin-bottom: var(--uiux-size-4);
 }
 
-details {
+.schema {
   margin-top: var(--uiux-size-12);
-}
-
-summary {
-  cursor: pointer;
-  margin-bottom: var(--uiux-size-8);
 }
 
 .cards {
@@ -897,16 +867,7 @@ summary {
   margin: auto 0 0;
 }
 
-/* Pro items (ADR 0059): a badge, and an image for each color mode */
-
-.pro-badge {
-  padding: 1px var(--uiux-size-8);
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
-  color: var(--uiux-color-fg-default);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
+/* Pro items (ADR 0059): an image for each color mode */
 
 .pro-image {
   display: block;
@@ -971,21 +932,6 @@ summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--site-gutter);
-}
-
-.spec textarea {
-  width: 100%;
-  min-height: 240px;
-  padding: var(--uiux-size-12);
-  border: 0;
-  border-radius: 8px;
-  resize: vertical;
-  font-family: var(--uiux-font-family-mono);
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--uiux-color-fg-default);
-  background: var(--uiux-color-bg-surface);
-  box-shadow: inset 0 0 0 1px var(--uiux-color-border-strong);
 }
 
 .spec-output {
@@ -1202,13 +1148,14 @@ summary {
   margin-top: var(--site-gutter);
 }
 
-.output-panel > :where([data-uiux-part="content"]) > .code {
+.output-panel > :where([data-uiux-part="content"]) > .panel-code {
   flex: 1;
+  width: auto;
   min-height: 0;
   margin: var(--site-gutter);
 }
 
-.output-panel > :where([data-uiux-part="content"]) > .code pre {
+.output-panel > :where([data-uiux-part="content"]) > .panel-code > [data-uiux-part="scroll"] {
   height: 100%;
   max-height: 24rem;
 }
@@ -1317,7 +1264,11 @@ summary {
     border-radius: 0;
   }
 
-  .with-inspector .output-panel > :where([data-uiux-part="content"]) > .code pre {
+  .with-inspector
+    .output-panel
+    > :where([data-uiux-part="content"])
+    > .panel-code
+    > [data-uiux-part="scroll"] {
     max-height: none;
   }
 }
@@ -1341,7 +1292,11 @@ summary {
     border-radius: 12px;
   }
 
-  .with-inspector .output-panel > :where([data-uiux-part="content"]) > .code pre {
+  .with-inspector
+    .output-panel
+    > :where([data-uiux-part="content"])
+    > .panel-code
+    > [data-uiux-part="scroll"] {
     max-height: 20rem;
   }
 }
@@ -1378,24 +1333,6 @@ summary {
   clear: both;
 }
 
-.number {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uiux-size-4);
-  font-size: 0.92rem;
-}
-
-.number input {
-  height: var(--uiux-control-height-md);
-  padding: 0 var(--uiux-size-8);
-  border: 0;
-  border-radius: var(--uiux-radius-control);
-  font: inherit;
-  color: var(--uiux-color-fg-default);
-  background: var(--uiux-color-bg-canvas);
-  box-shadow: inset 0 0 0 1px var(--uiux-color-border-strong);
-}
-
 .inspector-read {
   display: flex;
   flex-direction: column;
@@ -1428,10 +1365,6 @@ summary {
 }
 
 /* Tokens, in the inspector and on the token page */
-
-.token-part > summary {
-  margin: 0;
-}
 
 .token-list {
   margin: var(--uiux-size-8) 0 var(--uiux-size-4);
@@ -1518,12 +1451,8 @@ summary {
   gap: var(--uiux-size-8);
 }
 
-.token-primitive > summary {
-  cursor: pointer;
-}
-
-.token-primitive > :not(summary) {
-  margin-top: var(--uiux-size-8);
+.token-shown {
+  margin: 0;
 }
 
 .token-issues {
@@ -1741,10 +1670,7 @@ summary {
 a:focus-visible,
 .menu-button:focus-visible,
 .events:focus-visible,
-.code pre:focus-visible,
 main:focus-visible,
-summary:focus-visible,
-textarea:focus-visible,
 .matrix-scroll:focus-visible {
   outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
   outline-offset: var(--uiux-stroke-focus-offset);

@@ -6,6 +6,7 @@ export {
   type AgentIndexOptions,
   addCommand,
   agentIndex,
+  contractDefinition,
   type DefinitionSource,
   exampleSpec,
   type IndexedItem,
@@ -72,6 +73,7 @@ export {
   itemLocation,
   readItem,
   readRegistryAgents,
+  readRegistryCatalogue,
   readRegistryIndex,
   releaseRegistry,
 } from "./source.ts";

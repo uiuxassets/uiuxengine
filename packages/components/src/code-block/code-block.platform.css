@@ -1,0 +1,47 @@
+/*
+ * Browser-only code block behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in code-block.design.ts.
+ */
+
+.uiux-code-block {
+  position: relative;
+}
+
+.uiux-code-block > [data-uiux-part="scroll"] {
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  tab-size: 2;
+}
+
+/* The code keeps its line breaks and its indentation. */
+.uiux-code-block > [data-uiux-part="scroll"] > [data-uiux-part="code"] {
+  white-space: pre;
+}
+
+/* What copying did, over the end of the code's first line. */
+.uiux-code-block > [role="status"] {
+  position: absolute;
+  inset-block-start: calc(
+    6px +
+    (var(--uiux-control-height-sm) - var(--uiux-font-line-height-xs)) /
+    2
+  );
+  inset-inline-end: calc(6px + var(--uiux-control-height-sm));
+  background-color: var(--uiux-color-bg-surface);
+  color: var(--uiux-color-fg-muted);
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-xs);
+  line-height: var(--uiux-font-line-height-xs);
+}
+
+.uiux-code-block > [role="status"]:not(:empty) {
+  padding-inline: 8px;
+}
+
+/* Forced colors remove box shadows, which draw the generated stroke. */
+@media (forced-colors: active) {
+  .uiux-code-block {
+    border: 1px solid CanvasText;
+  }
+}

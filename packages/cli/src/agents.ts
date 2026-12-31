@@ -1,16 +1,22 @@
 import { components as engineComponents } from "@uiuxengine/components";
 import {
+  type ComponentContract,
+  type ContentItem,
   componentAlias,
+  componentClass,
   type EngineManifest,
   type IconRef,
   inSpecs,
+  isContentItem,
   isPropBinding,
   type JsonSchema,
   type ManifestComponent,
   payloadSchema,
   type SpecNode,
+  slotItems,
   stateSchema,
   textContentProp,
+  toJSONSchema,
   walkDesign,
 } from "@uiuxengine/core";
 import type { Access, RegistryItem } from "./registry-item.ts";
@@ -61,6 +67,40 @@ export interface AgentIndex {
   definitions: AgentDefinition[];
 }
 
+/** A contract's name in words, as a label would say it: "Filter bar" for `filterBar`. */
+function nameInWords(name: string): string {
+  const words = name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * A design's placeholder item as a spec node. A design gives an item's props and slots together, and
+ * a spec keeps slots apart, at every depth.
+ */
+function itemSpec(item: ContentItem, contracts: ReadonlyMap<string, ComponentContract>): SpecNode {
+  const slots = contracts.get(item.component)?.slots ?? {};
+  const own: Record<string, unknown> = {};
+  const filled: Record<string, IconRef | SpecNode | SpecNode[]> = {};
+  for (const [name, value] of Object.entries(item.props ?? {})) {
+    const slot = Object.hasOwn(slots, name) ? slots[name] : undefined;
+    if (!slot) own[name] = value;
+    else if (slot.kind === "icon") filled[name] = value as IconRef;
+    else {
+      const items = slotItems(value)
+        .filter(isContentItem)
+        .map((nested) => itemSpec(nested, contracts));
+      const [first] = items;
+      if (slot.multiple) filled[name] = items;
+      else if (first) filled[name] = first;
+    }
+  }
+  return {
+    component: item.component,
+    ...(Object.keys(own).length > 0 ? { props: own } : {}),
+    ...(Object.keys(filled).length > 0 ? { slots: filled } : {}),
+  };
+}
+
 /** Item fields the index reads, so a registry index entry without file contents is enough. */
 export type IndexedItem = Pick<RegistryItem, "name" | "id" | "access">;
 
@@ -71,13 +111,16 @@ const npmIds = new Set<string>(engineComponents.map(({ contract }) => contract.i
  * placeholders, and content slots get the placeholder items, so agents see a realistic, valid use.
  * With `usable`, the components a spec can use, a placeholder item a spec can't use is replaced
  * with an example of the first one the slot accepts that it can, which the slot's owner names
- * when it labels the slot's item.
+ * when it labels the slot's item. `definitions` says which of a nested item's props are slots, and
+ * defaults to the components a spec can use.
  */
 export function exampleSpec(
   component: ManifestComponent,
   usable?: readonly ManifestComponent[],
+  definitions: readonly ManifestComponent[] = usable ?? [],
 ): SpecNode {
   const { contract, design } = component;
+  const contracts = new Map(definitions.map((entry) => [entry.id, entry.contract]));
   const usableById = usable && new Map(usable.map((entry) => [entry.id, entry]));
   const itemsFor = (slot: string, placeholder: readonly SpecNode[]): SpecNode[] => {
     const def = contract.slots?.[slot];
@@ -85,7 +128,7 @@ export function exampleSpec(
     if (placeholder.every((item) => usableById.has(item.component))) return [...placeholder];
     const substitute = def.accepts.map((id) => usableById.get(id)).find(Boolean);
     if (!substitute) return [];
-    const example = exampleSpec(substitute, usable);
+    const example = exampleSpec(substitute, usable, definitions);
     if (contract.semantics.slots?.[slot]?.labelledBy !== undefined && example.props) {
       const named = new Set(
         [substitute.contract.semantics, ...Object.values(substitute.contract.semantics.parts ?? {})]
@@ -127,13 +170,13 @@ export function exampleSpec(
       const slot = contract.slots?.[node.source.slot];
       const items = itemsFor(
         node.source.slot,
-        node.placeholder.map((item) => ({ component: item.component, props: { ...item.props } })),
+        node.placeholder.map((item) => itemSpec(item, contracts)),
       );
       slots[node.source.slot] =
         slot?.kind === "content" && slot.multiple ? items : (items[0] ?? []);
     }
   });
-  const name = contract.name.charAt(0).toUpperCase() + contract.name.slice(1);
+  const name = nameInWords(contract.name);
   for (const semantics of [contract.semantics, ...Object.values(contract.semantics.parts ?? {})]) {
     if (semantics.label) props[semantics.label] ??= name;
   }
@@ -154,6 +197,39 @@ export function exampleSpec(
  */
 export function addCommand(name: string, registry?: string): string {
   return `npx @uiuxengine/cli add ${name}${registry ? ` --registry ${registry}` : ""}`;
+}
+
+/**
+ * A definition for agents from a contract alone, which a catalogue has without the design
+ * (ADR 0059). What a contract can't say is given: where it comes from and an example.
+ */
+export function contractDefinition(
+  contract: ComponentContract,
+  given: Pick<AgentDefinition, "source" | "example" | "install" | "access">,
+): AgentDefinition {
+  const alias = componentAlias(contract.id);
+  return {
+    id: contract.id,
+    ...(alias ? { alias } : {}),
+    name: contract.name,
+    version: contract.version,
+    source: given.source,
+    description: contract.description ?? "",
+    guidelines: [...(contract.guidelines ?? [])],
+    className: componentClass(contract),
+    schema: toJSONSchema(contract),
+    events: Object.entries(contract.events ?? {}).map(([name, def]) => ({
+      name,
+      ...(def.description ? { description: def.description } : {}),
+      payload: payloadSchema(def.payload),
+    })),
+    ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
+      ? { state: stateSchema(contract) }
+      : {}),
+    example: given.example,
+    ...(given.install ? { install: given.install } : {}),
+    ...(given.access ? { access: given.access } : {}),
+  };
 }
 
 export interface AgentIndexOptions {
@@ -179,7 +255,6 @@ export function agentIndex(
     definitions: usable.map((component) => {
       const { contract } = component;
       const item = byId.get(component.id);
-      const alias = componentAlias(contract.id);
       const source: DefinitionSource = item
         ? "registry"
         : npmIds.has(component.id)
@@ -191,28 +266,12 @@ export function agentIndex(
           : source === "npm"
             ? "npm install @uiuxengine/react"
             : undefined;
-      return {
-        id: component.id,
-        ...(alias ? { alias } : {}),
-        name: contract.name,
-        version: component.version,
+      return contractDefinition(contract, {
         source,
-        description: contract.description ?? "",
-        guidelines: [...(contract.guidelines ?? [])],
-        className: component.className,
-        schema: component.schema,
-        events: Object.entries(contract.events ?? {}).map(([name, def]) => ({
-          name,
-          ...(def.description ? { description: def.description } : {}),
-          payload: payloadSchema(def.payload),
-        })),
-        ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
-          ? { state: stateSchema(contract) }
-          : {}),
-        example: exampleSpec(component, usable),
+        example: exampleSpec(component, usable, manifest.components),
         ...(install ? { install } : {}),
         ...(item ? { access: item.access } : {}),
-      };
+      });
     }),
   };
 }

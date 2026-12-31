@@ -1,3 +1,4 @@
+import { Textarea } from "@uiuxengine/react";
 import {
   createActionRegistry,
   createDestinationRegistry,
@@ -58,12 +59,13 @@ export function SpecDemo({
 
   return (
     <div className="spec">
-      <textarea
-        aria-label={label}
+      <Textarea
+        accessibleLabel={label}
+        font="code"
         spellCheck={false}
         value={text}
-        rows={Math.min(24, text.split("\n").length + 1)}
-        onChange={(event) => setText(event.target.value)}
+        rows={Math.min(24, Math.max(12, text.split("\n").length + 1))}
+        onValueChange={({ value }) => setText(value)}
       />
       <div className="spec-output">
         <div className="spec-render" aria-live="polite">

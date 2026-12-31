@@ -293,6 +293,17 @@ function baseDeclarations(
   }
 }
 
+/** Undoes what a fill set on an axis of a child laid out by `parent`. */
+function undoFill(axis: "width" | "height", parent: Container): Declarations {
+  const main = (parent.layout.direction === "horizontal") === (axis === "width");
+  return main
+    ? [
+        ["flex", "0 1 auto"],
+        [axis === "width" ? "min-width" : "min-height", "auto"],
+      ]
+    : [["align-self", "auto"]];
+}
+
 /** Undoes what a fill set on an axis, for an override that sizes it another way. */
 function unfill(
   axis: "width" | "height",
@@ -301,13 +312,32 @@ function unfill(
   parent: Container | undefined,
 ): Declarations {
   if (base !== "fill" || value === undefined || value === "fill" || !parent) return [];
-  const main = (parent.layout.direction === "horizontal") === (axis === "width");
-  return main
-    ? [
-        ["flex", "0 1 auto"],
-        [axis === "width" ? "min-width" : "min-height", "auto"],
-      ]
-    : [["align-self", "auto"]];
+  return undoFill(axis, parent);
+}
+
+type ChildSizes = Pick<Layout, "width" | "height" | "minWidth" | "minHeight">;
+
+/**
+ * The sizing of a child whose parent a rule turns. A fill grows along the parent's direction and
+ * stretches across it, so each axis that fills is undone for the base direction, then set for the
+ * turned one, with the minimum the fill along it replaces.
+ */
+function turnedSizing(sizes: ChildSizes, from: Container, to: Container): Declarations {
+  const axes = (["width", "height"] as const).filter((axis) => sizes[axis] === "fill");
+  if (axes.length === 0) return [];
+  const { minWidth, minHeight } = sizes;
+  const declarations = new Map([
+    ...axes.flatMap((axis) => undoFill(axis, from)),
+    ...axes.flatMap((axis) => sizing(axis, "fill", to)),
+    ...layoutDeclarations(
+      {
+        ...(minWidth !== undefined ? { minWidth } : {}),
+        ...(minHeight !== undefined ? { minHeight } : {}),
+      },
+      to,
+    ),
+  ]);
+  return [...declarations];
 }
 
 function unfilled(
@@ -560,6 +590,8 @@ export function emitCSS(
     }
   }
 
+  blocks.push(...turnedBlocks(design, nodes, partSelector, root, condition));
+
   const indicated = indicatorSlot(design);
   if (indicated?.indicator) {
     const items = indicatedItems(contract, indicated, definitions);
@@ -569,6 +601,68 @@ export function emitCSS(
   }
 
   return `${blocks.join("\n\n")}\n`;
+}
+
+/**
+ * The sizing of the children of every frame and slot a rule turns, under the rule's condition. They
+ * come after all the rules, so a rule that sizes such a child itself is applied again with the
+ * turned direction, under both conditions.
+ */
+function turnedBlocks(
+  design: DesignDefinition,
+  nodes: ReadonlyMap<string, DesignNode>,
+  partSelector: (rootSelector: string, id: string) => string,
+  root: string,
+  condition: (when: RuleCondition) => string,
+): string[] {
+  const blocks: string[] = [];
+  const add = (name: string, when: string, id: string, items: string, sizes: Declarations) => {
+    if (sizes.length === 0) return;
+    const rootSelector = when ? `${root}:where(${when})` : root;
+    blocks.push(`/* ${name} */\n${block(`${partSelector(rootSelector, id)}${items}`, sizes)}`);
+  };
+  for (const rule of design.rules) {
+    for (const [id, override] of Object.entries(rule.set)) {
+      const node = nodes.get(id);
+      const direction = override.layout?.direction;
+      if (node?.kind !== "frame" && node?.kind !== "slot") continue;
+      if (direction === undefined || direction === node.layout.direction) continue;
+      const to: Container = { layout: { ...node.layout, direction } };
+      const when = condition(rule.when);
+      if (node.kind === "slot") {
+        add(rule.id, when, id, " > *", turnedSizing(node.items ?? {}, node, to));
+        continue;
+      }
+      for (const child of node.children) {
+        const base: ChildSizes = (child.kind !== "icon" && child.layout) || {};
+        const own = rule.set[child.id]?.layout ?? {};
+        add(rule.id, when, child.id, "", turnedSizing({ ...base, ...own }, node, to));
+        for (const other of design.rules) {
+          const sizes = other.set[child.id]?.layout;
+          if (other === rule || (!sizes?.width && !sizes?.height)) continue;
+          add(
+            `${rule.id} and ${other.id}`,
+            `${when}${condition(other.when)}`,
+            child.id,
+            "",
+            resizedWhileTurned({ ...base, ...own }, sizes, to),
+          );
+        }
+      }
+    }
+  }
+  return blocks;
+}
+
+/** What a rule's own sizing of a child is while another rule turns its parent. */
+function resizedWhileTurned(
+  before: ChildSizes,
+  sizes: Partial<Layout>,
+  to: Container,
+): Declarations {
+  const { width, height } = sizes;
+  const own = { ...(width ? { width } : {}), ...(height ? { height } : {}) };
+  return [...new Map([...unfilled(before, own, to), ...layoutDeclarations(own, to)])];
 }
 
 type Look = { [K in "fill" | "stroke" | "shadow" | "radius"]: FrameStyle[K] | undefined };

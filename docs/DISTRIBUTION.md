@@ -127,7 +127,7 @@ Items are keyed by definition id. `source` is where the item came from, and `eng
 { "mcpServers": { "uiuxengine": { "command": "npx", "args": ["@uiuxengine/mcp", "--cwd", "."] } } }
 ```
 
-It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)). It reads a registry only when the project names one, in `uiuxengine.config.ts` or with `--registry`, so it makes no network request by default ([ADR 0020](adr/0020-registry-snapshots.md)).
+It lists the project's definitions as `installed` and the registry's other items as `available`, returns any definition's schema, example spec and install command, reports edited files and upgrades, and validates specs against what is installed. A registry may have a `catalogue.json`, which describes definitions another registry serves; uiuxengine.com lists Pro blocks there ([ADR 0059](adr/0059-pro-items-on-the-site.md)). It never writes a file or installs anything; agents run the CLI commands it returns ([ADR 0018](adr/0018-agent-access.md)). It reads a registry only when the project names one, in `uiuxengine.config.ts` or with `--registry`, so it makes no network request by default ([ADR 0020](adr/0020-registry-snapshots.md)).
 
 ## Checked outside the workspace
 

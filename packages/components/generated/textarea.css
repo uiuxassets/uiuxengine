@@ -1,0 +1,60 @@
+/* Generated from the uiux.textarea design definition. Do not edit. */
+
+.uiux-textarea {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  padding-inline: var(--uiux-control-padding-x-md);
+  padding-block: 8px;
+  width: 100%;
+  min-width: 160px;
+  min-height: 72px;
+  background-color: var(--uiux-color-bg-surface);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-strong);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-fg-default);
+}
+
+.uiux-textarea > [data-uiux-part="textarea"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-body);
+}
+
+/* code */
+.uiux-textarea:where([data-uiux-font="code"]) > [data-uiux-part="textarea"] {
+  font-family: var(--uiux-font-family-code);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-body);
+}
+
+/* focus */
+.uiux-textarea:where(:is(:has(> [data-uiux-part="textarea"]:focus-visible), [data-uiux-focus]):not([data-uiux-disabled])) {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: var(--uiux-stroke-focus-offset);
+}
+
+/* read-only */
+.uiux-textarea:where([data-uiux-read-only]) {
+  background-color: var(--uiux-color-bg-canvas);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-default);
+}
+
+/* invalid */
+.uiux-textarea:where([data-uiux-invalid]) {
+  box-shadow: inset 0 0 0 var(--uiux-stroke-focus) var(--uiux-color-invalid-border);
+}
+
+/* disabled */
+.uiux-textarea:where([data-uiux-disabled]) {
+  background-color: var(--uiux-color-action-disabled-bg);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-action-disabled-border);
+  color: var(--uiux-color-action-disabled-fg);
+}

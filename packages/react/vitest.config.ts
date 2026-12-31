@@ -73,6 +73,8 @@ const touchDrag: BrowserCommand<[selector: string, path: Offset[]]> = async (
 export default defineProject({
   plugins: [react()],
   resolve: { conditions: ["@uiuxengine/source", ...defaultClientConditions] },
+  // Found only while tests run, they would be bundled then, which reloads every test page.
+  optimizeDeps: { include: ["react-dom/client", "react-dom/server"] },
   test: {
     name: "react",
     include: ["src/**/*.test.tsx"],

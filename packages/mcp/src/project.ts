@@ -7,6 +7,7 @@ import {
   type RegistryIndex,
   readLockfile,
   readRegistryAgents,
+  readRegistryCatalogue,
   readRegistryIndex,
 } from "@uiuxengine/cli";
 import type { EngineManifest } from "@uiuxengine/core";
@@ -20,7 +21,13 @@ export interface ProjectState {
   installed: AgentIndex;
   lock: Lockfile;
   /** The registry the project installs from, when it has one and it could be read. */
-  registry?: { location: string; index: RegistryIndex; agents?: AgentIndex };
+  registry?: {
+    location: string;
+    index: RegistryIndex;
+    agents?: AgentIndex;
+    /** What it lists and another registry serves, such as Pro blocks. */
+    catalogue?: AgentIndex;
+  };
   /** Why the registry couldn't be read. */
   registryProblem?: string;
 }
@@ -43,8 +50,16 @@ export async function readProject(
   if (location) {
     try {
       const index = await readRegistryIndex(root, location);
-      const agents = await readRegistryAgents(root, location);
-      registry = { location, index, ...(agents ? { agents } : {}) };
+      const [agents, catalogue] = await Promise.all([
+        readRegistryAgents(root, location),
+        readRegistryCatalogue(root, location),
+      ]);
+      registry = {
+        location,
+        index,
+        ...(agents ? { agents } : {}),
+        ...(catalogue ? { catalogue } : {}),
+      };
     } catch (error) {
       registryProblem = error instanceof Error ? error.message : String(error);
     }

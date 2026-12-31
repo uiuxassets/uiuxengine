@@ -1,0 +1,22 @@
+/* Generated from the uiux.badge design definition. Do not edit. */
+
+.uiux-badge {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  padding-inline: 8px;
+  padding-block: 1px;
+  background-color: var(--uiux-color-bg-surface);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-default);
+  border-radius: 999px;
+  color: var(--uiux-color-fg-default);
+}
+
+.uiux-badge > [data-uiux-part="label"] {
+  white-space: nowrap;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-control);
+}

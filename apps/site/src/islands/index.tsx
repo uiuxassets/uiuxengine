@@ -1,7 +1,7 @@
 import { IconCatalogProvider } from "@uiuxengine/react";
 import { type ReactNode, useEffect } from "react";
 import { icons } from "../icons.ts";
-import { CopyButton } from "./copy.tsx";
+import { Code } from "./code.tsx";
 import { Matrix } from "./matrix.tsx";
 import { PanelSplitter } from "./panel-sizes.tsx";
 import { Settings } from "./settings.tsx";
@@ -16,7 +16,7 @@ import { Workbench } from "./workbench.tsx";
  * them with the same props, which are JSON.
  */
 export const islands = {
-  copy: CopyButton,
+  code: Code,
   matrix: Matrix,
   panelSplitter: PanelSplitter,
   settings: Settings,

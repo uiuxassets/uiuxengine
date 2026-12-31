@@ -1,18 +1,15 @@
 import { inputContract, inputDesign } from "@uiuxengine/components";
 import { type InferProps, partAriaAttributes } from "@uiuxengine/core";
 import {
-  type ChangeEvent,
   type ComponentPropsWithRef,
   type CSSProperties,
   type MouseEvent,
   type Ref,
   useEffect,
-  useRef,
-  useState,
 } from "react";
-import { useControllableState } from "./behavior/controllable.ts";
 import { useFieldControl, withField } from "./behavior/field.ts";
 import { useInDisabledFieldset } from "./behavior/fieldset.ts";
+import { useTextValue } from "./behavior/text.ts";
 import { isDev } from "./dev.ts";
 import { type IconSource, toIconRef, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
@@ -41,9 +38,8 @@ export interface InputProps
 }
 
 /**
- * A single line of text in a native `<input>` (ADR 0033). An edit is a request to change the
- * value. While a person composes text with an input method, the input keeps their draft and
- * reports once, at the end, so neither the host's value nor its writes interrupt the composition.
+ * A single line of text in a native `<input>` (ADR 0033). An edit is a request to change the value,
+ * reported once for a whole composition.
  */
 export function Input({
   type,
@@ -54,6 +50,9 @@ export function Input({
   required,
   minLength,
   maxLength,
+  min,
+  max,
+  step,
   readOnly,
   disabled,
   invalid: ownInvalid,
@@ -77,50 +76,15 @@ export function Input({
     invalid: ownInvalid,
   });
   const renderIcon = useIconRenderer();
-  const value = useControllableState<string | null>({
+  const text = useTextValue<HTMLInputElement>({
     name: "Input value",
-    controlled: controlledValue,
+    value: controlledValue,
     defaultValue,
-    fallback: "",
-    onChange: (next) => onValueChange?.({ value: next ?? "" }),
+    onValueChange,
+    onValueCommit,
   });
-  const input = useRef<HTMLInputElement | null>(null);
+  const input = text.element;
   const inDisabledFieldset = useInDisabledFieldset(input, disabled === true);
-
-  // The person's text while they compose, shown instead of the value until the composition ends.
-  const [draft, setDraft] = useState<string | null>(null);
-  // The text a composition ended with, so an engine's last input event doesn't report it again.
-  const composed = useRef<string | null>(null);
-  const shown = draft ?? value.value ?? "";
-
-  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = event.target.value;
-    if (draft !== null || (event.nativeEvent as InputEvent).isComposing) {
-      setDraft(text);
-      return;
-    }
-    if (composed.current === text) {
-      composed.current = null;
-      return;
-    }
-    composed.current = null;
-    value.request(text);
-  };
-
-  const { request: requestValue, initial: initialValue } = value;
-  useEffect(() => {
-    const element = input.current;
-    const form = element?.form;
-    if (!element) return;
-    const onCommit = () => onValueCommit?.({ value: element.value });
-    const onReset = () => requestValue(initialValue);
-    element.addEventListener("change", onCommit);
-    form?.addEventListener("reset", onReset);
-    return () => {
-      element.removeEventListener("change", onCommit);
-      form?.removeEventListener("reset", onReset);
-    };
-  }, [onValueCommit, requestValue, initialValue]);
 
   const unnamed = accessibleLabel === undefined && labelledBy === undefined;
   useEffect(() => {
@@ -128,7 +92,7 @@ export function Input({
     console.error(
       "[uiuxengine] <Input> has no accessible name. Put it in a <Field>, or set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the input's id.",
     );
-  }, [unnamed]);
+  }, [unnamed, input]);
 
   const { props, rootProps } = useComponent(
     inputContract,
@@ -142,6 +106,9 @@ export function Input({
       required,
       minLength,
       maxLength,
+      min,
+      max,
+      step,
       readOnly,
       disabled: disabled === true || inDisabledFieldset,
       invalid,
@@ -193,21 +160,14 @@ export function Input({
               required,
               minLength,
               maxLength,
+              min,
+              max,
+              step,
               readOnly,
               disabled: disabled === true,
-              value: shown,
+              ...text.props,
               "aria-labelledby": labelledBy,
               "aria-describedby": describedBy,
-              onChange,
-              onCompositionStart: (event: { currentTarget: HTMLInputElement }) => {
-                setDraft(event.currentTarget.value);
-              },
-              onCompositionEnd: (event: { currentTarget: HTMLInputElement }) => {
-                const text = event.currentTarget.value;
-                setDraft(null);
-                composed.current = text;
-                value.request(text);
-              },
             },
           },
         },

@@ -23,6 +23,7 @@ import {
 import { IconArrowRight } from "@uiuxicons/react/icons/arrow-right";
 import { IconCheck } from "@uiuxicons/react/icons/check";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
+import { IconCopy } from "@uiuxicons/react/icons/copy";
 import { IconEllipsisHorizontal } from "@uiuxicons/react/icons/ellipsis-horizontal";
 import { IconEnvelope } from "@uiuxicons/react/icons/envelope";
 import { IconFilter } from "@uiuxicons/react/icons/filter";
@@ -40,6 +41,7 @@ const icons = {
   "arrow-right": IconArrowRight,
   check: IconCheck,
   "chevron-down": IconChevronDown,
+  copy: IconCopy,
   envelope: IconEnvelope,
   filter: IconFilter,
   gear: IconGear,

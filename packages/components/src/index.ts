@@ -15,12 +15,18 @@ import {
   tokenRecords,
   UIUX_NAMESPACE,
 } from "@uiuxengine/tokens";
+import { badgeContract } from "./badge/badge.contract.ts";
+import { badgeDesign } from "./badge/badge.design.ts";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
 import { checkboxContract } from "./checkbox/checkbox.contract.ts";
 import { checkboxDesign } from "./checkbox/checkbox.design.ts";
+import { codeBlockContract } from "./code-block/code-block.contract.ts";
+import { codeBlockDesign } from "./code-block/code-block.design.ts";
 import { dialogContract } from "./dialog/dialog.contract.ts";
 import { dialogDesign } from "./dialog/dialog.design.ts";
+import { disclosureContract } from "./disclosure/disclosure.contract.ts";
+import { disclosureDesign } from "./disclosure/disclosure.design.ts";
 import { fieldContract } from "./field/field.contract.ts";
 import { fieldDesign } from "./field/field.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
@@ -50,15 +56,23 @@ import { tabListContract } from "./tab-list/tab-list.contract.ts";
 import { tabListDesign } from "./tab-list/tab-list.design.ts";
 import { tabPanelContract } from "./tab-panel/tab-panel.contract.ts";
 import { tabPanelDesign } from "./tab-panel/tab-panel.design.ts";
+import { textareaContract } from "./textarea/textarea.contract.ts";
+import { textareaDesign } from "./textarea/textarea.design.ts";
 import { toolbarContract } from "./toolbar/toolbar.contract.ts";
 import { toolbarDesign } from "./toolbar/toolbar.design.ts";
 
+export { badgeContract } from "./badge/badge.contract.ts";
+export { badgeDesign } from "./badge/badge.design.ts";
 export { buttonContract } from "./button/button.contract.ts";
 export { buttonDesign } from "./button/button.design.ts";
 export { checkboxContract } from "./checkbox/checkbox.contract.ts";
 export { checkboxDesign } from "./checkbox/checkbox.design.ts";
+export { codeBlockContract } from "./code-block/code-block.contract.ts";
+export { codeBlockDesign } from "./code-block/code-block.design.ts";
 export { dialogContract } from "./dialog/dialog.contract.ts";
 export { dialogDesign } from "./dialog/dialog.design.ts";
+export { disclosureContract } from "./disclosure/disclosure.contract.ts";
+export { disclosureDesign } from "./disclosure/disclosure.design.ts";
 export { fieldContract } from "./field/field.contract.ts";
 export { fieldDesign } from "./field/field.design.ts";
 export { ENGINE_VERSION } from "./generated/version.ts";
@@ -88,6 +102,8 @@ export { tabListContract } from "./tab-list/tab-list.contract.ts";
 export { tabListDesign } from "./tab-list/tab-list.design.ts";
 export { tabPanelContract } from "./tab-panel/tab-panel.contract.ts";
 export { tabPanelDesign } from "./tab-panel/tab-panel.design.ts";
+export { textareaContract } from "./textarea/textarea.contract.ts";
+export { textareaDesign } from "./textarea/textarea.design.ts";
 export { toolbarContract } from "./toolbar/toolbar.contract.ts";
 export { toolbarDesign } from "./toolbar/toolbar.design.ts";
 
@@ -95,6 +111,7 @@ export { toolbarDesign } from "./toolbar/toolbar.design.ts";
 export const components = [
   { contract: buttonContract, design: buttonDesign },
   { contract: inputContract, design: inputDesign },
+  { contract: textareaContract, design: textareaDesign },
   { contract: menuItemContract, design: menuItemDesign },
   { contract: menuContract, design: menuDesign },
   { contract: optionContract, design: optionDesign },
@@ -106,11 +123,14 @@ export const components = [
   { contract: tabListContract, design: tabListDesign },
   { contract: fieldContract, design: fieldDesign },
   { contract: toolbarContract, design: toolbarDesign },
+  { contract: codeBlockContract, design: codeBlockDesign },
+  { contract: linkContract, design: linkDesign },
+  { contract: linkButtonContract, design: linkButtonDesign },
+  { contract: badgeContract, design: badgeDesign },
+  { contract: disclosureContract, design: disclosureDesign },
   { contract: tabPanelContract, design: tabPanelDesign },
   { contract: dialogContract, design: dialogDesign },
   { contract: splitterContract, design: splitterDesign },
-  { contract: linkContract, design: linkDesign },
-  { contract: linkButtonContract, design: linkButtonDesign },
 ] as const;
 
 /**

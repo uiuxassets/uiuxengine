@@ -20,7 +20,15 @@ import {
 } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readItem, readRegistryAgents, readRegistryIndex } from "@uiuxengine/cli";
+import {
+  AGENT_INDEX_VERSION,
+  type AgentIndex,
+  addCommand,
+  contractDefinition,
+  readItem,
+  readRegistryAgents,
+  readRegistryIndex,
+} from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import type { PropDef } from "@uiuxengine/core";
 import { build } from "vite";
@@ -139,6 +147,22 @@ Installing one needs a Pro membership (${SITE_URL}/pro/). A person signs in once
 
 ${entries.join("\n\n")}
 `;
+}
+
+/** The Pro items as agents read definitions, beside the registry they aren't in (ADR 0059). */
+function proIndex(pro: readonly ProItem[]): AgentIndex {
+  return {
+    agentIndexVersion: AGENT_INDEX_VERSION,
+    engineVersion: ENGINE_VERSION,
+    definitions: pro.map(({ name, contract, example }) =>
+      contractDefinition(contract, {
+        source: "registry",
+        example,
+        install: addCommand(name, PRO_REGISTRY_URL),
+        access: "pro",
+      }),
+    ),
+  };
 }
 
 /** The registry's `llms.txt`, followed by the site's guides, so agents find both in one file. */
@@ -300,6 +324,10 @@ export async function buildSite(options: {
       const file = imageFile(name, mode);
       cpSync(join(catalogue ?? "", file), join(dist, "images/pro", file));
     }
+  }
+
+  if (data.pro.length > 0) {
+    writeFileSync(join(r, "catalogue.json"), `${JSON.stringify(proIndex(data.pro), null, 2)}\n`);
   }
 
   const registryLlms = readFileSync(join(registryFolder, "llms.txt"), "utf8");

@@ -1,0 +1,41 @@
+/*
+ * Browser-only disclosure behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in disclosure.design.ts.
+ */
+
+/* The browser puts the content in a box of its own, which fills the disclosure. */
+.uiux-disclosure::details-content {
+  inline-size: 100%;
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"] {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"]::-webkit-details-marker {
+  display: none;
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  transition: rotate var(--uiux-duration-feedback) ease-out;
+}
+
+/* Closed, the chevron points to where the label starts reading. */
+.uiux-disclosure:where(:not([open])) > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  rotate: -90deg;
+}
+
+.uiux-disclosure:where(:not([open]):dir(rtl))
+  > [data-uiux-part="trigger"]
+  > [data-uiux-part="chevron"] {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiux-disclosure > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+    transition: none;
+  }
+}

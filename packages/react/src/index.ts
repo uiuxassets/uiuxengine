@@ -1,6 +1,9 @@
+export { Badge, type BadgeProps } from "./badge.tsx";
 export { Button, type ButtonProps } from "./button.tsx";
 export { Checkbox, type CheckboxProps } from "./checkbox.tsx";
+export { CodeBlock, type CodeBlockProps } from "./code-block.tsx";
 export { Dialog, type DialogProps } from "./dialog.tsx";
+export { Disclosure, type DisclosureProps } from "./disclosure.tsx";
 export { Field, type FieldProps } from "./field.tsx";
 export {
   type EngineIconProps,
@@ -40,5 +43,6 @@ export {
   Tabs,
   type TabsProps,
 } from "./tabs.tsx";
+export { Textarea, type TextareaProps } from "./textarea.tsx";
 export { Toolbar, type ToolbarProps } from "./toolbar.tsx";
 export { type ComponentRoot, useComponent } from "./use-component.ts";

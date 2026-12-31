@@ -1,6 +1,7 @@
 import { ENGINE_VERSION } from "@uiuxengine/components";
 import {
   Button,
+  Disclosure,
   Field,
   Input,
   Option,
@@ -414,10 +415,10 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                 };
                 return (
                   <li key={full}>
-                    <details className="token-primitive">
-                      <summary>
-                        <Shown value={value} /> <code>{full}</code>
-                      </summary>
+                    <Disclosure label={full}>
+                      <p className="token-shown">
+                        <Shown value={value} />
+                      </p>
                       <div className="token-value">
                         <Field label="Value">
                           <Input
@@ -465,14 +466,13 @@ export function TokenEditor({ guide }: TokenEditorProps) {
                           commit(withoutPrimitive(file, name), scope, `Removed ${full}.`)
                         }
                       />
-                    </details>
+                    </Disclosure>
                   </li>
                 );
               })}
             </ul>
           )}
-          <details className="token-primitive">
-            <summary>Add a primitive</summary>
+          <Disclosure label="Add a primitive">
             <Field label="Name" description={`After ${file.namespace}., like brand.600.`}>
               <Input
                 value={draft("new:name")}
@@ -496,7 +496,7 @@ export function TokenEditor({ guide }: TokenEditorProps) {
               />
             </Field>
             <Button size="sm" variant="secondary" label="Add" onPress={addPrimitive} />
-          </details>
+          </Disclosure>
         </Group>
 
         <Group title="Apply to">

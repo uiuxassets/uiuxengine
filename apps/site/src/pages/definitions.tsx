@@ -9,7 +9,7 @@ import {
   type SlotDef,
   toJSONSchema,
 } from "@uiuxengine/core";
-import { reactComponents } from "@uiuxengine/react";
+import { Badge, Disclosure, reactComponents } from "@uiuxengine/react";
 import { Fragment } from "react";
 import { PRO_REGISTRY_URL, REPOSITORY_URL } from "../config.ts";
 import { designs, siteComponents } from "../definitions.ts";
@@ -272,7 +272,7 @@ function Identity({ definition }: { definition: AgentDefinition }) {
   return (
     <>
       <code>{definition.id}</code> · version {definition.version} ·{" "}
-      {definition.access === "pro" ? <span className="pro-badge">Pro</span> : "Free"}
+      {definition.access === "pro" ? <Badge label="Pro" /> : "Free"}
     </>
   );
 }
@@ -442,10 +442,9 @@ function definitionPage(definition: AgentDefinition, origin: Origin, data: SiteD
                 validation rejects it and the agent index leaves it out. Render it from React.
               </p>
             )}
-            <details>
-              <summary>JSON Schema of the props</summary>
+            <Disclosure className="schema" label="JSON Schema of the props">
               <CodeBlock code={JSON.stringify(definition.schema, null, 2)} language="json" />
-            </details>
+            </Disclosure>
           </Section>
 
           {item || pro ? (

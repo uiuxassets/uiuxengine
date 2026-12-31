@@ -1,0 +1,65 @@
+/*
+ * Browser-only textarea behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in textarea.design.ts.
+ */
+
+.uiux-textarea {
+  cursor: text;
+  transition: box-shadow var(--uiux-duration-feedback) ease-out;
+}
+
+/* The native textarea fills the box the design draws, keeps line breaks and draws nothing itself. */
+.uiux-textarea > [data-uiux-part="textarea"] {
+  appearance: none;
+  display: block;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  outline: none;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.uiux-textarea > [data-uiux-part="textarea"]::placeholder {
+  color: var(--uiux-color-fg-muted);
+  opacity: 1;
+}
+
+.uiux-textarea:where([data-uiux-disabled]) {
+  cursor: not-allowed;
+}
+
+.uiux-textarea:where([data-uiux-disabled]) > [data-uiux-part="textarea"] {
+  cursor: not-allowed;
+  resize: none;
+}
+
+.uiux-textarea:where([data-uiux-disabled]) > [data-uiux-part="textarea"]::placeholder {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiux-textarea {
+    transition: none;
+  }
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .uiux-textarea {
+    border: 1px solid FieldText;
+  }
+
+  .uiux-textarea:where([data-uiux-invalid]) {
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  .uiux-textarea:where([data-uiux-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

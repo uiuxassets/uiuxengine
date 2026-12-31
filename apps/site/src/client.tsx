@@ -3,6 +3,7 @@ import "./uiuxengine/uiuxengine.css";
 import "./site.css";
 import { createElement } from "react";
 import { hydrateRoot } from "react-dom/client";
+import { renderedCode } from "./islands/code.tsx";
 import { type IslandName, IslandRoot, islands } from "./islands/index.tsx";
 import { initTokens } from "./islands/token-store.ts";
 import { applySettings, followOtherTabs } from "./store.ts";
@@ -28,7 +29,10 @@ for (const element of elements) {
     markHydrated();
     continue;
   }
-  const props = JSON.parse(element.dataset.props ?? "{}") as object;
+  const props = {
+    ...(JSON.parse(element.dataset.props ?? "{}") as object),
+    ...(name === "code" ? renderedCode(element) : {}),
+  };
   // An island's controls that need script show once their handlers are ready (see site.css).
   const ready = () => {
     element.dataset.ready = "true";

@@ -874,6 +874,7 @@ describe("host components", () => {
     expect(description.components.map(({ id, alias }) => [id, alias])).toEqual([
       ["uiux.button", "button"],
       ["uiux.input", "input"],
+      ["uiux.textarea", "textarea"],
       ["uiux.menu-item", "menu-item"],
       ["uiux.menu", "menu"],
       ["uiux.option", "option"],
@@ -882,8 +883,11 @@ describe("host components", () => {
       ["uiux.segment", "segment"],
       ["uiux.segmented-control", "segmented-control"],
       ["uiux.field", "field"],
+      ["uiux.code-block", "code-block"],
       ["uiux.link", "link"],
       ["uiux.link-button", "link-button"],
+      ["uiux.badge", "badge"],
+      ["uiux.disclosure", "disclosure"],
       ["acme.notice", undefined],
     ]);
   });
@@ -897,6 +901,7 @@ describe("describeRuntime", () => {
     expect(description.components.map((c) => c.name)).toEqual([
       "button",
       "input",
+      "textarea",
       "menuItem",
       "menu",
       "option",
@@ -905,8 +910,11 @@ describe("describeRuntime", () => {
       "segment",
       "segmentedControl",
       "field",
+      "codeBlock",
       "link",
       "linkButton",
+      "badge",
+      "disclosure",
     ]);
     const select = description.components.find((c) => c.name === "select");
     expect(select?.events.map((e) => e.name)).toEqual(["valueChange", "openChange"]);

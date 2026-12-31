@@ -73,7 +73,7 @@ Pro is established first, in a private repository with its own roadmap, and Mile
 
 ## Still owed by released work
 
-Screen reader passes with VoiceOver and NVDA, each with a script and a results table in its ADR: [Select](adr/0026-semantics-forms-focus-keyboard.md#screen-reader-pass) with NVDA, [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass), [Dialog](adr/0034-dialog.md#screen-reader-pass), [the site's shell](adr/0044-application-shell.md#screen-reader-pass), [Checkbox](adr/0047-checkbox.md#screen-reader-pass), [the segmented control, Tabs and Toolbar](adr/0048-composite-navigation.md#screen-reader-pass), [Splitter](adr/0049-splitter.md#screen-reader-pass) and [Link and LinkButton](adr/0050-link.md#screen-reader-pass).
+Screen reader passes with VoiceOver and NVDA, each with a script and a results table in its ADR: [Select](adr/0026-semantics-forms-focus-keyboard.md#screen-reader-pass) with NVDA, [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass), [Dialog](adr/0034-dialog.md#screen-reader-pass), [the site's shell](adr/0044-application-shell.md#screen-reader-pass), [Checkbox](adr/0047-checkbox.md#screen-reader-pass), [the segmented control, Tabs and Toolbar](adr/0048-composite-navigation.md#screen-reader-pass), [Splitter](adr/0049-splitter.md#screen-reader-pass), [Link and LinkButton](adr/0050-link.md#screen-reader-pass), and [Disclosure and Code Block](adr/0061-content-components.md), whose script is still to write.
 No component has been tested with a mobile screen reader yet.
 
 ## Never built in this repository
