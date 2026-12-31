@@ -96,7 +96,8 @@ The public repository says what Pro is. The private one says how it is built, ru
 ## On uiuxengine.com
 
 - **The site stays public and static,** built from this repository. Everything on it works signed out, and when Pro's service is down.
-- **One catalogue.** Pro blocks appear in the same lists as free ones, with a Pro badge. Each has a page with a live preview, and shows its source to a signed-in member ([ADR 0059](adr/0059-pro-items-on-the-site.md)).
+- **One catalogue.** Pro blocks appear in the same lists as free ones, with a Pro badge. Each has the same page as a free one, with a live preview and an inspector, and shows its source to a signed-in member ([ADR 0059](adr/0059-pro-items-on-the-site.md)).
+- **A Pro block's contract is public, and its design and source are not.** Its props, slots, events, guidelines and one example are there for anyone to read. That grants no license to the block, which stays under the [Pro License Agreement](../apps/site/content/legal/pro-license.md).
 - **An account is needed only for Pro:** seeing and installing Pro source, and using Pro's tooling. The workbench and its token export need none.
 - **`/pro/` is the product page,** with what a membership includes, answers that link to the exact clause, and the prices. Its text is in [apps/site/content/pro.md](../apps/site/content/pro.md), and the prices come from outside this repository when the site is built.
 - **The legal texts are pages of the site,** under [`/legal/`](https://uiuxengine.com/legal/), from [apps/site/content/legal/](../apps/site/content/legal/): the legal notice, the privacy policy, the Pro License Agreement and the Terms of Sale. Each has a version and a date.
