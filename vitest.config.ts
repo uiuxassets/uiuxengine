@@ -14,6 +14,8 @@ export default defineConfig({
           environment: "node",
           // @uiuxicons/react uses extensionless ESM imports, which only bundlers resolve.
           server: { deps: { inline: ["@uiuxicons/react"] } },
+          // The site's tests poll real browsers, which can stall for over a second on CI runners.
+          expect: { poll: { timeout: 10_000 } },
           include: [
             "packages/*/src/**/*.test.ts",
             "apps/site/*.test.ts",
