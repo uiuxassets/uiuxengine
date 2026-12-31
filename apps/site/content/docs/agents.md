@@ -37,7 +37,7 @@ It makes no network request unless your project names a registry, in `uiuxengine
   "mcpServers": {
     "uiuxengine": {
       "command": "npx",
-      "args": ["@uiuxengine/mcp", "--cwd", ".", "--registry", "https://uiuxengine.com/r/v/0.11.1"]
+      "args": ["@uiuxengine/mcp", "--cwd", ".", "--registry", "https://uiuxengine.com/r/v/0.12.0"]
     }
   }
 }

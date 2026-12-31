@@ -71,7 +71,7 @@ A token override file changes color, theme and density tokens for your whole pro
 {
   "$schema": "https://uiuxengine.com/schema/tokens-v3/token-overrides.json",
   "tokenOverridesVersion": 3,
-  "engineVersion": "0.11.1",
+  "engineVersion": "0.12.0",
   "namespace": "acme",
   "primitives": {
     "acme": {

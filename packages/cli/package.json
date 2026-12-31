@@ -1,6 +1,6 @@
 {
   "name": "@uiuxengine/cli",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "Installs and upgrades UI/UX Engine blocks as owned source, and generates a project's CSS and manifest",
   "keywords": [
     "uiuxengine",
