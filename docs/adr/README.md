@@ -65,5 +65,7 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0059](0059-pro-items-on-the-site.md)                        | Pro items in the site's lists, from a catalogue                   | Accepted |
 | [0060](0060-older-and-withdrawn-versions.md)                 | Upgrades that never go back, and a notice for withdrawn versions  | Accepted |
 | [0061](0061-content-components.md)                           | Badge, Textarea, Disclosure, Code Block and number inputs         | Accepted |
+| [0062](0062-layout-container.md)                             | A layout container, and slots that take any component             | Proposed |
+| [0063](0063-shared-state.md)                                 | State shared between nodes in a spec                              | Proposed |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.
