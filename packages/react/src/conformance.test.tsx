@@ -231,7 +231,10 @@ function fillGap(
   const content = size(container) - padding;
   const alongDirection = (parent.layout.direction === "horizontal") === horizontal;
   if (!alongDirection) return Math.round(content - size(element));
-  const children = [...container.children];
+  // A status placed over the component takes no room in it.
+  const children = [...container.children].filter(
+    (child) => getComputedStyle(child).position !== "absolute",
+  );
   const gap = Number.parseFloat(horizontal ? style.columnGap : style.rowGap) || 0;
   const used = children.reduce((sum, child) => sum + size(child), 0) + gap * (children.length - 1);
   return Math.round(content - used);
@@ -255,7 +258,7 @@ function motionIn(root: Element): { part: string; kind: string; seconds: number 
 }
 
 /** Shipped components with nothing that moves, in them or in the components they contain. */
-const STILL = new Set(["uiux.menu-item", "uiux.option"]);
+const STILL = new Set(["uiux.badge", "uiux.menu-item", "uiux.option"]);
 
 /** What the browser computes for a declaration, for comparing literal values with tokens. */
 function computed(
@@ -506,8 +509,11 @@ describe.each(entries)("$contract.id in React", (entry) => {
           const part = rendered[position];
           if (node.kind === "text") {
             const shown = textContentProp(node);
-            // A text part on a native input shows its text as the placeholder.
-            const text = part instanceof HTMLInputElement ? part.placeholder : part?.textContent;
+            // A text part on a native text control shows its text as the placeholder.
+            const text =
+              part instanceof HTMLInputElement || part instanceof HTMLTextAreaElement
+                ? part.placeholder
+                : part?.textContent;
             expect(text, `${name} ${node.id}`).toBe(
               shown === undefined ? "" : String(props[shown]),
             );
@@ -629,7 +635,9 @@ describe.each(entries)("$contract.id in React", (entry) => {
                 element.parentElement !== null &&
                 getComputedStyle(element.parentElement).display === "inline";
               if (!flows) {
-                expect(style.whiteSpace, `${label} wrap`).toBe(wraps ? "normal" : "nowrap");
+                // A textarea and a code block keep the line breaks in their text.
+                const wrapping = wraps ? ["normal", "pre-wrap"] : ["nowrap", "pre"];
+                expect(wrapping, `${label} wrap`).toContain(style.whiteSpace);
               }
               if (layout.truncate === "end") {
                 // Chromium clips an input's overflow with an important rule of its own.

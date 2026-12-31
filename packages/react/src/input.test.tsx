@@ -106,6 +106,29 @@ describe("Input", () => {
     expect(onValueCommit).toHaveBeenCalledTimes(2);
   });
 
+  it("takes a number as text, stepped and checked by the browser", async () => {
+    const onValueChange = vi.fn();
+    const screen = await render(
+      <Input
+        accessibleLabel="Seats"
+        type="number"
+        min={0}
+        max={10}
+        step={2}
+        defaultValue="4"
+        onValueChange={onValueChange}
+      />,
+    );
+    const field = screen.getByRole("spinbutton", { name: "Seats" });
+    const element = field.element() as HTMLInputElement;
+    element.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: "6" });
+    await userEvent.fill(field, "12");
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: "12" });
+    expect(element.validity.rangeOverflow).toBe(true);
+  });
+
   it("shows the host's value when it refuses an edit, and the edit when it accepts", async () => {
     const onValueChange = vi.fn();
     const { screen, textbox, element } = await renderInput({ value: "fixed", onValueChange });

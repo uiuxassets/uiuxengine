@@ -43,12 +43,21 @@ const iconCombinations = new Set(
   catalog.variants.flatMap((variant) => catalog.weights.map((weight) => `${variant}-${weight}`)),
 );
 
+const NOT_INSTALLED =
+  "The project doesn't have this yet. Install it before using it in code or specs.";
+
 /** Whether `upgrade` would change an installed item. It never goes back on its own (ADR 0060). */
 const hasUpgrade = (locked: LockedItem, item: { hash: string; version: string }) =>
   locked.hash !== item.hash && !isOlder(item.version, locked.version);
 
 function registryItems(state: ProjectState): IndexEntry[] {
   return state.registry?.index.items ?? [];
+}
+
+/** Definitions the registry lists and another one serves, without those the registry has itself. */
+function catalogued(state: ProjectState): AgentDefinition[] {
+  const own = new Set(registryItems(state).map(({ id }) => id));
+  return (state.registry?.catalogue?.definitions ?? []).filter(({ id }) => !own.has(id));
 }
 
 function installCommand(state: ProjectState, item: IndexEntry): string {
@@ -175,7 +184,7 @@ export const tools: readonly Tool[] = [
     name: "list_definitions",
     title: "List definitions",
     description:
-      "Lists the component and block definitions for specs: the ones the project has installed, which specs may use, and the ones only its registry has, which the project has to add first. Components whose contracts keep them out of specs, such as Dialog, aren't listed.",
+      'Lists the component and block definitions for specs: the ones the project has installed, which specs may use, and the ones only its registry has, which the project has to add first. Those with access "pro" need a UI/UX Engine Pro membership. Components whose contracts keep them out of specs, such as Dialog, aren\'t listed.',
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     run: (state) => {
       const installed = new Set(state.installed.definitions.map(({ id }) => id));
@@ -199,6 +208,9 @@ export const tools: readonly Tool[] = [
               access: item.access,
               status: "available" as Status,
             })),
+          ...catalogued(state)
+            .filter((definition) => !installed.has(definition.id))
+            .map((definition) => ({ ...summary(definition), status: "available" as Status })),
         ],
       };
     },
@@ -228,6 +240,14 @@ export const tools: readonly Tool[] = [
         };
       }
       const item = registryItems(state).find((candidate) => candidate.id === id);
+      const listed = catalogued(state).find((definition) => definition.id === id);
+      if (!item && listed) {
+        const membership =
+          listed.access === "pro"
+            ? " It is a Pro block, so a person with a membership first signs in to the registry its install command names, with `npx @uiuxengine/cli login <registry>`."
+            : "";
+        return { ...listed, status: "available", note: `${NOT_INSTALLED}${membership}` };
+      }
       if (!item) throw new Error(`Neither the project nor its registry has "${id}".`);
       const published = state.registry?.agents?.definitions.find((entry) => entry.id === id);
       return {
@@ -241,7 +261,7 @@ export const tools: readonly Tool[] = [
         install: installCommand(state, item),
         access: item.access,
         status: "available",
-        note: "The project doesn't have this yet. Install it before using it in code or specs.",
+        note: NOT_INSTALLED,
       };
     },
   },
@@ -385,17 +405,23 @@ export const tools: readonly Tool[] = [
       if (result.ok) {
         return { ok: true, components: result.value.map(({ component }) => component) };
       }
-      const available = new Map(registryItems(state).map((item) => [item.id, item]));
+      const available = new Map([
+        ...catalogued(state).map(({ id, install, access }) => {
+          const what = access === "pro" ? "A Pro block" : "Available elsewhere";
+          return [id, install ? `${what}: ${install}` : what] as const;
+        }),
+        ...registryItems(state).map(
+          (item) => [item.id, `Available in the registry: ${installCommand(state, item)}`] as const,
+        ),
+      ]);
       return {
         ok: false,
         issues: result.issues.map((issue: Issue) => {
           if (issue.code !== "unknown_component") return issue;
           const named = valueAt(args.spec, issue.path);
-          const item =
+          const hint =
             typeof named === "string" ? available.get(resolveComponentId(named)) : undefined;
-          return item
-            ? { ...issue, hint: `Available in the registry: ${installCommand(state, item)}` }
-            : issue;
+          return hint ? { ...issue, hint } : issue;
         }),
       };
     },

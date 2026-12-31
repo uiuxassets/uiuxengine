@@ -136,19 +136,25 @@ export function multiselectableProblem(role: string): string | undefined {
 
 /**
  * The roles native elements already expose, so the root doesn't repeat them. An `input` is one of
- * the text types, which are textboxes. A `label` has no role, and ARIA in HTML allows it none.
+ * the text types, which are textboxes, or a number, which the browser makes a spinbutton. A `label`
+ * has no role, and ARIA in HTML allows it none. A `summary` has none in the specification, and every
+ * browser exposes it as the button that opens its `details`.
  */
 const IMPLICIT_ROLES: Readonly<Record<string, string>> = {
   a: "link",
   article: "article",
   button: "button",
+  details: "group",
   dialog: "dialog",
   div: "generic",
   h2: "heading",
   input: "textbox",
   label: "generic",
   li: "listitem",
+  pre: "generic",
   span: "generic",
+  summary: "button",
+  textarea: "textbox",
   ul: "list",
   "input[type=checkbox]": "checkbox",
   "input[type=radio]": "radio",
@@ -156,6 +162,7 @@ const IMPLICIT_ROLES: Readonly<Record<string, string>> = {
 
 /** States native elements report themselves, which ARIA in HTML forbids repeating as ARIA. */
 const NATIVE_STATES: Readonly<Record<string, readonly AriaState[]>> = {
+  summary: ["aria-expanded"],
   "input[type=checkbox]": ["aria-checked"],
   "input[type=radio]": ["aria-checked"],
 };

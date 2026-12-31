@@ -64,5 +64,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0058](0058-color-mode-and-theme.md)                         | Color mode, theme and density, and motion as part of the theme    | Accepted |
 | [0059](0059-pro-items-on-the-site.md)                        | Pro items in the site's lists, from a catalogue                   | Accepted |
 | [0060](0060-older-and-withdrawn-versions.md)                 | Upgrades that never go back, and a notice for withdrawn versions  | Accepted |
+| [0061](0061-content-components.md)                           | Badge, Textarea, Disclosure, Code Block and number inputs         | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

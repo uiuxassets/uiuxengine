@@ -13,7 +13,7 @@ export function resetIslands(): void {
  * Renders an island to the HTML the client hydrates. Each island has its own id prefix, so ids
  * from `useId` don't collide between islands on a page.
  */
-function render<N extends IslandName>(name: N, props: IslandProps<N>) {
+function render<N extends IslandName>(name: N, props: IslandProps<N>, sent: object = props) {
   const prefix = `${name}${count++}-`;
   const component = islands[name] as React.FC<object>;
   const html = renderToString(
@@ -22,7 +22,7 @@ function render<N extends IslandName>(name: N, props: IslandProps<N>) {
       identifierPrefix: prefix,
     },
   );
-  return { prefix, html, json: JSON.stringify(props ?? {}) };
+  return { prefix, html, json: JSON.stringify(sent ?? {}) };
 }
 
 export function Island<N extends IslandName>(props: {
@@ -43,9 +43,16 @@ export function Island<N extends IslandName>(props: {
   );
 }
 
-/** The same island as an HTML string, for Markdown output. */
-export function islandHtml<N extends IslandName>(name: N, props: IslandProps<N>): string {
-  const { prefix, html, json } = render(name, props);
+/**
+ * The same island as an HTML string, for Markdown output. `sent` are the props the page carries, when
+ * the client reads the others from the HTML.
+ */
+export function islandHtml<N extends IslandName>(
+  name: N,
+  props: IslandProps<N>,
+  sent?: Partial<IslandProps<N>>,
+): string {
+  const { prefix, html, json } = render(name, props, sent);
   const attribute = json.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   return `<div data-island="${name}" data-prefix="${prefix}" data-props="${attribute}">${html}</div>`;
 }

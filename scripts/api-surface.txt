@@ -21,6 +21,7 @@
   checkIndex
   checkItem
   CONFIG_FILE
+  contractDefinition
   defineConfig
   type DefinitionSource
   ENGINE_REGISTRY
@@ -60,6 +61,7 @@
   readItem
   readLockfile
   readRegistryAgents
+  readRegistryCatalogue
   readRegistryIndex
   type RegistryEntry
   type RegistryFile
@@ -78,17 +80,23 @@
   upgrade
 
 @uiuxengine/components
+  badgeContract
+  badgeDesign
   buildManifest
   type BuildManifestOptions
   buttonContract
   buttonDesign
   checkboxContract
   checkboxDesign
+  codeBlockContract
+  codeBlockDesign
   componentArtifacts
   componentRecords
   components
   dialogContract
   dialogDesign
+  disclosureContract
+  disclosureDesign
   ENGINE_VERSION
   engineSet
   fieldContract
@@ -120,6 +128,8 @@
   tabListDesign
   tabPanelContract
   tabPanelDesign
+  textareaContract
+  textareaDesign
   toolbarContract
   toolbarDesign
 
@@ -468,15 +478,21 @@
   tools
 
 @uiuxengine/react
+  Badge
+  type BadgeProps
   Button
   type ButtonProps
   Checkbox
   type CheckboxProps
+  CodeBlock
+  type CodeBlockProps
   type ComponentRoot
   componentsById
   defineReactComponent
   Dialog
   type DialogProps
+  Disclosure
+  type DisclosureProps
   type EngineIconProps
   Field
   type FieldProps
@@ -520,6 +536,8 @@
   type TabProps
   Tabs
   type TabsProps
+  Textarea
+  type TextareaProps
   toIconRef
   Toolbar
   type ToolbarProps

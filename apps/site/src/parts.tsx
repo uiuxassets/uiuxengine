@@ -5,7 +5,6 @@ import { codeBlockHtml } from "./markdown.ts";
 export function CodeBlock({ code, language }: { code: string; language?: string }) {
   return (
     <div
-      className="code-block"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: highlight.js output of escaped code.
       dangerouslySetInnerHTML={{ __html: codeBlockHtml(code, language) }}
     />

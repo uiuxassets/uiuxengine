@@ -2,6 +2,29 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.12.0
+
+Four new components and a number input, all of them for specs too ([ADR 0061](docs/adr/0061-content-components.md)). The site used its own versions of each until now.
+
+New:
+
+- **Badge,** a short word next to something that says what kind it is.
+- **Textarea,** several lines of text, with Input's behavior in forms and in a Field. `font="code"` is for text such as JSON.
+- **Disclosure,** a label that shows and hides content, on the native `<details>`.
+- **Code Block,** code with its line breaks and a button that copies it. In React, `children` may hold the same code highlighted. An app's icon catalog needs `copy` for the button.
+- **Input's `type` takes `number`,** with `min`, `max` and `step`. The value is still text.
+- **Pro blocks in the MCP server.** A registry may have a `catalogue.json` that describes what another registry serves. uiuxengine.com lists the Pro blocks there, with their contracts and an example, and the MCP server shows them as `"access": "pro"` ([ADR 0059](docs/adr/0059-pro-items-on-the-site.md)). It sends no credential.
+- `@uiuxengine/cli` exports `contractDefinition` and `readRegistryCatalogue`.
+
+Changed:
+
+- **Field, Dialog and Tab Panel accept more components:** Textarea in all three, Code Block and Disclosure in the last two, and Checkbox in Dialog. They are 0.2.0, and Input is 0.3.0.
+
+Fixed:
+
+- **Children that fill a frame** keep filling it when a rule changes the frame's direction. Before, the generated CSS sized them for the direction the frame started with.
+- **Example specs** put the slots of a nested component in `slots`, not among its props, and write a component's name in words, "Segmented control".
+
 ## 0.11.1
 
 Upgrades never go back to an older version ([ADR 0060](docs/adr/0060-older-and-withdrawn-versions.md)). No component, block or format changes.

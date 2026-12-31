@@ -43,6 +43,8 @@ It makes no network request unless your project names a registry, in `uiuxengine
 }
 ```
 
+With `https://uiuxengine.com/r`, the address of the latest release, the agent also sees the Pro blocks, marked `"access": "pro"`, with their props, guidelines and an example. Installing one needs a [Pro membership](/pro/).
+
 The server loads your project's `uiuxengine.config.ts` and block files, so it runs your project's code. Use it in projects you trust.
 
 ## Specs

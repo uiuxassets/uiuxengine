@@ -38,6 +38,12 @@ A definition has two parts. The contract says what the block takes: its props, s
 - **And two images of each item,** `<name>-light.png` and `<name>-dark.png`, of the same size. The catalogue names no files: the build derives both names from the checked item name.
 - **Anything else stops the build:** another field, a missing one, a price that isn't a whole amount, a previews' address with a path, a name that a free block has, a range the CLI can't read, a contract that isn't valid, has a field contracts don't have or has another item's id, an example that its contract refuses, or an image that isn't a regular PNG file of at most 1 MB. So a design or source can't reach the site by being added to the catalogue.
 
+### For agents
+
+- **`/r/catalogue.json`,** which the build writes only when it has a catalogue: an agent index ([ADR 0018](0018-agent-access.md)) of the Pro items, each with `access: "pro"` and the command that installs it from the registry that serves it. It has what the contract says and the example, and no design.
+- **The MCP server reads it** beside the registry's own index, without a credential. `list_definitions` lists its items as available, `get_definition` returns them with a note that installing one needs a membership, and `validate_spec` names the install command when a spec uses one. An item the registry has itself comes first.
+- **Any registry may have one.** Without it, nothing changes.
+
 ### On the site
 
 - **In the blocks' list,** after the free ones, with a "Pro" badge and the image.
@@ -82,4 +88,4 @@ A definition has two parts. The contract says what the block takes: its props, s
 - The site's tests build it with a catalogue of their own, so nothing here depends on a real one.
 - A change to a Pro item's entry or to a price reaches the site when it is next built and deployed.
 - What a preview publishes is decided where it is built. A browser gets compressed code that runs the block, and not its source or its design.
-- The MCP server doesn't list Pro items yet ([gap log](../GAPS.md)).
+- The MCP server lists Pro items for a project whose registry is `https://uiuxengine.com/r`. A release's snapshot has no catalogue, so a project that names one sees that release's own items only.

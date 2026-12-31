@@ -488,15 +488,31 @@ describe("Pro items", () => {
       "blocks/test-panel/index.html",
       "images/pro/test-panel-dark.png",
       "images/pro/test-panel-light.png",
+      "r/catalogue.json",
     ]);
-    expect(html("/blocks/")).not.toContain("pro-badge");
+    expect(html("/blocks/")).not.toContain("uiux-badge");
     expect(readFileSync(join(out, "llms.txt"), "utf8")).not.toContain("## Pro blocks");
+  });
+
+  it("are in the registry's catalogue, as agents read definitions, with their contracts only", () => {
+    const { definitions } = JSON.parse(read("r/catalogue.json"));
+    expect(definitions).toEqual([
+      expect.objectContaining({
+        id: "uiux.test-panel",
+        version: "0.4.0",
+        source: "registry",
+        access: "pro",
+        example: proItem.example,
+        install: `npx @uiuxengine/cli add test-panel --registry ${SITE_URL}/api/r`,
+      }),
+    ]);
+    expect(read("r/registry.json")).not.toContain("test-panel");
   });
 
   it("have a badge, an image, their range, the install commands and a link to /pro/", () => {
     const index = read("blocks/index.html");
     expect(index).toContain('href="../blocks/test-panel/"');
-    expect(index).toContain('version 0.4.0 · <span class="pro-badge">Pro</span>');
+    expect(index).toContain('version 0.4.0 · <span class="uiux-badge">');
     const page = read("blocks/test-panel/index.html");
     expect(page).toContain('src="../../images/pro/test-panel-light.png"');
     expect(page).toContain('href="../../pro/"');
@@ -829,7 +845,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
     it("copies code", async () => {
       const { page } = await open("/docs/installation/");
-      const block = page.locator(".code").first();
+      const block = page.locator(".uiux-code-block").first();
       await block.getByRole("button", { name: "Copy code" }).click();
       if (isChromium) {
         await expect.poll(() => block.getByRole("status").textContent()).toBe("Copied");
@@ -1903,7 +1919,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await page.getByRole("tab", { name: "Source", exact: true }).click();
         const panel = page.getByRole("tabpanel", { name: "Source", exact: true });
         const item = JSON.parse(html("/r/empty-state.json"));
-        const shown = panel.locator("code.hljs");
+        const shown = panel.locator("code");
         await expect.poll(() => shown.textContent()).toBe(item.files[0].content);
         await panel.getByRole("combobox", { name: "File" }).click();
         await page.getByRole("option", { name: "empty-state.tsx" }).click();
@@ -1931,7 +1947,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           });
         });
         await code.click();
-        const shown = panel.locator("code.hljs");
+        const shown = panel.locator("code");
         await expect.poll(() => shown.textContent()).toBe(files("0.2.0")[0]?.content);
         await expect.poll(() => shown.locator(".hljs-keyword").count()).toBeGreaterThan(0);
 

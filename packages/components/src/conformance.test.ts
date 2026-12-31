@@ -133,9 +133,10 @@ describe.each(definitions)("$contract.id", ({ contract, design, shipped }) => {
 });
 
 describe("component registry", () => {
-  it("has unique ids, names and CSS classes", () => {
+  // Two namespaces may use one name: the id and the class tell them apart (ADR 0015).
+  it("has unique ids and CSS classes, and unique names among what ships", () => {
     const ids = definitions.map(({ contract }) => contract.id);
-    const names = definitions.map(({ contract }) => contract.name);
+    const names = components.map(({ contract }) => contract.name);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(names).size).toBe(names.length);
   });

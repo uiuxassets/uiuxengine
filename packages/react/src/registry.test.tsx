@@ -17,6 +17,7 @@ describe("React registry", () => {
     expect(specComponents.map((contract) => contract.id)).toEqual([
       "uiux.button",
       "uiux.input",
+      "uiux.textarea",
       "uiux.menu-item",
       "uiux.menu",
       "uiux.option",
@@ -25,8 +26,11 @@ describe("React registry", () => {
       "uiux.segment",
       "uiux.segmented-control",
       "uiux.field",
+      "uiux.code-block",
       "uiux.link",
       "uiux.link-button",
+      "uiux.badge",
+      "uiux.disclosure",
     ]);
   });
 

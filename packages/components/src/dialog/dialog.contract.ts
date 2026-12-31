@@ -3,7 +3,7 @@ import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 export const dialogContract = defineContract({
   id: "uiux.dialog",
   name: "dialog",
-  version: "0.1.1",
+  version: "0.2.0",
   description:
     "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
   guidelines: [
@@ -35,7 +35,17 @@ export const dialogContract = defineContract({
   },
   slots: {
     content: slot.content({
-      accepts: ["uiux.field", "uiux.input", "uiux.select", "uiux.menu", "uiux.button"],
+      accepts: [
+        "uiux.field",
+        "uiux.input",
+        "uiux.textarea",
+        "uiux.select",
+        "uiux.checkbox",
+        "uiux.menu",
+        "uiux.button",
+        "uiux.code-block",
+        "uiux.disclosure",
+      ],
       multiple: true,
       description: "What the dialog holds.",
     }),

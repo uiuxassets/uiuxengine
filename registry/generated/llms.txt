@@ -33,6 +33,7 @@ A single line of text that a person types. Takes part in forms like a native inp
 - Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.
 - The placeholder is an example of what to type, not a label, and it disappears as a person types.
 - Act on valueCommit, when a person leaves the field or presses Enter, rather than on every keystroke.
+- Use type number for an amount a person may step up or down. A code made of digits, such as a postcode, is text.
 - Set invalid while the host shows a validation message for it. The input doesn't set it by itself.
 
 Events: `valueChange` (value), `valueCommit` (value).
@@ -45,6 +46,28 @@ Example spec:
 
 ```json
 {"component":"uiux.input","props":{"placeholder":"Placeholder","accessibleLabel":"Input"},"slots":{"icon":{"type":"icon","id":"envelope"}}}
+```
+
+### uiux.textarea (alias `textarea`)
+
+Several lines of text that a person types. Takes part in forms like a native textarea.
+
+- Use it when an answer may take more than one line, and an input when it can't.
+- Name every textarea: put it in a field, or use accessibleLabel or a label element that points at its id.
+- Set rows to about the length of the answer you expect.
+- Act on valueCommit, when a person leaves the field, rather than on every keystroke.
+- Set invalid while the host shows a validation message for it. The textarea doesn't set it by itself.
+
+Events: `valueChange` (value), `valueCommit` (value).
+
+State a spec may set: `value`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.textarea","props":{"placeholder":"Placeholder","accessibleLabel":"Textarea"}}
 ```
 
 ### uiux.menu-item (alias `menu-item`)
@@ -178,14 +201,14 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.segmented-control","props":{"accessibleLabel":"SegmentedControl"},"slots":{"segments":[{"component":"uiux.segment","props":{"value":"system","label":"System"}},{"component":"uiux.segment","props":{"value":"light","label":"Light"}},{"component":"uiux.segment","props":{"value":"dark","label":"Dark"}}]}}
+{"component":"uiux.segmented-control","props":{"accessibleLabel":"Segmented control"},"slots":{"segments":[{"component":"uiux.segment","props":{"value":"system","label":"System"}},{"component":"uiux.segment","props":{"value":"light","label":"Light"}},{"component":"uiux.segment","props":{"value":"dark","label":"Dark"}}]}}
 ```
 
 ### uiux.field (alias `field`)
 
 Gives one control a visible label, a description and an error message, and relates them to it.
 
-- Use a field for every input or select that has a visible label, and for a checkbox that needs a description or an error.
+- Use a field for every input, textarea or select that has a visible label, and for a checkbox that needs a description or an error.
 - Keep the label short. Put instructions and formats in the description.
 - Set invalid and error together while the host shows why the value is wrong. Say how to fix it.
 
@@ -195,6 +218,22 @@ Example spec:
 
 ```json
 {"component":"uiux.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}
+```
+
+### uiux.code-block (alias `code-block`)
+
+Code a person reads and copies, with its line breaks, and a button that copies it.
+
+- Give it the exact text to copy, without a prompt such as '$' in front of a command.
+- Set accessibleLabel to what the code is when a page has several blocks, such as 'Install command'.
+- It shows code. Use a textarea with the code font for code a person edits.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.code-block","props":{"code":"const answer = 42;","accessibleLabel":"Code block"}}
 ```
 
 ### uiux.link (alias `link`)
@@ -231,6 +270,43 @@ Example spec:
 
 ```json
 {"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
+```
+
+### uiux.badge (alias `badge`)
+
+A short word next to something that says what kind it is, such as Pro or Draft.
+
+- Use one or two words. A sentence belongs in the text around it.
+- It isn't a control: use a button or a link for something a person can press.
+- Put it next to what it describes, so that it's read together with it.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.badge","props":{"label":"Badge"}}
+```
+
+### uiux.disclosure (alias `disclosure`)
+
+A label that shows and hides the content under it, in the page.
+
+- Use it for content most people don't need, such as advanced settings. Show what everyone needs.
+- The label says what is inside, for example 'Advanced settings', not 'Show more'.
+- Don't hide an error in a closed disclosure. Open it when something inside needs attention.
+- Use tabs to choose one of several views, and a dialog for a task that needs attention now.
+
+Events: `openChange` (open).
+
+State a spec may set: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.disclosure","props":{"label":"Label"},"slots":{"content":[{"component":"uiux.field","props":{"label":"Name"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}]}}
 ```
 
 ## Blocks

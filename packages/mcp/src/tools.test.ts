@@ -1,5 +1,14 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer as createHttpServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, join, relative } from "node:path";
@@ -72,6 +81,7 @@ describe("list_definitions", () => {
     expect(before).toEqual([
       expect.objectContaining({ id: "uiux.button", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.input", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.textarea", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.menu-item", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.menu", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.option", source: "npm", status: "installed" }),
@@ -84,12 +94,15 @@ describe("list_definitions", () => {
         status: "installed",
       }),
       expect.objectContaining({ id: "uiux.field", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.code-block", source: "npm", status: "installed" }),
       expect.objectContaining({ id: "uiux.link", source: "npm", status: "installed" }),
       expect.objectContaining({
         id: "uiux.link-button",
         source: "npm",
         status: "installed",
       }),
+      expect.objectContaining({ id: "uiux.badge", source: "npm", status: "installed" }),
+      expect.objectContaining({ id: "uiux.disclosure", source: "npm", status: "installed" }),
       expect.objectContaining({
         id: "uiux.empty-state",
         source: "registry",
@@ -102,6 +115,7 @@ describe("list_definitions", () => {
     expect(after).toEqual([
       expect.objectContaining({ id: "uiux.button", status: "installed" }),
       expect.objectContaining({ id: "uiux.input", status: "installed" }),
+      expect.objectContaining({ id: "uiux.textarea", status: "installed" }),
       expect.objectContaining({ id: "uiux.menu-item", status: "installed" }),
       expect.objectContaining({ id: "uiux.menu", status: "installed" }),
       expect.objectContaining({ id: "uiux.option", status: "installed" }),
@@ -110,14 +124,73 @@ describe("list_definitions", () => {
       expect.objectContaining({ id: "uiux.segment", status: "installed" }),
       expect.objectContaining({ id: "uiux.segmented-control", status: "installed" }),
       expect.objectContaining({ id: "uiux.field", status: "installed" }),
+      expect.objectContaining({ id: "uiux.code-block", status: "installed" }),
       expect.objectContaining({ id: "uiux.link", status: "installed" }),
       expect.objectContaining({ id: "uiux.link-button", status: "installed" }),
+      expect.objectContaining({ id: "uiux.badge", status: "installed" }),
+      expect.objectContaining({ id: "uiux.disclosure", status: "installed" }),
       expect.objectContaining({
         id: "uiux.empty-state",
         source: "registry",
         status: "installed",
       }),
     ]);
+  });
+});
+
+describe("a registry's catalogue", () => {
+  const install = "npx @uiuxengine/cli add test-panel --registry https://example.com/pro";
+  let root: string;
+
+  beforeAll(async () => {
+    root = project();
+    const folder = join(root, "registry");
+    cpSync(registry, folder, { recursive: true });
+    const { definitions, ...index } = JSON.parse(readFileSync(join(folder, "agents.json"), "utf8"));
+    const [button] = definitions;
+    const panel = {
+      ...button,
+      id: "uiux.test-panel",
+      alias: undefined,
+      source: "registry",
+      access: "pro",
+      install,
+    };
+    // An item the registry has itself is never replaced by what the catalogue says of it.
+    const shadow = { ...panel, id: "uiux.empty-state" };
+    writeFileSync(
+      join(folder, "catalogue.json"),
+      JSON.stringify({ ...index, definitions: [panel, shadow] }),
+    );
+    writeFileSync(join(root, "uiuxengine.config.ts"), 'export default { registry: "registry" };\n');
+  });
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  it("adds what another registry serves, marked Pro, with its own install command", async () => {
+    const { definitions } = (await run(root, "list_definitions")) as {
+      definitions: { id: string }[];
+    };
+    expect(definitions.filter(({ id }) => id === "uiux.test-panel")).toEqual([
+      expect.objectContaining({ access: "pro", status: "available", install }),
+    ]);
+    expect(definitions.filter(({ id }) => id === "uiux.empty-state")).toEqual([
+      expect.objectContaining({ access: "free" }),
+    ]);
+  });
+
+  it("gives the definition, and says that installing it needs a membership", async () => {
+    const definition = await run(root, "get_definition", { id: "uiux.test-panel" });
+    expect(definition).toMatchObject({ status: "available", access: "pro", install });
+    expect(definition.schema).toBeDefined();
+    expect(definition.note).toContain("membership");
+  });
+
+  it("hints at it when a spec uses it", async () => {
+    const spec = { component: "uiux.test-panel" };
+    expect(await run(root, "validate_spec", { spec })).toMatchObject({
+      ok: false,
+      issues: [{ code: "unknown_component", hint: `A Pro block: ${install}` }],
+    });
   });
 });
 
@@ -189,7 +262,10 @@ describe("registry items", () => {
     const seen: IncomingHttpHeaders[] = [];
     const server = createHttpServer((request, response) => {
       seen.push(request.headers);
-      response.end(readFileSync(join(registry, (request.url ?? "").replace("/r/", ""))));
+      const file = join(registry, (request.url ?? "").replace("/r/", ""));
+      // A registry needn't have a catalogue, and this one doesn't.
+      if (existsSync(file)) response.end(readFileSync(file));
+      else response.writeHead(404).end();
     });
     await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
     const location = `http://127.0.0.1:${(server.address() as AddressInfo).port}/r`;
@@ -210,7 +286,7 @@ describe("registry items", () => {
         expect(state.registryProblem).toBeUndefined();
         expect(state.registry?.index.items).toHaveLength(1);
       }
-      expect(seen).toHaveLength(4);
+      expect(seen).toHaveLength(6);
       for (const headers of seen) expect(headers.authorization).toBeUndefined();
     } finally {
       vi.unstubAllEnvs();

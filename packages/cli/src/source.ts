@@ -161,17 +161,15 @@ export async function readRegistryIndex(root: string, registry: string): Promise
   return checkIndex(await readJson(location), location);
 }
 
-/**
- * Reads the agent index a registry publishes next to its items, or undefined when it publishes
- * none. Definitions with ids that aren't full ids are dropped.
- */
-export async function readRegistryAgents(
+/** An agent index beside a registry's own index, or undefined when it has none this CLI can read. */
+async function readAgentIndex(
   root: string,
   registry: string,
+  file: string,
 ): Promise<AgentIndex | undefined> {
   const location = isUrl(registry)
-    ? `${registry.replace(/\/$/, "")}/agents.json`
-    : join(resolve(root, registry), "agents.json");
+    ? `${registry.replace(/\/$/, "")}/${file}`
+    : join(resolve(root, registry), file);
   let value: unknown;
   try {
     value = await readJson(location);
@@ -189,6 +187,19 @@ export async function readRegistryAgents(
         typeof definition?.id === "string" && COMPONENT_ID_PATTERN.test(definition.id),
     ),
   };
+}
+
+/** A registry's agent index, which describes the items it serves. */
+export function readRegistryAgents(root: string, registry: string) {
+  return readAgentIndex(root, registry, "agents.json");
+}
+
+/**
+ * What a registry says exists elsewhere: definitions another registry serves, each with the
+ * command that installs it from there (ADR 0059). Optional, and read without a credential.
+ */
+export function readRegistryCatalogue(root: string, registry: string) {
+  return readAgentIndex(root, registry, "catalogue.json");
 }
 
 /** An item as its registry offers it. */

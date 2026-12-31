@@ -1,0 +1,67 @@
+/* Generated from the uiux.disclosure design definition. Do not edit. */
+
+.uiux-disclosure {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 160px;
+  color: var(--uiux-color-fg-default);
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--uiux-control-gap-sm);
+  align-self: stretch;
+  min-height: var(--uiux-control-height-sm);
+  border-radius: var(--uiux-radius-control-inner);
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
+  color: var(--uiux-color-fg-muted);
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.uiux-disclosure > [data-uiux-part="trigger"] > [data-uiux-part="label"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+.uiux-disclosure > [data-uiux-part="content"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-block: 8px;
+  align-self: stretch;
+}
+
+.uiux-disclosure > [data-uiux-part="content"] > * {
+  align-self: stretch;
+}
+
+/* focus */
+.uiux-disclosure:where(:is(:has(> [data-uiux-part="trigger"]:focus-visible), [data-uiux-focus])) > [data-uiux-part="trigger"] {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: var(--uiux-stroke-focus-offset);
+}

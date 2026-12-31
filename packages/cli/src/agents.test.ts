@@ -49,8 +49,26 @@ describe("agentIndex", () => {
     const field = agentIndex(withoutInput).definitions.find(({ id }) => id === "uiux.field");
     if (!field) throw new Error("No field in the index");
     const { control } = field.example.slots as { control: { component: string; props?: object } };
-    expect(control.component).toBe("uiux.select");
+    expect(control.component).toBe("uiux.textarea");
     expect(control.props).not.toHaveProperty("accessibleLabel");
+  });
+
+  it("names an example in words, and keeps the slots of a nested item apart from its props", () => {
+    const examples = new Map(agentIndex(manifest).definitions.map((d) => [d.id, d.example]));
+    expect(examples.get("uiux.segmented-control")?.props).toMatchObject({
+      accessibleLabel: "Segmented control",
+    });
+    expect(examples.get("uiux.disclosure")).toMatchObject({
+      slots: {
+        content: [
+          {
+            component: "uiux.field",
+            props: { label: "Name" },
+            slots: { control: { component: "uiux.input" } },
+          },
+        ],
+      },
+    });
   });
 
   it("takes everything from the manifest", () => {

@@ -12,6 +12,8 @@ import {
 import {
   Button,
   Checkbox,
+  CodeBlock,
+  Disclosure,
   Field,
   Input,
   Option,
@@ -58,7 +60,6 @@ import {
   type TokenIndex,
   tokenIndex,
 } from "../workbench/tokens.ts";
-import { CopyButton } from "./copy.tsx";
 import { PanelSplitter } from "./panel-sizes.tsx";
 import { type SourceLocation, SourceView } from "./source.tsx";
 import { Issues } from "./spec.tsx";
@@ -526,8 +527,10 @@ function Bench({
                 </TabList>
               </div>
               <TabPanel value="react" className="output-panel" tabIndex={-1}>
-                <Code
-                  text={reactExample(
+                <CodeBlock
+                  className="panel-code"
+                  accessibleLabel="React code"
+                  code={reactExample(
                     {
                       ...spec,
                       props: withURLs(
@@ -541,7 +544,11 @@ function Bench({
                 />
               </TabPanel>
               <TabPanel value="spec" className="output-panel" tabIndex={-1}>
-                <Code text={JSON.stringify(spec, null, 2)} />
+                <CodeBlock
+                  className="panel-code"
+                  accessibleLabel="Spec"
+                  code={JSON.stringify(spec, null, 2)}
+                />
               </TabPanel>
               {hasEvents ? (
                 <TabPanel value="events" className="output-panel" tabIndex={-1}>
@@ -597,19 +604,6 @@ function Bench({
         </section>
       </Tabs>
     </>
-  );
-}
-
-/** Code the bottom panel shows, which a person can scroll and copy. */
-function Code({ text }: { text: string }) {
-  return (
-    <div className="code workbench-code">
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long code */}
-      <pre tabIndex={0}>
-        <code>{text}</code>
-      </pre>
-      <CopyButton />
-    </div>
   );
 }
 
@@ -731,23 +725,18 @@ function Inspector({
                 );
               case "number":
                 return (
-                  <label key={name} className="number">
-                    <span>{name}</span>
-                    <input
+                  <Field key={name} label={name}>
+                    <Input
                       type="number"
-                      min={def.min}
-                      max={def.max}
-                      step={def.integer ? 1 : "any"}
-                      value={typeof value === "number" ? value : ""}
-                      placeholder={placeholder}
-                      onChange={(event) =>
-                        setProp(
-                          name,
-                          event.target.value === "" ? undefined : Number(event.target.value),
-                        )
+                      {...(def.min === undefined ? {} : { min: def.min })}
+                      {...(def.max === undefined ? {} : { max: def.max })}
+                      value={typeof value === "number" ? String(value) : ""}
+                      {...(placeholder ? { placeholder } : {})}
+                      onValueChange={({ value: next }) =>
+                        setProp(name, next === "" ? undefined : Number(next))
                       }
                     />
-                  </label>
+                  </Field>
                 );
               default:
                 // A framed preview takes no destination, since one is a URL.
@@ -994,10 +983,7 @@ function PartTokens({
   return (
     <Group title="Tokens">
       {[...byPart].map(([part, used]) => (
-        <details key={part} className="token-part">
-          <summary>
-            <code>{part}</code> <span className="muted">{used.length}</span>
-          </summary>
+        <Disclosure key={part} label={`${part} (${used.length})`}>
           <ul className="token-list">
             {used.map(({ property, token, rule }) => {
               const entry = tokens().get(token);
@@ -1011,7 +997,7 @@ function PartTokens({
               );
             })}
           </ul>
-        </details>
+        </Disclosure>
       ))}
     </Group>
   );

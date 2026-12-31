@@ -3466,18 +3466,19 @@
       "id": "uiux.input",
       "namespace": "uiux",
       "name": "input",
-      "version": "0.2.0",
-      "hash": "0e6c8b90d921ec",
+      "version": "0.3.0",
+      "hash": "053b352a17aefc",
       "className": "uiux-input",
       "contract": {
         "id": "uiux.input",
         "name": "input",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "guidelines": [
           "Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.",
           "The placeholder is an example of what to type, not a label, and it disappears as a person types.",
           "Act on valueCommit, when a person leaves the field or presses Enter, rather than on every keystroke.",
+          "Use type number for an amount a person may step up or down. A code made of digits, such as a postcode, is text.",
           "Set invalid while the host shows a validation message for it. The input doesn't set it by itself."
         ],
         "props": {
@@ -3487,10 +3488,11 @@
               "text",
               "email",
               "url",
-              "tel"
+              "tel",
+              "number"
             ],
             "default": "text",
-            "description": "What kind of text it takes. The browser checks email and url values."
+            "description": "What it takes. The browser checks email, url and number values. A number's value is still text, and empty while what's typed isn't a number."
           },
           "accessibleLabel": {
             "kind": "text",
@@ -3528,6 +3530,19 @@
             "min": 0,
             "integer": true,
             "description": "The most characters a person can type."
+          },
+          "min": {
+            "kind": "number",
+            "description": "The smallest number a person may submit, for type number."
+          },
+          "max": {
+            "kind": "number",
+            "description": "The largest number a person may submit, for type number."
+          },
+          "step": {
+            "kind": "number",
+            "min": 0,
+            "description": "What the arrow keys add or take away, for type number, and the steps a submitted number is on. 1 when unset."
           },
           "readOnly": {
             "kind": "boolean",
@@ -3818,19 +3833,20 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.input@0.2.0",
+        "$id": "urn:uiuxengine:component:uiux.input@0.3.0",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
         "properties": {
           "type": {
-            "description": "What kind of text it takes. The browser checks email and url values.",
+            "description": "What it takes. The browser checks email, url and number values. A number's value is still text, and empty while what's typed isn't a number.",
             "type": "string",
             "enum": [
               "text",
               "email",
               "url",
-              "tel"
+              "tel",
+              "number"
             ],
             "default": "text"
           },
@@ -3869,6 +3885,19 @@
             "type": "integer",
             "minimum": 0
           },
+          "min": {
+            "description": "The smallest number a person may submit, for type number.",
+            "type": "number"
+          },
+          "max": {
+            "description": "The largest number a person may submit, for type number.",
+            "type": "number"
+          },
+          "step": {
+            "description": "What the arrow keys add or take away, for type number, and the steps a submitted number is on. 1 when unset.",
+            "type": "number",
+            "minimum": 0
+          },
           "readOnly": {
             "description": "Shows the value and submits it, but a person can't change it.",
             "type": "boolean",
@@ -3887,6 +3916,447 @@
           "icon": {
             "$ref": "#/$defs/iconRef",
             "description": "Icon before the value or placeholder."
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.textarea",
+      "namespace": "uiux",
+      "name": "textarea",
+      "version": "0.1.0",
+      "hash": "15c0ac745fb221",
+      "className": "uiux-textarea",
+      "contract": {
+        "id": "uiux.textarea",
+        "name": "textarea",
+        "version": "0.1.0",
+        "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
+        "guidelines": [
+          "Use it when an answer may take more than one line, and an input when it can't.",
+          "Name every textarea: put it in a field, or use accessibleLabel or a label element that points at its id.",
+          "Set rows to about the length of the answer you expect.",
+          "Act on valueCommit, when a person leaves the field, rather than on every keystroke.",
+          "Set invalid while the host shows a validation message for it. The textarea doesn't set it by itself."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no field or label element names the textarea."
+          },
+          "placeholder": {
+            "kind": "text",
+            "maxLength": 300,
+            "description": "An example of what to type."
+          },
+          "font": {
+            "kind": "enum",
+            "values": [
+              "ui",
+              "code"
+            ],
+            "default": "ui",
+            "description": "Code, for text read character by character, such as JSON."
+          },
+          "rows": {
+            "kind": "number",
+            "default": 3,
+            "min": 3,
+            "max": 40,
+            "integer": true,
+            "description": "How many lines it shows before it scrolls. A person can make it taller."
+          },
+          "name": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "The field name the value is submitted as."
+          },
+          "autoComplete": {
+            "kind": "text",
+            "maxLength": 120,
+            "description": "What the browser may fill in, such as 'street-address' or 'off'."
+          },
+          "required": {
+            "kind": "boolean",
+            "default": false,
+            "description": "A form can't be submitted empty."
+          },
+          "minLength": {
+            "kind": "number",
+            "min": 0,
+            "integer": true,
+            "description": "The fewest characters a person may submit."
+          },
+          "maxLength": {
+            "kind": "number",
+            "min": 0,
+            "integer": true,
+            "description": "The most characters a person can type."
+          },
+          "readOnly": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Shows the value and submits it, but a person can't change it."
+          },
+          "disabled": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Prevents interaction."
+          },
+          "invalid": {
+            "kind": "boolean",
+            "default": false,
+            "description": "Marks the value as invalid, while the host shows why."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "text",
+            "event": "valueChange",
+            "initial": "",
+            "description": "The text."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person edited the text, once per edit and once for a whole composition, or a form reset the textarea.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "nullable": true,
+                "description": "The text after the edit or reset."
+              }
+            }
+          },
+          "valueCommit": {
+            "description": "A person left the field after an edit.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "description": "The text the person left in the field."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div",
+          "parts": {
+            "textarea": {
+              "role": "textbox",
+              "nativeElement": "textarea",
+              "label": "accessibleLabel",
+              "states": {
+                "invalid": "aria-invalid"
+              }
+            }
+          },
+          "labelable": "textarea"
+        }
+      },
+      "design": {
+        "component": "uiux.textarea",
+        "axes": [
+          "font"
+        ],
+        "states": {
+          "focus": {
+            "kind": "focus",
+            "part": "textarea"
+          },
+          "invalid": {
+            "kind": "prop",
+            "prop": "invalid"
+          },
+          "readOnly": {
+            "kind": "prop",
+            "prop": "readOnly"
+          },
+          "disabled": {
+            "kind": "prop",
+            "prop": "disabled",
+            "suppresses": [
+              "focus"
+            ]
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "start",
+            "padding": {
+              "x": {
+                "token": "control.padding-x.md"
+              },
+              "y": 8
+            },
+            "width": "fill",
+            "minWidth": 160,
+            "minHeight": 72
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.strong"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            }
+          },
+          "children": [
+            {
+              "id": "textarea",
+              "kind": "text",
+              "content": {
+                "prop": "placeholder"
+              },
+              "placeholder": "Placeholder",
+              "layout": {
+                "wrap": "words",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "code",
+            "when": {
+              "props": {
+                "font": "code"
+              }
+            },
+            "set": {
+              "textarea": {
+                "style": {
+                  "typography": {
+                    "token": "text.code"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "read-only",
+            "when": {
+              "states": {
+                "readOnly": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.bg.canvas"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.border.default"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "invalid",
+            "when": {
+              "states": {
+                "invalid": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "stroke": {
+                    "color": {
+                      "token": "color.invalid.border"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "disabled",
+            "when": {
+              "states": {
+                "disabled": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.action.disabled.bg"
+                  },
+                  "foreground": {
+                    "token": "color.action.disabled.fg"
+                  },
+                  "stroke": {
+                    "color": {
+                      "token": "color.action.disabled.border"
+                    },
+                    "width": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.textarea@0.1.0",
+        "title": "textarea",
+        "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no field or label element names the textarea.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "placeholder": {
+            "description": "An example of what to type.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "font": {
+            "description": "Code, for text read character by character, such as JSON.",
+            "type": "string",
+            "enum": [
+              "ui",
+              "code"
+            ],
+            "default": "ui"
+          },
+          "rows": {
+            "description": "How many lines it shows before it scrolls. A person can make it taller.",
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 40,
+            "default": 3
+          },
+          "name": {
+            "description": "The field name the value is submitted as.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "autoComplete": {
+            "description": "What the browser may fill in, such as 'street-address' or 'off'.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "required": {
+            "description": "A form can't be submitted empty.",
+            "type": "boolean",
+            "default": false
+          },
+          "minLength": {
+            "description": "The fewest characters a person may submit.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxLength": {
+            "description": "The most characters a person can type.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "readOnly": {
+            "description": "Shows the value and submits it, but a person can't change it.",
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "description": "Prevents interaction.",
+            "type": "boolean",
+            "default": false
+          },
+          "invalid": {
+            "description": "Marks the value as invalid, while the host shows why.",
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -6872,16 +7342,16 @@
       "id": "uiux.field",
       "namespace": "uiux",
       "name": "field",
-      "version": "0.1.1",
-      "hash": "0b6ea40e17c3d5",
+      "version": "0.2.0",
+      "hash": "095e5102cc60b2",
       "className": "uiux-field",
       "contract": {
         "id": "uiux.field",
         "name": "field",
-        "version": "0.1.1",
+        "version": "0.2.0",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
         "guidelines": [
-          "Use a field for every input or select that has a visible label, and for a checkbox that needs a description or an error.",
+          "Use a field for every input, textarea or select that has a visible label, and for a checkbox that needs a description or an error.",
           "Keep the label short. Put instructions and formats in the description.",
           "Set invalid and error together while the host shows why the value is wrong. Say how to fix it."
         ],
@@ -6913,6 +7383,7 @@
             "kind": "content",
             "accepts": [
               "uiux.input",
+              "uiux.textarea",
               "uiux.select",
               "uiux.checkbox"
             ],
@@ -7070,7 +7541,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.field@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.field@0.2.0",
         "title": "field",
         "description": "Gives one control a visible label, a description and an error message, and relates them to it.",
         "type": "object",
@@ -7102,6 +7573,7 @@
               "component": {
                 "enum": [
                   "uiux.input",
+                  "uiux.textarea",
                   "uiux.select",
                   "uiux.checkbox"
                 ]
@@ -7322,350 +7794,96 @@
       }
     },
     {
-      "id": "uiux.tab-panel",
+      "id": "uiux.code-block",
       "namespace": "uiux",
-      "name": "tabPanel",
+      "name": "codeBlock",
       "version": "0.1.0",
-      "hash": "1296b26258a68d",
-      "className": "uiux-tab-panel",
+      "hash": "099ced8d678228",
+      "className": "uiux-code-block",
       "contract": {
-        "id": "uiux.tab-panel",
-        "name": "tabPanel",
+        "id": "uiux.code-block",
+        "name": "codeBlock",
         "version": "0.1.0",
-        "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
+        "description": "Code a person reads and copies, with its line breaks, and a button that copies it.",
         "guidelines": [
-          "Put it inside the same Tabs root as its tab list, anywhere the layout needs it.",
-          "Its value is the value of the tab that shows it.",
-          "A panel stays mounted while hidden, so it keeps what it holds, such as a log, between visits."
+          "Give it the exact text to copy, without a prompt such as '$' in front of a command.",
+          "Set accessibleLabel to what the code is when a page has several blocks, such as 'Install command'.",
+          "It shows code. Use a textarea with the code font for code a person edits."
         ],
         "props": {
-          "value": {
+          "code": {
             "kind": "text",
             "required": true,
-            "maxLength": 200,
-            "description": "The value of the tab that shows this panel."
-          }
-        },
-        "slots": {
-          "content": {
-            "kind": "content",
-            "accepts": [
-              "uiux.field",
-              "uiux.input",
-              "uiux.select",
-              "uiux.checkbox",
-              "uiux.segmented-control",
-              "uiux.menu",
-              "uiux.button",
-              "uiux.toolbar"
-            ],
-            "multiple": true,
-            "description": "What the panel holds."
-          }
-        },
-        "semantics": {
-          "role": "tabpanel",
-          "nativeElement": "div",
-          "host": [
-            "labelledBy"
-          ]
-        },
-        "specs": false
-      },
-      "design": {
-        "component": "uiux.tab-panel",
-        "axes": [],
-        "states": {
-          "focus": {
-            "kind": "focus"
-          }
-        },
-        "root": {
-          "id": "root",
-          "kind": "frame",
-          "layout": {
-            "direction": "vertical",
-            "gap": 16,
-            "width": "fill",
-            "minWidth": 240
+            "description": "The code, as it is copied."
           },
-          "style": {
-            "radius": {
-              "token": "radius.control"
-            },
-            "foreground": {
-              "token": "color.fg.default"
-            }
-          },
-          "children": [
-            {
-              "id": "content",
-              "kind": "slot",
-              "source": {
-                "slot": "content"
-              },
-              "layout": {
-                "direction": "vertical",
-                "gap": 16,
-                "width": "fill"
-              },
-              "items": {
-                "width": "fill"
-              },
-              "placeholder": [
-                {
-                  "component": "uiux.field",
-                  "props": {
-                    "label": "Name",
-                    "control": {
-                      "component": "uiux.input",
-                      "props": {
-                        "placeholder": "Placeholder"
-                      }
-                    }
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        "rules": [
-          {
-            "id": "focus",
-            "when": {
-              "states": {
-                "focus": true
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "ring": {
-                    "color": {
-                      "token": "color.focus.ring"
-                    },
-                    "width": {
-                      "token": "stroke.focus"
-                    },
-                    "offset": {
-                      "token": "stroke.focus-offset"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.tab-panel@0.1.0",
-        "title": "tabPanel",
-        "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
-        "type": "object",
-        "properties": {
-          "value": {
-            "description": "The value of the tab that shows this panel.",
-            "type": "string",
-            "maxLength": 200
-          },
-          "content": {
-            "description": "What the panel holds.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "component": {
-                  "enum": [
-                    "uiux.field",
-                    "uiux.input",
-                    "uiux.select",
-                    "uiux.checkbox",
-                    "uiux.segmented-control",
-                    "uiux.menu",
-                    "uiux.button",
-                    "uiux.toolbar"
-                  ]
-                },
-                "props": {
-                  "type": "object"
-                }
-              },
-              "required": [
-                "component"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "value"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "iconRef": {
-            "type": "object",
-            "description": "A reference to an icon in the host's approved catalog.",
-            "properties": {
-              "type": {
-                "const": "icon"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "variant": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "weight": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
-      "id": "uiux.dialog",
-      "namespace": "uiux",
-      "name": "dialog",
-      "version": "0.1.1",
-      "hash": "0fce4d5728b41e",
-      "className": "uiux-dialog",
-      "contract": {
-        "id": "uiux.dialog",
-        "name": "dialog",
-        "version": "0.1.1",
-        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
-        "guidelines": [
-          "Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.",
-          "The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.",
-          "Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.",
-          "Set dismissible to false only for a decision a person must make. One of the actions must then close it."
-        ],
-        "props": {
-          "title": {
+          "accessibleLabel": {
             "kind": "text",
-            "required": true,
-            "maxLength": 120,
-            "description": "Says what the dialog is for, and names it."
+            "default": "Code",
+            "maxLength": 160,
+            "description": "Names the code for assistive technology."
           },
-          "description": {
-            "kind": "text",
-            "maxLength": 300,
-            "description": "More about the decision or task, which describes the dialog."
-          },
-          "size": {
-            "kind": "enum",
-            "values": [
-              "sm",
-              "md",
-              "lg"
-            ],
-            "default": "md",
-            "description": "The dialog's width."
-          },
-          "dismissible": {
+          "copyable": {
             "kind": "boolean",
             "default": true,
-            "description": "Escape and a close button ask to close the dialog."
+            "description": "Shows the button that copies it."
           },
-          "closeLabel": {
+          "copyLabel": {
             "kind": "text",
-            "default": "Close",
+            "default": "Copy code",
             "maxLength": 80,
-            "description": "The close button's accessible name."
-          }
-        },
-        "slots": {
-          "content": {
-            "kind": "content",
-            "accepts": [
-              "uiux.field",
-              "uiux.input",
-              "uiux.select",
-              "uiux.menu",
-              "uiux.button"
-            ],
-            "multiple": true,
-            "description": "What the dialog holds."
+            "description": "The copy button's accessible name."
           },
-          "actions": {
-            "kind": "content",
-            "accepts": [
-              "uiux.button"
-            ],
-            "multiple": true,
-            "description": "The actions, in reading order."
-          }
-        },
-        "state": {
-          "open": {
-            "kind": "boolean",
-            "event": "openChange",
-            "description": "Whether the dialog is shown."
-          }
-        },
-        "events": {
-          "openChange": {
-            "description": "A person asked to close the dialog with Escape or its close button, or the browser closed it.",
-            "payload": {
-              "open": {
-                "kind": "boolean",
-                "description": "Whether the dialog should be open: false when it asks to close."
-              }
-            }
+          "copiedText": {
+            "kind": "text",
+            "default": "Copied",
+            "maxLength": 80,
+            "description": "Said for a moment once the code is copied."
+          },
+          "failedText": {
+            "kind": "text",
+            "default": "Couldn't copy. Select the text instead.",
+            "maxLength": 120,
+            "description": "Said for a moment when the browser refuses to copy."
           }
         },
         "semantics": {
-          "role": "dialog",
-          "nativeElement": "dialog",
-          "labelledBy": "title",
-          "describedBy": [
-            "description"
-          ],
+          "role": "generic",
+          "nativeElement": "div",
           "parts": {
-            "title": {
-              "role": "heading",
-              "nativeElement": "h2"
+            "scroll": {
+              "role": "group",
+              "nativeElement": "pre",
+              "label": "accessibleLabel"
             },
-            "close": {
+            "copy": {
               "role": "button",
               "nativeElement": "button"
             }
           }
-        },
-        "specs": false
+        }
       },
       "design": {
-        "component": "uiux.dialog",
-        "axes": [
-          "size"
-        ],
-        "states": {},
-        "previewState": {
-          "open": true
+        "component": "uiux.code-block",
+        "axes": [],
+        "states": {
+          "focus": {
+            "kind": "focus",
+            "part": "scroll"
+          }
         },
         "root": {
           "id": "root",
           "kind": "frame",
           "layout": {
-            "direction": "vertical",
-            "gap": 16,
+            "direction": "horizontal",
+            "align": "start",
+            "gap": 8,
             "padding": {
-              "x": 24,
-              "y": 24
+              "x": 6,
+              "y": 6
             },
-            "width": {
-              "fixed": 560
-            }
+            "width": "fill",
+            "minWidth": 160
           },
           "style": {
             "radius": {
@@ -7684,552 +7902,66 @@
               "width": {
                 "token": "stroke.control"
               }
-            },
-            "shadow": {
-              "token": "shadow.overlay"
             }
           },
           "children": [
             {
-              "id": "header",
+              "id": "scroll",
               "kind": "frame",
               "layout": {
                 "direction": "horizontal",
                 "align": "start",
-                "gap": 16,
+                "padding": {
+                  "x": 8,
+                  "y": 6
+                },
                 "width": "fill"
-              },
-              "children": [
-                {
-                  "id": "title",
-                  "kind": "text",
-                  "content": {
-                    "prop": "title"
-                  },
-                  "placeholder": "Title",
-                  "layout": {
-                    "wrap": "words",
-                    "width": "fill"
-                  },
-                  "style": {
-                    "typography": {
-                      "token": "text.heading.md"
-                    }
-                  }
-                },
-                {
-                  "id": "close",
-                  "kind": "instance",
-                  "component": "uiux.button",
-                  "visibleWhen": [
-                    {
-                      "prop": "dismissible",
-                      "equals": true
-                    }
-                  ],
-                  "props": {
-                    "variant": "ghost",
-                    "size": "sm",
-                    "icon": {
-                      "type": "icon",
-                      "id": "x"
-                    },
-                    "accessibleLabel": {
-                      "prop": "closeLabel"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "body",
-              "kind": "frame",
-              "layout": {
-                "direction": "vertical",
-                "gap": 16,
-                "width": "fill"
-              },
-              "children": [
-                {
-                  "id": "description",
-                  "kind": "text",
-                  "content": {
-                    "prop": "description"
-                  },
-                  "placeholder": "Description",
-                  "visibleWhen": [
-                    {
-                      "prop": "description",
-                      "present": true
-                    }
-                  ],
-                  "layout": {
-                    "wrap": "words",
-                    "width": "fill"
-                  },
-                  "style": {
-                    "typography": {
-                      "token": "text.body.md"
-                    },
-                    "color": {
-                      "token": "color.fg.muted"
-                    }
-                  }
-                },
-                {
-                  "id": "content",
-                  "kind": "slot",
-                  "source": {
-                    "slot": "content"
-                  },
-                  "layout": {
-                    "direction": "vertical",
-                    "gap": 16,
-                    "width": "fill"
-                  },
-                  "items": {
-                    "width": "fill"
-                  },
-                  "placeholder": [
-                    {
-                      "component": "uiux.field",
-                      "props": {
-                        "label": "Name",
-                        "control": {
-                          "component": "uiux.input",
-                          "props": {
-                            "placeholder": "Placeholder"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "actions",
-              "kind": "slot",
-              "source": {
-                "slot": "actions"
-              },
-              "visibleWhen": [
-                {
-                  "prop": "actions",
-                  "present": true
-                }
-              ],
-              "layout": {
-                "direction": "horizontal",
-                "justify": "end",
-                "gap": 8,
-                "width": "fill"
-              },
-              "placeholder": [
-                {
-                  "component": "uiux.button",
-                  "props": {
-                    "variant": "secondary",
-                    "label": "Cancel"
-                  }
-                },
-                {
-                  "component": "uiux.button",
-                  "props": {
-                    "variant": "primary",
-                    "label": "Confirm"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        "rules": [
-          {
-            "id": "size-sm",
-            "when": {
-              "props": {
-                "size": "sm"
-              }
-            },
-            "set": {
-              "root": {
-                "layout": {
-                  "width": {
-                    "fixed": 400
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "size-lg",
-            "when": {
-              "props": {
-                "size": "lg"
-              }
-            },
-            "set": {
-              "root": {
-                "layout": {
-                  "width": {
-                    "fixed": 720
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.dialog@0.1.1",
-        "title": "dialog",
-        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
-        "type": "object",
-        "properties": {
-          "title": {
-            "description": "Says what the dialog is for, and names it.",
-            "type": "string",
-            "maxLength": 120
-          },
-          "description": {
-            "description": "More about the decision or task, which describes the dialog.",
-            "type": "string",
-            "maxLength": 300
-          },
-          "size": {
-            "description": "The dialog's width.",
-            "type": "string",
-            "enum": [
-              "sm",
-              "md",
-              "lg"
-            ],
-            "default": "md"
-          },
-          "dismissible": {
-            "description": "Escape and a close button ask to close the dialog.",
-            "type": "boolean",
-            "default": true
-          },
-          "closeLabel": {
-            "description": "The close button's accessible name.",
-            "type": "string",
-            "maxLength": 80,
-            "default": "Close"
-          },
-          "content": {
-            "description": "What the dialog holds.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "component": {
-                  "enum": [
-                    "uiux.field",
-                    "uiux.input",
-                    "uiux.select",
-                    "uiux.menu",
-                    "uiux.button"
-                  ]
-                },
-                "props": {
-                  "type": "object"
-                }
-              },
-              "required": [
-                "component"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "actions": {
-            "description": "The actions, in reading order.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "component": {
-                  "enum": [
-                    "uiux.button"
-                  ]
-                },
-                "props": {
-                  "type": "object"
-                }
-              },
-              "required": [
-                "component"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "title"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "iconRef": {
-            "type": "object",
-            "description": "A reference to an icon in the host's approved catalog.",
-            "properties": {
-              "type": {
-                "const": "icon"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "variant": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "weight": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
-      "id": "uiux.splitter",
-      "namespace": "uiux",
-      "name": "splitter",
-      "version": "0.1.0",
-      "hash": "0e4f57b290a871",
-      "className": "uiux-splitter",
-      "contract": {
-        "id": "uiux.splitter",
-        "name": "splitter",
-        "version": "0.1.0",
-        "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
-        "guidelines": [
-          "Place it over the edge the two panes share. It's only the separator: the host lays out the panes and sizes the primary one from the value.",
-          "Name it after what it resizes, for example 'Resize sidebar', with accessibleLabel or an element its aria-labelledby points at.",
-          "The value is the primary pane's size. A drag changes it by the pointer's distance in CSS pixels, so keep it in pixels.",
-          "Dragging isn't enough on its own (WCAG 2.5.7). Give people a way to resize with single presses, such as a menu of sizes.",
-          "Set valueText when the number alone doesn't say what it is, for example '320 pixels'."
-        ],
-        "props": {
-          "orientation": {
-            "kind": "enum",
-            "values": [
-              "vertical",
-              "horizontal"
-            ],
-            "default": "vertical",
-            "description": "The separator's own direction. A vertical one stands between panes side by side."
-          },
-          "primary": {
-            "kind": "enum",
-            "values": [
-              "start",
-              "end"
-            ],
-            "default": "start",
-            "description": "The pane the value sizes: the one before the separator in reading order, or the one after."
-          },
-          "min": {
-            "kind": "number",
-            "default": 0,
-            "description": "The primary pane's smallest size."
-          },
-          "max": {
-            "kind": "number",
-            "default": 100,
-            "description": "The primary pane's largest size."
-          },
-          "step": {
-            "kind": "number",
-            "default": 1,
-            "min": 0,
-            "description": "How far an arrow key moves it. Drags round to whole steps from the minimum."
-          },
-          "accessibleLabel": {
-            "kind": "text",
-            "maxLength": 160,
-            "description": "Accessible name, when no element names the separator."
-          },
-          "valueText": {
-            "kind": "text",
-            "maxLength": 80,
-            "description": "The value in words, for assistive technology, such as '320 pixels'."
-          }
-        },
-        "state": {
-          "value": {
-            "kind": "number",
-            "event": "valueChange",
-            "description": "The primary pane's size. Shown clamped to min and max, and never rewritten."
-          }
-        },
-        "events": {
-          "valueChange": {
-            "description": "A person moved the separator, by keys or by dragging.",
-            "payload": {
-              "value": {
-                "kind": "number",
-                "required": true,
-                "description": "The size requested."
-              }
-            }
-          }
-        },
-        "semantics": {
-          "role": "separator",
-          "nativeElement": "div",
-          "label": "accessibleLabel",
-          "orientation": "orientation",
-          "host": [
-            "controls"
-          ],
-          "range": {
-            "value": "value",
-            "min": "min",
-            "max": "max",
-            "text": "valueText"
-          }
-        },
-        "specs": false
-      },
-      "design": {
-        "component": "uiux.splitter",
-        "axes": [
-          "orientation"
-        ],
-        "states": {
-          "pointer": {
-            "kind": "pointer",
-            "values": [
-              "rest",
-              "hover",
-              "pressed"
-            ]
-          },
-          "focus": {
-            "kind": "focus"
-          }
-        },
-        "root": {
-          "id": "root",
-          "kind": "frame",
-          "layout": {
-            "direction": "horizontal",
-            "align": "center",
-            "justify": "center",
-            "width": {
-              "fixed": {
-                "token": "control.height.sm"
-              }
-            },
-            "height": "fill",
-            "minHeight": 96
-          },
-          "style": {
-            "radius": {
-              "token": "radius.control"
-            }
-          },
-          "children": [
-            {
-              "id": "line",
-              "kind": "frame",
-              "layout": {
-                "direction": "vertical",
-                "width": {
-                  "fixed": {
-                    "token": "stroke.control"
-                  }
-                },
-                "height": "fill"
               },
               "style": {
-                "fill": {
-                  "token": "color.border.default"
+                "radius": {
+                  "token": "radius.control-inner"
                 }
               },
-              "children": []
+              "children": [
+                {
+                  "id": "code",
+                  "kind": "text",
+                  "content": {
+                    "prop": "code"
+                  },
+                  "placeholder": "const answer = 42;",
+                  "style": {
+                    "typography": {
+                      "token": "text.code"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "copy",
+              "kind": "instance",
+              "component": "uiux.button",
+              "visibleWhen": [
+                {
+                  "prop": "copyable",
+                  "equals": true
+                }
+              ],
+              "props": {
+                "size": "sm",
+                "icon": {
+                  "type": "icon",
+                  "id": "copy"
+                },
+                "accessibleLabel": {
+                  "prop": "copyLabel"
+                }
+              }
             }
           ]
         },
         "rules": [
-          {
-            "id": "horizontal",
-            "when": {
-              "props": {
-                "orientation": "horizontal"
-              }
-            },
-            "set": {
-              "root": {
-                "layout": {
-                  "width": "fill",
-                  "height": {
-                    "fixed": {
-                      "token": "control.height.sm"
-                    }
-                  },
-                  "minWidth": 96,
-                  "minHeight": {
-                    "token": "control.height.sm"
-                  }
-                }
-              },
-              "line": {
-                "layout": {
-                  "width": "fill",
-                  "height": {
-                    "fixed": {
-                      "token": "stroke.control"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "hover",
-            "when": {
-              "states": {
-                "pointer": "hover"
-              }
-            },
-            "set": {
-              "line": {
-                "style": {
-                  "fill": {
-                    "token": "color.border.strong"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "pressed",
-            "when": {
-              "states": {
-                "pointer": "pressed"
-              }
-            },
-            "set": {
-              "line": {
-                "style": {
-                  "fill": {
-                    "token": "color.item.indicator"
-                  }
-                }
-              }
-            }
-          },
           {
             "id": "focus",
             "when": {
@@ -8238,7 +7970,7 @@
               }
             },
             "set": {
-              "root": {
+              "scroll": {
                 "style": {
                   "ring": {
                     "color": {
@@ -8259,56 +7991,48 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.splitter@0.1.0",
-        "title": "splitter",
-        "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
+        "$id": "urn:uiuxengine:component:uiux.code-block@0.1.0",
+        "title": "codeBlock",
+        "description": "Code a person reads and copies, with its line breaks, and a button that copies it.",
         "type": "object",
         "properties": {
-          "orientation": {
-            "description": "The separator's own direction. A vertical one stands between panes side by side.",
-            "type": "string",
-            "enum": [
-              "vertical",
-              "horizontal"
-            ],
-            "default": "vertical"
-          },
-          "primary": {
-            "description": "The pane the value sizes: the one before the separator in reading order, or the one after.",
-            "type": "string",
-            "enum": [
-              "start",
-              "end"
-            ],
-            "default": "start"
-          },
-          "min": {
-            "description": "The primary pane's smallest size.",
-            "type": "number",
-            "default": 0
-          },
-          "max": {
-            "description": "The primary pane's largest size.",
-            "type": "number",
-            "default": 100
-          },
-          "step": {
-            "description": "How far an arrow key moves it. Drags round to whole steps from the minimum.",
-            "type": "number",
-            "minimum": 0,
-            "default": 1
+          "code": {
+            "description": "The code, as it is copied.",
+            "type": "string"
           },
           "accessibleLabel": {
-            "description": "Accessible name, when no element names the separator.",
+            "description": "Names the code for assistive technology.",
             "type": "string",
-            "maxLength": 160
+            "maxLength": 160,
+            "default": "Code"
           },
-          "valueText": {
-            "description": "The value in words, for assistive technology, such as '320 pixels'.",
+          "copyable": {
+            "description": "Shows the button that copies it.",
+            "type": "boolean",
+            "default": true
+          },
+          "copyLabel": {
+            "description": "The copy button's accessible name.",
             "type": "string",
-            "maxLength": 80
+            "maxLength": 80,
+            "default": "Copy code"
+          },
+          "copiedText": {
+            "description": "Said for a moment once the code is copied.",
+            "type": "string",
+            "maxLength": 80,
+            "default": "Copied"
+          },
+          "failedText": {
+            "description": "Said for a moment when the browser refuses to copy.",
+            "type": "string",
+            "maxLength": 120,
+            "default": "Couldn't copy. Select the text instead."
           }
         },
+        "required": [
+          "code"
+        ],
         "additionalProperties": false,
         "$defs": {
           "iconRef": {
@@ -9529,6 +9253,1478 @@
             ]
           }
         ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.badge",
+      "namespace": "uiux",
+      "name": "badge",
+      "version": "0.1.0",
+      "hash": "14b39770109f05",
+      "className": "uiux-badge",
+      "contract": {
+        "id": "uiux.badge",
+        "name": "badge",
+        "version": "0.1.0",
+        "description": "A short word next to something that says what kind it is, such as Pro or Draft.",
+        "guidelines": [
+          "Use one or two words. A sentence belongs in the text around it.",
+          "It isn't a control: use a button or a link for something a person can press.",
+          "Put it next to what it describes, so that it's read together with it."
+        ],
+        "props": {
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 40,
+            "description": "The word it shows."
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "span"
+        }
+      },
+      "design": {
+        "component": "uiux.badge",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "padding": {
+              "x": 8,
+              "y": 1
+            },
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "radius": 999,
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.default"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            }
+          },
+          "children": [
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Badge",
+              "style": {
+                "typography": {
+                  "token": "text.control.sm"
+                }
+              }
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.badge@0.1.0",
+        "title": "badge",
+        "description": "A short word next to something that says what kind it is, such as Pro or Draft.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "The word it shows.",
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.disclosure",
+      "namespace": "uiux",
+      "name": "disclosure",
+      "version": "0.1.0",
+      "hash": "1d0e96291403f5",
+      "className": "uiux-disclosure",
+      "contract": {
+        "id": "uiux.disclosure",
+        "name": "disclosure",
+        "version": "0.1.0",
+        "description": "A label that shows and hides the content under it, in the page.",
+        "guidelines": [
+          "Use it for content most people don't need, such as advanced settings. Show what everyone needs.",
+          "The label says what is inside, for example 'Advanced settings', not 'Show more'.",
+          "Don't hide an error in a closed disclosure. Open it when something inside needs attention.",
+          "Use tabs to choose one of several views, and a dialog for a task that needs attention now."
+        ],
+        "props": {
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "Says what is inside."
+          }
+        },
+        "slots": {
+          "content": {
+            "kind": "content",
+            "accepts": [
+              "uiux.field",
+              "uiux.input",
+              "uiux.textarea",
+              "uiux.select",
+              "uiux.checkbox",
+              "uiux.segmented-control",
+              "uiux.menu",
+              "uiux.button",
+              "uiux.link",
+              "uiux.link-button",
+              "uiux.badge",
+              "uiux.code-block"
+            ],
+            "multiple": true,
+            "description": "What it shows while open."
+          }
+        },
+        "state": {
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "description": "Whether the content is shown."
+          }
+        },
+        "events": {
+          "openChange": {
+            "description": "A person opened or closed it, or the browser opened it to show text it found inside.",
+            "payload": {
+              "open": {
+                "kind": "boolean",
+                "description": "Whether it should now be open."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "group",
+          "nativeElement": "details",
+          "parts": {
+            "trigger": {
+              "role": "button",
+              "nativeElement": "summary",
+              "states": {
+                "open": "aria-expanded"
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "uiux.disclosure",
+        "axes": [],
+        "states": {
+          "focus": {
+            "kind": "focus",
+            "part": "trigger"
+          }
+        },
+        "previewState": {
+          "open": true
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "width": "fill",
+            "minWidth": 160
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "trigger",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "gap": {
+                  "token": "control.gap.sm"
+                },
+                "width": "fill",
+                "minHeight": {
+                  "token": "control.height.sm"
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control-inner"
+                }
+              },
+              "children": [
+                {
+                  "id": "chevron",
+                  "kind": "icon",
+                  "source": {
+                    "icon": {
+                      "type": "icon",
+                      "id": "chevron-down"
+                    }
+                  },
+                  "style": {
+                    "size": {
+                      "token": "icon.size.sm"
+                    },
+                    "color": {
+                      "token": "color.fg.muted"
+                    }
+                  }
+                },
+                {
+                  "id": "label",
+                  "kind": "text",
+                  "content": {
+                    "prop": "label"
+                  },
+                  "placeholder": "Label",
+                  "layout": {
+                    "wrap": "words",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.control.md"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "content",
+              "kind": "slot",
+              "source": {
+                "slot": "content"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "content",
+                  "present": true
+                }
+              ],
+              "layout": {
+                "direction": "vertical",
+                "gap": 16,
+                "padding": {
+                  "y": 8
+                },
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.field",
+                  "props": {
+                    "label": "Name",
+                    "control": {
+                      "component": "uiux.input",
+                      "props": {
+                        "placeholder": "Placeholder"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "trigger": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.disclosure@0.1.0",
+        "title": "disclosure",
+        "description": "A label that shows and hides the content under it, in the page.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "Says what is inside.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "content": {
+            "description": "What it shows while open.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.field",
+                    "uiux.input",
+                    "uiux.textarea",
+                    "uiux.select",
+                    "uiux.checkbox",
+                    "uiux.segmented-control",
+                    "uiux.menu",
+                    "uiux.button",
+                    "uiux.link",
+                    "uiux.link-button",
+                    "uiux.badge",
+                    "uiux.code-block"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.tab-panel",
+      "namespace": "uiux",
+      "name": "tabPanel",
+      "version": "0.2.0",
+      "hash": "1124b0f549c947",
+      "className": "uiux-tab-panel",
+      "contract": {
+        "id": "uiux.tab-panel",
+        "name": "tabPanel",
+        "version": "0.2.0",
+        "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
+        "guidelines": [
+          "Put it inside the same Tabs root as its tab list, anywhere the layout needs it.",
+          "Its value is the value of the tab that shows it.",
+          "A panel stays mounted while hidden, so it keeps what it holds, such as a log, between visits."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "The value of the tab that shows this panel."
+          }
+        },
+        "slots": {
+          "content": {
+            "kind": "content",
+            "accepts": [
+              "uiux.field",
+              "uiux.input",
+              "uiux.textarea",
+              "uiux.select",
+              "uiux.checkbox",
+              "uiux.segmented-control",
+              "uiux.menu",
+              "uiux.button",
+              "uiux.toolbar",
+              "uiux.code-block",
+              "uiux.disclosure"
+            ],
+            "multiple": true,
+            "description": "What the panel holds."
+          }
+        },
+        "semantics": {
+          "role": "tabpanel",
+          "nativeElement": "div",
+          "host": [
+            "labelledBy"
+          ]
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "uiux.tab-panel",
+        "axes": [],
+        "states": {
+          "focus": {
+            "kind": "focus"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "gap": 16,
+            "width": "fill",
+            "minWidth": 240
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "content",
+              "kind": "slot",
+              "source": {
+                "slot": "content"
+              },
+              "layout": {
+                "direction": "vertical",
+                "gap": 16,
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.field",
+                  "props": {
+                    "label": "Name",
+                    "control": {
+                      "component": "uiux.input",
+                      "props": {
+                        "placeholder": "Placeholder"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.tab-panel@0.2.0",
+        "title": "tabPanel",
+        "description": "What one tab shows. It stays mounted and hidden while another tab is selected.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "The value of the tab that shows this panel.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "content": {
+            "description": "What the panel holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.field",
+                    "uiux.input",
+                    "uiux.textarea",
+                    "uiux.select",
+                    "uiux.checkbox",
+                    "uiux.segmented-control",
+                    "uiux.menu",
+                    "uiux.button",
+                    "uiux.toolbar",
+                    "uiux.code-block",
+                    "uiux.disclosure"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.dialog",
+      "namespace": "uiux",
+      "name": "dialog",
+      "version": "0.2.0",
+      "hash": "1468c35ed05ed3",
+      "className": "uiux-dialog",
+      "contract": {
+        "id": "uiux.dialog",
+        "name": "dialog",
+        "version": "0.2.0",
+        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
+        "guidelines": [
+          "Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.",
+          "The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.",
+          "Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.",
+          "Set dismissible to false only for a decision a person must make. One of the actions must then close it."
+        ],
+        "props": {
+          "title": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "Says what the dialog is for, and names it."
+          },
+          "description": {
+            "kind": "text",
+            "maxLength": 300,
+            "description": "More about the decision or task, which describes the dialog."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "The dialog's width."
+          },
+          "dismissible": {
+            "kind": "boolean",
+            "default": true,
+            "description": "Escape and a close button ask to close the dialog."
+          },
+          "closeLabel": {
+            "kind": "text",
+            "default": "Close",
+            "maxLength": 80,
+            "description": "The close button's accessible name."
+          }
+        },
+        "slots": {
+          "content": {
+            "kind": "content",
+            "accepts": [
+              "uiux.field",
+              "uiux.input",
+              "uiux.textarea",
+              "uiux.select",
+              "uiux.checkbox",
+              "uiux.menu",
+              "uiux.button",
+              "uiux.code-block",
+              "uiux.disclosure"
+            ],
+            "multiple": true,
+            "description": "What the dialog holds."
+          },
+          "actions": {
+            "kind": "content",
+            "accepts": [
+              "uiux.button"
+            ],
+            "multiple": true,
+            "description": "The actions, in reading order."
+          }
+        },
+        "state": {
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "description": "Whether the dialog is shown."
+          }
+        },
+        "events": {
+          "openChange": {
+            "description": "A person asked to close the dialog with Escape or its close button, or the browser closed it.",
+            "payload": {
+              "open": {
+                "kind": "boolean",
+                "description": "Whether the dialog should be open: false when it asks to close."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "dialog",
+          "nativeElement": "dialog",
+          "labelledBy": "title",
+          "describedBy": [
+            "description"
+          ],
+          "parts": {
+            "title": {
+              "role": "heading",
+              "nativeElement": "h2"
+            },
+            "close": {
+              "role": "button",
+              "nativeElement": "button"
+            }
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "uiux.dialog",
+        "axes": [
+          "size"
+        ],
+        "states": {},
+        "previewState": {
+          "open": true
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "gap": 16,
+            "padding": {
+              "x": 24,
+              "y": 24
+            },
+            "width": {
+              "fixed": 560
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.default"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            },
+            "shadow": {
+              "token": "shadow.overlay"
+            }
+          },
+          "children": [
+            {
+              "id": "header",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "start",
+                "gap": 16,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "id": "title",
+                  "kind": "text",
+                  "content": {
+                    "prop": "title"
+                  },
+                  "placeholder": "Title",
+                  "layout": {
+                    "wrap": "words",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.heading.md"
+                    }
+                  }
+                },
+                {
+                  "id": "close",
+                  "kind": "instance",
+                  "component": "uiux.button",
+                  "visibleWhen": [
+                    {
+                      "prop": "dismissible",
+                      "equals": true
+                    }
+                  ],
+                  "props": {
+                    "variant": "ghost",
+                    "size": "sm",
+                    "icon": {
+                      "type": "icon",
+                      "id": "x"
+                    },
+                    "accessibleLabel": {
+                      "prop": "closeLabel"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "body",
+              "kind": "frame",
+              "layout": {
+                "direction": "vertical",
+                "gap": 16,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "id": "description",
+                  "kind": "text",
+                  "content": {
+                    "prop": "description"
+                  },
+                  "placeholder": "Description",
+                  "visibleWhen": [
+                    {
+                      "prop": "description",
+                      "present": true
+                    }
+                  ],
+                  "layout": {
+                    "wrap": "words",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.body.md"
+                    },
+                    "color": {
+                      "token": "color.fg.muted"
+                    }
+                  }
+                },
+                {
+                  "id": "content",
+                  "kind": "slot",
+                  "source": {
+                    "slot": "content"
+                  },
+                  "layout": {
+                    "direction": "vertical",
+                    "gap": 16,
+                    "width": "fill"
+                  },
+                  "items": {
+                    "width": "fill"
+                  },
+                  "placeholder": [
+                    {
+                      "component": "uiux.field",
+                      "props": {
+                        "label": "Name",
+                        "control": {
+                          "component": "uiux.input",
+                          "props": {
+                            "placeholder": "Placeholder"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "actions",
+              "kind": "slot",
+              "source": {
+                "slot": "actions"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "actions",
+                  "present": true
+                }
+              ],
+              "layout": {
+                "direction": "horizontal",
+                "justify": "end",
+                "gap": 8,
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.button",
+                  "props": {
+                    "variant": "secondary",
+                    "label": "Cancel"
+                  }
+                },
+                {
+                  "component": "uiux.button",
+                  "props": {
+                    "variant": "primary",
+                    "label": "Confirm"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": 400
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": {
+                    "fixed": 720
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.dialog@0.2.0",
+        "title": "dialog",
+        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Says what the dialog is for, and names it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "description": "More about the decision or task, which describes the dialog.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "size": {
+            "description": "The dialog's width.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "dismissible": {
+            "description": "Escape and a close button ask to close the dialog.",
+            "type": "boolean",
+            "default": true
+          },
+          "closeLabel": {
+            "description": "The close button's accessible name.",
+            "type": "string",
+            "maxLength": 80,
+            "default": "Close"
+          },
+          "content": {
+            "description": "What the dialog holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.field",
+                    "uiux.input",
+                    "uiux.textarea",
+                    "uiux.select",
+                    "uiux.checkbox",
+                    "uiux.menu",
+                    "uiux.button",
+                    "uiux.code-block",
+                    "uiux.disclosure"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "description": "The actions, in reading order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.button"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.splitter",
+      "namespace": "uiux",
+      "name": "splitter",
+      "version": "0.1.0",
+      "hash": "0e4f57b290a871",
+      "className": "uiux-splitter",
+      "contract": {
+        "id": "uiux.splitter",
+        "name": "splitter",
+        "version": "0.1.0",
+        "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
+        "guidelines": [
+          "Place it over the edge the two panes share. It's only the separator: the host lays out the panes and sizes the primary one from the value.",
+          "Name it after what it resizes, for example 'Resize sidebar', with accessibleLabel or an element its aria-labelledby points at.",
+          "The value is the primary pane's size. A drag changes it by the pointer's distance in CSS pixels, so keep it in pixels.",
+          "Dragging isn't enough on its own (WCAG 2.5.7). Give people a way to resize with single presses, such as a menu of sizes.",
+          "Set valueText when the number alone doesn't say what it is, for example '320 pixels'."
+        ],
+        "props": {
+          "orientation": {
+            "kind": "enum",
+            "values": [
+              "vertical",
+              "horizontal"
+            ],
+            "default": "vertical",
+            "description": "The separator's own direction. A vertical one stands between panes side by side."
+          },
+          "primary": {
+            "kind": "enum",
+            "values": [
+              "start",
+              "end"
+            ],
+            "default": "start",
+            "description": "The pane the value sizes: the one before the separator in reading order, or the one after."
+          },
+          "min": {
+            "kind": "number",
+            "default": 0,
+            "description": "The primary pane's smallest size."
+          },
+          "max": {
+            "kind": "number",
+            "default": 100,
+            "description": "The primary pane's largest size."
+          },
+          "step": {
+            "kind": "number",
+            "default": 1,
+            "min": 0,
+            "description": "How far an arrow key moves it. Drags round to whole steps from the minimum."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the separator."
+          },
+          "valueText": {
+            "kind": "text",
+            "maxLength": 80,
+            "description": "The value in words, for assistive technology, such as '320 pixels'."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "number",
+            "event": "valueChange",
+            "description": "The primary pane's size. Shown clamped to min and max, and never rewritten."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person moved the separator, by keys or by dragging.",
+            "payload": {
+              "value": {
+                "kind": "number",
+                "required": true,
+                "description": "The size requested."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "separator",
+          "nativeElement": "div",
+          "label": "accessibleLabel",
+          "orientation": "orientation",
+          "host": [
+            "controls"
+          ],
+          "range": {
+            "value": "value",
+            "min": "min",
+            "max": "max",
+            "text": "valueText"
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "uiux.splitter",
+        "axes": [
+          "orientation"
+        ],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover",
+              "pressed"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "justify": "center",
+            "width": {
+              "fixed": {
+                "token": "control.height.sm"
+              }
+            },
+            "height": "fill",
+            "minHeight": 96
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            }
+          },
+          "children": [
+            {
+              "id": "line",
+              "kind": "frame",
+              "layout": {
+                "direction": "vertical",
+                "width": {
+                  "fixed": {
+                    "token": "stroke.control"
+                  }
+                },
+                "height": "fill"
+              },
+              "style": {
+                "fill": {
+                  "token": "color.border.default"
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "horizontal",
+            "when": {
+              "props": {
+                "orientation": "horizontal"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": "fill",
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  },
+                  "minWidth": 96,
+                  "minHeight": {
+                    "token": "control.height.sm"
+                  }
+                }
+              },
+              "line": {
+                "layout": {
+                  "width": "fill",
+                  "height": {
+                    "fixed": {
+                      "token": "stroke.control"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "line": {
+                "style": {
+                  "fill": {
+                    "token": "color.border.strong"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "pressed",
+            "when": {
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "line": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.indicator"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.splitter@0.1.0",
+        "title": "splitter",
+        "description": "A separator between two panes that a person drags, or moves with the arrow keys, to resize one of them.",
+        "type": "object",
+        "properties": {
+          "orientation": {
+            "description": "The separator's own direction. A vertical one stands between panes side by side.",
+            "type": "string",
+            "enum": [
+              "vertical",
+              "horizontal"
+            ],
+            "default": "vertical"
+          },
+          "primary": {
+            "description": "The pane the value sizes: the one before the separator in reading order, or the one after.",
+            "type": "string",
+            "enum": [
+              "start",
+              "end"
+            ],
+            "default": "start"
+          },
+          "min": {
+            "description": "The primary pane's smallest size.",
+            "type": "number",
+            "default": 0
+          },
+          "max": {
+            "description": "The primary pane's largest size.",
+            "type": "number",
+            "default": 100
+          },
+          "step": {
+            "description": "How far an arrow key moves it. Drags round to whole steps from the minimum.",
+            "type": "number",
+            "minimum": 0,
+            "default": 1
+          },
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the separator.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "valueText": {
+            "description": "The value in words, for assistive technology, such as '320 pixels'.",
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "additionalProperties": false,
         "$defs": {
           "iconRef": {
             "type": "object",

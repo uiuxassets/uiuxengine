@@ -1,6 +1,5 @@
-import { Button, Field, LinkButton, Option, Select, Toolbar } from "@uiuxengine/react";
+import { Button, CodeBlock, Field, LinkButton, Option, Select, Toolbar } from "@uiuxengine/react";
 import { type ReactNode, useEffect, useState } from "react";
-import { CopyButton } from "./copy.tsx";
 
 /**
  * Where a block's files are. A free block's are in its registry item, which anyone can read. A Pro
@@ -184,18 +183,12 @@ function Files({ source, onVersion }: { source: Source; onVersion: (version: str
           </Select>
         </Field>
       </Toolbar>
-      <div className="code workbench-code">
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long code */}
-        <pre tabIndex={0}>
-          {html?.content === content ? (
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: highlight.js output of escaped code.
-            <code className="hljs" dangerouslySetInnerHTML={{ __html: html.html }} />
-          ) : (
-            <code className="hljs">{content}</code>
-          )}
-        </pre>
-        <CopyButton />
-      </div>
+      <CodeBlock className="panel-code" code={content} accessibleLabel={file?.path ?? "Source"}>
+        {html?.content === content ? (
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: highlight.js output of escaped code.
+          <span dangerouslySetInnerHTML={{ __html: html.html }} />
+        ) : null}
+      </CodeBlock>
     </>
   );
 }

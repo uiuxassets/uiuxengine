@@ -1,5 +1,5 @@
 import MarkdownIt from "markdown-it";
-import { escapeHtml, highlight } from "./highlight.ts";
+import { highlight } from "./highlight.ts";
 import { islandHtml } from "./island.tsx";
 import { type Heading, href } from "./site.ts";
 
@@ -14,12 +14,20 @@ export function slug(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** What a block of each language is called for assistive technology. */
+const LABELS: Readonly<Record<string, string>> = {
+  bash: "Commands",
+  css: "CSS",
+  json: "JSON",
+  ts: "TypeScript",
+  tsx: "React code",
+};
+
 /** A code block with highlighting and a copy button, the same in guides and generated pages. */
 export function codeBlockHtml(code: string, language = ""): string {
   const text = code.replace(/\n+$/, "");
-  const highlighted = highlight(text, language);
-  const label = language ? ` data-language="${escapeHtml(language)}"` : "";
-  return `<div class="code"${label}><pre tabindex="0"><code class="hljs">${highlighted}</code></pre>${islandHtml("copy", {})}</div>`;
+  const label = LABELS[language] ?? "Code";
+  return islandHtml("code", { label, code: text, html: highlight(text, language) }, { label });
 }
 
 markdown.renderer.rules.fence = (tokens, index) => {

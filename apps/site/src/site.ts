@@ -115,9 +115,19 @@ export const COMPONENT_GROUPS: readonly { title: string; names: readonly string[
   { title: "Menus", names: ["menu", "menu-item"] },
   {
     title: "Forms",
-    names: ["field", "input", "select", "option", "checkbox", "segmented-control", "segment"],
+    names: [
+      "field",
+      "input",
+      "textarea",
+      "select",
+      "option",
+      "checkbox",
+      "segmented-control",
+      "segment",
+    ],
   },
   { title: "Navigation", names: ["tab-list", "tab", "tab-panel", "toolbar"] },
+  { title: "Content", names: ["badge", "code-block", "disclosure"] },
   { title: "Overlays", names: ["dialog"] },
   { title: "Layout", names: ["splitter"] },
 ];
