@@ -104,7 +104,7 @@ A2UI Express is what a model writes for A2UI by default since its 1.0 SDKs, and 
 - **Indentation costs more than any choice of format.** `llms.txt` and the Agent tab's instructions now ask for a spec without it.
 - **Exporting contracts as a catalog is mechanical.** The catalogs for both parsers were generated from the contracts' props, slots, state and events.
 
-So a decision is worth writing: either a short notation that compiles to a spec and is validated as one, as Express is for A2UI, or an export of our contracts to one of the two. Either keeps the spec as the format that is checked. A2UI's JSON alone gives no reason to. The decision should come with a test of how often models write each correctly, which this count can't show. It is open in the [gap log](../GAPS.md).
+So a decision is worth writing: either a short notation that compiles to a spec and is validated as one, as Express is for A2UI, or an export of our contracts to one of the two. Either keeps the spec as the format that is checked. A2UI's JSON alone gives no reason to. [ADR 0065](../adr/0065-short-notation.md) is that decision, with a test of how reliably a model writes a notation.
 
 ## What this leaves the Engine to do best
 
