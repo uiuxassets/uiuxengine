@@ -2,6 +2,35 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## Unreleased
+
+A spec can be a whole screen: laid out, with fields, a submit and a dialog ([ADR 0062](docs/adr/0062-layout-container.md), [ADR 0063](docs/adr/0063-shared-state.md), [ADR 0064](docs/adr/0064-heading-and-text.md)).
+
+Breaking changes:
+
+- **An agent's spec can show a Dialog.** It starts closed, opens only when a person activates something, and can always be left. This needs no change in the host, and `SpecRenderer` has no setting that turns it off.
+- **Spec 7 and manifest version 6.** Every valid spec stays valid. A reader of manifest 5 would ignore `"any"` slots and rows that wrap.
+- **Input's and Textarea's `valueChange` reports text only.** Its `value` is no longer `string | null`, and a form reset reports `""`.
+- **A Checkbox in a spec needs `label` or `accessibleLabel`,** not `accessibleLabel` always.
+
+New:
+
+- **Stack,** any components in a column or a row, with three gaps that follow density. A row wraps.
+- **Heading and Text.** `HeadingLevelProvider` sets which level a screen's title has.
+- **Shared state in specs.** A node's `shared` names state that the nodes below it follow, set from an event and send with an action.
+- **`"any"` content slots,** `wraps` on horizontal frames, and `layout.gap` tokens.
+- **`modal`, `activation` and `visibleLabel`** in contracts, for a project's own components.
+- **Toolbar may be used in specs.**
+
+Changed:
+
+- **Dialog, Disclosure and Tab Panel** hold any component.
+- `llms.txt` says how a spec is written.
+
+Fixed:
+
+- **A Dialog mounted open in React's StrictMode** no longer closes itself in Firefox and WebKit.
+
 ## 0.12.0
 
 Four new components and a number input, all of them for specs too ([ADR 0061](docs/adr/0061-content-components.md)). The site used its own versions of each until now.

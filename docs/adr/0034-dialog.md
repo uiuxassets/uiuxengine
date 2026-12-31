@@ -4,7 +4,7 @@
 
 Accepted for 0.4.0.
 
-- **Reviewed.** The review kept the recommended options: the browser's rule for initial focus, dismissal as a request with no backdrop dismissal, the host's `returnFocus` with no guessing, and Dialog out of specs.
+- **Reviewed.** The review kept the recommended options: the browser's rule for initial focus, dismissal as a request with no backdrop dismissal, and the host's `returnFocus` with no guessing.
 - **Implemented.** What the build found is in [Implementation](#implementation).
 - **Scope.** A modal dialog with a title, an optional description, open content, footer actions and a close button.
 - **Specs.** Dialog is a React and Figma component only. It can enter them once [ADR 0035](0035-reactive-runtime.md) gives one node a way to open another.
@@ -141,8 +141,8 @@ semantics: {
 
 ### Specs and agents
 
-- **Excluded.** Dialog's contract sets `specs: false` ([ADR 0036](0036-spec-eligibility.md)), so `validateSpec`, `SpecRenderer`, `describeRuntime`, the agent index and the MCP server leave it out.
-- **Why.** A spec can't open a dialog: a Button's press can't reach another node's state until ADR 0035 defines references. A spec that renders a Dialog open from the start would take over the page as soon as it rendered. And an agent-authored modal can imitate a system or credential prompt, and [ADR 0031](0031-action-provenance-and-binding.md) limits only the actions it can bind.
+- **In specs, under four rules.** A spec's Dialog follows a shared boolean ([ADR 0063](0063-shared-state.md#dialogs-in-specs)). In a spec an agent wrote, it starts closed, opens only when a person activates something, can always be left, and stays closed when a new spec first connects it to a name.
+- **Why the rules.** A spec that rendered a Dialog open from the start would take over the page. An agent's modal can still imitate a system or credential prompt, and [ADR 0031](0031-action-provenance-and-binding.md) limits only the actions it can bind, so a person has to have opened it and be able to leave.
 
 ### Figma
 
@@ -217,4 +217,4 @@ A row is filled in with the versions used and either "Passes" or the defects fou
 - Modality, inertness and nesting are the platform's, so the Engine has no focus trap or stacking manager to maintain.
 - Focus restoration has one rule: the platform's, then the host's `returnFocus`. Later surfaces that close themselves, such as a drawer, reuse it.
 - A host can refuse a dismissal only as far as the browser allows, and a dialog that mustn't be dismissed says so before it opens.
-- Dialog stays out of specs until agents can open it safely, which gives ADR 0035 a concrete case.
+- An agent can use a Dialog, and can't put one in front of a person who didn't ask for it.

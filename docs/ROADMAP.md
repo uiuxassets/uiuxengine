@@ -48,7 +48,7 @@ Customizing a component visually, with provenance and reset, and exporting `uiux
 
 ## Milestone 11: shared state, layout composition and functional specs
 
-A layout container in specs, state shared between nodes, then an agent playground, inside the boundaries of [ADR 0035](adr/0035-reactive-runtime.md): no code, expressions or templates in specs. The two decisions are written and wait for review: [the layout container](adr/0062-layout-container.md) and [shared state](adr/0063-shared-state.md).
+Built, and waiting for the release after 0.12.0. A spec can be a small working screen: Stack lays out any components ([ADR 0062](adr/0062-layout-container.md)), Heading and Text say what it is ([ADR 0064](adr/0064-heading-and-text.md)), and state shared between nodes lets a Button open a Dialog and a submit read a field ([ADR 0063](adr/0063-shared-state.md)). It stays inside [ADR 0035](adr/0035-reactive-runtime.md): no code, expressions or templates. Every component and block page has an Agent tab that runs whole screens and gives the instructions for an agent. The same screens were counted in our specs, A2UI and OpenUI Lang ([the result](reviews/landscape-2026-12.md#the-same-screens-in-each-format)), and what to do about it is open in the [gap log](GAPS.md).
 
 ## Milestone 12: navigation at scale and advanced application patterns
 
@@ -61,15 +61,15 @@ A second consumer of the Engine: a small, data-dense application on the public e
 ## Next
 
 1. **The screen reader passes** still owed, below. Figma self-tests run where the plugin is maintained, and this repository's releases don't wait for them ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)).
-2. **Milestones 10 and 11,** in either order, once Pro is established.
-3. **Milestone 13,** once Milestone 10 and the layout container are in.
+2. **Milestone 10,** once Pro is established.
+3. **Milestone 13,** once Milestone 10 is in.
 4. **Milestone 12,** each item when a gap log asks for it.
 
 New components come from the gap log, not to fill out the catalogue ([ADR 0038](adr/0038-reference-application.md)). A behavior hook becomes public when an independently distributed component or block needs it ([ADR 0032](adr/0032-menu.md)).
 
 ## Pro
 
-Pro is established first, in a private repository with its own roadmap, and Milestones 10 and 11 resume after it. It becomes available when it is ready ([COMMERCIAL.md](COMMERCIAL.md)). What an open-source user can rely on doesn't wait for it: the Engine, the registry, the site and the free tools work with no account and no service, nothing public depends on Pro, and released versions stay MIT.
+Pro is established first, in a private repository with its own roadmap, and Milestone 10 resumes after it. It becomes available when it is ready ([COMMERCIAL.md](COMMERCIAL.md)). What an open-source user can rely on doesn't wait for it: the Engine, the registry, the site and the free tools work with no account and no service, nothing public depends on Pro, and released versions stay MIT.
 
 ## Still owed by released work
 

@@ -6,6 +6,7 @@ import {
   type ContentItem,
   type DesignContext,
   type DesignDefinition,
+  inSpecs,
   isContentItem,
   isPartVisible,
   type StateValues,
@@ -37,7 +38,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { designs, siteComponents } from "../definitions.ts";
+import { designs, siteComponents, words } from "../definitions.ts";
 import { destinations, destinationURL, withURLs } from "../destinations.ts";
 import { icons } from "../icons.ts";
 import { layout, type NarrowView, type OutputView, store, useSetting } from "../store.ts";
@@ -64,6 +65,7 @@ import {
   tokenIndex,
 } from "../workbench/tokens.ts";
 import { PanelSplitter } from "./panel-sizes.tsx";
+import { Playground } from "./playground.tsx";
 import { type SourceLocation, SourceView } from "./source.tsx";
 import { Issues } from "./spec.tsx";
 import {
@@ -101,6 +103,7 @@ const WIDTH_LABELS: Readonly<Record<StageWidth, string>> = {
 const VIEW_LABELS: Readonly<Record<OutputView, string>> = {
   react: "React",
   spec: "Spec",
+  agent: "Agent",
   events: "Events",
   source: "Source",
 };
@@ -307,14 +310,19 @@ function Bench({
     return npm.has(component) || !folder ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
   };
   const hasEvents = controls.events.length > 0;
+  const ownSpec = container?.example ?? example;
   const views: readonly OutputView[] = [
     "react",
     "spec",
+    "agent",
     ...(hasEvents ? (["events"] as const) : []),
     ...(source ? (["source"] as const) : []),
   ];
   const view = views.includes(tabs.output) ? tabs.output : "react";
   const outputShown = narrow ? tabs.narrow === "output" : panels.bottom;
+  // The playground renders whole screens, so it waits until a person opens it, and then stays.
+  const [playing, setPlaying] = useState(false);
+  if (view === "agent" && outputShown && !playing) setPlaying(true);
 
   const shownMode = colorMode === "inherit" ? (page["color-mode"] as string) : colorMode;
   const shownDensity = density === "inherit" ? (page.density as string) : density;
@@ -552,6 +560,18 @@ function Bench({
                   accessibleLabel="Spec"
                   code={JSON.stringify(shownSpec(node, contracts, start, example), null, 2)}
                 />
+              </TabPanel>
+              <TabPanel value="agent" className="output-panel" tabIndex={-1}>
+                {playing ? (
+                  <Playground
+                    root={root}
+                    own={
+                      ownSpec && !framed && inSpecs(contract)
+                        ? { title: words(contract.name), spec: ownSpec }
+                        : undefined
+                    }
+                  />
+                ) : null}
               </TabPanel>
               {hasEvents ? (
                 <TabPanel value="events" className="output-panel" tabIndex={-1}>

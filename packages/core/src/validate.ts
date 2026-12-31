@@ -306,6 +306,14 @@ function checkSemantics(
   if (label !== undefined && contract.props[label]?.kind !== "text") {
     problem(`${path}.label`, `"${label}" must be a text prop.`);
   }
+  const { visibleLabel } = semantics;
+  if (visibleLabel !== undefined) {
+    if (contract.props[visibleLabel]?.kind !== "text") {
+      problem(`${path}.visibleLabel`, `"${visibleLabel}" must be a text prop.`);
+    } else if (contract.semantics.nativeElement !== "label" || path === "semantics") {
+      problem(`${path}.visibleLabel`, "Only a part inside a root `label` is named by its text.");
+    }
+  }
   const relations = semantics.host ?? [];
   for (const [index, relation] of relations.entries()) {
     if (!HOST_RELATIONS.includes(relation)) {

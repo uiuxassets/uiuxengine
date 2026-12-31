@@ -44,6 +44,7 @@ parts: {
     nativeType: "checkbox",
     covers: "box",
     label: "accessibleLabel",
+    visibleLabel: "label",
     states: { checked: "aria-checked", invalid: "aria-invalid" },
   },
 },
@@ -66,6 +67,8 @@ When both a Field and the Checkbox's own `label` exist, **the Field's label name
 - The Checkbox's own label, when shown, describes it, first in `aria-describedby`.
 - The Field adds its description and error, and `aria-invalid`, as for Input ([ADR 0033](0033-input-and-field.md)).
 - A press on the Field's label doesn't toggle the box. The box's own label does.
+
+`visibleLabel` in the contract says that the text of the `<label>` around the input names it. So a spec needs `label` or `accessibleLabel`, and never both.
 
 Without a Field, the `label` prop names it, or `accessibleLabel`, or a `<label>` the host points at its id. A Checkbox with no name logs an error in development, as Input does.
 

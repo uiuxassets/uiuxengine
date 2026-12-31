@@ -161,8 +161,9 @@ export function homePage(data: SiteData): Page {
             Version {data.version} is an early preview, with {reactComponents.length}{" "}
             <a href={link("/components/")}>components</a> and{" "}
             {data.registry.items.length + data.pro.length} <a href={link("/blocks/")}>blocks</a>.
-            One definition of each drives React, Figma and, for all but a few, specs. More follow in
-            each release; the <a href={link("/changelog/")}>changelog</a> lists what changed.
+            One definition of each drives React, Figma and, for all but Tabs and Splitter, specs.
+            More follow in each release; the <a href={link("/changelog/")}>changelog</a> lists what
+            changed.
           </p>
         </section>
       </div>

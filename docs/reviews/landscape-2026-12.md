@@ -50,9 +50,9 @@ Figma's MCP server gives agents the design context of a selection. For a compone
 
 [OpenUI](https://www.openui.com) (Thesys) is a language for interfaces that a model writes, OpenUI Lang, with a renderer that draws it line by line as it streams. It works with a project's own components as well as its own. Its benchmark, over 46 interfaces, reports 1,362 output tokens on average, 58% fewer than json-render and 52% fewer than A2UI. These are its own figures, and nobody here has repeated them. A paid cloud adds a gateway, automatic repair and review.
 
-- **Adopt:** measuring. Once specs can lay out several components, the same screens are written as our specs, A2UI and OpenUI Lang, and their tokens counted (Milestone 11). The result decides whether exporting contracts to either format is worth an ADR.
+- **Adopt:** measuring. Once specs can lay out several components, the same screens are written as our specs, A2UI and OpenUI Lang, and their tokens counted (Milestone 11). The result is [below](#the-same-screens-in-each-format).
 - **Consider:** drawing a spec while it streams. A spec is validated as a whole today, which is what makes it safe to act on.
-- **Skip:** a language of our own. A spec is JSON that any tool can check against a schema, and the contracts, not the syntax, are what the Engine adds.
+- **Skip:** a language of our own as the format. A spec is JSON that any tool can check against a schema, and the contracts, not the syntax, are what the Engine adds. A shorter notation that compiles to a spec is another matter, and the count below makes a case for one.
 
 ## ReUI
 
@@ -73,13 +73,42 @@ Figma's MCP server gives agents the design context of a selection. For a compone
 ## What changed in the others
 
 - **UI SDK** has behaviors for the same six frameworks, and ReUI now offers it as a base, beside Base UI and Radix. That makes it a layer others build on, not a competitor of the Engine's definitions.
-- **A2UI** has renderers for React, Lit, Angular, Flutter, SwiftUI and Compose. It is the closest to a common format for interfaces that agents send.
+- **A2UI** has renderers for React, Lit, Angular, Flutter, SwiftUI and Compose. It is the closest to a common format for interfaces that agents send. Its version 1.0 separates that format from what a model writes, which by default is A2UI Express, a shorter notation that the server compiles.
 - **json-render** binds state in its specs and exports code.
 - **shadcn/ui** added registries from private GitHub repositories in August 2026, and components for agentic interfaces, such as Trace and Code Block, in October.
 
+## The same screens in each format
+
+Counted on 31 December 2026, once Milestone 11 was built. The three screens are the ones the site's Agent tab starts from, in `apps/site/src/screens.ts`: account settings with a confirmation, inviting a teammate in a dialog, and notification settings. They have 45 components in all. Each was written with the Engine's own components in every format, and counted with the `o200k_base` tokenizer. `cl100k_base` gives nearly the same numbers.
+
+| Format                                        | Settings | Invite | Notifications | Total | Against our spec |
+| --------------------------------------------- | -------- | ------ | ------------- | ----- | ---------------- |
+| Our spec, without indentation                 | 401      | 361    | 303           | 1,065 |                  |
+| Our spec, indented by two spaces              | 839      | 756    | 631           | 2,226 | 109% more        |
+| A2UI 1.0, its JSON                            | 455      | 395    | 391           | 1,241 | 17% more         |
+| A2UI Express, one line for each component     | 273      | 231    | 233           | 737   | 31% fewer        |
+| A2UI Express, components inside each other    | 184      | 155    | 165           | 504   | 53% fewer        |
+| OpenUI Lang 1.0, components inside each other | 200      | 174    | 142           | 516   | 52% fewer        |
+
+A2UI Express is what a model writes for A2UI by default since its 1.0 SDKs, and the server compiles it to the JSON. Every A2UI and OpenUI text was parsed without errors by the project's own published parser (`@a2ui/agent` 0.4.1, `@openuidev/lang-core` 1.4.3), with a catalog made from our contracts.
+
+**What it doesn't say:**
+
+- It counts what a model writes, not the instructions it reads first, and not whether it writes them correctly. No model was run.
+- The other formats got the better of each choice. Their arguments are positional, and were put in the order that suits these three screens. In A2UI a dialog has its own trigger, as A2UI's Modal does, so those texts leave out the shared boolean that ours and OpenUI's have.
+- Three small screens are not a benchmark.
+
+**What it says:**
+
+- **The JSON costs the tokens, not the contracts.** The same components in a notation of calls take about half. Ours is already shorter than A2UI's JSON.
+- **Indentation costs more than any choice of format.** `llms.txt` and the Agent tab's instructions now ask for a spec without it.
+- **Exporting contracts as a catalog is mechanical.** The catalogs for both parsers were generated from the contracts' props, slots, state and events.
+
+So a decision is worth writing: either a short notation that compiles to a spec and is validated as one, as Express is for A2UI, or an export of our contracts to one of the two. Either keeps the spec as the format that is checked. A2UI's JSON alone gives no reason to. The decision should come with a test of how often models write each correctly, which this count can't show. It is open in the [gap log](../GAPS.md).
+
 ## What this leaves the Engine to do best
 
-The tools above each make one part easier: behaviors, blocks, generated interfaces or drawing in Figma. None holds one definition that design, code and agents all follow. The largest gap on the Engine's side is that a spec has one root component, so an agent can fill in a component and not yet compose a screen.
+The tools above each make one part easier: behaviors, blocks, generated interfaces or drawing in Figma. None holds one definition that design, code and agents all follow. The largest gap on the Engine's side was that a spec had one root component, so an agent could fill in a component and not compose a screen. Milestone 11 closes it.
 
 - Customization that reaches every channel: a component and a theme changed once, visually, and exported as configuration that reaches React, the manifest, Figma and agents (Milestone 10).
 - Dense, accessible application patterns built on one foundation, demonstrated by the site's shell (Milestones 8, 9 and 12).

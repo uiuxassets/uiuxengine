@@ -20,3 +20,11 @@ export const designs: ReadonlyMap<string, DesignDefinition> = new Map<string, De
   ...components.map(({ contract, design }) => [contract.id, design] as const),
   [emptyStateContract.id, emptyStateDesign],
 ]);
+
+const pascal = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
+/** A definition's name as a title: `empty-state` is "Empty State". */
+export const words = (name: string) =>
+  pascal(name)
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/-(\w)/g, (_, letter: string) => ` ${letter.toUpperCase()}`);

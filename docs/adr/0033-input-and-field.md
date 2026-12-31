@@ -61,7 +61,7 @@ The conclusions:
   - **Props:** `type`, one of `text`, `email`, `url` and `tel`; `placeholder`, `name`, `autoComplete`, `required`, `disabled`, `readOnly`, `invalid`, `minLength`, `maxLength` and `accessibleLabel`.
   - **Slots:** an optional `icon`.
   - **State:** `value`, a controllable text state with `valueChange` and `initial: ""`.
-  - **Events:** `valueChange`, with `{ value: prop.text({ nullable: true }) }` as every text state's event has, and `valueCommit`, with `{ value: prop.text() }`. The Input reports text in both.
+  - **Events:** `valueChange` and `valueCommit`, each with `{ value: prop.text() }`. The Input reports text in both, so neither is nullable, as the event of a text state that starts as `null` has to be.
 - **`uiux.field`** gives one control a visible label, a description and an error message.
   - **Props:** `label`, which is required, `description`, `error` and `invalid`.
   - **Slot:** `control`, which takes one `uiux.input` or `uiux.select`.

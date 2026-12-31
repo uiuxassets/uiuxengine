@@ -108,7 +108,7 @@ The model expresses this without a core change beyond the host relationships, so
 
 **Shared bars.** A TabList and a Toolbar can sit side by side in one visual bar, as tabs and their panel's actions do. They are siblings, never nested, and each is its own tab stop.
 
-**Specs:** `specs: false` for the three contracts until Milestone 11's layout container, because a spec has one root and Tabs need several.
+**Specs:** `specs: false` for the three contracts, because a tab and its panel are related by ids that a host gives them, and a spec has none ([ADR 0062](0062-layout-container.md)).
 
 ### Toolbar
 
@@ -116,7 +116,7 @@ The model expresses this without a core change beyond the host relationships, so
 
 - **Roving tab stop.** Each item's focusable element is the first one inside it, outside any popover. The tab stop is the last focused item, else the first enabled one. A disabled Button can't take focus, so it's skipped.
 - **Changes while focused.** When the item with focus is removed, focus moves to the item now at its place, else the previous one, as `repairActive` hands over an active key. Added and reordered items keep the tab stop where it was.
-- **Specs:** `specs: false` until the layout container, since a toolbar is a container of other components.
+- **Specs:** it may be used in one, with the items its slot lists ([ADR 0062](0062-layout-container.md)).
 
 ### Design and Figma
 
@@ -262,5 +262,5 @@ New contracts, policy options, roles and an optional `semantics.host` and `seman
 - The segmented control behaves as each engine's native radios do, differences included.
 - A segmented control's selection and a tab list's underline slide to the new item, and any later container of selectable items gets the same motion, timing and accessibility behavior by declaring an indicator. The selected look still has one source, the item's design, on every platform.
 - A parent styles its items' fill and stroke for the first time, limited to the indicated part.
-- Tabs and Toolbar stay out of specs until Milestone 11.
+- Tabs stay out of specs, and Toolbar is in them.
 - A segmented control in a toolbar, a vertical toolbar, and manual activation wait for a consumer.

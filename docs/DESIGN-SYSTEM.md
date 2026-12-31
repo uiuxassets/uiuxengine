@@ -91,7 +91,9 @@ A project points them at other duration primitives, its own included, in its tok
 
 ## Layout vocabulary
 
-Direction, align, justify, gap, padding, sizing (`hug`, `fill`, fixed), and min and max dimensions. Each concept maps to flexbox and to Figma auto layout. Arbitrary CSS layout is intentionally not part of the shared model.
+Direction, align, justify, gap, padding, sizing (`hug`, `fill`, fixed), min and max dimensions, and `wraps`, which lets a row continue on another line with its gap between lines. Each concept maps to flexbox and to Figma auto layout. Arbitrary CSS layout is intentionally not part of the shared model.
+
+`layout.gap.sm`, `md` and `lg` are the spaces between components on a screen, 8, 16 and 24 px at standard density, and follow density. Stack uses them ([ADR 0062](adr/0062-layout-container.md)). `control.gap` is the space inside a control.
 
 ## Composite tokens in CSS
 

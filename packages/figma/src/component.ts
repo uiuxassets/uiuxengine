@@ -272,8 +272,8 @@ function filledWherePlaced(id: string, axis: "width" | "height", manifest: Engin
       if (node.kind === "slot") {
         const slot = contract.slots?.[node.source.slot];
         // In a slot that takes anything, a designer sets whether an instance fills (ADR 0062).
-        const listed = slot?.kind === "content" && slot.accepts !== "any" && slot.accepts;
-        if (listed && listed.includes(id)) sizes.push(node.items?.[axis]);
+        if (slot?.kind !== "content" || slot.accepts === "any") return;
+        if (acceptedIds(slot).includes(id)) sizes.push(node.items?.[axis]);
       }
       if (node.kind === "instance" && node.component === id) sizes.push(node.layout?.[axis]);
     });

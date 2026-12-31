@@ -3,7 +3,7 @@ import { defineContract, event, prop, state } from "@uiuxengine/core";
 export const checkboxContract = defineContract({
   id: "uiux.checkbox",
   name: "checkbox",
-  version: "0.1.0",
+  version: "0.2.0",
   description:
     "Turns one choice on or off, in a box with a check. Takes part in forms like a native checkbox.",
   guidelines: [
@@ -56,6 +56,7 @@ export const checkboxContract = defineContract({
         nativeType: "checkbox",
         covers: "box",
         label: "accessibleLabel",
+        visibleLabel: "label",
         states: { checked: "aria-checked", invalid: "aria-invalid" },
       },
     },
