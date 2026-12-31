@@ -48,7 +48,7 @@ Customizing a component visually, with provenance and reset, and exporting `uiux
 
 ## Milestone 11: shared state, layout composition and functional specs
 
-A layout container in specs, state shared between nodes, then an agent playground, inside the boundaries of [ADR 0035](adr/0035-reactive-runtime.md): no code, expressions or templates in specs.
+A layout container in specs, state shared between nodes, then an agent playground, inside the boundaries of [ADR 0035](adr/0035-reactive-runtime.md): no code, expressions or templates in specs. The two decisions are written and wait for review: [the layout container](adr/0062-layout-container.md) and [shared state](adr/0063-shared-state.md).
 
 ## Milestone 12: navigation at scale and advanced application patterns
 
