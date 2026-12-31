@@ -1,4 +1,5 @@
 import { dataAttribute } from "@uiuxengine/tokens";
+import { acceptedIds } from "./composition.ts";
 import type { ComponentContract } from "./contract.ts";
 import type {
   DesignDefinition,
@@ -132,7 +133,7 @@ export function indicatedItems(
 ): IndicatedItem[] {
   const indicator = slot.indicator as Indicator;
   const def = contract.slots?.[slot.source.slot];
-  return (def?.kind === "content" ? def.accepts : []).map((id) => {
+  return (def?.kind === "content" ? acceptedIds(def) : []).map((id) => {
     const item = definitions.find((definition) => definition.contract.id === id);
     if (!item) throw new Error(`The indicator of ${contract.id} needs the definition of ${id}.`);
     const dimension = Object.entries(item.design.states).find(

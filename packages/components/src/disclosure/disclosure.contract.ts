@@ -3,7 +3,7 @@ import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 export const disclosureContract = defineContract({
   id: "uiux.disclosure",
   name: "disclosure",
-  version: "0.1.0",
+  version: "0.2.0",
   description: "A label that shows and hides the content under it, in the page.",
   guidelines: [
     "Use it for content most people don't need, such as advanced settings. Show what everyone needs.",
@@ -16,20 +16,7 @@ export const disclosureContract = defineContract({
   },
   slots: {
     content: slot.content({
-      accepts: [
-        "uiux.field",
-        "uiux.input",
-        "uiux.textarea",
-        "uiux.select",
-        "uiux.checkbox",
-        "uiux.segmented-control",
-        "uiux.menu",
-        "uiux.button",
-        "uiux.link",
-        "uiux.link-button",
-        "uiux.badge",
-        "uiux.code-block",
-      ],
+      accepts: "any",
       multiple: true,
       description: "What it shows while open.",
     }),

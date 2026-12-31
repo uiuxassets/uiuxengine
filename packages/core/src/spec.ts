@@ -1,4 +1,5 @@
 import { createCollection } from "./behavior/collection.ts";
+import { acceptsComponent } from "./composition.ts";
 import type { ComponentContract, ContentSlotDef, KeyOfConstraint, PayloadDef } from "./contract.ts";
 import type { IconRef } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
@@ -10,11 +11,25 @@ import {
   propSchema,
   requireOneOfConstraints,
   requiresConstraints,
+  sharedRefSchema,
   stateSchema,
 } from "./json-schema.ts";
+import {
+  checkShared,
+  declareShared,
+  followShared,
+  isSharedRef,
+  readSet,
+  resolveShared,
+  SHARED_NAME,
+  type SharedRef,
+  type SharedScope,
+  type SharedState,
+  type SharedValue,
+} from "./spec-shared.ts";
 import { initialStateValue, payloadFitProblem, validateProps, validateState } from "./validate.ts";
 
-export const SPEC_VERSION = 6;
+export const SPEC_VERSION = 7;
 
 /** The longest key a spec node may have. */
 const MAX_KEY_LENGTH = 200;
@@ -31,10 +46,27 @@ export interface SpecNode {
   /** The node's identity among its siblings. Without one, its identity is its position. */
   key?: string;
   props?: Record<string, unknown>;
-  /** Initial values for the component's controllable state, which the runtime then holds. */
+  /** State this node and the nodes below it share, by name, each with its first value (ADR 0063). */
+  shared?: Record<string, SharedValue>;
+  /**
+   * The component's controllable state: an initial value, which the runtime then holds, or
+   * `{ shared: name }` to follow a shared one both ways.
+   */
   state?: Record<string, unknown>;
   slots?: Record<string, IconRef | SpecNode | SpecNode[]>;
-  events?: Record<string, { action: string }>;
+  events?: Record<string, SpecEventBinding>;
+}
+
+/**
+ * What an event does, in this order: the payload is read, `set` is applied, and the action is
+ * dispatched. It has an action, `set` or both, and `payload` only with an action.
+ */
+export interface SpecEventBinding {
+  action?: string;
+  /** Fixed values for shared state, by name. */
+  set?: Record<string, SharedValue>;
+  /** Shared state for the action's fields, by field. It wins over the event's own field. */
+  payload?: Record<string, SharedRef>;
 }
 
 /** A spec node that passed validation. Contains only declared, checked values. */
@@ -46,8 +78,12 @@ export interface ValidatedSpecNode {
   props: Record<string, unknown>;
   /** The initial values the spec gives, without the contract's defaults. */
   state: Record<string, unknown>;
+  /** The shared state each state follows, by state. These aren't in `state`. */
+  follows: Record<string, string>;
+  /** The state it declares, with first values. */
+  shared: Record<string, SharedValue>;
   slots: Record<string, IconRef | ValidatedSpecNode | ValidatedSpecNode[]>;
-  events: Record<string, { action: string }>;
+  events: Record<string, SpecEventBinding>;
 }
 
 /**
@@ -85,6 +121,8 @@ export interface SpecRegistry {
   maxNodes?: number;
   /** Rejects specs that nest deeper than this. Top-level nodes are at depth 1. Defaults to 8. */
   maxDepth?: number;
+  /** Rejects specs that share more names than this, in all. Defaults to 100. */
+  maxShared?: number;
   /** Rename records, so that former names are reported as renamed rather than unknown. */
   records?: readonly IdentityRecord[];
 }
@@ -104,6 +142,7 @@ export interface SpecRegistryOptions {
   author?: SpecAuthor;
   maxNodes?: number;
   maxDepth?: number;
+  maxShared?: number;
   records?: readonly IdentityRecord[];
 }
 
@@ -131,6 +170,7 @@ export function specRegistry(options: SpecRegistryOptions): SpecRegistry {
     author: options.author ?? "agent",
     ...(options.maxNodes !== undefined ? { maxNodes: options.maxNodes } : {}),
     ...(options.maxDepth !== undefined ? { maxDepth: options.maxDepth } : {}),
+    ...(options.maxShared !== undefined ? { maxShared: options.maxShared } : {}),
     ...(options.records ? { records: options.records } : {}),
   };
 }
@@ -140,7 +180,8 @@ export function inSpecs(contract: ComponentContract): boolean {
   return contract.specs !== false;
 }
 
-const NODE_KEYS = new Set(["component", "key", "props", "state", "slots", "events"]);
+const NODE_KEYS = new Set(["component", "key", "shared", "props", "state", "slots", "events"]);
+const BINDING_KEYS = new Set(["action", "set", "payload"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -165,12 +206,14 @@ function checkSiblingKeys(nodes: readonly unknown[], path: (index: number) => st
 
 /**
  * Checks that a state names items of its slot, and that the slot's item keys are unique. The
- * items' issues are reported at their key props.
+ * items' issues are reported at their key props. What a followed state shows is checked with the
+ * shared state.
  */
 function checkKeyOf(
   constraint: KeyOfConstraint,
   contract: ComponentContract,
   state: Record<string, unknown>,
+  followed: SharedState | undefined,
   slots: ValidatedSpecNode["slots"],
   path: string,
   walk: Walk,
@@ -190,6 +233,10 @@ function checkKeyOf(
       ...issue,
       path: rest.length > 0 ? joinPath(at, `props.${rest.join(".")}`) : at,
     });
+  }
+  if (followed) {
+    followed.keys.push({ items: new Set(collection.items.keys()), constraint });
+    return;
   }
   const def = contract.state?.[constraint.state];
   if (!def) return;
@@ -222,10 +269,11 @@ function validateEvents(
   contract: ComponentContract,
   input: unknown,
   path: string,
+  scope: SharedScope,
   registry: SpecRegistry,
   issues: Issue[],
-): Record<string, { action: string }> {
-  const events: Record<string, { action: string }> = {};
+): Record<string, SpecEventBinding> {
+  const events: Record<string, SpecEventBinding> = {};
   if (input === undefined) return events;
   if (!isRecord(input)) {
     issues.push({ code: "not_object", path, message: "Expected an object." });
@@ -243,35 +291,122 @@ function validateEvents(
     }
     if (
       !isRecord(binding) ||
-      Object.keys(binding).some((key) => key !== "action") ||
-      typeof binding.action !== "string"
+      Object.keys(binding).some((key) => !BINDING_KEYS.has(key)) ||
+      (binding.action === undefined && binding.set === undefined) ||
+      (binding.action !== undefined && typeof binding.action !== "string") ||
+      (binding.payload !== undefined && binding.action === undefined)
     ) {
-      issues.push({ code: "invalid_type", path: at, message: 'Expected { "action": string }.' });
-      continue;
-    }
-    const action = registry.action(binding.action);
-    // An action an agent may not cause looks unregistered, so a spec can't probe for names.
-    if (!action || (registry.author !== "host" && action.allowAgent !== true)) {
       issues.push({
-        code: "unknown_action",
-        path: joinPath(at, "action"),
-        message: `"${binding.action}" is not a registered action.`,
+        code: "invalid_type",
+        path: at,
+        message:
+          'Expected { "action": string }, { "set": { name: value } } or both, and "payload" only with an action.',
       });
       continue;
     }
-    const problem =
-      action.payload && payloadFitProblem(contract.events?.[name]?.payload, action.payload);
-    if (problem) {
-      issues.push({
-        code: "invalid_payload",
-        path: joinPath(at, "action"),
-        message: `"${name}" doesn't report what "${binding.action}" takes: ${problem}`,
-      });
-      continue;
-    }
-    events[name] = { action: binding.action };
+    const event = contract.events?.[name];
+    const set =
+      binding.set === undefined
+        ? undefined
+        : readSet(binding.set, event?.activation === true, joinPath(at, "set"), scope, issues);
+    const bound =
+      binding.action === undefined
+        ? undefined
+        : validateAction(binding.action, event?.payload, binding.payload, name, at, {
+            scope,
+            registry,
+            issues,
+          });
+    events[name] = { ...bound, ...(set ? { set } : {}) };
   }
   return events;
+}
+
+/** Checks a bound action, and that the event and shared state give it what it takes. */
+function validateAction(
+  action: string,
+  reported: PayloadDef | undefined,
+  payload: unknown,
+  event: string,
+  path: string,
+  { scope, registry, issues }: { scope: SharedScope; registry: SpecRegistry; issues: Issue[] },
+): Pick<SpecEventBinding, "action" | "payload"> | undefined {
+  const registered = registry.action(action);
+  // An action an agent may not cause looks unregistered, so a spec can't probe for names.
+  if (!registered || (registry.author !== "host" && registered.allowAgent !== true)) {
+    issues.push({
+      code: "unknown_action",
+      path: joinPath(path, "action"),
+      message: `"${action}" is not a registered action.`,
+    });
+    return undefined;
+  }
+  const at = joinPath(path, "payload");
+  if (payload !== undefined && !isRecord(payload)) {
+    issues.push({ code: "not_object", path: at, message: "Expected an object." });
+    return undefined;
+  }
+  const read: Record<string, SharedRef> = {};
+  for (const [field, ref] of Object.entries(payload ?? {})) {
+    const takes = Object.hasOwn(registered.payload ?? {}, field)
+      ? registered.payload?.[field]
+      : undefined;
+    if (!takes) {
+      issues.push({
+        code: "invalid_payload",
+        path: joinPath(at, field),
+        message: `"${action}" takes no "${field}".`,
+      });
+      continue;
+    }
+    const state = resolveShared(ref, joinPath(at, field), scope, issues);
+    if (!state) continue;
+    state.reads.push({ path: joinPath(at, field), field, takes });
+    read[field] = { shared: state.name };
+  }
+  const rest = Object.fromEntries(
+    Object.entries(registered.payload ?? {}).filter(
+      ([field]) => !Object.hasOwn(payload ?? {}, field),
+    ),
+  );
+  const problem = payloadFitProblem(reported, rest);
+  if (problem) {
+    issues.push({
+      code: "invalid_payload",
+      path: joinPath(path, "action"),
+      message: `"${event}" doesn't report what "${action}" takes: ${problem}`,
+    });
+    return undefined;
+  }
+  return { action, ...(payload === undefined ? {} : { payload: read }) };
+}
+
+/** The limits on a modal component in an agent's spec that its own node shows (ADR 0063). */
+function checkModal(
+  contract: ComponentContract,
+  props: Record<string, unknown>,
+  follows: Record<string, string>,
+  path: string,
+  issues: Issue[],
+) {
+  if (!contract.modal) return;
+  const { open, dismissible } = contract.modal;
+  if (!Object.hasOwn(follows, open)) {
+    issues.push({
+      code: "constraint",
+      path: joinPath(path, `state.${open}`),
+      message: `"${contract.id}" takes over the page, so "${open}" must follow a shared boolean that starts as false, which a person's activation sets.`,
+    });
+  }
+  const def = contract.props[dismissible];
+  const leaves = props[dismissible] ?? (def?.kind === "boolean" ? def.default : undefined);
+  if (leaves !== true) {
+    issues.push({
+      code: "constraint",
+      path: joinPath(path, `props.${dismissible}`),
+      message: "A person must be able to leave it.",
+    });
+  }
 }
 
 /**
@@ -305,6 +440,8 @@ interface Walk {
   maxNodes: number;
   maxDepth: number;
   nodes: number;
+  shared: SharedState[];
+  maxShared: number;
 }
 
 function validateNode(
@@ -312,7 +449,8 @@ function validateNode(
   path: string,
   walk: Walk,
   depth: number,
-  accepts?: readonly string[],
+  outer: SharedScope,
+  slot?: ContentSlotDef,
   labelled = false,
 ): ValidatedSpecNode | undefined {
   const { registry, issues } = walk;
@@ -342,7 +480,7 @@ function validateNode(
       issues.push({
         code: "unknown_prop",
         path: joinPath(path, key),
-        message: `Unknown key "${key}". A spec node has component, key, props, state, slots and events.`,
+        message: `Unknown key "${key}". A spec node has component, key, shared, props, state, slots and events.`,
       });
     }
   }
@@ -377,7 +515,7 @@ function validateNode(
     });
     return undefined;
   }
-  if (accepts && !accepts.includes(contract.id)) {
+  if (slot && !acceptsComponent(slot, contract)) {
     issues.push({
       code: "unknown_component",
       path: joinPath(path, "component"),
@@ -448,9 +586,35 @@ function validateNode(
     });
   }
 
+  const {
+    values: shared,
+    scope,
+    declared,
+  } = declareShared(input.shared, joinPath(path, "shared"), outer, issues);
+  const room = walk.maxShared - walk.shared.length;
+  const over = room >= 0 ? declared[room] : undefined;
+  if (over) {
+    issues.push({
+      code: "out_of_range",
+      path: over.path,
+      message: `A spec may share at most ${walk.maxShared} names.`,
+    });
+  }
+  walk.shared.push(...declared);
+
   let state: Record<string, unknown> = {};
+  const follows: Record<string, string> = {};
   if (input.state !== undefined) {
-    const checked = validateState(contract, input.state, { path: joinPath(path, "state") });
+    const given = isRecord(input.state) ? { ...input.state } : input.state;
+    for (const [name, value] of isRecord(given) ? Object.entries(given) : []) {
+      const def = Object.hasOwn(contract.state ?? {}, name) ? contract.state?.[name] : undefined;
+      if (def?.event === undefined || !isSharedRef(value)) continue;
+      const at = joinPath(path, `state.${name}`);
+      const followed = followShared(value, contract, name, def, at, scope, issues);
+      if (followed !== undefined) follows[name] = followed;
+      delete (given as Record<string, unknown>)[name];
+    }
+    const checked = validateState(contract, given, { path: joinPath(path, "state") });
     if (checked.ok) state = checked.value;
     else issues.push(...checked.issues);
   }
@@ -467,7 +631,7 @@ function validateNode(
       if (def.kind === "content") {
         const labelled = contract.semantics.slots?.[key]?.labelledBy !== undefined;
         const at = joinPath(path, `slots.${key}`);
-        const content = validateContent(value, def, at, walk, depth, labelled);
+        const content = validateContent(value, def, at, walk, depth, scope, labelled);
         if (content) slots[key] = content;
         continue;
       }
@@ -483,13 +647,28 @@ function validateNode(
     }
   }
 
+  if (result.ok && registry.author !== "host") {
+    checkModal(contract, result.value, follows, path, issues);
+  }
+
   if (issues.length === before) {
     for (const constraint of contract.constraints ?? []) {
-      if (constraint.kind === "keyOf") checkKeyOf(constraint, contract, state, slots, path, walk);
+      if (constraint.kind !== "keyOf") continue;
+      const followed = Object.hasOwn(follows, constraint.state)
+        ? scope.get(follows[constraint.state] ?? "")
+        : undefined;
+      checkKeyOf(constraint, contract, state, followed, slots, path, walk);
     }
   }
 
-  const events = validateEvents(contract, input.events, joinPath(path, "events"), registry, issues);
+  const events = validateEvents(
+    contract,
+    input.events,
+    joinPath(path, "events"),
+    scope,
+    registry,
+    issues,
+  );
   if (issues.length > before) return undefined;
   return {
     component: contract.id,
@@ -497,6 +676,8 @@ function validateNode(
     ...(typeof key === "string" ? { key } : {}),
     props,
     state,
+    follows,
+    shared,
     slots,
     events,
   };
@@ -508,6 +689,7 @@ function validateContent(
   path: string,
   walk: Walk,
   depth: number,
+  scope: SharedScope,
   labelled: boolean,
 ): ValidatedSpecNode | ValidatedSpecNode[] | undefined {
   if (Array.isArray(value) && !def.multiple) {
@@ -522,7 +704,8 @@ function validateContent(
       Array.isArray(value) ? joinPath(path, String(index)) : path,
       walk,
       depth + 1,
-      def.accepts,
+      scope,
+      def,
       labelled,
     ),
   );
@@ -534,7 +717,8 @@ function validateContent(
 /**
  * Validates an untrusted spec, a node or an array of nodes, against a registry. Never throws, and
  * fails closed: unknown components, props, slots, events, icons and actions are all rejected, and
- * so are specs with too many nodes or too deep nesting.
+ * so are specs with too many nodes or too deep nesting, and shared state that is used as what it
+ * isn't.
  */
 export function validateSpec(input: unknown, registry: SpecRegistry): Result<ValidatedSpecNode[]> {
   const nodes = Array.isArray(input) ? input : [input];
@@ -548,13 +732,28 @@ export function validateSpec(input: unknown, registry: SpecRegistry): Result<Val
     };
   }
   const issues: Issue[] = [];
-  const walk: Walk = { registry, issues, maxNodes, maxDepth: registry.maxDepth ?? 8, nodes: 0 };
+  const walk: Walk = {
+    registry,
+    issues,
+    maxNodes,
+    maxDepth: registry.maxDepth ?? 8,
+    nodes: 0,
+    shared: [],
+    maxShared: registry.maxShared ?? 100,
+  };
   if (Array.isArray(input)) checkSiblingKeys(nodes, String, walk);
   const validated: ValidatedSpecNode[] = [];
   nodes.forEach((node, index) => {
-    const result = validateNode(node, Array.isArray(input) ? String(index) : "", walk, 1);
+    const result = validateNode(
+      node,
+      Array.isArray(input) ? String(index) : "",
+      walk,
+      1,
+      new Map(),
+    );
     if (result) validated.push(result);
   });
+  checkShared(walk.shared, registry.author !== "host", issues);
   return issues.length === 0 ? { ok: true, value: validated, issues } : { ok: false, issues };
 }
 
@@ -601,7 +800,7 @@ function nodeSchema(
   for (const [name, def] of Object.entries(contract.slots ?? {})) {
     const description = def.description ? { description: def.description } : {};
     if (def.kind === "content") {
-      const accepted = options.components.filter((candidate) => def.accepts.includes(candidate.id));
+      const accepted = options.components.filter((candidate) => acceptsComponent(def, candidate));
       const labelled = contract.semantics.slots?.[name]?.labelledBy !== undefined;
       const item =
         labelled && accepted.length > 0
@@ -627,8 +826,11 @@ function nodeSchema(
       type: "object",
       properties: {
         action: options.actions ? { enum: [...options.actions] } : { type: "string" },
+        set: { $ref: "#/$defs/shared" },
+        payload: { type: "object", additionalProperties: sharedRefSchema },
       },
-      required: ["action"],
+      anyOf: [{ required: ["action"] }, { required: ["set"] }],
+      dependentRequired: { payload: ["action"] },
       additionalProperties: false,
     };
   }
@@ -663,6 +865,7 @@ function nodeSchema(
         minLength: 1,
         maxLength: MAX_KEY_LENGTH,
       },
+      shared: { $ref: "#/$defs/shared" },
       props: object(props, requiredProps),
       ...(Object.values(contract.state ?? {}).some((def) => def.event !== undefined)
         ? { state: stateSchema(contract) }
@@ -682,8 +885,8 @@ function nodeSchema(
 
 /**
  * A JSON Schema (draft 2020-12) for specs, suitable for structured output from a model. JSON
- * Schema can't limit nesting depth or count nodes across a tree, so `validateSpec` checks
- * `maxDepth` and `maxNodes`.
+ * Schema can't limit nesting depth, count nodes across a tree or follow a shared name to the node
+ * that declares it, so `validateSpec` checks those.
  */
 export function toSpecSchema(options: SpecSchemaOptions): JsonSchema {
   const usable = { ...options, components: options.components.filter(inSpecs) };
@@ -703,6 +906,20 @@ export function toSpecSchema(options: SpecSchemaOptions): JsonSchema {
     title: "UI/UX Engine spec",
     description: "One component instance or an array of them.",
     oneOf: [{ $ref: "#/$defs/node" }, { type: "array", items: { $ref: "#/$defs/node" } }],
-    $defs: { node, iconRef },
+    $defs: {
+      node,
+      iconRef,
+      shared: {
+        description: "Shared state by name, each with a value whose type is its kind.",
+        type: "object",
+        propertyNames: { pattern: SHARED_NAME.source },
+        additionalProperties: {
+          anyOf: [
+            { type: ["boolean", "string", "number", "null"] },
+            { type: "array", items: { type: "string" } },
+          ],
+        },
+      },
+    },
   };
 }

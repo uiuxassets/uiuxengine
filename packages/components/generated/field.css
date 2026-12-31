@@ -11,6 +11,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-field) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-field > [data-uiux-part="label"] {
   white-space: normal;
   overflow-wrap: anywhere;

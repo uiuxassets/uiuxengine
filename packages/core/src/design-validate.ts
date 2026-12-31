@@ -4,8 +4,8 @@ import {
   isCompositeType,
   type TokenType,
 } from "@uiuxengine/tokens";
-import { isContentItem, slotItems } from "./composition.ts";
-import type { ComponentContract, PropDef } from "./contract.ts";
+import { acceptedIds, acceptsComponent, isContentItem, slotItems } from "./composition.ts";
+import type { ComponentContract, ContentSlotDef, PropDef } from "./contract.ts";
 import {
   type ContentItem,
   type DesignDefinition,
@@ -248,6 +248,10 @@ export function validateDesign(
     if (node.kind === "instance") {
       checkInstance(node, contract, options.component, path, problem);
     }
+    if ((node.kind === "frame" || node.kind === "slot") && node.layout.wraps !== undefined) {
+      const problems = wrapProblems(node.layout);
+      for (const message of problems) problem(path, message);
+    }
     if (node.kind === "slot") {
       const slot = slots[node.source.slot];
       if (slot?.kind !== "content") {
@@ -258,24 +262,10 @@ export function validateDesign(
         if (node.indicator) {
           indicators += 1;
           if (indicators > 1) problem(path, "A design has at most one indicator.");
-          checkIndicator(
-            node.indicator,
-            slot.multiple === true,
-            slot.accepts,
-            options,
-            path,
-            problem,
-          );
+          checkIndicator(node.indicator, slot, options, path, problem);
         }
         items.forEach((item, index) => {
-          checkContent(
-            item,
-            slot.accepts,
-            options.component,
-            `${path}.placeholder.${index}`,
-            0,
-            problem,
-          );
+          checkContent(item, slot, options.component, `${path}.placeholder.${index}`, 0, problem);
         });
       }
     }
@@ -354,7 +344,7 @@ export function validateDesign(
       if (!nodes.has(part)) problem(path, `"${part}" isn't a part.`);
     }
     const def = contract.slots?.[slot];
-    for (const id of def?.kind === "content" ? def.accepts : []) {
+    for (const id of def?.kind === "content" ? acceptedIds(def) : []) {
       const item = options.component(id);
       if (item && item.semantics.labelable === undefined) {
         problem(path, `"${slot}" takes ${id}, which declares no labelable element.`);
@@ -417,6 +407,11 @@ export function validateDesign(
           }
         }
       }
+      if (override.layout && (node.kind === "frame" || node.kind === "slot")) {
+        for (const message of wrapProblems({ ...node.layout, ...override.layout })) {
+          problem(`${path}.${partId}`, message);
+        }
+      }
       checkStyleKeys(node.kind, override.style ?? {}, `${path}.${partId}`, problem);
       if (override.style) styles.get(partId)?.push(override.style);
     }
@@ -466,6 +461,13 @@ export function validateDesign(
     }
   }
   return issues;
+}
+
+/** Only a row wraps: Figma has no column that does, and a column in CSS needs a height for it. */
+function wrapProblems(layout: { direction: string; wraps?: unknown }): string[] {
+  if (layout.wraps === undefined) return [];
+  if (layout.wraps !== true) return ["wraps is true, or left out."];
+  return layout.direction === "horizontal" ? [] : ["Only a horizontal frame wraps."];
 }
 
 /**
@@ -590,14 +592,14 @@ function checkInstance(
  */
 function checkIndicator(
   indicator: Indicator,
-  multiple: boolean,
-  accepts: readonly string[],
+  slot: ContentSlotDef,
   options: ValidateDesignOptions,
   path: string,
   problem: (path: string, message: string) => void,
 ) {
   const at = `${path}.indicator`;
-  if (!multiple) problem(at, "An indicator moves between items, so the slot takes several.");
+  if (!slot.multiple) problem(at, "An indicator moves between items, so the slot takes several.");
+  if (slot.accepts === "any") problem(at, "An indicator draws its items, so the slot names them.");
   if (indicator.duration !== undefined) {
     const type = isTokenRef(indicator.duration)
       ? options.tokenType?.(indicator.duration.token)
@@ -607,7 +609,7 @@ function checkIndicator(
       problem(at, `duration must be a duration token; "${indicator.duration.token}" is ${type}.`);
     }
   }
-  for (const id of accepts) {
+  for (const id of acceptedIds(slot)) {
     const item = options.component(id);
     if (!item) continue;
     const state = item.state?.[indicator.state];
@@ -636,7 +638,7 @@ function checkIndicator(
 /** Checks a content item against the components a slot accepts, and its own content in turn. */
 function checkContent(
   item: ContentItem,
-  accepts: readonly string[],
+  slot: ContentSlotDef,
   lookup: ValidateDesignOptions["component"],
   path: string,
   depth: number,
@@ -646,11 +648,11 @@ function checkContent(
     problem(path, "Expected { component, props }.");
     return;
   }
-  if (!accepts.includes(item.component)) {
+  const child = lookup(item.component);
+  if (!acceptsComponent(slot, child ?? { id: item.component })) {
     problem(path, `The slot doesn't accept "${item.component}".`);
     return;
   }
-  const child = lookup(item.component);
   if (!child) {
     problem(path, `Unknown component "${item.component}".`);
     return;
@@ -659,12 +661,12 @@ function checkContent(
     problem(`${path}.props${issue.path ? `.${issue.path}` : ""}`, issue.message);
   }
   if (depth >= 8) return;
-  for (const [name, slot] of Object.entries(child.slots ?? {})) {
-    if (slot.kind !== "content") continue;
+  for (const [name, nestedSlot] of Object.entries(child.slots ?? {})) {
+    if (nestedSlot.kind !== "content") continue;
     slotItems(item.props?.[name]).forEach((nested, index) => {
       checkContent(
         nested as ContentItem,
-        slot.accepts,
+        nestedSlot,
         lookup,
         `${path}.props.${name}.${index}`,
         depth + 1,

@@ -32,6 +32,7 @@ const CONTRACT_FIELDS: Readonly<Record<keyof ComponentContract, true>> = {
   events: true,
   state: true,
   item: true,
+  modal: true,
   semantics: true,
   constraints: true,
   specs: true,

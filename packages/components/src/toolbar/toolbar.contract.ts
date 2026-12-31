@@ -3,7 +3,7 @@ import { defineContract, prop, slot } from "@uiuxengine/core";
 export const toolbarContract = defineContract({
   id: "uiux.toolbar",
   name: "toolbar",
-  version: "0.1.0",
+  version: "0.2.0",
   description:
     "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
   guidelines: [
@@ -27,6 +27,4 @@ export const toolbarContract = defineContract({
     }),
   },
   semantics: { role: "toolbar", nativeElement: "div", label: "accessibleLabel" },
-  // A toolbar holds other components, as Milestone 11's layout container will in specs.
-  specs: false,
 });

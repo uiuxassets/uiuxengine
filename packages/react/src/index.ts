@@ -6,6 +6,12 @@ export { Dialog, type DialogProps } from "./dialog.tsx";
 export { Disclosure, type DisclosureProps } from "./disclosure.tsx";
 export { Field, type FieldProps } from "./field.tsx";
 export {
+  Heading,
+  HeadingLevelProvider,
+  type HeadingLevelProviderProps,
+  type HeadingProps,
+} from "./heading.tsx";
+export {
   type EngineIconProps,
   IconCatalogProvider,
   type IconCatalogProviderProps,
@@ -33,6 +39,7 @@ export { Segment, type SegmentProps } from "./segment.tsx";
 export { SegmentedControl, type SegmentedControlProps } from "./segmented-control.tsx";
 export { Select, type SelectProps } from "./select.tsx";
 export { Splitter, type SplitterProps } from "./splitter.tsx";
+export { Stack, type StackProps } from "./stack.tsx";
 export {
   Tab,
   TabList,
@@ -43,6 +50,7 @@ export {
   Tabs,
   type TabsProps,
 } from "./tabs.tsx";
+export { Text, type TextProps } from "./text.tsx";
 export { Textarea, type TextareaProps } from "./textarea.tsx";
 export { Toolbar, type ToolbarProps } from "./toolbar.tsx";
 export { type ComponentRoot, useComponent } from "./use-component.ts";

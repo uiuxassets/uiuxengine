@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, for review before any code. It is the first capability of [ADR 0035](0035-reactive-runtime.md), and stays inside its boundaries: no code, expressions or templates. It needs [ADR 0062](0062-layout-container.md).
+Accepted. The review kept dialogs on for agents under the four rules below, and `set` together with an action. It is the first capability of [ADR 0035](0035-reactive-runtime.md), and stays inside its boundaries: no code, expressions or templates. It needs [ADR 0062](0062-layout-container.md).
 
 ## Context
 
@@ -206,8 +206,3 @@ This is the milestone's test: several fields, a Button that opens a Dialog, and 
 - Everything that connects two nodes is visible in the spec as a name, and can be checked before anything renders.
 - Conditions, outcomes in specs, catalog data and patches stay for their own decisions. Conditions will probably be asked for first.
 - An agent's dialog can still say something misleading. A person can always leave it, and it can only do what the agent could already do.
-
-## For review
-
-1. **Dialogs are on for agents after the upgrade,** under the four rules, rather than something each host turns on.
-2. **`set` together with an action** closes the Dialog before the result is known. The other choice is to leave it out until outcomes are in specs, which leaves "Close account" with a Dialog that stays open.

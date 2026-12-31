@@ -28,6 +28,8 @@ interface Scale {
   paddingIcon: [Size, Size, Size];
   gap: [Size, Size, Size];
   iconSize: [Size, Size, Size];
+  /** The space between components, where `gap` is the space inside one. */
+  layoutGap: [Size, Size, Size];
   /** Where the density's `xs` sits in `typeRamp`. */
   typeOffset: number;
 }
@@ -65,6 +67,9 @@ function density(scale: Scale) {
     icon: {
       size: bySize(scale.iconSize),
     },
+    layout: {
+      gap: bySize(scale.layoutGap),
+    },
   } satisfies TokenGroup;
 }
 
@@ -74,6 +79,7 @@ export const standardDensity = density({
   paddingIcon: ["size.6", "size.8", "size.10"],
   gap: ["size.6", "size.6", "size.8"],
   iconSize: ["size.16", "size.16", "size.20"],
+  layoutGap: ["size.8", "size.16", "size.24"],
   typeOffset: 1,
 });
 
@@ -84,6 +90,7 @@ export const compactDensity = density({
   paddingIcon: ["size.5", "size.6", "size.8"],
   gap: ["size.4", "size.4", "size.6"],
   iconSize: ["size.14", "size.16", "size.16"],
+  layoutGap: ["size.6", "size.12", "size.20"],
   typeOffset: 0,
 }) satisfies SameShape<typeof standardDensity>;
 
@@ -93,5 +100,6 @@ export const comfortableDensity = density({
   paddingIcon: ["size.8", "size.10", "size.14"],
   gap: ["size.6", "size.8", "size.8"],
   iconSize: ["size.16", "size.20", "size.20"],
+  layoutGap: ["size.10", "size.20", "size.32"],
   typeOffset: 2,
 }) satisfies SameShape<typeof standardDensity>;

@@ -1,0 +1,32 @@
+/* Generated from the uiux.text design definition. Do not edit. */
+
+.uiux-text {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 160px;
+  color: var(--uiux-color-fg-default);
+}
+
+:where(.uiux-text) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-text > [data-uiux-part="text"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-body);
+}
+
+/* tone-muted */
+.uiux-text:where([data-uiux-tone="muted"]) {
+  color: var(--uiux-color-fg-muted);
+}

@@ -107,6 +107,8 @@ export interface FrameProps {
   primaryAlign: "MIN" | "CENTER" | "MAX" | "SPACE_BETWEEN";
   counterAlign: "MIN" | "CENTER" | "MAX";
   gap: Value;
+  /** Children that don't fit move to another row, `gap` below. Present only on a row that wraps. */
+  wraps?: true;
   paddingLeft: Value;
   paddingRight: Value;
   paddingY: Value;
@@ -258,7 +260,7 @@ export type ComponentPropertyPlan =
        */
       type: "SLOT";
       description: string;
-      /** The Engine ids of the component sets the slot accepts. */
+      /** The Engine ids of the component sets the slot accepts. Empty when it takes any. */
       preferred: string[];
       min: number | null;
       max: number | null;

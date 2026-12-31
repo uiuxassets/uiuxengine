@@ -116,10 +116,17 @@ export function validateContract(contract: ComponentContract): Issue[] {
         }
       }
       if (def.kind === "content") {
-        if (def.accepts.length === 0)
-          problem(path, "A content slot accepts at least one component.");
-        for (const id of def.accepts) {
-          if (!ID.test(id)) problem(path, `"${id}" must be a component id like "uiux.button".`);
+        if (typeof def.accepts === "string") {
+          if (def.accepts !== "any") problem(path, 'accepts is a list of ids, or "any".');
+          if (contract.semantics.slots?.[name]) {
+            problem(path, "A slot with semantics names the components it accepts.");
+          }
+        } else {
+          if (def.accepts.length === 0)
+            problem(path, "A content slot accepts at least one component.");
+          for (const id of def.accepts) {
+            if (!ID.test(id)) problem(path, `"${id}" must be a component id like "uiux.button".`);
+          }
         }
       }
       if (def.kind === "text" && def.nullable !== undefined) {
@@ -132,6 +139,9 @@ export function validateContract(contract: ComponentContract): Issue[] {
     const path = `events.${name}`;
     if (!NAME.test(name)) problem(path, `"${name}" must be camelCase.`);
     if (names.has(name)) problem(path, `"${name}" is also a prop or slot.`);
+    if (def.activation !== undefined && def.activation !== true) {
+      problem(`${path}.activation`, "Only true. Leave it out otherwise.");
+    }
     for (const [field, fieldDef] of Object.entries(def.payload ?? {})) {
       if (!NAME.test(field)) problem(`${path}.payload.${field}`, `"${field}" must be camelCase.`);
       if (fieldDef.kind === "enum" && fieldDef.values.length === 0) {
@@ -172,6 +182,16 @@ export function validateContract(contract: ComponentContract): Issue[] {
       problem("item.text", `"${text}" must be a text prop.`);
     if (disabled !== undefined && contract.props[disabled]?.kind !== "boolean") {
       problem("item.disabled", `"${disabled}" must be a boolean prop.`);
+    }
+  }
+  if (contract.modal) {
+    const { open, dismissible } = contract.modal;
+    const shown = state[open];
+    if (shown?.kind !== "boolean" || shown.event === undefined) {
+      problem("modal.open", `"${open}" must be a boolean state with an event.`);
+    }
+    if (contract.props[dismissible]?.kind !== "boolean") {
+      problem("modal.dismissible", `"${dismissible}" must be a boolean prop.`);
     }
   }
   for (const [index, constraint] of (contract.constraints ?? []).entries()) {
@@ -342,7 +362,9 @@ function checkSemantics(
 
 /** Whether a payload field can carry a state's value. */
 function fieldFits(def: StateDef, field: PayloadFieldDef): boolean {
-  if (def.kind === "text") return field.kind === "text" && field.nullable === true;
+  if (def.kind === "text") {
+    return field.kind === "text" && (field.nullable === true || typeof def.initial === "string");
+  }
   return field.kind === def.kind;
 }
 

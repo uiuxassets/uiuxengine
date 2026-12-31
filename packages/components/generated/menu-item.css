@@ -13,6 +13,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-menu-item) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-menu-item > [data-uiux-part="label"] {
   white-space: nowrap;
   overflow: hidden;

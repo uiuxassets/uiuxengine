@@ -6,7 +6,7 @@
       "id": "uiux.button",
       "alias": "button",
       "name": "button",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "source": "npm",
       "description": "Triggers an action. Renders a native button.",
       "guidelines": [
@@ -19,7 +19,7 @@
       "className": "uiux-button",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.button@0.2.0",
+        "$id": "urn:uiuxengine:component:uiux.button@0.3.0",
         "title": "button",
         "description": "Triggers an action. Renders a native button.",
         "type": "object",
@@ -145,7 +145,8 @@
           "description": "The button was activated by pointer, keyboard or an authorized agent.",
           "payload": {
             "not": {}
-          }
+          },
+          "activation": true
         }
       ],
       "example": {
@@ -170,7 +171,7 @@
       "id": "uiux.input",
       "alias": "input",
       "name": "input",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "source": "npm",
       "description": "A single line of text that a person types. Takes part in forms like a native input.",
       "guidelines": [
@@ -183,7 +184,7 @@
       "className": "uiux-input",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.input@0.3.0",
+        "$id": "urn:uiuxengine:component:uiux.input@0.4.0",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
@@ -307,10 +308,7 @@
             "properties": {
               "value": {
                 "description": "The text after the edit or reset.",
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               }
             },
             "required": [
@@ -342,9 +340,26 @@
         "properties": {
           "value": {
             "description": "The text.",
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
             ]
           }
         },
@@ -369,7 +384,7 @@
       "id": "uiux.textarea",
       "alias": "textarea",
       "name": "textarea",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
       "guidelines": [
@@ -382,7 +397,7 @@
       "className": "uiux-textarea",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.textarea@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.textarea@0.2.0",
         "title": "textarea",
         "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
         "type": "object",
@@ -493,10 +508,7 @@
             "properties": {
               "value": {
                 "description": "The text after the edit or reset.",
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string"
               }
             },
             "required": [
@@ -528,9 +540,26 @@
         "properties": {
           "value": {
             "description": "The text.",
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
             ]
           }
         },
@@ -630,7 +659,7 @@
       "id": "uiux.menu",
       "alias": "menu",
       "name": "menu",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "source": "npm",
       "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
       "guidelines": [
@@ -642,7 +671,7 @@
       "className": "uiux-menu",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.menu@0.1.1",
+        "$id": "urn:uiuxengine:component:uiux.menu@0.2.0",
         "title": "menu",
         "description": "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
         "type": "object",
@@ -789,7 +818,8 @@
               "value"
             ],
             "additionalProperties": false
-          }
+          },
+          "activation": true
         },
         {
           "name": "openChange",
@@ -814,7 +844,24 @@
         "properties": {
           "open": {
             "description": "Whether the menu is shown.",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -1084,14 +1131,48 @@
         "properties": {
           "value": {
             "description": "The selected option's value.",
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
             ]
           },
           "open": {
             "description": "Whether the list is shown.",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -1242,7 +1323,24 @@
         "properties": {
           "checked": {
             "description": "Whether it's checked.",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -1460,9 +1558,26 @@
         "properties": {
           "value": {
             "description": "The checked segment's value.",
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
             ]
           }
         },
@@ -1612,6 +1727,118 @@
               "placeholder": "Placeholder"
             }
           }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.toolbar",
+      "alias": "toolbar",
+      "name": "toolbar",
+      "version": "0.2.0",
+      "source": "npm",
+      "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
+      "guidelines": [
+        "Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.",
+        "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
+        "It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
+        "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
+      ],
+      "className": "uiux-toolbar",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.toolbar@0.2.0",
+        "title": "toolbar",
+        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the toolbar.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "items": {
+            "description": "The controls, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.button",
+                    "uiux.select",
+                    "uiux.menu",
+                    "uiux.field"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.toolbar",
+        "props": {
+          "accessibleLabel": "Toolbar"
+        },
+        "slots": {
+          "items": [
+            {
+              "component": "uiux.button",
+              "props": {
+                "variant": "secondary",
+                "label": "Run"
+              }
+            },
+            {
+              "component": "uiux.button",
+              "props": {
+                "variant": "ghost",
+                "label": "Reset"
+              }
+            }
+          ]
         }
       },
       "install": "npm install @uiuxengine/react"
@@ -2029,10 +2256,302 @@
       "install": "npm install @uiuxengine/react"
     },
     {
+      "id": "uiux.heading",
+      "alias": "heading",
+      "name": "heading",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "Names a screen or a part of it.",
+      "guidelines": [
+        "Use one title for a screen, section for its parts, and group inside a section.",
+        "Pick the level by what the heading names, never by its size.",
+        "Say what the part is for in a few words, for example 'Notifications'."
+      ],
+      "className": "uiux-heading",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.heading@0.1.0",
+        "title": "heading",
+        "description": "Names a screen or a part of it.",
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "What it says.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "level": {
+            "description": "What it names. The host decides which heading level a title is on the page.",
+            "type": "string",
+            "enum": [
+              "title",
+              "section",
+              "group"
+            ],
+            "default": "section"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.heading",
+        "props": {
+          "text": "Notifications"
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.text",
+      "alias": "text",
+      "name": "text",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A paragraph of plain text.",
+      "guidelines": [
+        "Use for what a person needs to read to decide or to go on. Help for one control goes in its field.",
+        "Write one short paragraph. Use a heading to name a part, never a text on its own.",
+        "Use muted for what someone can skip."
+      ],
+      "className": "uiux-text",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.text@0.1.0",
+        "title": "text",
+        "description": "A paragraph of plain text.",
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "What it says, without markup or line breaks.",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "tone": {
+            "description": "How much it stands out.",
+            "type": "string",
+            "enum": [
+              "default",
+              "muted"
+            ],
+            "default": "default"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.text",
+        "props": {
+          "text": "Choose what you want to hear about."
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.stack",
+      "alias": "stack",
+      "name": "stack",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "Lays out any components in a column or a row, with even space between them.",
+      "guidelines": [
+        "Use a column for a form or a screen, and a row for actions or short controls that belong together.",
+        "Use sm between things that belong together, md between fields, and lg between the parts of a screen.",
+        "A row wraps when it runs out of room, so it needs no other layout for a narrow screen.",
+        "Use as few as the layout needs. A stack in a stack in a stack is often one column with headings."
+      ],
+      "className": "uiux-stack",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.stack@0.1.0",
+        "title": "stack",
+        "description": "Lays out any components in a column or a row, with even space between them.",
+        "type": "object",
+        "properties": {
+          "direction": {
+            "description": "A column, or a row in reading order that wraps.",
+            "type": "string",
+            "enum": [
+              "vertical",
+              "horizontal"
+            ],
+            "default": "vertical"
+          },
+          "gap": {
+            "description": "The space between items, and between rows.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "align": {
+            "description": "Where items sit across the direction.",
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end"
+            ],
+            "default": "start"
+          },
+          "justify": {
+            "description": "Where items sit along the direction, when they leave room.",
+            "type": "string",
+            "enum": [
+              "start",
+              "end",
+              "space-between"
+            ],
+            "default": "start"
+          },
+          "items": {
+            "description": "What it lays out, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.stack",
+        "slots": {
+          "items": [
+            {
+              "component": "uiux.button",
+              "props": {
+                "variant": "primary",
+                "label": "Save"
+              }
+            },
+            {
+              "component": "uiux.button",
+              "props": {
+                "label": "Cancel"
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
       "id": "uiux.disclosure",
       "alias": "disclosure",
       "name": "disclosure",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "A label that shows and hides the content under it, in the page.",
       "guidelines": [
@@ -2044,7 +2563,7 @@
       "className": "uiux-disclosure",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.disclosure@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.disclosure@0.2.0",
         "title": "disclosure",
         "description": "A label that shows and hides the content under it, in the page.",
         "type": "object",
@@ -2061,20 +2580,7 @@
               "type": "object",
               "properties": {
                 "component": {
-                  "enum": [
-                    "uiux.field",
-                    "uiux.input",
-                    "uiux.textarea",
-                    "uiux.select",
-                    "uiux.checkbox",
-                    "uiux.segmented-control",
-                    "uiux.menu",
-                    "uiux.button",
-                    "uiux.link",
-                    "uiux.link-button",
-                    "uiux.badge",
-                    "uiux.code-block"
-                  ]
+                  "type": "string"
                 },
                 "props": {
                   "type": "object"
@@ -2144,7 +2650,24 @@
         "properties": {
           "open": {
             "description": "Whether the content is shown.",
-            "type": "boolean"
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -2167,6 +2690,264 @@
                   "props": {
                     "placeholder": "Placeholder"
                   }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.dialog",
+      "alias": "dialog",
+      "name": "dialog",
+      "version": "0.3.0",
+      "source": "npm",
+      "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
+      "guidelines": [
+        "Use a dialog for a decision or a short task that needs attention now. Keep other content in the page.",
+        "The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.",
+        "Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.",
+        "Set dismissible to false only for a decision a person must make. One of the actions must then close it.",
+        "In a spec, open follows a shared boolean that starts as false. A Button's press sets it to true, and the actions set it to false."
+      ],
+      "className": "uiux-dialog",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.dialog@0.3.0",
+        "title": "dialog",
+        "description": "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Says what the dialog is for, and names it.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "description": "More about the decision or task, which describes the dialog.",
+            "type": "string",
+            "maxLength": 300
+          },
+          "size": {
+            "description": "The dialog's width.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "dismissible": {
+            "description": "Escape and a close button ask to close the dialog.",
+            "type": "boolean",
+            "default": true
+          },
+          "closeLabel": {
+            "description": "The close button's accessible name.",
+            "type": "string",
+            "maxLength": 80,
+            "default": "Close"
+          },
+          "content": {
+            "description": "What the dialog holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "description": "The actions, in reading order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.button"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "openChange",
+          "description": "A person asked to close the dialog with Escape or its close button, or the browser closed it.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "description": "Whether the dialog should be open: false when it asks to close.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "open"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "description": "Whether the dialog is shown.",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "uiux.stack",
+        "shared": {
+          "open": false
+        },
+        "slots": {
+          "items": [
+            {
+              "component": "uiux.button",
+              "props": {
+                "label": "Open"
+              },
+              "events": {
+                "press": {
+                  "set": {
+                    "open": true
+                  }
+                }
+              }
+            },
+            {
+              "component": "uiux.dialog",
+              "props": {
+                "title": "Title",
+                "description": "Description"
+              },
+              "slots": {
+                "content": [
+                  {
+                    "component": "uiux.field",
+                    "props": {
+                      "label": "Name"
+                    },
+                    "slots": {
+                      "control": {
+                        "component": "uiux.input",
+                        "props": {
+                          "placeholder": "Placeholder"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "actions": [
+                  {
+                    "component": "uiux.button",
+                    "props": {
+                      "variant": "secondary",
+                      "label": "Cancel"
+                    },
+                    "events": {
+                      "press": {
+                        "set": {
+                          "open": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "component": "uiux.button",
+                    "props": {
+                      "variant": "primary",
+                      "label": "Confirm"
+                    },
+                    "events": {
+                      "press": {
+                        "set": {
+                          "open": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "state": {
+                "open": {
+                  "shared": "open"
                 }
               }
             }

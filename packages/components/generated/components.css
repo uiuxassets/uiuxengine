@@ -36,6 +36,12 @@
 @import "../src/link-button/link-button.platform.css";
 @import "./badge.css";
 @import "../src/badge/badge.platform.css";
+@import "./heading.css";
+@import "../src/heading/heading.platform.css";
+@import "./text.css";
+@import "../src/text/text.platform.css";
+@import "./stack.css";
+@import "../src/stack/stack.platform.css";
 @import "./disclosure.css";
 @import "../src/disclosure/disclosure.platform.css";
 @import "./tab-panel.css";

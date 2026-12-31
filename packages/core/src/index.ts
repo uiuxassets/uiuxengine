@@ -9,6 +9,8 @@ export {
   slotAriaAttributes,
 } from "./aria.ts";
 export {
+  acceptedIds,
+  acceptsComponent,
   dependencies,
   instanceProps,
   isContentItem,
@@ -39,6 +41,7 @@ export {
   keyOf,
   type ListFieldDef,
   type ListStateDef,
+  type ModalDescriptor,
   type NativeInputType,
   type NumberPropDef,
   type NumberStateDef,
@@ -179,6 +182,7 @@ export {
   type SpecAction,
   type SpecAuthor,
   type SpecDestination,
+  type SpecEventBinding,
   type SpecNode,
   type SpecRegistry,
   type SpecRegistryOptions,
@@ -188,6 +192,7 @@ export {
   type ValidatedSpecNode,
   validateSpec,
 } from "./spec.ts";
+export type { SharedRef, SharedValue } from "./spec-shared.ts";
 export {
   dimensionValues,
   stateCombinations,

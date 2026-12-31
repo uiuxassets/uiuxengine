@@ -759,6 +759,21 @@ describe("layouts beyond the Button", () => {
     }
   });
 
+  // ADR 0062: what a layout container holds is anything, so its slot names nothing.
+  it("plans Stack as a set of its four props, whose rows wrap and whose slot takes anything", () => {
+    const stack = setOf("uiux.stack", planSync(manifest));
+    expect(stack.variants).toHaveLength(2 * 3 * 3 * 3);
+    expect(stack.warnings).toEqual([]);
+    expect(stack.properties).toContainEqual(
+      expect.objectContaining({ name: "items", type: "SLOT", preferred: [], onlyPreferred: false }),
+    );
+    for (const { name, root } of stack.variants) {
+      const props = nested(root, ["items"]);
+      const row = "direction" in props && props.direction === "HORIZONTAL";
+      expect("wraps" in props, name).toBe(row);
+    }
+  });
+
   it("maps a boolean prop that shows a part to a BOOLEAN property with its default", () => {
     const card = setOf("fixture.card");
     expect(card.properties).toContainEqual({ name: "divided", type: "BOOLEAN", default: false });
@@ -1218,7 +1233,7 @@ describe("icon keys", () => {
 describe("parseManifest", () => {
   it("accepts the generated manifest and rejects other versions", () => {
     expect(parseManifest(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
-    for (const manifestVersion of [4, 6]) {
+    for (const manifestVersion of [5, 7]) {
       expect(() => parseManifest({ ...manifest, manifestVersion })).toThrow(
         /Unsupported manifest version/,
       );

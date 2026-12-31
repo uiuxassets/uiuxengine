@@ -1,0 +1,43 @@
+/* Generated from the uiux.heading design definition. Do not edit. */
+
+.uiux-heading {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 160px;
+  color: var(--uiux-color-fg-default);
+}
+
+:where(.uiux-heading) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-heading > [data-uiux-part="text"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-lg);
+  line-height: var(--uiux-font-line-height-lg);
+  font-weight: var(--uiux-font-weight-heading);
+}
+
+/* level-title */
+.uiux-heading:where([data-uiux-level="title"]) > [data-uiux-part="text"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-2xl);
+  line-height: var(--uiux-font-line-height-2xl);
+  font-weight: var(--uiux-font-weight-heading);
+}
+
+/* level-group */
+.uiux-heading:where([data-uiux-level="group"]) > [data-uiux-part="text"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-heading);
+}

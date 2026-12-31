@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed, for review before any code. It is the first of Milestone 11's two decisions. [ADR 0063](0063-shared-state.md) is the second, and needs this one: nodes share state through a common ancestor, and today only a component made for its content can be one.
+Accepted. The review kept rows that always wrap, and asked for headings and text, which are [ADR 0064](0064-heading-and-text.md). It is the first of Milestone 11's two decisions. [ADR 0063](0063-shared-state.md) is the second, and needs this one: nodes share state through a common ancestor, and today only a component made for its content can be one.
 
 ## Context
 
@@ -60,12 +60,12 @@ Toolbar enters specs. It stayed out because it is a container ([ADR 0048](0048-c
 
 ### The design model
 
-`Layout` gains `wrap: true`, for a frame or a slot that is horizontal. A rule that turns a frame sets it with the direction. Validation rejects it on a column.
+`Layout` gains `wraps: true`, for a frame or a slot that is horizontal. A rule that turns a frame sets it with the direction. Validation rejects it on a column. It isn't `wrap`, which says how a text breaks.
 
 ### In Figma
 
 - **Stack is a component set** with a variant for each combination of its four props: 54.
-- **`wrap` is Figma's own wrap,** with the same gap between rows.
+- **`wraps` is Figma's own wrap,** with the same gap between rows.
 - **A slot that takes anything** has no preferred components, and doesn't flag what a designer adds ([ADR 0037](0037-native-figma-slots.md)).
 - **An item in a placed Stack** is hug or fill as its component is in code. A Figma component can't fill by itself, so a designer sets it on the instance. This is listed with the other projection differences.
 - **Exact instances only.** The planner syncs components, and doesn't write a spec's screen into a Figma file. The same screen can be built there from the same sets, which the self-test does once for the settings screen in [ADR 0063](0063-shared-state.md#a-settings-screen).
@@ -91,8 +91,3 @@ Toolbar enters specs. It stayed out because it is a container ([ADR 0048](0048-c
 - An agent can write a screen, and every piece of it is a component with a contract.
 - Card and the page header can be designed, since their content can be anything.
 - A Stack adds one element per level. A deep layout is a sign that a block should exist.
-
-## For review
-
-1. **Rows always wrap,** with no prop.
-2. **Headings and text.** A spec still has no way to show a title or a paragraph, since no component is one. The settings screen works without them, and reads badly. They could be two small components in the same release, or wait for the gap log. They are left out of this decision because a heading's level needs a rule of its own: a spec doesn't know what page it is in.

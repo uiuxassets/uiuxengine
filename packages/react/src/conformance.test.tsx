@@ -258,7 +258,7 @@ function motionIn(root: Element): { part: string; kind: string; seconds: number 
 }
 
 /** Shipped components with nothing that moves, in them or in the components they contain. */
-const STILL = new Set(["uiux.badge", "uiux.menu-item", "uiux.option"]);
+const STILL = new Set(["uiux.badge", "uiux.heading", "uiux.menu-item", "uiux.option", "uiux.text"]);
 
 /** What the browser computes for a declaration, for comparing literal values with tokens. */
 function computed(
@@ -470,7 +470,11 @@ describe.each(entries)("$contract.id in React", (entry) => {
         const props = applyDefaults(contract, preview.props);
 
         if (contract.semantics.nativeElement) {
-          expect(root.tagName.toLowerCase(), name).toBe(contract.semantics.nativeElement);
+          // The host decides a heading's element (ADR 0064).
+          const element = contract.semantics.role === "heading" ? /^h[2-6]$/ : undefined;
+          expect(root.tagName.toLowerCase(), name).toMatch(
+            element ?? new RegExp(`^${contract.semantics.nativeElement}$`),
+          );
         }
         expect(root.classList.contains(componentClass(contract)), name).toBe(true);
         for (const [attribute, value] of Object.entries(dataAttributes(design, props))) {

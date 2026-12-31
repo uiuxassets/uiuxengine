@@ -101,6 +101,8 @@
   engineSet
   fieldContract
   fieldDesign
+  headingContract
+  headingDesign
   inputContract
   inputDesign
   linkButtonContract
@@ -122,6 +124,8 @@
   selectDesign
   splitterContract
   splitterDesign
+  stackContract
+  stackDesign
   tabContract
   tabDesign
   tabListContract
@@ -130,10 +134,14 @@
   tabPanelDesign
   textareaContract
   textareaDesign
+  textContract
+  textDesign
   toolbarContract
   toolbarDesign
 
 @uiuxengine/core
+  acceptedIds
+  acceptsComponent
   applyDefaults
   ariaAttributes
   type AriaState
@@ -223,6 +231,7 @@
   type ManifestToken
   type ManifestTokenValue
   mergeDefinitionSets
+  type ModalDescriptor
   namespaceOf
   type NativeInputType
   type NumberPropDef
@@ -267,6 +276,8 @@
   type RuleCondition
   type Scroll
   type Semantics
+  type SharedRef
+  type SharedValue
   type Sizing
   slot
   type SlotAria
@@ -280,6 +291,7 @@
   type SpecAction
   type SpecAuthor
   type SpecDestination
+  type SpecEventBinding
   type SpecNode
   specRegistry
   type SpecRegistry
@@ -496,6 +508,10 @@
   type EngineIconProps
   Field
   type FieldProps
+  Heading
+  HeadingLevelProvider
+  type HeadingLevelProviderProps
+  type HeadingProps
   IconCatalogProvider
   type IconCatalogProviderProps
   type IconComponent
@@ -528,6 +544,8 @@
   type SpecProps
   Splitter
   type SplitterProps
+  Stack
+  type StackProps
   Tab
   TabList
   type TabListProps
@@ -536,8 +554,10 @@
   type TabProps
   Tabs
   type TabsProps
+  Text
   Textarea
   type TextareaProps
+  type TextProps
   toIconRef
   Toolbar
   type ToolbarProps

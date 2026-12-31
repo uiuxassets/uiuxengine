@@ -3,7 +3,7 @@ import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
 export const dialogContract = defineContract({
   id: "uiux.dialog",
   name: "dialog",
-  version: "0.2.0",
+  version: "0.3.0",
   description:
     "A modal dialog for a decision or a short task. The rest of the page waits until it closes.",
   guidelines: [
@@ -11,6 +11,7 @@ export const dialogContract = defineContract({
     "The title says what the dialog is for, for example 'Delete file?'. Put the details in the description.",
     "Name actions by what they do, for example 'Delete' and 'Cancel', not 'Yes' and 'No'. Put the main action last.",
     "Set dismissible to false only for a decision a person must make. One of the actions must then close it.",
+    "In a spec, open follows a shared boolean that starts as false. A Button's press sets it to true, and the actions set it to false.",
   ],
   props: {
     title: prop.text({
@@ -35,17 +36,7 @@ export const dialogContract = defineContract({
   },
   slots: {
     content: slot.content({
-      accepts: [
-        "uiux.field",
-        "uiux.input",
-        "uiux.textarea",
-        "uiux.select",
-        "uiux.checkbox",
-        "uiux.menu",
-        "uiux.button",
-        "uiux.code-block",
-        "uiux.disclosure",
-      ],
+      accepts: "any",
       multiple: true,
       description: "What the dialog holds.",
     }),
@@ -80,6 +71,6 @@ export const dialogContract = defineContract({
       close: { role: "button", nativeElement: "button" },
     },
   },
-  // A spec can't open a dialog, and one shown from the start would take over the page (ADR 0034).
-  specs: false,
+  // An agent's spec opens it only through a person's activation (ADR 0063).
+  modal: { open: "open", dismissible: "dismissible" },
 });

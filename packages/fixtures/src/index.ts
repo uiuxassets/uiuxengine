@@ -27,6 +27,7 @@ export {
   fixtureRevisions,
   SCRATCH_COLLECTION,
 } from "./revisions.ts";
+export { settingsActions, settingsScreen } from "./settings-screen.ts";
 export { fixtureOverriddenPaths, fixtureTokenFile } from "./tokens.ts";
 
 /**

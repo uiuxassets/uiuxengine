@@ -3,7 +3,7 @@ import { defineContract, event, prop, state } from "@uiuxengine/core";
 export const textareaContract = defineContract({
   id: "uiux.textarea",
   name: "textarea",
-  version: "0.1.0",
+  version: "0.2.0",
   description:
     "Several lines of text that a person types. Takes part in forms like a native textarea.",
   guidelines: [
@@ -64,7 +64,7 @@ export const textareaContract = defineContract({
       description:
         "A person edited the text, once per edit and once for a whole composition, or a form reset the textarea.",
       payload: {
-        value: prop.text({ nullable: true, description: "The text after the edit or reset." }),
+        value: prop.text({ description: "The text after the edit or reset." }),
       },
     }),
     valueCommit: event({

@@ -21,6 +21,8 @@ export interface SpecNode {
   props?: Record<string, unknown>;
   slots?: Record<string, unknown>;
   state?: Record<string, unknown>;
+  shared?: Record<string, unknown>;
+  events?: Record<string, unknown>;
 }
 
 /**
@@ -59,7 +61,7 @@ export function startNode(
   example?: SpecNode,
 ): WorkbenchNode {
   const start = example
-    ? fromSpec(example)
+    ? fromSpec(nodeIn(example, contract.id) ?? example)
     : {
         ...placeholders(contract, (design && previewCases(contract, design)[0]?.props) ?? {}),
         state: {},
@@ -107,9 +109,46 @@ function specSlots(slots: SpecNode["slots"]): Record<string, unknown> {
   return result;
 }
 
-/** A spec, such as a definition's example, as what the workbench starts from. */
+/**
+ * The node of a component in an example. The example of a modal component starts with what opens it,
+ * so the component isn't always at its root.
+ */
+function nodeIn(spec: SpecNode, id: string): SpecNode | undefined {
+  if (spec.component === id) return spec;
+  for (const value of Object.values(spec.slots ?? {})) {
+    for (const item of slotItems(value)) {
+      const found = isSpecNode(item) ? nodeIn(item, id) : undefined;
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+/** An example with one node replaced. */
+function replaced(spec: SpecNode, target: SpecNode, by: SpecNode): SpecNode {
+  if (spec === target) return by;
+  if (!spec.slots) return spec;
+  const swap = (item: unknown) => (isSpecNode(item) ? replaced(item, target, by) : item);
+  const slots = Object.entries(spec.slots).map(([name, value]) => [
+    name,
+    Array.isArray(value) ? value.map(swap) : swap(value),
+  ]);
+  return { ...spec, slots: Object.fromEntries(slots) };
+}
+
+/**
+ * A spec, such as a definition's example, as what the workbench starts from. The workbench holds the
+ * state itself, so state that follows shared state starts from the contract.
+ */
 export function fromSpec(spec: SpecNode): Omit<WorkbenchNode, "component"> {
-  return { props: { ...spec.props }, slots: specSlots(spec.slots), state: { ...spec.state } };
+  const state = Object.entries(spec.state ?? {}).filter(
+    ([, value]) => typeof value !== "object" || value === null || Array.isArray(value),
+  );
+  return {
+    props: { ...spec.props },
+    slots: specSlots(spec.slots),
+    state: Object.fromEntries(state),
+  };
 }
 
 /** Issues with a node's props, slots and state, as a spec would get them. */
@@ -208,4 +247,29 @@ export function nodeSpec(node: WorkbenchNode, contracts: Contracts): SpecNode {
     Object.entries(node.props).filter(([, value]) => value !== undefined),
   );
   return compact({ component: node.component, props, slots, state });
+}
+
+/**
+ * The spec to show for a node: the node itself, or the whole example around it when the component
+ * needs one, as a dialog needs a Button that opens it. Items a person hasn't changed keep the events
+ * the example gives them.
+ */
+export function shownSpec(
+  node: WorkbenchNode,
+  contracts: Contracts,
+  start: WorkbenchNode,
+  example?: SpecNode,
+): SpecNode {
+  const spec = nodeSpec(node, contracts);
+  const own = example && nodeIn(example, node.component);
+  if (!example || !own || own === example) return spec;
+  const unchanged =
+    stableStringify(spec.slots ?? {}) === stableStringify(nodeSpec(start, contracts).slots ?? {});
+  const slots = unchanged ? own.slots : spec.slots;
+  return replaced(example, own, {
+    component: spec.component,
+    ...(spec.props ? { props: spec.props } : {}),
+    ...(own.state ? { state: own.state } : {}),
+    ...(slots ? { slots } : {}),
+  });
 }

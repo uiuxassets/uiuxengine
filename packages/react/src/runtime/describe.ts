@@ -20,6 +20,8 @@ export interface EventDescription {
   description?: string;
   /** JSON Schema for the payload. `{ "not": {} }` when the event reports nothing. */
   payload: JsonSchema;
+  /** Whether it is a person choosing to do something, which can open a modal component. */
+  activation?: true;
 }
 
 export interface RuntimeDescription {
@@ -35,7 +37,7 @@ export interface RuntimeDescription {
     description?: string;
     guidelines?: readonly string[];
     events: EventDescription[];
-    /** JSON Schema for the controllable state a spec node may set in `state`. */
+    /** JSON Schema for a spec node's `state`: first values, or the shared state to follow. */
     state: JsonSchema;
     schema: JsonSchema;
   }[];
@@ -88,6 +90,7 @@ export function describeRuntime(options: {
           name,
           ...(def.description ? { description: def.description } : {}),
           payload: payloadSchema(def.payload),
+          ...(def.activation ? { activation: true as const } : {}),
         })),
         state: stateSchema(contract),
         schema: toJSONSchema(contract),

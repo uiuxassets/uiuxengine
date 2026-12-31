@@ -16,6 +16,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-textarea) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-textarea > [data-uiux-part="textarea"] {
   white-space: normal;
   overflow-wrap: anywhere;

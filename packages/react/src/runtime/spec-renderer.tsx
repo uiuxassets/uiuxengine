@@ -9,7 +9,15 @@ import {
   type ValidatedSpecNode,
   validateSpec,
 } from "@uiuxengine/core";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { isDev } from "../dev.ts";
 import { useCatalogHasIcon } from "../icons.tsx";
 import {
@@ -20,6 +28,8 @@ import {
 } from "../registry.ts";
 import type { ActionRegistry, DispatchResult } from "./actions.ts";
 import type { DestinationRegistry } from "./destinations.ts";
+
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 /** Contracts of the Engine components a spec can use without host components. */
 export const specComponents = reactComponents.map((entry) => entry.contract).filter(inSpecs);
@@ -66,11 +76,27 @@ export interface SpecRendererProps {
   onIssues?: (issues: Issue[]) => void;
 }
 
-/** What the runtime holds for one node: its component, the state its spec gave, and the state now. */
-interface Held {
-  component: string;
+/** Values by name, and the ones the spec gave first. */
+interface Values {
   given: Record<string, unknown>;
   values: Record<string, unknown>;
+}
+
+/** A shared state: the identity of the node that declares it, and its name. */
+interface SharedKey {
+  node: string;
+  name: string;
+}
+
+/** What the runtime holds for one node. */
+interface Held {
+  component: string;
+  /** Its component's own state, without the states that follow shared ones. */
+  own: Values;
+  /** The state it declares for itself and the nodes below it. */
+  shared: Values;
+  /** The shared state each of its states follows, by state. */
+  follows: Record<string, SharedKey>;
 }
 
 type HeldState = ReadonlyMap<string, Held>;
@@ -84,17 +110,29 @@ function identity(parent: string, slot: string, node: ValidatedSpecNode, index: 
   return `${parent}/${slot}${own}`;
 }
 
+/** The identity of the node that declares each shared name, for the names a node can use. */
+type Scope = ReadonlyMap<string, string>;
+
+function scopeOf(node: ValidatedSpecNode, id: string, outer: Scope): Scope {
+  const names = Object.keys(node.shared);
+  return names.length === 0
+    ? outer
+    : new Map([...outer, ...names.map((name) => [name, id] as const)]);
+}
+
 function* withIdentities(
   nodes: readonly ValidatedSpecNode[],
+  outer: Scope = new Map(),
   parent = "",
   slot = "",
-): Generator<[string, ValidatedSpecNode]> {
+): Generator<[string, ValidatedSpecNode, Scope]> {
   for (const [index, node] of nodes.entries()) {
     const id = identity(parent, slot, node, index);
-    yield [id, node];
+    const scope = scopeOf(node, id, outer);
+    yield [id, node, scope];
     for (const [name, value] of Object.entries(node.slots)) {
-      if (Array.isArray(value)) yield* withIdentities(value, id, name);
-      else if ("component" in value) yield* withIdentities([value], id, name);
+      if (Array.isArray(value)) yield* withIdentities(value, scope, id, name);
+      else if ("component" in value) yield* withIdentities([value], scope, id, name);
     }
   }
 }
@@ -104,29 +142,86 @@ function controllableState(node: ValidatedSpecNode) {
 }
 
 /**
- * The state to hold for a new accepted spec (ADR 0028, ADR 0030). A node keeps what it holds while
- * its identity and component stay the same, unless the new spec gives a state a different value
- * than the previous one did. New nodes start from their spec, `null` included, or else the
- * contract, and nodes that left are dropped.
+ * The values to hold for names a spec gives, after the ones held before: a value stays unless the
+ * spec gives a different first value than the last one did.
  */
-function reconcile(previous: HeldState, nodes: readonly ValidatedSpecNode[]): HeldState {
+function carry(
+  given: Record<string, unknown>,
+  names: Iterable<[string, unknown]>,
+  before?: Values,
+) {
+  const values: Record<string, unknown> = {};
+  for (const [name, initial] of names) {
+    const supplied = Object.hasOwn(given, name);
+    const changed = supplied && JSON.stringify(given[name]) !== JSON.stringify(before?.given[name]);
+    const kept = before && !changed && Object.hasOwn(before.values, name);
+    values[name] = kept ? before.values[name] : supplied ? given[name] : initial;
+  }
+  return { given, values };
+}
+
+/**
+ * The state to hold for a new accepted spec (ADR 0028, ADR 0030, ADR 0063). A node keeps what it
+ * holds, shared state included, while its identity and component stay the same, unless the new spec
+ * gives a value that differs from the one the previous spec gave. New nodes start from their spec,
+ * `null` included, or else the contract, and nodes that left are dropped.
+ *
+ * In an agent's spec, a modal component that newly follows a name starts closed, whatever the name
+ * holds: a spec could otherwise let a person set it first, and attach a dialog to it later.
+ */
+function reconcile(
+  previous: HeldState,
+  nodes: readonly ValidatedSpecNode[],
+  author: SpecAuthor,
+): HeldState {
   const next = new Map<string, Held>();
-  for (const [id, node] of withIdentities(nodes)) {
-    const states = controllableState(node);
-    if (states.length === 0) continue;
+  for (const [id, node, scope] of withIdentities(nodes)) {
+    const states = controllableState(node).filter(([name]) => !Object.hasOwn(node.follows, name));
+    const follows = Object.fromEntries(
+      Object.entries(node.follows).map(([state, name]) => [
+        state,
+        { node: scope.get(name) ?? "", name },
+      ]),
+    );
     const before = previous.get(id);
     const kept = before?.component === node.component ? before : undefined;
-    const values: Record<string, unknown> = {};
-    for (const [name, def] of states) {
-      const supplied = Object.hasOwn(node.state, name);
-      const given = node.state[name];
-      const changed = supplied && JSON.stringify(given) !== JSON.stringify(kept?.given[name]);
-      if (kept && !changed && Object.hasOwn(kept.values, name)) values[name] = kept.values[name];
-      else values[name] = supplied ? given : initialStateValue(def);
-    }
-    next.set(id, { component: node.component, given: node.state, values });
+    const own = carry(
+      node.state,
+      states.map(([name, def]) => [name, initialStateValue(def)]),
+      kept?.own,
+    );
+    const shared = carry(node.shared, Object.entries(node.shared), kept?.shared);
+    next.set(id, { component: node.component, own, shared, follows });
+
+    const open = node.contract.modal?.open;
+    const followed = open === undefined ? undefined : follows[open];
+    if (author === "host" || open === undefined || !followed) continue;
+    const last = kept?.follows[open];
+    if (last?.node === followed.node && last.name === followed.name) continue;
+    // The node that declares it comes first, so its values are new and can change here.
+    const declared = next.get(followed.node);
+    if (declared) declared.shared.values[followed.name] = false;
   }
   return next;
+}
+
+/** Held state with one shared value replaced. A node that has left changes nothing. */
+function withShared(held: HeldState, { node, name }: SharedKey, value: unknown): HeldState {
+  const entry = held.get(node);
+  if (!entry || !Object.hasOwn(entry.shared.values, name)) return held;
+  const values = { ...entry.shared.values, [name]: value };
+  return new Map(held).set(node, { ...entry, shared: { ...entry.shared, values } });
+}
+
+function withOwn(held: HeldState, id: string, name: string, value: unknown): HeldState {
+  const entry = held.get(id);
+  if (!entry) return held;
+  const values = { ...entry.own.values, [name]: value };
+  return new Map(held).set(id, { ...entry, own: { ...entry.own, values } });
+}
+
+function sharedValue(held: HeldState, { node, name }: SharedKey): unknown {
+  return held.get(node)?.shared.values[name];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -148,14 +243,17 @@ interface RenderContext {
   dispatch: Dispatch;
   byId: ComponentsById;
   held: HeldState;
-  commit: (id: string, name: string, value: unknown) => void;
+  /** Changes held state. Changes made before React renders again build on each other. */
+  change: (update: (held: HeldState) => HeldState) => void;
+  /** What is held now, which can be newer than what was rendered. */
+  current: () => HeldState;
 }
 
 /**
  * Renders a spec with the production components after validating it. An invalid spec renders
  * nothing (or the fallback): no part of it is rendered, and the state held for the last valid
  * spec is kept. Controllable state, such as a Select's value, is held by the runtime per node and
- * survives a new spec while the node keeps its identity.
+ * survives a new spec while the node keeps its identity, and so is the state nodes share.
  */
 export function SpecRenderer({
   spec,
@@ -218,21 +316,25 @@ export function SpecRenderer({
   );
   const nodes = result.ok ? result.value : undefined;
 
-  const [store, setStore] = useState(() => ({ nodes, held: reconcile(new Map(), nodes ?? []) }));
+  const [store, setStore] = useState(() => ({
+    nodes,
+    held: reconcile(new Map(), nodes ?? [], author),
+  }));
   let held = store.held;
   if (nodes && store.nodes !== nodes) {
-    held = reconcile(store.held, nodes);
+    held = reconcile(store.held, nodes, author);
     setStore({ nodes, held });
   }
-  const commit = useCallback((id: string, name: string, value: unknown) => {
-    setStore((current) => {
-      const entry = current.held.get(id);
-      if (!entry) return current;
-      const next = new Map(current.held);
-      next.set(id, { ...entry, values: { ...entry.values, [name]: value } });
-      return { ...current, held: next };
-    });
+  // An action's payload reads what earlier events in the same tick changed, before React renders.
+  const live = useRef(held);
+  useIsomorphicLayoutEffect(() => {
+    live.current = held;
+  }, [held]);
+  const change = useCallback((update: (held: HeldState) => HeldState) => {
+    live.current = update(live.current);
+    setStore((current) => ({ ...current, held: update(current.held) }));
   }, []);
+  const current = useCallback(() => live.current, []);
 
   const issues = result.ok ? undefined : result.issues;
   useEffect(() => {
@@ -240,7 +342,16 @@ export function SpecRenderer({
   }, [issues, onIssues]);
 
   if (!nodes) return fallback ? fallback(result.issues) : null;
-  const context: RenderContext = { actions, destinations, author, dispatch, byId, held, commit };
+  const context: RenderContext = {
+    actions,
+    destinations,
+    author,
+    dispatch,
+    byId,
+    held,
+    change,
+    current,
+  };
   return nodes.map((node, index) => renderNode(node, identity("", "", node, index), context));
 }
 
@@ -248,11 +359,18 @@ export function SpecRenderer({
  * Renders a validated node, with the nodes in its content slots as React elements. A node's
  * identity is its React key, so a keyed node keeps its component instance when it moves.
  */
-function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext): ReactNode {
-  const { actions, dispatch, byId, held, commit } = context;
+function renderNode(
+  node: ValidatedSpecNode,
+  id: string,
+  context: RenderContext,
+  outer: Scope = new Map(),
+): ReactNode {
+  const { actions, dispatch, byId, held, change, current } = context;
   const Component = byId.get(node.component)?.component;
   if (!Component) return null;
   const props = withDestinations(node, context);
+  const scope = scopeOf(node, id, outer);
+  const keyOf = (name: string): SharedKey => ({ node: scope.get(name) ?? "", name });
 
   const statesByEvent = new Map<string, [string, StateDef][]>();
   for (const [name, def] of controllableState(node)) {
@@ -274,15 +392,31 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
       for (const [name, def] of states) {
         const value = reported[name];
         if (value !== undefined && stateValueProblem(def, value) === undefined) {
-          commit(id, name, value);
+          const followed = Object.hasOwn(node.follows, name) ? node.follows[name] : undefined;
+          change((now) =>
+            followed === undefined
+              ? withOwn(now, id, name, value)
+              : withShared(now, keyOf(followed), value),
+          );
         }
       }
       if (!binding) return;
-      const takes = actions.get(binding.action)?.payload;
+      const takes = binding.action === undefined ? undefined : actions.get(binding.action)?.payload;
+      const read = Object.fromEntries(
+        Object.entries(binding.payload ?? {}).map(([field, { shared }]) => [
+          field,
+          sharedValue(current(), keyOf(shared)),
+        ]),
+      );
+      for (const [name, value] of Object.entries(binding.set ?? {})) {
+        change((now) => withShared(now, keyOf(name), value));
+      }
+      if (binding.action === undefined) return;
+      const available = { ...reported, ...read };
       const sent = takes
         ? Object.fromEntries(
             Object.keys(takes).flatMap((field) =>
-              Object.hasOwn(reported, field) ? [[field, reported[field]]] : [],
+              Object.hasOwn(available, field) ? [[field, available[field]]] : [],
             ),
           )
         : undefined;
@@ -293,12 +427,26 @@ function renderNode(node: ValidatedSpecNode, id: string, context: RenderContext)
   const slots: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(node.slots)) {
     slots[name] = Array.isArray(value)
-      ? value.map((child, index) => renderNode(child, identity(id, name, child, index), context))
+      ? value.map((child, index) =>
+          renderNode(child, identity(id, name, child, index), context, scope),
+        )
       : "component" in value
-        ? renderNode(value, identity(id, name, value, 0), context)
+        ? renderNode(value, identity(id, name, value, 0), context, scope)
         : value;
   }
-  return <Component key={id} {...props} {...held.get(id)?.values} {...slots} {...handlers} />;
+  const followed = Object.fromEntries(
+    Object.entries(node.follows).map(([state, name]) => [state, sharedValue(held, keyOf(name))]),
+  );
+  return (
+    <Component
+      key={id}
+      {...props}
+      {...held.get(id)?.own.values}
+      {...followed}
+      {...slots}
+      {...handlers}
+    />
+  );
 }
 
 /**

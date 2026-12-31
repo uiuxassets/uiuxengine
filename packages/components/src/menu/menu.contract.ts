@@ -3,7 +3,7 @@ import { defineContract, event, prop, requireOneOf, slot, state } from "@uiuxeng
 export const menuContract = defineContract({
   id: "uiux.menu",
   name: "menu",
-  version: "0.1.1",
+  version: "0.2.0",
   description:
     "A button that opens a list of commands. Pressing an item runs its command; a menu holds no value.",
   guidelines: [
@@ -46,6 +46,7 @@ export const menuContract = defineContract({
     itemPress: event({
       description:
         "A person or an authorized agent pressed an enabled item. The menu then asks to close.",
+      activation: true,
       payload: {
         value: prop.text({ required: true, description: "The pressed item's value." }),
       },

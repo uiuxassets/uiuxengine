@@ -12,6 +12,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-tab-panel) {
+  --_uiux-minimum: 240px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-tab-panel > [data-uiux-part="content"] {
   display: flex;
   box-sizing: border-box;

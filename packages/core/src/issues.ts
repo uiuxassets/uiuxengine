@@ -8,6 +8,7 @@ export type IssueCode =
   | "unknown_destination"
   | "unknown_icon"
   | "unknown_state"
+  | "unknown_shared"
   | "unknown_key"
   | "duplicate_key"
   | "invalid_type"

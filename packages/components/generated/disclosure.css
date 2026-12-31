@@ -10,6 +10,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-disclosure) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-disclosure > [data-uiux-part="trigger"] {
   display: flex;
   box-sizing: border-box;

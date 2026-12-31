@@ -9,6 +9,11 @@
   min-width: 160px;
 }
 
+:where(.uiux-select) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-select > [data-uiux-part="trigger"] {
   display: flex;
   box-sizing: border-box;

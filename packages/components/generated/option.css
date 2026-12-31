@@ -13,6 +13,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-option) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-option > [data-uiux-part="indicator"] {
   display: flex;
   box-sizing: border-box;

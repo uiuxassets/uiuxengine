@@ -239,6 +239,9 @@
   --uiux-icon-size-sm: var(--uiux-size-14);
   --uiux-icon-size-md: var(--uiux-size-16);
   --uiux-icon-size-lg: var(--uiux-size-16);
+  --uiux-layout-gap-sm: var(--uiux-size-6);
+  --uiux-layout-gap-md: var(--uiux-size-12);
+  --uiux-layout-gap-lg: var(--uiux-size-20);
 }
 
 :where(:root), [data-uiux-density="standard"] {
@@ -271,6 +274,9 @@
   --uiux-icon-size-sm: var(--uiux-size-16);
   --uiux-icon-size-md: var(--uiux-size-16);
   --uiux-icon-size-lg: var(--uiux-size-20);
+  --uiux-layout-gap-sm: var(--uiux-size-8);
+  --uiux-layout-gap-md: var(--uiux-size-16);
+  --uiux-layout-gap-lg: var(--uiux-size-24);
 }
 
 [data-uiux-density="comfortable"] {
@@ -303,4 +309,7 @@
   --uiux-icon-size-sm: var(--uiux-size-16);
   --uiux-icon-size-md: var(--uiux-size-20);
   --uiux-icon-size-lg: var(--uiux-size-20);
+  --uiux-layout-gap-sm: var(--uiux-size-10);
+  --uiux-layout-gap-md: var(--uiux-size-20);
+  --uiux-layout-gap-lg: var(--uiux-size-32);
 }

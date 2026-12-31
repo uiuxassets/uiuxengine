@@ -81,9 +81,9 @@ describe("a number state", () => {
   });
 
   it("is a number in a spec's JSON Schema", () => {
-    expect(stateSchema(separator())).toEqual({
+    expect(stateSchema(separator())).toMatchObject({
       type: "object",
-      properties: { size: { type: "number" } },
+      properties: { size: { anyOf: [{ type: "number" }, { required: ["shared"] }] } },
       additionalProperties: false,
     });
   });

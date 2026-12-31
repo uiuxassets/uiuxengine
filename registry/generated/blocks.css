@@ -15,6 +15,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-empty-state) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-empty-state > [data-uiux-part="icon"] {
   display: inline-flex;
   flex: none;

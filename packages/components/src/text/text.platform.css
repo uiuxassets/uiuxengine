@@ -1,0 +1,9 @@
+/*
+ * Browser-only text behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in text.design.ts.
+ */
+
+/* The design decides the space around it, not the browser. */
+.uiux-text {
+  margin: 0;
+}

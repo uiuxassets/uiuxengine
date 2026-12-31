@@ -883,11 +883,16 @@ describe("host components", () => {
       ["uiux.segment", "segment"],
       ["uiux.segmented-control", "segmented-control"],
       ["uiux.field", "field"],
+      ["uiux.toolbar", "toolbar"],
       ["uiux.code-block", "code-block"],
       ["uiux.link", "link"],
       ["uiux.link-button", "link-button"],
       ["uiux.badge", "badge"],
+      ["uiux.heading", "heading"],
+      ["uiux.text", "text"],
+      ["uiux.stack", "stack"],
       ["uiux.disclosure", "disclosure"],
+      ["uiux.dialog", "dialog"],
       ["acme.notice", undefined],
     ]);
   });
@@ -910,11 +915,16 @@ describe("describeRuntime", () => {
       "segment",
       "segmentedControl",
       "field",
+      "toolbar",
       "codeBlock",
       "link",
       "linkButton",
       "badge",
+      "heading",
+      "text",
+      "stack",
       "disclosure",
+      "dialog",
     ]);
     const select = description.components.find((c) => c.name === "select");
     expect(select?.events.map((e) => e.name)).toEqual(["valueChange", "openChange"]);
@@ -930,10 +940,13 @@ describe("describeRuntime", () => {
       additionalProperties: false,
     });
     expect(select?.state).toMatchObject({
-      properties: { value: { type: ["string", "null"] }, open: { type: "boolean" } },
+      properties: {
+        value: { anyOf: [{ type: ["string", "null"] }, { required: ["shared"] }] },
+        open: { anyOf: [{ type: "boolean" }, { required: ["shared"] }] },
+      },
     });
     expect(description.components[0]?.events).toEqual([
-      expect.objectContaining({ name: "press", payload: { not: {} } }),
+      expect.objectContaining({ name: "press", payload: { not: {} }, activation: true }),
     ]);
     expect(description.actions).toEqual([
       { name: "analysis.run", description: "Runs the analysis.", allowAgent: true },

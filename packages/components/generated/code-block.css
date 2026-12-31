@@ -16,6 +16,11 @@
   color: var(--uiux-color-fg-default);
 }
 
+:where(.uiux-code-block) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
 .uiux-code-block > [data-uiux-part="scroll"] {
   display: flex;
   box-sizing: border-box;

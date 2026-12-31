@@ -1,4 +1,5 @@
 import {
+  acceptedIds,
   type ChildSizing,
   type ComponentContract,
   type ContentItem,
@@ -270,7 +271,9 @@ function filledWherePlaced(id: string, axis: "width" | "height", manifest: Engin
     walkDesign(design.root, (node) => {
       if (node.kind === "slot") {
         const slot = contract.slots?.[node.source.slot];
-        if (slot?.kind === "content" && slot.accepts.includes(id)) sizes.push(node.items?.[axis]);
+        // In a slot that takes anything, a designer sets whether an instance fills (ADR 0062).
+        const listed = slot?.kind === "content" && slot.accepts !== "any" && slot.accepts;
+        if (listed && listed.includes(id)) sizes.push(node.items?.[axis]);
       }
       if (node.kind === "instance" && node.component === id) sizes.push(node.layout?.[axis]);
     });
@@ -281,7 +284,8 @@ function filledWherePlaced(id: string, axis: "width" | "height", manifest: Engin
 /**
  * A component can't fill a container in Figma, because it has none. A root that fills gets its
  * maximum size (or else its minimum) as a fixed size, and instances can be set to fill. Without
- * either it hugs, which is only worth a warning if it's placed somewhere it doesn't fill.
+ * either it hugs, which is only worth a warning if it's placed somewhere it doesn't fill, and has
+ * more than slots, whose items give it a size.
  */
 function rootSizing(
   input: DesignSizing | undefined,
@@ -292,7 +296,9 @@ function rootSizing(
   if (input !== "fill") return sizing(input, context);
   const size = limits.max ?? limits.min;
   if (size !== undefined) return { fixed: value(size, 0, context) };
-  if (filledWherePlaced(context.component.contract.id, axis, context.manifest)) return "hug";
+  const { contract, design } = context.component;
+  if (design.root.children.every((node) => node.kind === "slot")) return "hug";
+  if (filledWherePlaced(contract.id, axis, context.manifest)) return "hug";
   context.warnings.add(
     `The root fills its container's ${axis}. A Figma component can't, so it hugs its content; set a min or max ${axis} to give it a size.`,
   );
@@ -611,6 +617,7 @@ function frameProps(
     primaryAlign: justify[layout.justify ?? "start"],
     counterAlign: align[layout.align ?? "start"],
     gap: value(layout.gap, 0, context),
+    ...(layout.wraps ? { wraps: true as const } : {}),
     paddingLeft: value(layout.padding?.start ?? layout.padding?.x, 0, context),
     paddingRight: value(layout.padding?.end ?? layout.padding?.x, 0, context),
     paddingY: value(layout.padding?.y, 0, context),
@@ -834,11 +841,11 @@ export function planComponentSet(
               name: slot,
               type: "SLOT",
               description: def.description ?? "",
-              preferred: def.accepts.map((id) => childSet(id, children)[1].id),
+              preferred: acceptedIds(def).map((id) => childSet(id, children)[1].id),
               min: def.required ? 1 : null,
               max: def.multiple ? null : 1,
               stretch: part.items?.width === "fill",
-              onlyPreferred: true,
+              onlyPreferred: def.accepts !== "any",
               emptyByDefault: false,
             },
             propKey(contract, slot),
