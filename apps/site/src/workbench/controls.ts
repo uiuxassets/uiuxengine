@@ -62,8 +62,12 @@ export interface Controls {
   events: string[];
 }
 
-export function controlsOf(contract: ComponentContract, design: DesignDefinition): Controls {
-  const axes = new Set(design.axes);
+/**
+ * The controls of a contract. The design says which props are axes and which visual states there
+ * are, so without one, as for a Pro block (ADR 0059), no prop is an axis and no state is forced.
+ */
+export function controlsOf(contract: ComponentContract, design?: DesignDefinition): Controls {
+  const axes = new Set(design?.axes);
   const props = Object.entries(contract.props)
     .map(([name, def]) => ({ name, def, axis: axes.has(name) }))
     .sort((a, b) => Number(b.axis) - Number(a.axis));
@@ -85,7 +89,7 @@ export function controlsOf(contract: ComponentContract, design: DesignDefinition
     return { name, def, controllable: def.event !== undefined, ...(keys ? { keys } : {}) };
   });
 
-  const dimensions = stateDimensions(design);
+  const dimensions = design ? stateDimensions(design) : [];
   const visual = dimensions.flatMap(([name, dimension]): VisualControl[] => {
     if (dimension.kind === "prop") return [];
     if (dimension.kind === "state" && contract.state?.[dimension.state]?.event) return [];

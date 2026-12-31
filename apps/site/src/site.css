@@ -869,6 +869,24 @@ summary {
   box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
 }
 
+/* Every card shows its definition in an area of the same size: rendered, or a Pro item's image */
+.card-preview {
+  display: grid;
+  place-items: center;
+  height: 11rem;
+  margin: calc(-1 * var(--site-gutter)) calc(-1 * var(--site-gutter)) var(--site-gutter);
+  padding: var(--uiux-size-16);
+  border-bottom: 1px solid var(--uiux-color-border-default);
+  border-radius: 12px 12px 0 0;
+  background: var(--uiux-color-bg-canvas);
+  overflow: hidden;
+}
+
+.card-preview > [inert] {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .card h2 {
   margin: 0 0 var(--uiux-size-8);
   font-size: 1.15rem;
@@ -894,9 +912,14 @@ summary {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: var(--uiux-size-12);
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px var(--uiux-color-border-default);
+}
+
+.card-preview > .pro-image {
+  width: calc(100% + 2 * var(--uiux-size-16));
+  max-width: none;
+  height: 11rem;
+  object-fit: cover;
+  object-position: left top;
 }
 
 .pro-image-dark,
@@ -916,155 +939,6 @@ summary {
   :root:not([data-uiux-color-mode]) .pro-image-dark {
     display: block;
   }
-}
-
-/* A Pro item's live preview, in a frame a person can resize, and its code */
-
-.pro-item {
-  margin-bottom: var(--uiux-size-32);
-}
-
-.pro-panel:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--site-gap);
-  min-width: 0;
-  padding-top: var(--uiux-size-12);
-}
-
-.pro-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--uiux-size-8) var(--uiux-size-12);
-}
-
-.pro-bar > .uiux-button {
-  margin-inline-start: auto;
-}
-
-.pro-panel .pro-image {
-  margin: 0;
-}
-
-.pro-stage {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  justify-items: start;
-}
-
-.pro-stage > .pro-image {
-  grid-column: 1 / -1;
-}
-
-.pro-frame {
-  grid-area: 1 / 1;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px var(--uiux-color-border-default);
-}
-
-.pro-frame iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-/* Each handle stands over the edge it moves, half over each side */
-.pro-resize-width {
-  grid-area: 1 / 1;
-  z-index: 1;
-  justify-self: end;
-  margin-inline-end: calc(var(--uiux-control-height-sm) / -2);
-}
-
-.pro-resize-height {
-  grid-area: 1 / 1;
-  z-index: 1;
-  align-self: end;
-  justify-self: stretch;
-  margin-bottom: calc(var(--uiux-control-height-sm) / -2);
-}
-
-/* A grip on each edge, since the edge alone doesn't look like something to drag */
-.pro-resize-width,
-.pro-resize-height {
-  position: relative;
-}
-
-.pro-resize-width::after,
-.pro-resize-height::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 36px;
-  border-radius: 3px;
-  background: var(--uiux-color-border-strong);
-  box-shadow: 0 0 0 2px var(--uiux-color-bg-canvas);
-}
-
-.pro-resize-height::after {
-  width: 36px;
-  height: 6px;
-}
-
-/* Where the page is about as wide as a phone, there is no other width to show */
-@media (max-width: 40em) {
-  .pro-widths,
-  .pro-resize-width {
-    display: none;
-  }
-}
-
-.pro-source {
-  max-height: 36rem;
-}
-
-.pro-locked {
-  position: relative;
-  display: grid;
-  min-height: 18rem;
-  border-radius: 8px;
-  background: var(--uiux-color-bg-surface);
-  box-shadow: inset 0 0 0 1px var(--uiux-color-border-default);
-}
-
-.pro-lines {
-  grid-area: 1 / 1;
-  display: grid;
-  align-content: center;
-  gap: var(--uiux-size-12);
-  padding: var(--uiux-size-24);
-}
-
-.pro-lines span {
-  height: var(--uiux-size-8);
-  border-radius: 4px;
-  background: var(--uiux-color-border-default);
-  opacity: 0.5;
-}
-
-.pro-locked-message {
-  grid-area: 1 / 1;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-self: center;
-  justify-self: center;
-  justify-content: center;
-  gap: var(--uiux-size-12);
-  max-width: 26rem;
-  margin: var(--uiux-size-16);
-  padding: var(--uiux-size-24);
-  border-radius: 12px;
-  background: var(--uiux-color-bg-canvas);
-  box-shadow: 0 0 0 1px var(--uiux-color-border-default);
-  text-align: center;
-}
-
-.pro-locked-message > [role="status"] {
-  flex-basis: 100%;
-  margin: 0;
 }
 
 /* Pro's prices */
@@ -1157,17 +1031,94 @@ summary {
   min-width: 0;
 }
 
+/* Its controls need script, and a browser without it shows none of them */
+@media (scripting: none) {
+  .stage-bar {
+    display: none;
+  }
+}
+
 .stage-bar > [data-uiux-part="items"] {
   flex: 1;
   gap: var(--uiux-size-8) var(--uiux-size-12);
 }
 
 .stage-bar > :where([data-uiux-part="items"]) > .uiux-field {
-  flex: 0 1 11rem;
+  flex: 0 1 8.5rem;
 }
 
 .stage-bar > :where([data-uiux-part="items"]) > :last-child {
   margin-inline-start: auto;
+}
+
+/* The preview's box, which a person can resize, whether the page renders the preview or frames it */
+.stage-box {
+  position: relative;
+  max-width: 100%;
+}
+
+.stage-frame {
+  display: grid;
+  min-height: 220px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.stage-frame:has(> :is(.preview-frame, .pro-image)) {
+  box-shadow: 0 0 0 1px var(--uiux-color-border-default);
+}
+
+/* A frame can't take the height of what it shows */
+.preview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.stage-frame:not([style]):has(> .preview-frame) {
+  height: 420px;
+}
+
+/* Each handle stands over the edge it moves, half over each side */
+.stage-resize-width,
+.stage-resize-height {
+  position: absolute;
+  z-index: 1;
+}
+
+.stage-resize-width {
+  inset-block: 0;
+  inset-inline-end: calc(var(--uiux-control-height-sm) / -2);
+}
+
+.stage-resize-height {
+  inset-inline: 0;
+  bottom: calc(var(--uiux-control-height-sm) / -2);
+}
+
+/* A grip on each edge, since the edge alone doesn't look like something to drag */
+.stage-resize-width::after,
+.stage-resize-height::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 36px;
+  border-radius: 3px;
+  background: var(--uiux-color-border-strong);
+  box-shadow: 0 0 0 2px var(--uiux-color-bg-canvas);
+}
+
+.stage-resize-height::after {
+  width: 36px;
+  height: 6px;
+}
+
+/* Where the page is about as wide as a phone, there is no other width to show */
+@media (max-width: 40em) {
+  .stage-resize-width {
+    display: none;
+  }
 }
 
 /* The stage paints its own canvas, so that its color mode shows even when it differs from the page's */
@@ -1260,6 +1211,33 @@ summary {
 .output-panel > :where([data-uiux-part="content"]) > .code pre {
   height: 100%;
   max-height: 24rem;
+}
+
+.source-bar {
+  margin: var(--site-gutter) var(--site-gutter) 0;
+}
+
+.source-bar > :where([data-uiux-part="items"]) > .uiux-field {
+  flex: 0 1 14rem;
+}
+
+/* What stands where a block's code would be */
+.source-message {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--uiux-size-12);
+  min-height: 0;
+  padding: var(--uiux-size-24) var(--site-gutter);
+  overflow: auto;
+  text-align: center;
+}
+
+.source-message > [role="status"] {
+  flex-basis: 100%;
+  margin: 0;
 }
 
 .events {

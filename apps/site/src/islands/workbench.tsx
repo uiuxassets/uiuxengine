@@ -24,7 +24,15 @@ import {
   Toolbar,
 } from "@uiuxengine/react";
 import { collections } from "@uiuxengine/tokens";
-import { type ReactNode, useId, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { designs, siteComponents } from "../definitions.ts";
 import { destinations, destinationURL, withURLs } from "../destinations.ts";
 import { icons } from "../icons.ts";
@@ -52,23 +60,45 @@ import {
 } from "../workbench/tokens.ts";
 import { CopyButton } from "./copy.tsx";
 import { PanelSplitter } from "./panel-sizes.tsx";
+import { type SourceLocation, SourceView } from "./source.tsx";
 import { Issues } from "./spec.tsx";
+import {
+  type ItemImages,
+  OWN_SIZE,
+  PreviewFrame,
+  previewAddress,
+  STAGE_WIDTHS,
+  Stage,
+  type StageSize,
+  type StageWidth,
+} from "./stage.tsx";
 import { usePageModes, useStoredTokens } from "./token-store.ts";
 
 const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry]));
-const contracts: Contracts = new Map(siteComponents.map(({ contract }) => [contract.id, contract]));
+const siteContracts: Contracts = new Map(
+  siteComponents.map(({ contract }) => [contract.id, contract]),
+);
 const npm = new Set(reactComponents.map(({ contract }) => contract.id));
 
 const COLOR_MODES = ["inherit", "light", "dark"] as const;
 const DENSITIES = ["inherit", "compact", "standard", "comfortable"] as const;
 const NONE = "(none)";
 const EXAMPLE = "example";
+/** What a framed preview's prop is until a person sets it, since its example may compute it. */
+const AS_EXAMPLE = "(as the example)";
+
+const WIDTH_LABELS: Readonly<Record<StageWidth, string>> = {
+  full: "Full width",
+  tablet: "Tablet",
+  phone: "Phone",
+};
 
 /** What the bottom panel shows. */
 const VIEW_LABELS: Readonly<Record<OutputView, string>> = {
   react: "React",
   spec: "Spec",
   events: "Events",
+  source: "Source",
 };
 
 /** The narrow tier, where the inspector and the output take turns below the stage. */
@@ -159,6 +189,19 @@ export interface WorkbenchProps {
   tokensPage: string;
   /** The site's root, relative to this page, for the links the stage shows. */
   root: string;
+  /** A definition the site doesn't render, whose preview is on another site (ADR 0059). */
+  framed?: FramedPreview;
+  /** Where a block's files are. Components come from npm, so they have none. */
+  source?: SourceLocation;
+}
+
+/** What stands for a Pro block's component and design, which the site doesn't have. */
+export interface FramedPreview {
+  title: string;
+  contract: ComponentContract;
+  images: ItemImages;
+  /** The live preview's address, on an origin of its own. */
+  preview: string;
 }
 
 let index: TokenIndex | undefined;
@@ -171,32 +214,14 @@ const tokens = () => {
 /**
  * A component on its own stage, with every prop, slot, state and visual state its contract and
  * design define in the inspector, and the same node as React and as a spec. Nothing in it is
- * specific to one component.
+ * specific to one component. A Pro block has the same page: its contract is public, so only what
+ * needs its design or its source is missing.
  */
-export function Workbench({
-  id,
-  example,
-  container,
-  examples,
-  blocks,
-  tokensPage,
-  root,
-}: WorkbenchProps) {
-  const entry = byId.get(id);
-  const design = designs.get(id);
-  if (!entry || !design) return null;
-  return (
-    <Bench
-      contract={entry.contract}
-      design={design}
-      example={example}
-      container={container}
-      examples={examples}
-      blocks={blocks}
-      tokensPage={tokensPage}
-      root={root}
-    />
-  );
+export function Workbench(props: WorkbenchProps) {
+  const contract = props.framed?.contract ?? siteContracts.get(props.id);
+  const design = designs.get(props.id);
+  if (!contract || (!design && !props.framed)) return null;
+  return <Bench {...props} contract={contract} design={design} />;
 }
 
 function Bench({
@@ -208,35 +233,42 @@ function Bench({
   blocks,
   tokensPage,
   root,
-}: {
+  framed,
+  source,
+}: WorkbenchProps & {
   contract: ComponentContract;
-  design: DesignDefinition;
-  example: SpecNode | undefined;
-  container: Container | undefined;
-  examples: Record<string, SpecNode>;
-  blocks: Record<string, string>;
-  tokensPage: string;
-  root: string;
+  design: DesignDefinition | undefined;
 }) {
   const baseId = useId();
   const start = useMemo(() => startNode(contract, design, example), [contract, design, example]);
   const controls = useMemo(() => controlsOf(contract, design), [contract, design]);
+  const contracts = useMemo(
+    () => (framed ? new Map([...siteContracts, [contract.id, contract]]) : siteContracts),
+    [framed, contract],
+  );
   const options = scenarios[contract.id] ?? [];
 
   const [node, setNode] = useState(start);
+  /** The props a person set in a framed preview. Its example keeps the others. */
+  const [chosen, setChosen] = useState<Record<string, unknown>>({});
+  const [size, setSize] = useState<StageSize>(OWN_SIZE);
+  const screen = useRef<HTMLDivElement>(null);
+  const [canFill, setCanFill] = useState(false);
+  useEffect(() => setCanFill(document.fullscreenEnabled === true), []);
   const [scenario, setScenario] = useState(EXAMPLE);
   const [forced, setForced] = useState<StateValues>({});
   const [colorMode, setColorMode] = useState<string>("inherit");
   const [density, setDensity] = useState<string>("inherit");
   const [log, setLog] = useState<string[]>([]);
   const [generation, setGeneration] = useState(0);
-  const { tabs } = useSetting(layout);
+  const { tabs, panels } = useSetting(layout);
   const narrow = useNarrow();
   const { stored } = useStoredTokens();
   const page = usePageModes();
 
   const restart = (next: WorkbenchNode) => {
     setNode(next);
+    setChosen({});
     setForced({});
     setLog([]);
     setGeneration((value) => value + 1);
@@ -250,11 +282,18 @@ function Bench({
     setScenario(EXAMPLE);
     setColorMode("inherit");
     setDensity("inherit");
+    setSize(OWN_SIZE);
     restart(start);
   };
 
   const set = (group: "props" | "slots" | "state", name: string, value: unknown) =>
     setNode((current) => ({ ...current, [group]: { ...current[group], [name]: value } }));
+  /** Sets a prop of a framed preview, or gives it back to the example. */
+  const setFramed = (name: string, value: unknown) => {
+    const { [name]: _previous, ...others } = chosen;
+    setChosen(value === undefined ? others : { ...others, [name]: value });
+    set("props", name, value ?? start.props[name]);
+  };
   const addLog = (entry: string) => setLog((current) => [entry, ...current].slice(0, 6));
 
   const issues = nodeIssues(contract, node);
@@ -264,9 +303,24 @@ function Bench({
     return npm.has(component) || !folder ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
   };
   const hasEvents = controls.events.length > 0;
-  const view = tabs.output === "events" && !hasEvents ? "react" : tabs.output;
+  const views: readonly OutputView[] = [
+    "react",
+    "spec",
+    ...(hasEvents ? (["events"] as const) : []),
+    ...(source ? (["source"] as const) : []),
+  ];
+  const view = views.includes(tabs.output) ? tabs.output : "react";
+  const outputShown = narrow ? tabs.narrow === "output" : panels.bottom;
 
-  const attributes = forcedAttributes(contract, design, node.props, forced, node.state);
+  const shownMode = colorMode === "inherit" ? (page["color-mode"] as string) : colorMode;
+  const shownDensity = density === "inherit" ? (page.density as string) : density;
+  const width =
+    (Object.keys(STAGE_WIDTHS) as StageWidth[]).find((name) => STAGE_WIDTHS[name] === size.width) ??
+    "custom";
+
+  const attributes = design
+    ? forcedAttributes(contract, design, node.props, forced, node.state)
+    : {};
   const own = {
     ...withElements(contract, {
       ...withURLs(contract, node.props, (name) => destinationURL(root, name)),
@@ -345,6 +399,21 @@ function Bench({
               </Select>
             </Field>
           ) : null}
+          <Field label="Width">
+            <Select
+              value={width}
+              onValueChange={({ value }) => {
+                if (value && value in STAGE_WIDTHS) {
+                  setSize({ ...size, width: STAGE_WIDTHS[value as StageWidth] });
+                }
+              }}
+            >
+              {(Object.keys(STAGE_WIDTHS) as StageWidth[]).map((name) => (
+                <Option key={name} value={name} label={WIDTH_LABELS[name]} />
+              ))}
+              {width === "custom" ? <Option value="custom" label={`${size.width} pixels`} /> : null}
+            </Select>
+          </Field>
           <Field label="Stage color mode">
             <Select
               value={colorMode}
@@ -370,31 +439,51 @@ function Bench({
               ))}
             </Select>
           </Field>
+          {canFill ? (
+            <Button
+              variant="ghost"
+              label="Full screen"
+              onPress={() =>
+                void screen.current?.requestFullscreen().catch(() => setCanFill(false))
+              }
+            />
+          ) : null}
           <Button variant="ghost" label="Reset" onPress={reset} />
         </Toolbar>
-        <div
-          className="stage"
-          data-uiux-color-mode={colorMode === "inherit" ? undefined : colorMode}
-          data-uiux-density={density === "inherit" ? undefined : density}
-          style={
-            stored?.scope === "preview"
-              ? stageProperties(stored.file, {
-                  "color-mode":
-                    colorMode === "inherit" ? (page["color-mode"] as string) : colorMode,
-                  density: density === "inherit" ? (page.density as string) : density,
-                })
-              : undefined
-          }
-          key={generation}
-          onClickCapture={(event) => {
-            const link = (event.target as Element).closest("a[href]");
-            if (!link) return;
-            event.preventDefault();
-            addLog(`Link to ${link.getAttribute("href")}, not followed in the stage`);
-          }}
-        >
-          {preview}
-        </div>
+        <Stage size={size} onSize={setSize} screen={screen}>
+          {framed ? (
+            <PreviewFrame
+              key={generation}
+              title={framed.title}
+              images={framed.images}
+              address={previewAddress(framed.preview, {
+                mode: shownMode ?? "light",
+                density: shownDensity ?? "standard",
+                props: chosen,
+              })}
+            />
+          ) : (
+            <div
+              className="stage"
+              data-uiux-color-mode={colorMode === "inherit" ? undefined : colorMode}
+              data-uiux-density={density === "inherit" ? undefined : density}
+              style={
+                stored?.scope === "preview"
+                  ? stageProperties(stored.file, { "color-mode": shownMode, density: shownDensity })
+                  : undefined
+              }
+              key={generation}
+              onClickCapture={(event) => {
+                const link = (event.target as Element).closest("a[href]");
+                if (!link) return;
+                event.preventDefault();
+                addLog(`Link to ${link.getAttribute("href")}, not followed in the stage`);
+              }}
+            >
+              {preview}
+            </div>
+          )}
+        </Stage>
         {container ? (
           <p className="muted stage-note">
             Shown in a {byId.get(container.id)?.contract.name}, held open, because its role needs
@@ -425,16 +514,15 @@ function Bench({
             <Tabs
               value={view}
               onValueChange={({ value }) => {
-                if (value === "react" || value === "spec" || value === "events") {
-                  chooseTab({ output: value });
-                }
+                const next = views.find((name) => name === value);
+                if (next) chooseTab({ output: next });
               }}
             >
               <div className="bottom-bar">
                 <TabList accessibleLabel="Output">
-                  <Tab value="react" label={VIEW_LABELS.react} />
-                  <Tab value="spec" label={VIEW_LABELS.spec} />
-                  {hasEvents ? <Tab value="events" label={VIEW_LABELS.events} /> : null}
+                  {views.map((name) => (
+                    <Tab key={name} value={name} label={VIEW_LABELS[name]} />
+                  ))}
                 </TabList>
               </div>
               <TabPanel value="react" className="output-panel" tabIndex={-1}>
@@ -457,7 +545,17 @@ function Bench({
               </TabPanel>
               {hasEvents ? (
                 <TabPanel value="events" className="output-panel" tabIndex={-1}>
-                  <Events baseId={baseId} contract={contract} events={controls.events} log={log} />
+                  <Events
+                    baseId={baseId}
+                    contract={contract}
+                    events={controls.events}
+                    log={framed ? undefined : log}
+                  />
+                </TabPanel>
+              ) : null}
+              {source ? (
+                <TabPanel value="source" className="output-panel" tabIndex={-1}>
+                  <SourceView location={source} open={view === "source" && outputShown} />
                 </TabPanel>
               ) : null}
             </Tabs>
@@ -469,22 +567,32 @@ function Bench({
             <h2 id={`${baseId}inspector`}>Inspector</h2>
             <Inspector
               contract={contract}
+              contracts={contracts}
               controls={controls}
               node={node}
               forced={forced}
               examples={examples}
               set={set}
               force={(name, value) => setForced((current) => ({ ...current, [name]: value }))}
+              {...(framed ? { framed: { chosen, set: setFramed } } : {})}
             />
-            <PartTokens
-              design={design}
-              context={{
-                props: applyDefaults(contract, { ...node.props, ...node.slots }),
-                states: forced,
-                state: node.state,
-              }}
-              tokensPage={tokensPage}
-            />
+            {design ? (
+              <PartTokens
+                design={design}
+                context={{
+                  props: applyDefaults(contract, { ...node.props, ...node.slots }),
+                  states: forced,
+                  state: node.state,
+                }}
+                tokensPage={tokensPage}
+              />
+            ) : (
+              <Group title="Tokens">
+                <p className="muted inspector-note">
+                  Comes with the source: the design says which token each part uses.
+                </p>
+              </Group>
+            )}
           </TabPanel>
         </section>
       </Tabs>
@@ -544,49 +652,81 @@ function Choose({
 
 const same = (value: string) => ({ value, label: value });
 
+/** The choices of a prop that is on, off, or in a framed preview as its example has it. */
+const FRAMED_BOOLEAN = [
+  same(AS_EXAMPLE),
+  { value: "true", label: "On" },
+  { value: "false", label: "Off" },
+];
+
 function Inspector({
   contract,
+  contracts,
   controls,
   node,
   forced,
   examples,
   set,
   force,
+  framed,
 }: {
   contract: ComponentContract;
+  contracts: Contracts;
   controls: Controls;
   node: WorkbenchNode;
   forced: StateValues;
   examples: Record<string, SpecNode>;
   set: (group: "props" | "slots" | "state", name: string, value: unknown) => void;
   force: (name: string, value: string | boolean) => void;
+  /** For a framed preview, the props a person set, and what sets one or gives it back. */
+  framed?: {
+    chosen: Readonly<Record<string, unknown>>;
+    set: (name: string, value: unknown) => void;
+  };
 }) {
+  const setProp = framed?.set ?? ((name: string, value: unknown) => set("props", name, value));
+  const placeholder = framed ? "As the example" : undefined;
   return (
     <>
       {controls.props.length > 0 ? (
         <Group title="Props">
           {controls.props.map(({ name, def }) => {
-            const value = node.props[name];
+            const value = (framed?.chosen ?? node.props)[name];
             switch (def.kind) {
               case "enum": {
-                const unset = def.required || def.default !== undefined ? [] : [same(NONE)];
+                const none = framed ? AS_EXAMPLE : NONE;
+                const unset =
+                  !framed && (def.required || def.default !== undefined) ? [] : [same(none)];
                 return (
                   <Choose
                     key={name}
                     label={name}
-                    value={String(value ?? def.default ?? NONE)}
+                    value={String(value ?? (framed ? none : (def.default ?? none)))}
                     values={[...unset, ...def.values.map(same)]}
-                    onChange={(next) => set("props", name, next === NONE ? undefined : next)}
+                    onChange={(next) => setProp(name, next === none ? undefined : next)}
                   />
                 );
               }
               case "boolean":
+                if (framed) {
+                  return (
+                    <Choose
+                      key={name}
+                      label={name}
+                      value={String(value ?? AS_EXAMPLE)}
+                      values={FRAMED_BOOLEAN}
+                      onChange={(next) =>
+                        setProp(name, next === AS_EXAMPLE ? undefined : next === "true")
+                      }
+                    />
+                  );
+                }
                 return (
                   <Checkbox
                     key={name}
                     label={name}
                     checked={(value ?? def.default) === true}
-                    onCheckedChange={({ checked }) => set("props", name, checked)}
+                    onCheckedChange={({ checked }) => setProp(name, checked)}
                   />
                 );
               case "number":
@@ -599,9 +739,9 @@ function Inspector({
                       max={def.max}
                       step={def.integer ? 1 : "any"}
                       value={typeof value === "number" ? value : ""}
+                      placeholder={placeholder}
                       onChange={(event) =>
-                        set(
-                          "props",
+                        setProp(
                           name,
                           event.target.value === "" ? undefined : Number(event.target.value),
                         )
@@ -610,12 +750,22 @@ function Inspector({
                   </label>
                 );
               default:
+                // A framed preview takes no destination, since one is a URL.
+                if (framed && def.kind === "destination") {
+                  return (
+                    <div key={name} className="inspector-read">
+                      <span className="inspector-name">{name}</span>
+                      <span className="muted">As the example</span>
+                    </div>
+                  );
+                }
                 return (
                   <Field key={name} label={name}>
                     <Input
                       value={typeof value === "string" ? value : ""}
+                      {...(placeholder ? { placeholder } : {})}
                       onValueChange={({ value: next }) =>
-                        set("props", name, next === "" ? undefined : next)
+                        setProp(name, next === "" ? undefined : next)
                       }
                     />
                   </Field>
@@ -629,7 +779,7 @@ function Inspector({
         <Group title="Slots">
           {controls.slots.map((slot) => {
             const value = node.slots[slot.name];
-            if (slot.kind === "icon") {
+            if (slot.kind === "icon" && !framed) {
               const id = (value as { id?: string } | undefined)?.id ?? NONE;
               return (
                 <Choose
@@ -644,6 +794,16 @@ function Inspector({
               );
             }
             const items = slotItems(value).filter(isContentItem);
+            if (framed || slot.kind === "icon") {
+              const names = items.map((item) => contracts.get(item.component)?.name);
+              const icon = slot.kind === "icon" ? (value as { id?: string } | undefined)?.id : "";
+              return (
+                <div key={slot.name} className="inspector-read">
+                  <span className="inspector-name">{slot.name}</span>
+                  <span className="muted">{icon || names.join(", ") || "Empty"}</span>
+                </div>
+              );
+            }
             const choices = slot.def.accepts.filter((accepted) => examples[accepted]);
             if (!slot.def.multiple && choices.length > 1) {
               const current = items[0]?.component ?? NONE;
@@ -734,7 +894,10 @@ function Inspector({
   );
 }
 
-/** The events the component emits, and the latest it emitted, newest first. */
+/**
+ * The events the component emits, and the latest it emitted, newest first. A framed preview sends
+ * the page nothing, so it has no log.
+ */
 function Events({
   baseId,
   contract,
@@ -744,12 +907,12 @@ function Events({
   baseId: string;
   contract: ComponentContract;
   events: readonly string[];
-  log: readonly string[];
+  log: readonly string[] | undefined;
 }) {
   return (
     <section
       className="events"
-      aria-label="Event log"
+      aria-label="Events"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll the log in a short panel
       tabIndex={0}
     >
@@ -757,15 +920,21 @@ function Events({
         <p className="inspector-name" id={`${baseId}log`}>
           Log
         </p>
-        <ol className="event-log" aria-labelledby={`${baseId}log`} aria-live="polite">
-          {log.length === 0 ? <li className="muted">Nothing yet. Use the component.</li> : null}
-          {log.map((entry, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the log only grows at the start
-            <li key={`${log.length - index}`}>
-              <code>{entry}</code>
-            </li>
-          ))}
-        </ol>
+        {log ? (
+          <ol className="event-log" aria-labelledby={`${baseId}log`} aria-live="polite">
+            {log.length === 0 ? <li className="muted">Nothing yet. Use the component.</li> : null}
+            {log.map((entry, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the log only grows at the start
+              <li key={`${log.length - index}`}>
+                <code>{entry}</code>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="muted inspector-note">
+            Not shown here: the preview is a site of its own, which sends this page nothing.
+          </p>
+        )}
       </div>
       <div>
         <p className="inspector-name">Events</p>
@@ -898,7 +1067,7 @@ function StateInput({
     const keys = slotItems(node.slots[state.keys])
       .filter(isContentItem)
       .flatMap((item) => {
-        const descriptor = contracts.get(item.component)?.item;
+        const descriptor = siteContracts.get(item.component)?.item;
         const key = descriptor ? item.props?.[descriptor.key] : undefined;
         return typeof key === "string" ? [key] : [];
       });
