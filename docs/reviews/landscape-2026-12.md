@@ -81,7 +81,6 @@ Figma's MCP server gives agents the design context of a selection. For a compone
 
 The tools above each make one part easier: behaviors, blocks, generated interfaces or drawing in Figma. None holds one definition that design, code and agents all follow. The largest gap on the Engine's side is that a spec has one root component, so an agent can fill in a component and not yet compose a screen.
 
-
 - Customization that reaches every channel: a component and a theme changed once, visually, and exported as configuration that reaches React, the manifest, Figma and agents (Milestone 10).
 - Dense, accessible application patterns built on one foundation, demonstrated by the site's shell (Milestones 8, 9 and 12).
 - Interfaces agents build that stay safe: validated, authored specs with layout and shared state, and no code (Milestone 11).
