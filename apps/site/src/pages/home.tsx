@@ -1,5 +1,5 @@
 import { buttonContract } from "@uiuxengine/components";
-import { LinkButton } from "@uiuxengine/react";
+import { LinkButton, reactComponents } from "@uiuxengine/react";
 import { Island } from "../island.tsx";
 import { CodeBlock } from "../parts.tsx";
 import { href, type Page, type SiteData } from "../site.ts";
@@ -158,10 +158,11 @@ export function homePage(data: SiteData): Page {
         <section className="section status" aria-labelledby="status">
           <h2 id="status">Status</h2>
           <p>
-            Version {data.version} is an early preview. The architecture is proven end to end with
-            one component, the Button, and one block, the Empty State, in React, Figma and specs.
-            More components follow in each release; the <a href={link("/changelog/")}>changelog</a>{" "}
-            lists what changed.
+            Version {data.version} is an early preview, with {reactComponents.length}{" "}
+            <a href={link("/components/")}>components</a> and{" "}
+            {data.registry.items.length + data.pro.length} <a href={link("/blocks/")}>blocks</a>.
+            One definition of each drives React, Figma and, for all but a few, specs. More follow in
+            each release; the <a href={link("/changelog/")}>changelog</a> lists what changed.
           </p>
         </section>
       </div>

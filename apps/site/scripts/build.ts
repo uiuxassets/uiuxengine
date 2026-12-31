@@ -22,6 +22,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readItem, readRegistryAgents, readRegistryIndex } from "@uiuxengine/cli";
 import { ENGINE_VERSION } from "@uiuxengine/components";
+import type { PropDef } from "@uiuxengine/core";
 import { build } from "vite";
 import { PRO_REGISTRY_URL, SITE_ACCOUNTS, SITE_CATALOGUE, SITE_URL } from "../src/config.ts";
 import type { Assets, RenderedPage } from "../src/render.tsx";
@@ -100,13 +101,32 @@ function readContent(): Record<string, string> {
   return content;
 }
 
-/** The Pro items, for agents: what each is, and the commands a member installs it with. */
+const code = (text: string) => `\`${text}\``;
+
+/** A prop as agents read it: its name, its values or type, and whether it's required. */
+function propText([name, prop]: [string, PropDef]): string {
+  const type = prop.kind === "enum" ? prop.values.map(code).join(" or ") : prop.kind;
+  return `${code(name)} (${type}${prop.required ? ", required" : ""})`;
+}
+
+/**
+ * The Pro items, for agents: what each is, how to use it, and the commands a member installs it
+ * with. Its contract is public, and its design and source aren't.
+ */
 function proLlms(items: readonly ProItem[]): string {
   if (items.length === 0) return "";
   const entries = items.map(
-    ({ name, title, description, engineRange }) => `### ${title} (\`${name}\`)
+    ({ name, title, description, engineRange, contract }) => `### ${title} (\`${name}\`)
 
 ${description}
+
+${[
+  ...(contract.guidelines ?? []),
+  `Props: ${Object.entries(contract.props).map(propText).join(", ")}`,
+  ...(contract.slots ? [`Slots: ${Object.keys(contract.slots).map(code).join(", ")}`] : []),
+]
+  .map((line) => `- ${line}`)
+  .join("\n")}
 
 - Page: ${SITE_URL}/blocks/${name}/
 - Engine: \`${engineRange}\`

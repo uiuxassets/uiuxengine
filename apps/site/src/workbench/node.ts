@@ -51,16 +51,19 @@ function placeholders(contract: ComponentContract, values: Readonly<Record<strin
 /**
  * Where the workbench starts: the definition's example, or else the design's placeholders as the
  * preview matrix and Figma show them, with the initial controllable state. Props left out have
- * their defaults.
+ * their defaults. A definition whose design the site doesn't have needs an example.
  */
 export function startNode(
   contract: ComponentContract,
-  design: DesignDefinition,
+  design: DesignDefinition | undefined,
   example?: SpecNode,
 ): WorkbenchNode {
   const start = example
     ? fromSpec(example)
-    : { ...placeholders(contract, previewCases(contract, design)[0]?.props ?? {}), state: {} };
+    : {
+        ...placeholders(contract, (design && previewCases(contract, design)[0]?.props) ?? {}),
+        state: {},
+      };
   const state: Record<string, unknown> = {};
   for (const [name, def] of Object.entries(contract.state ?? {})) {
     if (def.event) state[name] = initialStateValue(def);

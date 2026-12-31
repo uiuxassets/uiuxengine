@@ -1,5 +1,14 @@
 import { ENGINE_VERSION } from "@uiuxengine/components";
-import { Button, Field, Input, Option, Select, Toolbar } from "@uiuxengine/react";
+import {
+  Button,
+  Field,
+  Input,
+  Option,
+  Segment,
+  SegmentedControl,
+  Select,
+  Toolbar,
+} from "@uiuxengine/react";
 import {
   aliasTarget,
   collections,
@@ -491,20 +500,16 @@ export function TokenEditor({ guide }: TokenEditorProps) {
         </Group>
 
         <Group title="Apply to">
-          <fieldset className="choice">
-            <legend className="sr-only">Apply to</legend>
-            {(["preview", "site"] as const).map((value) => (
-              <Button
-                key={value}
-                size="sm"
-                variant={scope === value ? "secondary" : "ghost"}
-                aria-pressed={scope === value}
-                disabled={value === "site" && problems.length > 0}
-                label={value === "preview" ? "Previews only" : "Whole site"}
-                onPress={() => commit(file, value)}
-              />
-            ))}
-          </fieldset>
+          <SegmentedControl
+            accessibleLabel="Apply to"
+            value={scope}
+            onValueChange={({ value }) => {
+              if (value === "preview" || value === "site") commit(file, value);
+            }}
+          >
+            <Segment value="preview" label="Previews only" />
+            <Segment value="site" label="Whole site" disabled={problems.length > 0} />
+          </SegmentedControl>
           {problems.length > 0 ? (
             <ul className="inspector-events" aria-label="Why the whole site is off">
               {problems.map((problem) => (

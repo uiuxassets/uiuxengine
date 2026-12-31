@@ -80,6 +80,26 @@ const proItem = {
   description: "Shows a <test> & says so.",
   kind: "block",
   engineRange: "^0.11.0",
+  contract: {
+    id: "uiux.test-panel",
+    name: "testPanel",
+    version: "0.4.0",
+    description: "Shows a <test> & says so.",
+    guidelines: ["Use one for each test."],
+    props: {
+      layout: { kind: "enum", values: ["stacked", "row"], default: "stacked" },
+      open: { kind: "boolean", default: false },
+      title: { kind: "text", required: true, maxLength: 20 },
+    },
+    slots: { action: { kind: "content", accepts: ["uiux.button"] } },
+    events: { clear: { description: "The panel was cleared." } },
+    semantics: { role: "region", label: "title" },
+  },
+  example: {
+    component: "uiux.test-panel",
+    props: { title: "A test" },
+    slots: { action: { component: "uiux.button", props: { label: "Run" } } },
+  },
 };
 
 /** Stands for the previews' own site: a page that says which modes its address asks for. */
@@ -453,6 +473,8 @@ describe("the built site", () => {
   });
 });
 
+const isBlockPage = ({ path }: { path: string }) => /^\/blocks\/[^/]+\/$/.test(path);
+
 describe("Pro items", () => {
   const read = (file: string) => readFileSync(join(withPro, file), "utf8");
 
@@ -474,17 +496,38 @@ describe("Pro items", () => {
   it("have a badge, an image, their range, the install commands and a link to /pro/", () => {
     const index = read("blocks/index.html");
     expect(index).toContain('href="../blocks/test-panel/"');
-    expect(index).toContain('<span class="pro-badge">Pro</span>');
+    expect(index).toContain('version 0.4.0 · <span class="pro-badge">Pro</span>');
     const page = read("blocks/test-panel/index.html");
     expect(page).toContain('src="../../images/pro/test-panel-light.png"');
     expect(page).toContain('href="../../pro/"');
     expect(page).toContain("^0.11.0");
     expect(page).toContain("Shows a &lt;test&gt; &amp; says so.");
+    expect(page).toContain("<code>uiux.test-panel</code> · version 0.4.0");
+    expect(page).toContain("<li>Use one for each test.</li>");
+    for (const id of ["props", "slots", "events", "accessibility", "usage", "spec", "item"]) {
+      expect(page, id).toContain(`id="${id}"`);
+    }
+    expect(page).toContain("Comes with the source");
+    expect(index).toContain(`There are ${site.pages.filter(isBlockPage).length + 1} blocks`);
+    expect(read("llms.txt")).toContain("- Use one for each test.");
+    expect(read("llms.txt")).toContain("`layout` (`stacked` or `row`)");
+    expect(read("llms.txt")).toContain("`title` (text, required)");
     const install = `npx @uiuxengine/cli add test-panel --registry ${SITE_URL}/api/r`;
     expect(page.replace(/<[^>]+>/g, "")).toContain(install);
     expect(read("llms.txt")).toContain(install);
     expect(read("llms.txt")).toContain(`npx @uiuxengine/cli login ${SITE_URL}/api/r`);
     expect(read("sitemap.xml")).toContain(`${SITE_URL}/blocks/test-panel/`);
+  });
+
+  it("give every card a preview of the same kind of area, and the same line about it", () => {
+    for (const kind of ["blocks", "components"]) {
+      const cards = read(`${kind}/index.html`).split('<li class="card">').slice(1);
+      expect(cards.length).toBeGreaterThan(1);
+      for (const card of cards) {
+        expect(card).toMatch(/^<div class="card-preview">(<img |<div inert="">.)/);
+        expect(card).toMatch(/<code>uiux\.[a-z-]+<\/code> · version [\d.]+ · (Free|<span)/);
+      }
+    }
   });
 
   it("have a live preview that the policy allows, and no code in the page", () => {
@@ -525,8 +568,20 @@ describe("Pro items", () => {
   const whole = { items: [proItem], prices, previews: "https://preview.example.com" };
   const item = (changes: object) => ({ ...whole, items: [{ ...proItem, ...changes }] });
 
+  const contract = (changes: object) => item({ contract: { ...proItem.contract, ...changes } });
+
   it.each<[string, unknown, (Buffer | string)?]>([
     ["another field", item({ source: "export {}" })],
+    ["no contract", item({ contract: undefined })],
+    ["no example", item({ example: undefined })],
+    ["a design in the contract", contract({ design: {} })],
+    ["a contract that isn't valid", contract({ version: "next" })],
+    ["another item's contract", contract({ id: "uiux.other", name: "other" })],
+    ["an example of something else", item({ example: { component: "uiux.button" } })],
+    [
+      "an example that isn't valid",
+      item({ example: { component: "uiux.test-panel", props: { title: "A", layout: "grid" } } }),
+    ],
     ["another field beside the list", { ...whole, definition: {} }],
     ["a missing field", item({ title: undefined })],
     ["a field that isn't text", item({ description: { text: "" } })],
@@ -933,7 +988,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         .toBe("rgb(91, 61, 245)");
       expect(await page.getByRole("link", { name: "Reset preview tokens" }).count()).toBe(1);
 
-      await editor.getByRole("button", { name: "Whole site" }).click();
+      await editor.getByRole("radio", { name: "Whole site" }).check({ force: true });
       await expect
         .poll(() => page.getByRole("link", { name: "Reset site tokens" }).count())
         .toBe(1);
@@ -1526,7 +1581,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         const shown = async () =>
           (
             await page
-              .getByRole("separator")
+              .locator(".panel-splitter")
               .evaluateAll((elements) =>
                 elements
                   .filter((element) => element.getClientRects().length > 0)
@@ -1625,7 +1680,11 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         source?: Parameters<Page["route"]>[1],
         options: Parameters<Browser["newContext"]>[0] = {},
       ) {
-        const own = await browser.newContext({ colorScheme: "light", ...options });
+        const own = await browser.newContext({
+          colorScheme: "light",
+          viewport: { width: 1440, height: 900 },
+          ...options,
+        });
         const page = await own.newPage();
         await page.addInitScript(reportViolations);
         const errors: string[] = [];
@@ -1640,40 +1699,140 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           return source ? source(route, request) : route.abort();
         });
         await page.goto(`${pro?.origin}/blocks/test-panel/`);
-        const code = page.getByRole("tab", { name: "Code", exact: true });
-        const panel = page.getByRole("tabpanel", { name: "Code", exact: true });
+        const code = page.getByRole("tab", { name: "Source", exact: true });
+        const panel = page.getByRole("tabpanel", { name: "Source", exact: true });
         return { page, code, panel, errors, asked: () => asked, close: () => own.close() };
       }
 
+      /** What a page is made of, for comparing a free block's with a Pro one's. */
+      async function shape(page: Page) {
+        return page.evaluate(() => {
+          const shown = (element: Element) => element.getClientRects().length > 0;
+          const main = document.querySelector("main");
+          const place = (selector: string) => {
+            const element = main?.querySelector(selector);
+            if (!element || !shown(element)) return null;
+            const { left, width } = element.getBoundingClientRect();
+            return { left: Math.round(left), width: Math.round(width) };
+          };
+          return {
+            regions: Object.fromEntries(
+              [".intro", ".stage-bar", ".stage-box", ".narrow-tabs", ".inspector", ".bottom-panel"]
+                .concat(".reference")
+                .map((selector) => [selector, place(selector)]),
+            ),
+            toolbar: [
+              ...(main?.querySelectorAll(".stage-bar label, .stage-bar > * > button") ?? []),
+            ]
+              .map((element) => element.textContent)
+              // A block has it only when it has curated starting points.
+              .filter((label) => label !== "Start from"),
+            tabs: [...(main?.querySelectorAll('[role="tab"]') ?? [])]
+              .filter(shown)
+              .map((element) => element.textContent),
+            groups: [...(main?.querySelectorAll(".inspector legend") ?? [])].map(
+              (element) => element.textContent,
+            ),
+          };
+        });
+      }
+
+      /** The part of the page each Tab lands in, once each, from the page's title on. */
+      async function tabOrder(page: Page) {
+        await page.locator("main h1").click();
+        const order: string[] = [];
+        for (let presses = 0; presses < 80; presses++) {
+          await page.keyboard.press("Tab");
+          const part = await page.evaluate(() => {
+            const parts = [
+              ".page-actions",
+              ".stage-bar",
+              ".stage-frame",
+              ".stage-resize-width",
+              ".stage-resize-height",
+              ".narrow-tabs",
+              ".bottom-panel",
+              ".inspector",
+              ".reference",
+            ];
+            return parts.find((selector) => document.activeElement?.closest(selector)) ?? "";
+          });
+          if (part && order.at(-1) !== part) order.push(part);
+          if (part === ".reference") break;
+        }
+        return order;
+      }
+
+      it.each([
+        ["wide", 1440, 900],
+        ["medium", 1000, 900],
+        ["narrow", 600, 900],
+      ] as const)(
+        "has the same parts as a free block's page on %s screens",
+        async (_t, width, height) => {
+          const { page, errors, close } = await visit(undefined, { viewport: { width, height } });
+          const hydrated = () =>
+            page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+          await hydrated();
+          await page.locator(".stage-resize-height").waitFor();
+          const pro = await shape(page);
+          // WebKit on macOS moves Tab to buttons only with a system setting, so it isn't compared.
+          const proOrder = name === "webkit" ? [] : await tabOrder(page);
+          await page.goto(`${origin}/blocks/empty-state/`);
+          await hydrated();
+          await page.locator(".stage-resize-height").waitFor();
+          const free = await shape(page);
+          const freeOrder = name === "webkit" ? [] : await tabOrder(page);
+
+          expect(pro.regions).toEqual(free.regions);
+          expect(pro.toolbar).toEqual(free.toolbar);
+          expect(pro.toolbar).toContain("Width");
+          // A block without events has no tab for them.
+          const withoutEvents = (tabs: (string | null)[]) => tabs.filter((tab) => tab !== "Events");
+          expect(withoutEvents(pro.tabs)).toEqual(withoutEvents(free.tabs));
+          expect(pro.groups).toEqual(free.groups);
+          expect(proOrder).toEqual(freeOrder);
+          expect(errors).toEqual([]);
+          await close();
+        },
+      );
+
+      const choose = async (page: Page, label: string, option: string) => {
+        await page.getByRole("combobox", { name: label, exact: true }).click();
+        await page.getByRole("option", { name: option, exact: true }).click();
+      };
+
       it("previews the block, resized by keyboard and by device, without losing its state", async () => {
         const { page, errors, asked, close } = await visit();
-        const inside = page.frameLocator(".pro-frame iframe");
+        const inside = page.frameLocator(".preview-frame");
         const modes = inside.locator("output");
-        const bar = page.locator(".pro-bar");
-        const width = async () =>
-          Math.round((await page.locator(".pro-frame").boundingBox())?.width ?? 0);
+        const size = async () => {
+          const box = await page.locator(".stage-frame").boundingBox();
+          return { width: Math.round(box?.width ?? 0), height: Math.round(box?.height ?? 0) };
+        };
+        const width = async () => (await size()).width;
         await expect.poll(() => modes.textContent()).toBe("#mode=light&density=standard");
         await inside.getByLabel("Search").fill("kept");
         const full = await width();
 
-        await bar.getByRole("radio", { name: "Dark" }).check({ force: true });
+        await choose(page, "Stage color mode", "dark");
         await expect.poll(() => modes.textContent()).toBe("#mode=dark&density=standard");
-        await bar.getByRole("radio", { name: "Phone" }).check({ force: true });
+        await choose(page, "Stage density", "compact");
+        await expect.poll(() => modes.textContent()).toBe("#mode=dark&density=compact");
+        await choose(page, "Width", "Phone");
         await expect.poll(width).toBe(375);
         const handle = page.getByRole("separator", { name: "Resize the preview's width" });
         await handle.focus();
         await page.keyboard.press("ArrowRight");
         await expect.poll(width).toBe(384);
-        expect(await bar.getByRole("radio", { name: "Phone" }).isChecked()).toBe(false);
-        await bar.getByRole("radio", { name: "Desktop" }).check({ force: true });
+        const chosen = page.getByRole("combobox", { name: "Width", exact: true });
+        expect(await chosen.textContent()).toContain("384 pixels");
+        await choose(page, "Width", "Full width");
         await expect.poll(width).toBe(full);
+        const { height } = await size();
         await page.getByRole("separator", { name: "Resize the preview's height" }).focus();
         await page.keyboard.press("ArrowDown");
-        await expect
-          .poll(async () =>
-            Math.round((await page.locator(".pro-frame").boundingBox())?.height ?? 0),
-          )
-          .toBe(432);
+        await expect.poll(async () => (await size()).height).toBeGreaterThan(height);
         expect(await inside.getByLabel("Search").inputValue()).toBe("kept");
 
         // Nobody asks for the code before opening its tab.
@@ -1684,10 +1843,47 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await close();
       });
 
+      it("sets the block's props from the inspector, and gives them back to its example", async () => {
+        const { page, errors, close } = await visit();
+        const inside = page.frameLocator(".preview-frame");
+        const address = async () => {
+          const query = new URLSearchParams(
+            (await inside.locator("output").textContent())?.slice(1),
+          );
+          return JSON.parse(query.get("props") ?? "null");
+        };
+        const code = page.getByRole("tabpanel", { name: "React", exact: true });
+        await inside.getByLabel("Search").fill("kept");
+        expect(await address()).toBe(null);
+
+        await choose(page, "layout", "row");
+        await expect.poll(address).toEqual({ layout: "row" });
+        await choose(page, "open", "Off");
+        await page.getByRole("textbox", { name: "title", exact: true }).fill("Mine & yours");
+        await expect.poll(address).toEqual({ layout: "row", open: false, title: "Mine & yours" });
+        expect(await code.textContent()).toContain('title="Mine & yours"');
+        expect(await inside.getByLabel("Search").inputValue()).toBe("kept");
+
+        await choose(page, "layout", "(as the example)");
+        await page.getByRole("textbox", { name: "title", exact: true }).fill("");
+        await expect.poll(address).toEqual({ open: false });
+        expect(await code.textContent()).toContain('title="A test"');
+        await page.getByRole("button", { name: "Reset", exact: true }).click();
+        await expect.poll(address).toBe(null);
+        await expect.poll(() => inside.getByLabel("Search").inputValue()).toBe("");
+
+        await page.getByRole("tab", { name: "Events" }).click();
+        const events = page.getByRole("tabpanel", { name: "Events" });
+        expect(await events.textContent()).toContain("The panel was cleared.");
+        expect(await events.textContent()).toContain("sends this page nothing");
+        expect(errors).toEqual([]);
+        await close();
+      });
+
       it("resizes by dragging over the frame", async () => {
         const { page, close } = await visit();
-        const box = async () => page.locator(".pro-frame").boundingBox();
-        await page.locator(".pro-frame iframe").waitFor();
+        const box = async () => page.locator(".stage-frame").boundingBox();
+        await page.locator(".preview-frame").waitFor();
         const before = await box();
         if (!before) throw new Error("The preview has no box.");
         const x = before.x + before.width;
@@ -1699,6 +1895,22 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await expect
           .poll(async () => Math.abs(before.width - 100 - ((await box())?.width ?? 0)))
           .toBeLessThanOrEqual(8);
+        await close();
+      });
+
+      it("shows a free block's files, from its registry item", async () => {
+        const { page, errors, close } = await isolated("/blocks/empty-state/");
+        await page.getByRole("tab", { name: "Source", exact: true }).click();
+        const panel = page.getByRole("tabpanel", { name: "Source", exact: true });
+        const item = JSON.parse(html("/r/empty-state.json"));
+        const shown = panel.locator("code.hljs");
+        await expect.poll(() => shown.textContent()).toBe(item.files[0].content);
+        await panel.getByRole("combobox", { name: "File" }).click();
+        await page.getByRole("option", { name: "empty-state.tsx" }).click();
+        const file = item.files.find(({ path }: { path: string }) => path === "empty-state.tsx");
+        await expect.poll(() => shown.textContent()).toBe(file.content);
+        expect(await axeViolations(page)).toEqual([]);
+        expect(errors).toEqual([]);
         await close();
       });
 
@@ -1722,7 +1934,6 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         const shown = panel.locator("code.hljs");
         await expect.poll(() => shown.textContent()).toBe(files("0.2.0")[0]?.content);
         await expect.poll(() => shown.locator(".hljs-keyword").count()).toBeGreaterThan(0);
-        expect(await axeViolations(page)).toEqual([]);
 
         await panel.getByRole("combobox", { name: "Version" }).click();
         await page.getByRole("option", { name: "0.1.0" }).click();
@@ -1731,7 +1942,9 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await page.getByRole("option", { name: "LICENSE.md" }).click();
         await expect.poll(() => shown.textContent()).toBe(files("0.1.0")[1]?.content);
         expect(await shown.locator("b, img").count()).toBe(0);
+        // Before axe, which writes to the preview's frame.
         expect(errors).toEqual([]);
+        expect(await axeViolations(page)).toEqual([]);
         await close();
       });
 
@@ -1780,18 +1993,20 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           expect(await signIn.getAttribute("href")).toBe("/account/?next=/blocks/test-panel/");
         }
         expect(await panel.locator("code").count()).toBe(0);
-        expect(await axeViolations(page)).toEqual([]);
+        // Before axe, which writes to the preview's frame.
         expect(errors).toEqual([]);
+        expect(await axeViolations(page)).toEqual([]);
         await close();
       });
 
       it("shows the image without JavaScript, and fits a screen 320 px wide", async () => {
         const plain = await visit(undefined, { javaScriptEnabled: false });
         expect(await plain.page.locator(".pro-image-light").isVisible()).toBe(true);
-        expect(await plain.page.locator(".pro-item .needs-script").first().isVisible()).toBe(false);
+        expect(await plain.page.locator(".stage-bar").isVisible()).toBe(false);
+        expect(await plain.page.locator("#props ~ .table-scroll table").isVisible()).toBe(true);
         await plain.close();
         const { page, close } = await visit(undefined, { viewport: { width: 320, height: 640 } });
-        await page.locator(".pro-frame iframe").waitFor();
+        await page.locator(".preview-frame").waitFor();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
         await close();
       });

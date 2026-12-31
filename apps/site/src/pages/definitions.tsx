@@ -5,6 +5,7 @@ import {
   inSpecs,
   kebab,
   type PropDef,
+  payloadSchema,
   type SlotDef,
   toJSONSchema,
 } from "@uiuxengine/core";
@@ -13,7 +14,8 @@ import { Fragment } from "react";
 import { PRO_REGISTRY_URL, REPOSITORY_URL } from "../config.ts";
 import { designs, siteComponents } from "../definitions.ts";
 import { Island } from "../island.tsx";
-import { ProImages } from "../islands/pro-item.tsx";
+import { StaticPreview } from "../islands/matrix.tsx";
+import { type ItemImages, ProImages } from "../islands/stage.tsx";
 import type { WorkbenchProps } from "../islands/workbench.tsx";
 import { CodeBlock, Section } from "../parts.tsx";
 import { href, type Page, type ProItem, type SiteData } from "../site.ts";
@@ -200,11 +202,26 @@ function containerOf(
   return undefined;
 }
 
+/** A Pro item's images, as addresses from a page. */
+const proImages = (path: string, item: ProItem): ItemImages => ({
+  light: href(path, `/images/pro/${item.name}-light.png`),
+  dark: href(path, `/images/pro/${item.name}-dark.png`),
+  ...item.image,
+});
+
+/** Where a definition comes from besides the Engine: a free block's item, or a Pro block's. */
+interface Origin {
+  item?: RegistryItem | undefined;
+  pro?: ProItem | undefined;
+  /** For an item of a collection, the definition it renders in. */
+  container?: { id: string; example: SpecNode; title: string } | undefined;
+}
+
 /** The workbench's props: the examples it switches between, and where installed blocks live. */
 function workbenchProps(
   definition: AgentDefinition,
   contract: ComponentContract,
-  container: { id: string; example: SpecNode } | undefined,
+  { container, item, pro }: Origin,
   data: SiteData,
   path: string,
 ): WorkbenchProps {
@@ -221,6 +238,7 @@ function workbenchProps(
       .filter(({ id }) => !npmComponents.has(id))
       .map(({ id, name }) => [id, name]),
   );
+  if (pro) blocks[definition.id] = pro.name;
   return {
     id: definition.id,
     example: definition.example as SpecNode,
@@ -229,25 +247,51 @@ function workbenchProps(
     blocks,
     root: href(path, "/"),
     tokensPage: href(path, "/tokens/"),
+    ...(item ? { source: { from: "registry", item: href(path, `/r/${item.name}.json`) } } : {}),
+    ...(pro
+      ? {
+          framed: {
+            title: pro.title,
+            contract,
+            images: proImages(path, pro),
+            preview: `${data.offer?.previews}/${pro.name}/`,
+          },
+          source: {
+            from: "members",
+            name: pro.name,
+            proPage: href(path, "/pro/"),
+            accounts: data.accounts,
+          },
+        }
+      : {}),
   };
 }
 
-function definitionPage(
-  definition: AgentDefinition,
-  item: RegistryItem | undefined,
-  container: { id: string; example: SpecNode; title: string } | undefined,
-  data: SiteData,
-): Page {
-  const registered = siteComponents.find(({ contract }) => contract.id === definition.id);
-  if (!registered) throw new Error(`The site doesn't render ${definition.id}.`);
-  const { contract } = registered;
+/** A definition's id and version, and whether it is free: the same line on every page and card. */
+function Identity({ definition }: { definition: AgentDefinition }) {
+  return (
+    <>
+      <code>{definition.id}</code> · version {definition.version} ·{" "}
+      {definition.access === "pro" ? <span className="pro-badge">Pro</span> : "Free"}
+    </>
+  );
+}
+
+/**
+ * The page of a component or a block, free or Pro. A Pro block's contract is public, so its page has
+ * the same parts, except what needs the design or the component: the state matrix and the live
+ * editor of its spec (ADR 0059).
+ */
+function definitionPage(definition: AgentDefinition, origin: Origin, data: SiteData): Page {
+  const { item, pro, container } = origin;
+  const contract =
+    pro?.contract ?? siteComponents.find((entry) => entry.contract.id === definition.id)?.contract;
+  if (!contract) throw new Error(`The site doesn't render ${definition.id}.`);
   const isBlock = definition.source === "registry";
-  const path = isBlock
-    ? `/blocks/${item?.name}/`
-    : `/components/${definition.alias ?? contract.name}/`;
-  const title = item?.title ?? words(contract.name);
+  const folder = (item ?? pro)?.name ?? definition.alias ?? contract.name;
+  const path = isBlock ? `/blocks/${folder}/` : `/components/${folder}/`;
+  const title = (item ?? pro)?.title ?? words(contract.name);
   const example = definition.example as SpecNode;
-  const folder = item?.name ?? definition.alias ?? contract.name;
   const importOf = (id: string) =>
     npmComponents.has(id) ? "@uiuxengine/react" : `./blocks/${folder}/${folder}.tsx`;
 
@@ -258,7 +302,7 @@ function definitionPage(
     inspector: true,
     workbench: true,
     description:
-      contract.description ?? `${title}, a UI/UX Engine ${isBlock ? "block" : "component"}.`,
+      definition.description || `${title}, a UI/UX Engine ${isBlock ? "block" : "component"}.`,
     body: (
       <>
         <header className="intro">
@@ -268,19 +312,23 @@ function definitionPage(
                 <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
                   {isBlock ? "Blocks" : "Components"}
                 </a>{" "}
-                · <code>{definition.id}</code> · version {definition.version}
+                · <Identity definition={definition} />
               </p>
               <h1>{title}</h1>
             </div>
             <ul className="page-actions" aria-label={`${title} links`}>
               <li>
-                <a
-                  href={`${REPOSITORY_URL}/tree/main/${
-                    isBlock ? `registry/blocks/${folder}` : `packages/components/src/${folder}`
-                  }`}
-                >
-                  Source
-                </a>
+                {pro ? (
+                  <a href={href(path, "/pro/")}>Get Pro</a>
+                ) : (
+                  <a
+                    href={`${REPOSITORY_URL}/tree/main/${
+                      isBlock ? `registry/blocks/${folder}` : `packages/components/src/${folder}`
+                    }`}
+                  >
+                    Source
+                  </a>
+                )}
               </li>
               {isBlock && item ? (
                 <li>
@@ -289,31 +337,47 @@ function definitionPage(
               ) : null}
             </ul>
           </div>
-          <p className="lead">{contract.description}</p>
+          <p className="lead">{definition.description}</p>
         </header>
 
         <Island
           name="workbench"
           className="workbench-island"
-          props={workbenchProps(definition, contract, container, data, path)}
+          props={workbenchProps(definition, contract, origin, data, path)}
         />
 
         <div className="reference">
-          <Section title="Every variant and state" id="preview">
-            <p>
-              Every variant in every state, drawn by the same definition that the Figma sync and the
-              tests use.
-            </p>
-            <Island name="matrix" props={{ id: definition.id }} />
-          </Section>
+          {pro ? null : (
+            <Section title="Every variant and state" id="preview">
+              <p>
+                Every variant in every state, drawn by the same definition that the Figma sync and
+                the tests use.
+              </p>
+              <Island name="matrix" props={{ id: definition.id }} />
+            </Section>
+          )}
 
           <Section title="Install" id="install">
+            {pro ? (
+              <p>
+                This block is part of <a href={href(path, "/pro/")}>Pro</a>, so installing it needs
+                a membership. Sign in once on each computer, then add it.
+              </p>
+            ) : null}
             {definition.install ? <CodeBlock code={definition.install} language="bash" /> : null}
             {isBlock ? (
               <p>
                 The CLI copies the block's files into <code>src/blocks/{folder}/</code> and records
-                them in <code>uiuxengine.lock.json</code>. The files are yours to edit;{" "}
-                <code>upgrade</code> keeps your edits. See{" "}
+                them in <code>uiuxengine.lock.json</code>.{" "}
+                {pro ? (
+                  <>
+                    They work without an account, and you can edit them, under the{" "}
+                    <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>.
+                  </>
+                ) : (
+                  "The files are yours to edit."
+                )}{" "}
+                Upgrading with <code>upgrade</code> keeps your edits. See{" "}
                 <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
               </p>
             ) : (
@@ -341,7 +405,15 @@ function definitionPage(
           <Reference contract={contract} />
 
           <Section title="As a spec" id="spec">
-            {inSpecs(contract) ? (
+            {inSpecs(contract) && pro ? (
+              <>
+                <p>
+                  Agents describe interfaces as JSON specs. Once the block is installed, a spec like
+                  this one validates against its contract and renders.
+                </p>
+                <CodeBlock code={JSON.stringify(example, null, 2)} language="json" />
+              </>
+            ) : inSpecs(contract) ? (
               <>
                 <p>
                   Agents describe interfaces as JSON specs. A spec renders only after it validates
@@ -376,44 +448,60 @@ function definitionPage(
             </details>
           </Section>
 
-          {item ? (
+          {item || pro ? (
             <Section title="Registry item" id="item">
               <dl className="terms">
-                <div>
-                  <dt>Files</dt>
-                  <dd>
-                    {item.files.map((file) => (
-                      <code key={file.path} className="block">
-                        {`src/blocks/${item.name}/${file.path}`}
-                      </code>
-                    ))}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Packages it imports</dt>
-                  <dd>
-                    {item.dependencies.map((dependency) => (
-                      <code key={dependency}>{dependency} </code>
-                    ))}
-                  </dd>
-                </div>
+                {item ? (
+                  <>
+                    <div>
+                      <dt>Files</dt>
+                      <dd>
+                        {item.files.map((file) => (
+                          <code key={file.path} className="block">
+                            {`src/blocks/${item.name}/${file.path}`}
+                          </code>
+                        ))}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Packages it imports</dt>
+                      <dd>
+                        {item.dependencies.map((dependency) => (
+                          <code key={dependency}>{dependency} </code>
+                        ))}
+                      </dd>
+                    </div>
+                  </>
+                ) : null}
                 <div>
                   <dt>Engine</dt>
                   <dd>
-                    <code>{item.engineRange}</code>
+                    <code>{(item ?? pro)?.engineRange}</code>
                   </dd>
                 </div>
                 <div>
                   <dt>License</dt>
-                  <dd>{item.license}, free</dd>
-                </div>
-                <div>
-                  <dt>Item</dt>
                   <dd>
-                    <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>, in{" "}
-                    <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
+                    {item ? (
+                      `${item.license}, free`
+                    ) : (
+                      <>
+                        <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>, for
+                        members. The contract on this page is public to read, which gives no license
+                        to the block.
+                      </>
+                    )}
                   </dd>
                 </div>
+                {item ? (
+                  <div>
+                    <dt>Item</dt>
+                    <dd>
+                      <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>, in{" "}
+                      <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
+                    </dd>
+                  </div>
+                ) : null}
               </dl>
             </Section>
           ) : null}
@@ -423,76 +511,32 @@ function definitionPage(
   };
 }
 
-const proPath = (item: ProItem) => `/blocks/${item.name}/`;
-
-/**
- * A Pro item's page: what the catalogue says of it, its live preview, which is another site in a
- * frame, and its code, which the browser asks the account service for (ADR 0059).
- */
-function proItemPage(item: ProItem, data: SiteData): Page {
-  const path = proPath(item);
+/** A Pro item, described as the agent index describes the others. */
+function proDefinition(item: ProItem): AgentDefinition {
+  const { contract } = item;
   return {
-    path,
-    section: "blocks",
-    title: item.title,
+    id: contract.id,
+    name: contract.name,
+    version: contract.version,
+    source: "registry",
     description: item.description,
-    body: (
-      <>
-        <header className="intro">
-          <p className="eyebrow">
-            <a href={href(path, "/blocks/")}>Blocks</a> · <span className="pro-badge">Pro</span>
-          </p>
-          <h1>{item.title}</h1>
-          <p className="lead">{item.description}</p>
-        </header>
-        <Island
-          name="proItem"
-          className="pro-item"
-          props={{
-            name: item.name,
-            title: item.title,
-            images: {
-              light: href(path, `/images/pro/${item.name}-light.png`),
-              dark: href(path, `/images/pro/${item.name}-dark.png`),
-              ...item.image,
-            },
-            preview: `${data.offer?.previews}/${item.name}/`,
-            proPage: href(path, "/pro/"),
-            accounts: data.accounts,
-          }}
-        />
-        <div className="reference">
-          <Section title="Install" id="install">
-            <p>
-              This block is part of <a href={href(path, "/pro/")}>Pro</a>, so installing it needs a
-              membership. Sign in once on each computer, then add it.
-            </p>
-            <CodeBlock
-              code={`npx @uiuxengine/cli login ${PRO_REGISTRY_URL}\nnpx @uiuxengine/cli add ${item.name} --registry ${PRO_REGISTRY_URL}`}
-              language="bash"
-            />
-            <p>
-              The CLI copies the block's files into <code>src/blocks/{item.name}/</code>, as it does
-              for every block. They work without an account, and you can edit them, under the{" "}
-              <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>. See{" "}
-              <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
-            </p>
-          </Section>
-          <Section title="Engine" id="engine">
-            <p>
-              Made and checked for UI/UX Engine <code>{item.engineRange}</code>.
-            </p>
-          </Section>
-        </div>
-      </>
-    ),
+    guidelines: [...(contract.guidelines ?? [])],
+    className: componentClass(contract),
+    schema: toJSONSchema(contract),
+    events: Object.entries(contract.events ?? {}).map(([name, event]) => ({
+      name,
+      ...(event.description ? { description: event.description } : {}),
+      payload: payloadSchema(event.payload),
+    })),
+    example: item.example,
+    install: `npx @uiuxengine/cli login ${PRO_REGISTRY_URL}\nnpx @uiuxengine/cli add ${item.name} --registry ${PRO_REGISTRY_URL}`,
+    access: "pro",
   };
 }
 
 function indexPage(
   kind: "components" | "blocks",
-  pages: readonly { page: Page; definition: AgentDefinition }[],
-  pro: readonly ProItem[] = [],
+  pages: readonly { page: Page; definition: AgentDefinition; pro?: ProItem }[],
 ): Page {
   const path = `/${kind}/`;
   const isBlocks = kind === "blocks";
@@ -513,40 +557,28 @@ function indexPage(
             : "Components come from npm. Each is described once, as data, and that description drives React, Figma and agent specs."}
         </p>
         <ul className="cards">
-          {pages.map(({ page, definition }) => (
+          {pages.map(({ page, definition, pro }) => (
             <li key={page.path} className="card">
+              <div className="card-preview">
+                {pro ? (
+                  <ProImages title={pro.title} images={proImages(path, pro)} />
+                ) : (
+                  <StaticPreview id={definition.id} />
+                )}
+              </div>
               <h2>
                 <a href={href(path, page.path)}>{page.title}</a>
               </h2>
               <p>{page.description}</p>
               <p className="muted card-meta">
-                <code>{definition.id}</code> · {definition.version}
-              </p>
-            </li>
-          ))}
-          {pro.map((item) => (
-            <li key={item.name} className="card">
-              <ProImages
-                title={item.title}
-                images={{
-                  light: href(path, `/images/pro/${item.name}-light.png`),
-                  dark: href(path, `/images/pro/${item.name}-dark.png`),
-                  ...item.image,
-                }}
-              />
-              <h2>
-                <a href={href(path, proPath(item))}>{item.title}</a>
-              </h2>
-              <p>{item.description}</p>
-              <p className="muted card-meta">
-                <span className="pro-badge">Pro</span>
+                <Identity definition={definition} />
               </p>
             </li>
           ))}
         </ul>
         <p className="muted">
           {isBlocks
-            ? `The registry has ${pages.length} ${pages.length === 1 ? "block" : "blocks"} in this preview. More come with each release.`
+            ? `There ${pages.length === 1 ? "is 1 block" : `are ${pages.length} blocks`} in this preview. More come with each release.`
             : `The Engine has ${pages.length} ${pages.length === 1 ? "component" : "components"} in this preview. More come with each release.`}{" "}
           See the <a href={href(path, "/changelog/")}>changelog</a>.
         </p>
@@ -596,18 +628,20 @@ export function definitionPages(data: SiteData): Page[] {
     definition,
     page: definitionPage(
       definition,
-      items.get(definition.id),
-      containerOf(definition, definitions),
+      { item: items.get(definition.id), container: containerOf(definition, definitions) },
       data,
     ),
   }));
+  const pro = data.pro.map((item) => {
+    const definition = proDefinition(item);
+    return { definition, pro: item, page: definitionPage(definition, { pro: item }, data) };
+  });
   const components = built.filter(({ definition }) => definition.source === "npm");
-  const blocks = built.filter(({ definition }) => definition.source === "registry");
+  const blocks = [...built.filter(({ definition }) => definition.source === "registry"), ...pro];
   return [
     indexPage("components", components),
     ...components.map(({ page }) => page),
-    indexPage("blocks", blocks, data.pro),
+    indexPage("blocks", blocks),
     ...blocks.map(({ page }) => page),
-    ...data.pro.map((item) => proItemPage(item, data)),
   ];
 }

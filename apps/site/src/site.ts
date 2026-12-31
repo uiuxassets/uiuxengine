@@ -1,4 +1,5 @@
 import type { AgentIndex, RegistryIndex, RegistryItem } from "@uiuxengine/cli";
+import type { ComponentContract, SpecNode } from "@uiuxengine/core";
 
 /** What the build reads from the repository and hands to the renderer. */
 export interface SiteData {
@@ -30,13 +31,19 @@ export interface ProOffer {
   previews: string;
 }
 
-/** What the site knows of a Pro item: this, and a light and a dark image of it. */
+/**
+ * What the site knows of a Pro item: this, and a light and a dark image of it. Its contract is
+ * public. Its design and its React source are for members, so the site never has them.
+ */
 export interface ProItem {
   name: string;
   title: string;
   description: string;
   kind: "block";
   engineRange: string;
+  contract: ComponentContract;
+  /** A valid spec of the item, which its page starts from. */
+  example: SpecNode;
   /** The images' size, in pixels. */
   image: { width: number; height: number };
 }
