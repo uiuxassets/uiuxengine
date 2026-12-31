@@ -25,7 +25,7 @@ New:
 Changed:
 
 - **Dialog, Disclosure and Tab Panel** hold any component.
-- `llms.txt` says how a spec is written.
+- `llms.txt` says how a spec is written, and lists each component's props and slots with what they take.
 
 Fixed:
 
