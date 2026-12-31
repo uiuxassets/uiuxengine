@@ -107,8 +107,8 @@ Every field is optional. `tokens` names a token override file ([ADR 0039](adr/00
       "name": "empty-state",
       "version": "0.2.0",
       "hash": "0306a0…",
-      "source": "https://uiuxengine.com/r/v/0.11.1/empty-state.json",
-      "engineVersion": "0.11.1",
+      "source": "https://uiuxengine.com/r/v/0.12.0/empty-state.json",
+      "engineVersion": "0.12.0",
       "contract": "src/blocks/empty-state/empty-state.contract.ts",
       "design": "src/blocks/empty-state/empty-state.design.ts",
       "files": { "src/blocks/empty-state/empty-state.tsx": "3f0c…" }
