@@ -9,7 +9,7 @@ export const PANEL_IDS: Readonly<Record<Panel, string>> = {
   bottom: "bottom-panel",
 };
 
-/** How far one press of the Sizes menu moves a panel, in CSS pixels. */
+/** How far one press in the View menu moves a panel, in CSS pixels. */
 export const SIZE_STEP = 48;
 
 const SPLITTERS: Readonly<
@@ -25,6 +25,8 @@ export interface PanelExtent {
   size: number;
   min: number;
   max: number;
+  /** How much of each is the names of the sidebar's sections, which its preferred size leaves out. */
+  extra: number;
 }
 
 function lengthOf(style: CSSStyleDeclaration, property: string): number {
@@ -45,13 +47,27 @@ export function measurePanel(panel: Panel): PanelExtent | null {
   const min = Math.round(lengthOf(style, `--${panel}-min`));
   const max = Math.max(min, Math.floor(lengthOf(style, `--${panel}-max`)));
   const box = element.getBoundingClientRect();
-  return { size: Math.round(panel === "bottom" ? box.height : box.width), min, max };
+  return {
+    size: Math.round(panel === "bottom" ? box.height : box.width),
+    min,
+    max,
+    extra: extraOf(panel),
+  };
 }
 
-/** Stores a panel's preferred size, or `null` for the default. */
+/**
+ * What a panel is wider by than its preferred size: the sidebar by the names of its sections, while
+ * they are shown (ADR 0069).
+ */
+function extraOf(panel: Panel): number {
+  const element = document.getElementById(PANEL_IDS[panel]);
+  return element ? Math.round(lengthOf(getComputedStyle(element), `--${panel}-extra`)) : 0;
+}
+
+/** Stores a panel's size as its preferred one, or `null` for the default. */
 export function setPanelSize(panel: Panel, size: number | null): void {
   const current = store.get(layout);
-  const next = size === null ? null : Math.round(size);
+  const next = size === null ? null : Math.round(size) - extraOf(panel);
   if (current.sizes[panel] === next) return;
   store.set(layout, { ...current, sizes: { ...current.sizes, [panel]: next } });
 }
@@ -76,7 +92,8 @@ function useExtent(panel: Panel): PanelExtent | null {
           next !== null &&
           current.size === next.size &&
           current.min === next.min &&
-          current.max === next.max;
+          current.max === next.max &&
+          current.extra === next.extra;
         return same || current === next ? current : next;
       });
     measure();
@@ -106,7 +123,8 @@ export function PanelSplitter({ panel }: { panel: Panel }) {
   const { label, orientation, primary } = SPLITTERS[panel];
   const min = extent?.min ?? 0;
   const max = extent?.max ?? 0;
-  const value = sizes[panel] ?? extent?.size ?? 0;
+  const preferred = sizes[panel];
+  const value = preferred === null ? (extent?.size ?? 0) : preferred + (extent?.extra ?? 0);
   const shown = Math.min(Math.max(value, min), Math.max(min, max));
   return (
     <Splitter

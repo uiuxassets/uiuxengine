@@ -1,7 +1,7 @@
 /**
  * Builds uiuxengine.com into `apps/site/dist` (ADR 0021): every page as static HTML with its
- * islands prerendered, the client bundle that hydrates them, the registry snapshots at `/r/`, and
- * `llms.txt`, the sitemap, `robots.txt`, `404.html`, and `_headers` for Cloudflare (ADR 0054).
+ * islands prerendered, the client bundle that hydrates them, the registry snapshots at `/r/`, what
+ * the search finds in `search.json`, and `llms.txt`, the sitemap, `robots.txt`, `404.html`, and `_headers` for Cloudflare (ADR 0054).
  *
  *   pnpm site:build              from the latest release's registry snapshot
  *   pnpm site:build --preview    from registry/generated, before a release; never deployed
@@ -288,7 +288,7 @@ export async function buildSite(options: {
     logLevel: "warn",
     build: { ssr: join(siteRoot, "src/render.tsx"), outDir: server, emptyOutDir: true },
   });
-  const { renderSite, sitePages, fileOf } = (await import(
+  const { renderSite, sitePages, siteSearch, fileOf } = (await import(
     pathToFileURL(join(server, "render.js")).href
   )) as typeof import("../src/render.tsx");
 
@@ -304,6 +304,7 @@ export async function buildSite(options: {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, page.html);
   }
+  writeFileSync(join(dist, "search.json"), JSON.stringify(siteSearch(data)));
   const titles = new Map(sitePages(data).map((page) => [page.path, page.title]));
 
   const r = join(dist, "r");

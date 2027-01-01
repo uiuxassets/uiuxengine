@@ -12,7 +12,8 @@ function markdownPage(data: SiteData, name: string, path: string, files?: string
     path,
     title,
     description,
-    outline: path.startsWith("/legal/") ? headings : [],
+    headings,
+    ...(path.startsWith("/legal/") ? { outline: headings, kind: "Legal" } : {}),
     body: (
       <article className="page">
         <h1>{title}</h1>
@@ -82,12 +83,13 @@ function Prices({ offer, path }: { offer: ProOffer; path: string }) {
 /** The product page. Its text is in `content/pro.md`, and the prices follow its introduction. */
 export function proPage(data: SiteData): Page {
   const path = "/pro/";
-  const { title, description, html } = renderMarkdown(data.content.pro ?? "", path);
+  const { title, description, html, headings } = renderMarkdown(data.content.pro ?? "", path);
   const introduction = html.indexOf("<h2");
   return {
     path,
     title,
     description,
+    headings,
     body: (
       <article className="page">
         <h1>{title}</h1>

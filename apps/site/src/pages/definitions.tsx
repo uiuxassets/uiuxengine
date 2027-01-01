@@ -293,7 +293,8 @@ function definitionPage(definition: AgentDefinition, origin: Origin, data: SiteD
   return {
     path,
     title,
-    section: isBlock ? "blocks" : "components",
+    kind: pro ? "Pro block" : isBlock ? "Block" : "Component",
+    contract,
     panels: ["bottom", "inspector"],
     description:
       definition.description || `${title}, a UI/UX Engine ${isBlock ? "block" : "component"}.`,
@@ -529,8 +530,6 @@ function indexPage(
   const isBlocks = kind === "blocks";
   return {
     path,
-    section: kind,
-    sectionIndex: true,
     title: isBlocks ? "Blocks" : "Components",
     description: isBlocks
       ? "Blocks are compositions you own: a definition plus React source, installed and upgraded with the Engine CLI."

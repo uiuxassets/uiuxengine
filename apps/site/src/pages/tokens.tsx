@@ -53,10 +53,8 @@ export function tokensPage(): Page {
   return {
     path,
     title: "Tokens",
-    section: "tokens",
-    sectionIndex: true,
     panels: ["inspector"],
-    anchors: sorted.map((collection) => ({
+    headings: sorted.map((collection) => ({
       id: `collection-${collection.id}`,
       title: collection.name,
     })),

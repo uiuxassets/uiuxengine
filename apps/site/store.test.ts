@@ -7,6 +7,8 @@ import {
   LAYOUT_VERSION,
   layout,
   panelAttribute,
+  SECTION_LABELS,
+  sectionLabels,
   sizeProperty,
 } from "./src/store.ts";
 
@@ -204,11 +206,13 @@ describe("the script that applies settings before paint", () => {
     const storage = memory({
       [colorMode.key]: "dark",
       [density.key]: "compact",
+      [sectionLabels.key]: "shown",
       [layout.key]: saved({ sidebar: false, inspector: true, bottom: false }),
     });
     expect(apply(storage)).toEqual({
       "data-uiux-color-mode": "dark",
       "data-uiux-density": "compact",
+      [SECTION_LABELS]: "",
       [panelAttribute("sidebar")]: "",
       [panelAttribute("bottom")]: "",
     });
@@ -248,6 +252,7 @@ describe("the script that applies settings before paint", () => {
       );
     }
     expect(apply(memory({ [colorMode.key]: "purple" }))).toEqual({});
+    expect(apply(memory({ [sectionLabels.key]: "sometimes" }))).toEqual({});
     expect(apply(refusing)).toEqual({});
   });
 });

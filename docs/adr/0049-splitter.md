@@ -99,7 +99,7 @@ A consumer places the hit area over the panes' shared edge, so it overlaps both 
 
 Keys don't satisfy it, so a single pointer must be able to resize without dragging. **The Splitter stays only a separator, and the alternative is the host's job.** The component's guidelines say so.
 
-The site's alternative is a "Sizes" Menu in the title bar, beside the panel toggles: "Wider sidebar", "Narrower sidebar", "Wider inspector", "Narrower inspector", "Taller output", "Shorter output" and "Reset sizes". Each item changes that panel's preferred size by 48 px, from the size it has, within its bounds. An item is disabled when its panel isn't shown, or is already at that bound. One Menu keeps the bar short, unlike a size control beside each toggle, and a Menu is what the shell's other commands use.
+The site's alternative is the "View" Menu in the title bar, beside the panel toggles: "Wider sidebar", "Narrower sidebar", "Wider inspector", "Narrower inspector", "Taller output", "Shorter output" and "Reset sizes". Each item changes that panel's preferred size by 48 px, from the size it has, within its bounds. An item is disabled when its panel isn't shown, or is already at that bound. One Menu keeps the bar short, unlike a size control beside each toggle, and a Menu is what the shell's other commands use.
 
 ### Design and Figma
 
@@ -118,10 +118,10 @@ Every binding is to a semantic token: `control.height.sm`, `stroke.control`, `co
 - **Where:** a Splitter at the sidebar's inline-end edge, at the inspector's inline-start edge and at the bottom panel's top edge, in the docked layout ([ADR 0069](0069-site-as-an-application.md)). Each is shown only while its panel is, and only once its island has hydrated.
 - **Layout version 3** stores each panel's preferred size in CSS pixels, or `null` for the default: `{ "version": 3, "panels": …, "tabs": …, "sizes": { "sidebar": 280, "inspector": null, "bottom": 320 } }`. Versions 1 and 2 keep what they have and get `null` sizes. The script in the head applies the sizes before paint, as custom properties on the root element.
 - **The effective size** is the preferred size clamped in CSS, to each panel's minimum and to the window: the sidebar and the inspector leave the canvas its 480 px. The bounds are registered custom properties, so the Splitters read the same numbers the CSS uses. Widening the window restores what a person chose, and one column ignores the sizes.
-- **The bounds:** the sidebar between 200 px and the smaller of 40rem and the window less 720 px; the inspector between 200 px and the window less the sidebar and 480 px; the bottom panel between 120 px and the window's height less 22rem.
+- **The bounds:** the sidebar between 208 px and the smaller of 40rem and the window less 720 px, without the names of its sections, which its stored size leaves out; the inspector between 200 px and the window less the sidebar and 480 px; the bottom panel between 120 px and the window's height less 22rem.
 - **The value** is the stored size, or the size the panel has when none is stored, and a key moves it by 8 px. `valueText` is the clamped value in pixels, such as "320 pixels".
 - **Each Splitter is beside what its panel scrolls,** in the panel's landmark, so scrolling neither moves nor clips it and no content is outside a landmark.
-- **The alternative:** the "Sizes" Menu, with a browser test that a click alone changes each panel's size. Its items are measured as its trigger is pressed.
+- **The alternative:** the "View" Menu, with a browser test that a click alone changes each panel's size. Its items are measured as its trigger is pressed.
 
 ### Compositions to test
 
@@ -137,7 +137,7 @@ The browser tests check the role, the name, the orientation, the values and the 
 - Tabbing to "Resize sidebar" announces a separator, its name and its value as a size in pixels.
 - ArrowRight and ArrowLeft announce the new value. Home and End announce the minimum and the maximum.
 - "Resize inspector" and "Resize output" do the same, and their arrow keys follow the side each pane is on.
-- The "Sizes" Menu's items announce as dimmed when their panel is hidden or at its bound.
+- The "View" Menu's items announce as dimmed when their panel is hidden or at its bound.
 
 | Screen reader | Version | Browser | Version | Result     |
 | ------------- | ------- | ------- | ------- | ---------- |
@@ -159,6 +159,6 @@ Additive. `state.number`, `semantics.range` and the Splitter are new; a contract
 
 ## Consequences
 
-- The shell's panels resize by pointer, keys and the "Sizes" Menu, and the sizes last.
+- The shell's panels resize by pointer, keys and the "View" Menu, and the sizes last.
 - A contract can hold a number, which Milestone 10's customization doesn't need and a later slider or numeric control can use.
 - The Splitter stays out of specs until the layout container.
