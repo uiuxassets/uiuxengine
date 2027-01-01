@@ -97,6 +97,10 @@
   dialogDesign
   disclosureContract
   disclosureDesign
+  documentTabContract
+  documentTabDesign
+  documentTabListContract
+  documentTabListDesign
   ENGINE_VERSION
   engineSet
   fieldContract
@@ -424,6 +428,7 @@
   isComposite
   isIconKeyMap
   isPrimitives
+  italicStyle
   type NodePlan
   type NodeProps
   normalizeIconName
@@ -448,15 +453,16 @@
   type SizeLimit
   type Sizing
   type Status
+  styleCopyId
   type StylePlan
   styleState
   type StyleState
+  type StyleVariation
   summarize
   type SyncPlan
   type SyncSummary
   type TextProps
   type TextStylePlan
-  underlinedStyleId
   unverifiedChanges
   type Value
   variableName
@@ -470,7 +476,7 @@
   type VariantPlan
   type Visibility
   visibilityProperty
-  withUnderlinedStyles
+  withStyleCopies
 
 @uiuxengine/figma/testing
   appliedSnapshot
@@ -507,6 +513,10 @@
   type DialogProps
   Disclosure
   type DisclosureProps
+  DocumentTab
+  DocumentTabList
+  type DocumentTabListProps
+  type DocumentTabProps
   type EngineIconProps
   Field
   type FieldProps

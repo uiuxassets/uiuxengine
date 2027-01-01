@@ -47,6 +47,7 @@ const STYLE_KEYS: Record<DesignNode["kind"], ReadonlySet<string>> = {
     "fontWeight",
     "color",
     "decoration",
+    "fontStyle",
   ]),
   icon: new Set<keyof IconStyle>(["size", "color"]),
   // Owned instances and slot items style themselves.
@@ -223,6 +224,15 @@ export function validateDesign(
         }
       }
       for (const message of textLayoutProblems(node.layout ?? {})) problem(path, message);
+    }
+    if (node.kind === "frame" && node.scroll) {
+      const path = `nodes.${node.id}.scroll`;
+      if ("inline" in node.scroll && node.layout.direction !== "horizontal") {
+        problem(path, "Only a horizontal frame scrolls sideways.");
+      }
+      if ("block" in node.scroll && node.scroll.block === "fill" && node.layout.height !== "fill") {
+        problem(path, "A frame that scrolls in the height it is given has the height `fill`.");
+      }
     }
     if (node.kind === "frame" && node.overlay) {
       const { open, side, align, flip } = node.overlay;
@@ -501,7 +511,9 @@ function textLayoutProblems(layout: TextLayout): string[] {
     problems.push("A wrapping text that truncates needs maxLines.");
   }
   const sized = width === "fill" || (typeof width === "object" && width !== null);
-  if ((wraps || truncates) && !sized) {
+  // A text that hugs is cut at its `maxWidth`, as the name on a document tab is.
+  const limited = truncates && !wraps && layout.maxWidth !== undefined;
+  if ((wraps || truncates) && !sized && !limited) {
     problems.push("A text that wraps or truncates needs a width: fill or fixed.");
   }
   if (!wraps && !truncates && (sized || layout.maxWidth !== undefined)) {
@@ -753,8 +765,11 @@ function checkStyleKeys(
   for (const key of Object.keys(style)) {
     if (!STYLE_KEYS[kind].has(key)) problem(path, `"${key}" doesn't apply to ${kind} nodes.`);
   }
-  const { decoration } = style as TextStyle;
+  const { decoration, fontStyle } = style as TextStyle;
   if (kind === "text" && decoration !== undefined && !["underline", "none"].includes(decoration)) {
     problem(`${path}.decoration`, 'A decoration is "underline" or "none".');
+  }
+  if (kind === "text" && fontStyle !== undefined && !["italic", "normal"].includes(fontStyle)) {
+    problem(`${path}.fontStyle`, 'A font style is "italic" or "normal".');
   }
 }

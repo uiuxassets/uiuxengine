@@ -44,7 +44,7 @@ const indicator = indicatorSelectors(tabListContract, tabListDesign, [
   { contract: tabContract, design: tabDesign },
 ]);
 
-function setRefs<T>(element: T | null, own: { current: T | null }, ref: Ref<T> | undefined) {
+export function setRefs<T>(element: T | null, own: { current: T | null }, ref: Ref<T> | undefined) {
   own.current = element;
   if (typeof ref === "function") ref(element);
   else if (ref) (ref as { current: T | null }).current = element;
@@ -141,74 +141,65 @@ export function Tabs({ value: controlledValue, defaultValue, onValueChange, chil
 }
 
 /** What a tab list gives each of its tabs. */
-interface TabBinding {
+export interface TabBinding {
   selected: boolean;
   id: string | undefined;
   controls: string | undefined;
   tabIndex: number;
-  ref: (element: HTMLButtonElement | null) => void;
+  ref: (element: HTMLElement | null) => void;
   onClick: () => void;
   onFocus: () => void;
   onBlur: () => void;
 }
 
-const TabListContext = createContext<((key: string) => TabBinding) | null>(null);
+export const TabListContext = createContext<((key: string) => TabBinding) | null>(null);
 
-type TabListContractProps = InferProps<typeof tabListContract>;
-
-export interface TabListProps
-  extends Omit<TabListContractProps, "tabs">,
-    Omit<
-      ComponentPropsWithRef<"div">,
-      keyof TabListContractProps | "children" | "defaultValue" | "onChange"
-    > {
-  /** The selected tab's value, when the tab list has no Tabs root. */
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (payload: { value: string | null }) => void;
-  "aria-labelledby"?: string;
-  /** The tabs, as `<Tab>` elements. */
-  children?: ReactNode;
-  /** The tabs, as a renderer gives them. `children` take precedence. */
-  tabs?: ReactNode;
+/** What a list of tabs needs from its component, whatever its tabs look like. */
+interface TabListOptions {
+  /** The component and its items, for messages. */
+  component: string;
+  item: string;
+  element: { current: HTMLDivElement | null };
+  children: ReactNode;
+  types: ItemTypes;
+  named: boolean;
+  value: string | null | undefined;
+  defaultValue: string | null | undefined;
+  onValueChange: ((payload: { value: string | null }) => void) | undefined;
+  onKeyDown: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined;
 }
 
-const tabTypes: ItemTypes = new Map([[Tab, tabContract]]);
-
 /**
- * The tabs, one tab stop on the selected tab. The arrow keys move along them and select the tab
- * they land on, and Home and End go to the ends (ADR 0048). Inside a `Tabs` root it shows and
- * hides the root's panels; on its own it holds its value itself.
+ * The value, the focus and the keys of a list of tabs: one tab stop, arrow keys that show the tab
+ * they land on, and a removed tab that hands both to the next one (ADR 0048). Tab List and
+ * Document Tab List share it (ADR 0067).
  */
-export function TabList({
-  accessibleLabel,
+export function useTabList({
+  component,
+  item,
+  element,
+  children,
+  types,
+  named,
   value: controlledValue,
   defaultValue,
   onValueChange,
-  "aria-labelledby": labelledBy,
-  children,
-  tabs: tabNodes,
-  className,
-  ref,
   onKeyDown,
-  ...rest
-}: TabListProps) {
+}: TabListOptions) {
   const root = useContext(TabsContext);
   if (root) root.listRendered.current = true;
   const own = useControllableState<string | null>({
-    name: "TabList value",
+    name: `${component} value`,
     controlled: controlledValue,
     defaultValue,
     fallback: null,
     onChange: (next) => onValueChange?.({ value: next }),
   });
   const value = root?.value ?? own;
-  const items = useItems(children ?? tabNodes, tabTypes);
+  const items = useItems(children, types);
   const { collection } = items;
-  const element = useRef<HTMLDivElement | null>(null);
-  const tabElements = useRef(new Map<string, HTMLButtonElement>());
+  const tabElements = useRef(new Map<string, HTMLElement>());
   const focused = useRef<string | null>(null);
-  useIndicator(element, indicator);
 
   const setListMounted = root?.setListMounted;
   const listRendered = root?.listRendered;
@@ -251,19 +242,18 @@ export function TabList({
   const stale = selected !== null && !collection.items.has(selected) ? selected : null;
   const problems = [
     ...items.issues.map((issue) => `tabs ${issue.path}: ${issue.message}`),
-    ...(items.unread > 0 ? [`${items.unread} children aren't <Tab> elements.`] : []),
+    ...(items.unread > 0 ? [`${items.unread} children aren't <${item}> elements.`] : []),
     ...(stale === null ? [] : [`The value "${stale}" isn't the value of any tab.`]),
   ].join("\n");
   useEffect(() => {
-    if (isDev && problems) console.error(`[uiuxengine] <TabList> ${problems}`);
-  }, [problems]);
-  const unnamed = accessibleLabel === undefined && labelledBy === undefined;
+    if (isDev && problems) console.error(`[uiuxengine] <${component}> ${problems}`);
+  }, [component, problems]);
   useEffect(() => {
-    if (!isDev || !unnamed) return;
+    if (!isDev || named) return;
     console.error(
-      "[uiuxengine] <TabList> has no accessible name. Set accessibleLabel or aria-labelledby.",
+      `[uiuxengine] <${component}> has no accessible name. Set accessibleLabel or aria-labelledby.`,
     );
-  }, [unnamed]);
+  }, [component, named]);
 
   const stop = tabStop(collection, { selected }, TABS_POLICY.focus, navigation);
   const select = (key: string) => {
@@ -310,6 +300,68 @@ export function TabList({
       },
     };
   };
+
+  return { items, selected, binding, onKeyDown: keyDown };
+}
+
+type TabListContractProps = InferProps<typeof tabListContract>;
+
+export interface TabListProps
+  extends Omit<TabListContractProps, "tabs">,
+    Omit<
+      ComponentPropsWithRef<"div">,
+      keyof TabListContractProps | "children" | "defaultValue" | "onChange"
+    > {
+  /** The selected tab's value, when the tab list has no Tabs root. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (payload: { value: string | null }) => void;
+  "aria-labelledby"?: string;
+  /** The tabs, as `<Tab>` elements. */
+  children?: ReactNode;
+  /** The tabs, as a renderer gives them. `children` take precedence. */
+  tabs?: ReactNode;
+}
+
+const tabTypes: ItemTypes = new Map([[Tab, tabContract]]);
+
+/**
+ * The tabs, one tab stop on the selected tab. The arrow keys move along them and select the tab
+ * they land on, and Home and End go to the ends (ADR 0048). Inside a `Tabs` root it shows and
+ * hides the root's panels; on its own it holds its value itself.
+ */
+export function TabList({
+  accessibleLabel,
+  value: controlledValue,
+  defaultValue,
+  onValueChange,
+  "aria-labelledby": labelledBy,
+  children,
+  tabs: tabNodes,
+  className,
+  ref,
+  onKeyDown,
+  ...rest
+}: TabListProps) {
+  const element = useRef<HTMLDivElement | null>(null);
+  useIndicator(element, indicator);
+  const {
+    items,
+    selected,
+    binding,
+    onKeyDown: keyDown,
+  } = useTabList({
+    component: "TabList",
+    item: "Tab",
+    element,
+    children: children ?? tabNodes,
+    types: tabTypes,
+    named: accessibleLabel !== undefined || labelledBy !== undefined,
+    value: controlledValue,
+    defaultValue,
+    onValueChange,
+    onKeyDown,
+  });
 
   const { props, rootProps } = useComponent(
     tabListContract,

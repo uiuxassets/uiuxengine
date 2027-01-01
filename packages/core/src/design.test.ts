@@ -278,6 +278,43 @@ describe("emitCSS", () => {
     );
   });
 
+  it("writes italic text, and refuses another font style", () => {
+    const text = design.root.children.find((child) => child.kind === "text");
+    if (!text) throw new Error("No text part");
+    const styled = (fontStyle: string) =>
+      ({
+        ...design,
+        rules: [{ id: "styled", when: {}, set: { [text.id]: { style: { fontStyle } } } }],
+      }) as unknown as DesignDefinition;
+    expect(emitCSS(contract, styled("italic"), collections)).toContain("font-style: italic;");
+    expect(validateDesign(styled("italic"), contract, standalone)).toEqual([]);
+    expect(
+      validateDesign(styled("oblique"), contract, standalone).map(({ message }) => message),
+    ).toEqual(['A font style is "italic" or "normal".']);
+  });
+
+  it("scrolls a row sideways, or a frame in the height it is given", () => {
+    const scrolling = (root: object) =>
+      ({ ...design, rules: [], root: { ...design.root, ...root } }) as unknown as DesignDefinition;
+    const sideways = scrolling({ scroll: { inline: true } });
+    expect(emitCSS(contract, sideways, collections)).toContain(
+      "  overflow-x: auto;\n  overflow-y: hidden;",
+    );
+    expect(validateDesign(sideways, contract, standalone)).toEqual([]);
+    const fill = { scroll: { block: "fill" }, layout: { direction: "vertical", height: "fill" } };
+    const filling = emitCSS(contract, scrolling(fill), collections);
+    expect(filling).toContain("  min-block-size: 0;\n  overflow-y: auto;");
+    expect(filling).not.toContain("max-block-size");
+    const messages = (root: object) =>
+      validateDesign(scrolling(root), contract, standalone).map(({ message }) => message);
+    expect(messages({ scroll: { inline: true }, layout: { direction: "vertical" } })).toContain(
+      "Only a horizontal frame scrolls sideways.",
+    );
+    expect(messages({ scroll: { block: "fill" } })).toContain(
+      "A frame that scrolls in the height it is given has the height `fill`.",
+    );
+  });
+
   it("underlines a text, and refuses another decoration or one on a frame", () => {
     const text = design.root.children.find((child) => child.kind === "text");
     if (!text) throw new Error("No text part");

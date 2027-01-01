@@ -1,0 +1,17 @@
+/*
+ * Browser-only document tab list behavior. This file is hand-written and is not synchronized to
+ * Figma. Visual design belongs in document-tab-list.design.ts.
+ */
+
+/* The strip scrolls with a wheel, a swipe or the arrow keys, and shows the tab it moves to. */
+.uiux-document-tab-list {
+  scrollbar-width: none;
+}
+
+.uiux-document-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.uiux-document-tab-list > [data-uiux-part="tabs"] {
+  flex: none;
+}

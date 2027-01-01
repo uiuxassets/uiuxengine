@@ -20,6 +20,10 @@
 @import "../src/segment/segment.platform.css";
 @import "./segmented-control.css";
 @import "../src/segmented-control/segmented-control.platform.css";
+@import "./document-tab.css";
+@import "../src/document-tab/document-tab.platform.css";
+@import "./document-tab-list.css";
+@import "../src/document-tab-list/document-tab-list.platform.css";
 @import "./tab.css";
 @import "../src/tab/tab.platform.css";
 @import "./tab-list.css";

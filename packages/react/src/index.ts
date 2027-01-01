@@ -4,6 +4,12 @@ export { Checkbox, type CheckboxProps } from "./checkbox.tsx";
 export { CodeBlock, type CodeBlockProps } from "./code-block.tsx";
 export { Dialog, type DialogProps } from "./dialog.tsx";
 export { Disclosure, type DisclosureProps } from "./disclosure.tsx";
+export {
+  DocumentTab,
+  DocumentTabList,
+  type DocumentTabListProps,
+  type DocumentTabProps,
+} from "./document-tabs.tsx";
 export { Field, type FieldProps } from "./field.tsx";
 export {
   Heading,

@@ -22,7 +22,16 @@ describe("manifest", () => {
   it("lists icon defaults and the icons designs reference", () => {
     expect(manifest.icons).toEqual({
       defaults: { variant: "line", weight: "regular" },
-      referenced: ["arrow-right", "check", "chevron-down", "envelope", "plus", "spinner"],
+      referenced: [
+        "arrow-right",
+        "check",
+        "chevron-down",
+        "envelope",
+        "file",
+        "plus",
+        "spinner",
+        "x",
+      ],
     });
   });
 
@@ -39,6 +48,8 @@ describe("manifest", () => {
       "uiux uiux.checkbox",
       "uiux uiux.segment",
       "uiux uiux.segmented-control",
+      "uiux uiux.document-tab",
+      "uiux uiux.document-tab-list",
       "uiux uiux.tab",
       "uiux uiux.tab-list",
       "uiux uiux.field",

@@ -10,6 +10,7 @@ Breaking changes:
 
 - **Every control is smaller.** A medium one is 24, 28 or 32 px high in compact, standard and comfortable, and a small one in compact is 20. Paddings, gaps, icons, `layout.gap` and `radius.control` are smaller too. A token override file can set other values.
 - **Manifest version 7.** A slot may set props of its items, which a reader of version 6 would ignore.
+- **A Figma plan's `scroll` is `"vertical"` or `"horizontal"`,** not `true`, and a text style may have an italic copy.
 - **Link has no minimum height,** and one on its own has body text's font, not the font around it. Use `inline` for a link in a sentence or a heading.
 
 New:
@@ -19,6 +20,8 @@ New:
 - **Text's `size` and `weight`,** and the text styles `text.body-strong.sm`, `md` and `lg`, on the theme token `font.weight.strong`.
 - **`setBy: "owner"`** on an enum prop and **`itemProps`** on a slot, for components whose items follow a prop of theirs.
 - **`size.3` and `size.7`** among the primitives.
+- **Document Tab and Document Tab List,** for the pages, files or records a person has open: an icon, a name, a close button, an italic name for a preview, and a strip that scrolls sideways ([ADR 0067](docs/adr/0067-document-tabs.md)). They work in a Tabs root, with Tab Panels.
+- **Italic text, and frames that scroll sideways or in the height they are given,** in a design.
 
 ## 0.13.0
 

@@ -27,6 +27,10 @@ import { dialogContract } from "./dialog/dialog.contract.ts";
 import { dialogDesign } from "./dialog/dialog.design.ts";
 import { disclosureContract } from "./disclosure/disclosure.contract.ts";
 import { disclosureDesign } from "./disclosure/disclosure.design.ts";
+import { documentTabContract } from "./document-tab/document-tab.contract.ts";
+import { documentTabDesign } from "./document-tab/document-tab.design.ts";
+import { documentTabListContract } from "./document-tab-list/document-tab-list.contract.ts";
+import { documentTabListDesign } from "./document-tab-list/document-tab-list.design.ts";
 import { fieldContract } from "./field/field.contract.ts";
 import { fieldDesign } from "./field/field.design.ts";
 import { ENGINE_VERSION } from "./generated/version.ts";
@@ -79,6 +83,10 @@ export { dialogContract } from "./dialog/dialog.contract.ts";
 export { dialogDesign } from "./dialog/dialog.design.ts";
 export { disclosureContract } from "./disclosure/disclosure.contract.ts";
 export { disclosureDesign } from "./disclosure/disclosure.design.ts";
+export { documentTabContract } from "./document-tab/document-tab.contract.ts";
+export { documentTabDesign } from "./document-tab/document-tab.design.ts";
+export { documentTabListContract } from "./document-tab-list/document-tab-list.contract.ts";
+export { documentTabListDesign } from "./document-tab-list/document-tab-list.design.ts";
 export { fieldContract } from "./field/field.contract.ts";
 export { fieldDesign } from "./field/field.design.ts";
 export { ENGINE_VERSION } from "./generated/version.ts";
@@ -131,6 +139,8 @@ export const components = [
   { contract: checkboxContract, design: checkboxDesign },
   { contract: segmentContract, design: segmentDesign },
   { contract: segmentedControlContract, design: segmentedControlDesign },
+  { contract: documentTabContract, design: documentTabDesign },
+  { contract: documentTabListContract, design: documentTabListDesign },
   { contract: tabContract, design: tabDesign },
   { contract: tabListContract, design: tabListDesign },
   { contract: fieldContract, design: fieldDesign },

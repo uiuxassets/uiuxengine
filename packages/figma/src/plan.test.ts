@@ -357,8 +357,10 @@ describe("component set", () => {
       { id: "check", variant: "line", weight: "regular" },
       { id: "chevron-down", variant: "line", weight: "regular" },
       { id: "envelope", variant: "line", weight: "regular" },
+      { id: "file", variant: "line", weight: "regular" },
       { id: "plus", variant: "line", weight: "regular" },
       { id: "spinner", variant: "line", weight: "regular" },
+      { id: "x", variant: "line", weight: "regular" },
     ]);
   });
 
@@ -546,6 +548,44 @@ describe("Splitter in Figma", () => {
   });
 });
 
+describe("Document tabs in Figma", () => {
+  const set = (id: string) => {
+    const found = plan.componentSets.find((candidate) => candidate.id === id);
+    if (!found) throw new Error(`Expected a ${id} component set.`);
+    return found;
+  };
+
+  it("shows a preview's name in the italic copy of its text style", () => {
+    for (const variant of set("uiux.document-tab").variants) {
+      const label = variant.root.children.find(({ props }) => props.name === "label")?.props;
+      expect(label, variant.name).toMatchObject({
+        textStyle: variant.values.preview === "true" ? "text.control.sm#italic" : "text.control.sm",
+        maxWidth: { value: 200 },
+      });
+    }
+    const base = plan.styles.find(({ id }) => id === "text.control.sm");
+    if (base?.type !== "TEXT") throw new Error("Expected a text style.");
+    expect(plan.styles.find(({ id }) => id === "text.control.sm#italic")).toEqual({
+      ...base,
+      id: "text.control.sm#italic",
+      name: "text/control/sm italic",
+      description: `${base.description} Italic.`,
+      italic: true,
+      literal: { ...base.literal, fontStyle: "Medium Italic" },
+    });
+  });
+
+  it("keeps the focus ring inside a tab, and scrolls the list sideways", () => {
+    for (const { name, root } of set("uiux.document-tab").variants) {
+      const ring = root.children.find(({ props }) => props.kind === "ring")?.props;
+      expect(ring, name).toMatchObject({ offset: -2, radius: 0, visible: { property: "focus" } });
+    }
+    const list = set("uiux.document-tab-list").variants[0]?.root.props;
+    expect(list).toMatchObject({ scroll: "horizontal" });
+    expect(list).not.toHaveProperty("maxHeight");
+  });
+});
+
 describe("Link in Figma", () => {
   const link = plan.componentSets.find((set) => set.id === "uiux.link");
   if (!link) throw new Error("Expected a Link component set.");
@@ -653,7 +693,7 @@ describe("Select in Figma", () => {
       visible: true,
       width: "hug",
       maxHeight: { value: 240 },
-      scroll: true,
+      scroll: "vertical",
       overlay: {
         anchor: `${open.root.id}/trigger`,
         side: "below",
@@ -711,7 +751,7 @@ describe("Menu in Figma", () => {
     });
     expect(part("list")).toMatchObject({
       maxHeight: { value: 320 },
-      scroll: true,
+      scroll: "vertical",
       overlay: { anchor: `${open.root.id}/trigger`, side: "below", matchWidth: false },
     });
   });

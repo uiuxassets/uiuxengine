@@ -62,6 +62,8 @@ export interface TextStylePlan {
    * property keeps only the decoration its style gives it.
    */
   underline?: true;
+  /** Present only for the italic copy of a typography style. */
+  italic?: true;
 }
 
 /** Each field is the Engine id of the variable it binds to. */
@@ -126,8 +128,8 @@ export interface FrameProps {
   shadow?: string;
   /** Present for an overlay, which is placed against a sibling instead of in the flow. */
   overlay?: OverlayPlacement;
-  /** Clips its content and scrolls vertically, up to `maxHeight`. */
-  scroll?: true;
+  /** Clips its content and scrolls: vertically, up to `maxHeight` when it has one, or sideways. */
+  scroll?: "vertical" | "horizontal";
   /**
    * The key of the SLOT property this frame is a slot of: a SLOT node in each variant, whose
    * children are the slot's default content.
