@@ -1,18 +1,11 @@
-import type { IconComponent } from "@uiuxengine/react";
-import { IconBookOpen } from "@uiuxicons/react/icons/book-open";
-import { IconClock } from "@uiuxicons/react/icons/clock";
-import { IconCube } from "@uiuxicons/react/icons/cube";
-import { IconHouse } from "@uiuxicons/react/icons/house";
-import { IconLayers } from "@uiuxicons/react/icons/layers";
-import { IconMenu } from "@uiuxicons/react/icons/menu";
-import { IconPalette } from "@uiuxicons/react/icons/palette";
+import { Bar, Link, Panel, Text } from "@uiuxengine/react";
 import { REPOSITORY_URL, SITE_URL } from "./config.ts";
 import { Island } from "./island.tsx";
 import { PANEL_IDS } from "./islands/panel-sizes.tsx";
-import type { PagePanel } from "./islands/settings.tsx";
 import { APPLY_TOKENS } from "./islands/token-store.ts";
-import { href, type NavGroup, type Page, RAIL, railSection, type SiteData } from "./site.ts";
+import { type Heading, href, type NavGroup, type Page, type SiteData } from "./site.ts";
 import { APPLY_SETTINGS } from "./store.ts";
+import type { ShellStart, ShownPage } from "./tabs/shell.ts";
 
 /** The client bundle's files, as paths from the site's root. */
 export interface Assets {
@@ -20,106 +13,21 @@ export interface Assets {
   styles: readonly string[];
 }
 
-const RAIL_ICONS: Readonly<Record<(typeof RAIL)[number]["icon"], IconComponent>> = {
-  house: IconHouse,
-  "book-open": IconBookOpen,
-  cube: IconCube,
-  layers: IconLayers,
-  palette: IconPalette,
-  clock: IconClock,
-};
-
-/** The sections, each a link with an icon and a visible label. */
-function Rail({ page, link }: { page: Page; link: (to: string) => string }) {
-  const current = railSection(page.path);
-  return (
-    <nav className="rail" aria-label="Sections">
-      <ul>
-        {RAIL.map((item) => {
-          const Icon = RAIL_ICONS[item.icon];
-          return (
-            <li key={item.path}>
-              <a
-                href={link(item.path)}
-                aria-current={
-                  item.path === page.path ? "page" : item === current ? "true" : undefined
-                }
-              >
-                <Icon aria-hidden focusable="false" />
-                <span>{item.label}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
-/** The current section's links, in groups. */
-function Sidebar({
-  nav,
-  page,
-  label,
-  link,
-}: {
-  nav: NavGroup[];
-  page: Page;
-  label: string;
-  link: (to: string) => string;
-}) {
-  const current = (path: string) => (path === page.path ? "page" : undefined);
-  return (
-    <nav className="sidebar" id={PANEL_IDS.sidebar} aria-label={label}>
-      {nav.map((group, index) => {
-        const id = `nav-${index}`;
-        return (
-          <div key={group.title || id} className="sidebar-group">
-            {group.title ? (
-              <p className="sidebar-heading" id={id}>
-                {group.title}
-              </p>
-            ) : null}
-            <ul aria-labelledby={group.title ? id : undefined}>
-              {group.entries.map((entry) => (
-                <li key={entry.path}>
-                  <a href={link(entry.path)} aria-current={current(entry.path)}>
-                    {entry.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-      {/* Positioned by the navigation element, so the sidebar's scrolling doesn't move it. */}
-      <Island name="panelSplitter" props={{ panel: "sidebar" }} className="sidebar-splitter" />
-    </nav>
-  );
-}
-
 /**
- * Opts out of cross-document view transitions under an Electron user agent. Cursor's built-in browser
- * (Electron 43, Chrome 150) stops drawing after one; other Electron apps are untested. The rule is
- * an adopted stylesheet, which follows the document's, since the last `@view-transition` rule wins
- * and the content security policy allows no inline styles.
- */
-export const NO_ELECTRON_TRANSITIONS = `if(/\\bElectron\\//.test(navigator.userAgent)){var v=new CSSStyleSheet();v.replaceSync("@view-transition{navigation:none}");document.adoptedStyleSheets=document.adoptedStyleSheets.concat(v)}`;
-
-/**
- * Runs at the end of the shell, once its regions are laid out: restores where the sidebar of this section was
+ * Runs at the end of the shell, once its regions are laid out: restores where the sidebar was
  * scrolled to, then scrolls the current link into view if it isn't, and saves the position when
  * the page is left. Storage that throws leaves the sidebar at the top.
  */
 export const RESTORE_SIDEBAR = `(() => {
-  const sidebar = document.getElementById("sidebar");
+  const current = document.querySelector('#sidebar [aria-current="page"]');
+  let sidebar = document.querySelector("#sidebar nav");
+  while (sidebar && !/auto|scroll/.test(getComputedStyle(sidebar).overflowY)) sidebar = sidebar.parentElement;
   if (!sidebar) return;
-  const key = "uiuxengine.sidebar." + sidebar.getAttribute("aria-label");
+  const key = "uiuxengine.sidebar";
   try {
     const top = Number(sessionStorage.getItem(key));
     if (top > 0) sidebar.scrollTop = top;
   } catch {}
-  const current = sidebar.querySelector('[aria-current="page"]');
   if (current) {
     const link = current.getBoundingClientRect();
     const area = sidebar.getBoundingClientRect();
@@ -134,20 +42,76 @@ export const RESTORE_SIDEBAR = `(() => {
   });
 })();`;
 
-/** The panels a page has, for the toggles in the top bar, and which of them have a Splitter. */
-function panelsOf(page: Page, hasSidebar: boolean): PagePanel[] {
-  const panels: PagePanel[] = [];
-  if (hasSidebar) panels.push({ panel: "sidebar", label: "Sidebar", resizable: true });
-  if (page.inspector) {
-    panels.push({ panel: "inspector", label: "Inspector", resizable: page.workbench === true });
-  } else if (page.outline?.length) panels.push({ panel: "inspector", label: "Outline" });
-  if (page.workbench) panels.push({ panel: "bottom", label: "Output", resizable: true });
-  return panels;
+/** A guide's headings, in the inspector's place. */
+function Outline({ headings }: { headings: readonly Heading[] }) {
+  return (
+    <aside className="inspector" id={PANEL_IDS.inspector} aria-labelledby="outline-title">
+      <Panel bar={<Bar start={<Text id="outline-title" text="On this page" weight="strong" />} />}>
+        <ul className="outline">
+          {headings.map((heading) => (
+            <li key={heading.id}>
+              <Link href={`#${heading.id}`} label={heading.title} tone="muted" />
+            </li>
+          ))}
+        </ul>
+      </Panel>
+      <Island name="panelSplitter" props={{ panel: "inspector" }} className="contents" />
+    </aside>
+  );
+}
+
+/** The status bar: the version and what it promises, and the links every page has. */
+function StatusBar({ data, link }: { data: SiteData; link: (to: string) => string }) {
+  const links = [
+    { label: "Registry", to: link("/docs/registry/") },
+    { label: "llms.txt", to: link("/llms.txt") },
+    { label: "Legal", to: link("/legal/") },
+    { label: "Security", to: `${REPOSITORY_URL}/blob/main/SECURITY.md` },
+    { label: "Pro", to: link("/pro/") },
+    { label: "Privacy", to: link("/legal/privacy/") },
+    { label: "GitHub", to: REPOSITORY_URL },
+  ];
+  return (
+    <footer className="status-bar">
+      <div className="status-version">
+        <Bar
+          size="sm"
+          start={
+            <div className="status-text">
+              <Text text={`Early preview ${data.version}.`} size="sm" weight="strong" truncate />
+              <Text
+                text={`APIs may change in any minor version before 1.0.${
+                  data.preview ? " This build is from unreleased definitions." : ""
+                }`}
+                size="sm"
+                truncate
+              />
+            </div>
+          }
+        />
+      </div>
+      <div className="status-links">
+        <Bar
+          size="sm"
+          start={
+            <ul>
+              {links.map(({ label, to }) => (
+                <li key={label}>
+                  <Link href={to} label={label} size="sm" tone="muted" />
+                </li>
+              ))}
+            </ul>
+          }
+        />
+      </div>
+    </footer>
+  );
 }
 
 /**
- * A full HTML page in the application shell: the top bar, the rail and the sidebar, the page in
- * `main`, the outline of a guide, and the status bar.
+ * A full HTML page in the application's shell (ADR 0069): the title bar, the sidebar, the strip of
+ * page tabs, the page itself and the status bar. The page is the one part that changes when a tab
+ * shows another: its canvas, and the panels it has under and beside that.
  */
 export function Document({
   page,
@@ -166,9 +130,13 @@ export function Document({
   // The 404 page answers at any depth, so its links resolve from the site's root.
   const from = page.hidden ? "/" : page.path;
   const link = (to: string) => href(from, to);
-  const section = railSection(page.path);
-  const hasSidebar = nav.length > 0;
-  const outline = !page.inspector && page.outline?.length ? page.outline : undefined;
+  const outline = !page.panels && page.outline?.length ? page.outline : undefined;
+  const shown: ShownPage = {
+    path: page.path,
+    title: page.tab ?? page.title,
+    panels: page.panels ?? (outline ? ["inspector"] : []),
+  };
+  const start: ShellStart = { page: shown, root: link("/") };
 
   return (
     <html lang="en">
@@ -201,8 +169,6 @@ export function Document({
         ))}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that applies saved token overrides before paint. */}
         <script dangerouslySetInnerHTML={{ __html: APPLY_TOKENS }} />
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that opts an Electron user agent out of view transitions before the first navigation. */}
-        <script dangerouslySetInnerHTML={{ __html: NO_ELECTRON_TRANSITIONS }} />
         {assets.scripts.map((script) => (
           <script key={script} type="module" src={link(script)} />
         ))}
@@ -211,90 +177,48 @@ export function Document({
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <div
-          className="shell"
-          data-sidebar={hasSidebar ? undefined : "none"}
-          data-outline={outline ? "" : undefined}
-        >
-          <header className="top-bar">
-            <button
-              type="button"
-              className="menu-button"
-              popoverTarget="navigation"
-              aria-label="Menu"
-            >
-              <IconMenu aria-hidden focusable="false" />
-            </button>
-            <a className="brand" href={link("/")}>
-              UI/UX Engine
-            </a>
-            {section && section.path !== "/" ? (
-              <span className="top-bar-section">{section.label}</span>
-            ) : null}
+        <div className="shell">
+          <header className="title-bar">
             <Island
-              name="settings"
-              props={{ panels: panelsOf(page, hasSidebar) }}
-              className="site-settings"
+              name="titleBar"
+              props={{ start, title: `uiuxengine-v-${data.version}`, accounts: data.accounts }}
             />
-            {data.accounts ? <Island name="signIn" props={{}} /> : null}
           </header>
-          <div className="navigation" id="navigation" popover="auto">
-            <Rail page={page} link={link} />
-            {hasSidebar ? (
-              <Sidebar nav={nav} page={page} label={section?.label ?? page.title} link={link} />
-            ) : null}
+          <aside className="navigation" id={PANEL_IDS.sidebar} aria-label="Sidebar" popover="auto">
+            <Island name="sidebar" props={{ start, groups: nav }} className="contents" />
+          </aside>
+          {page.hidden ? null : (
+            <section className="page-tabs" aria-label="Tabs">
+              <Island name="pageTabs" props={{ start }} />
+            </section>
+          )}
+          <div
+            className="contents"
+            {...(page.hidden
+              ? {}
+              : {
+                  "data-page": shown.path,
+                  "data-title": shown.title,
+                  "data-panels": shown.panels.join(" "),
+                  "data-root": start.root,
+                })}
+          >
+            {page.panels ? (
+              page.body
+            ) : (
+              <>
+                <Panel className="canvas" padding="none">
+                  <main id="main" tabIndex={-1}>
+                    {page.body}
+                  </main>
+                </Panel>
+                {outline ? <Outline headings={outline} /> : null}
+              </>
+            )}
           </div>
-          <main id="main" tabIndex={-1} className={page.inspector ? "with-inspector" : undefined}>
-            {page.body}
-          </main>
-          {outline ? (
-            <aside className="outline" id={PANEL_IDS.inspector} aria-labelledby="outline-title">
-              <p className="outline-title" id="outline-title">
-                On this page
-              </p>
-              <ul>
-                {outline.map((heading) => (
-                  <li key={heading.id}>
-                    <a href={`#${heading.id}`}>{heading.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          ) : null}
-          <footer className="status-bar">
-            <p className="status-version">
-              <strong>Early preview {data.version}.</strong> APIs may change in any minor version
-              before 1.0.
-              {data.preview ? " This build is from unreleased definitions." : ""}
-            </p>
-            <ul className="status-links">
-              <li>
-                <a href={link("/docs/registry/")}>Registry</a>
-              </li>
-              <li>
-                <a href={link("/llms.txt")}>llms.txt</a>
-              </li>
-              <li>
-                <a href={link("/legal/")}>Legal</a>
-              </li>
-              <li>
-                <a href={`${REPOSITORY_URL}/blob/main/SECURITY.md`}>Security</a>
-              </li>
-              <li>
-                <a href={link("/pro/")}>Pro</a>
-              </li>
-              <li>
-                <a href={link("/legal/privacy/")}>Privacy</a>
-              </li>
-              <li>
-                <a href={REPOSITORY_URL}>GitHub</a>
-              </li>
-            </ul>
-          </footer>
-          {hasSidebar ? (
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that restores the sidebar's scroll position once the shell is laid out.
-            <script dangerouslySetInnerHTML={{ __html: RESTORE_SIDEBAR }} />
-          ) : null}
+          <StatusBar data={data} link={link} />
+          {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant that restores the sidebar's scroll position once the shell is laid out. */}
+          <script dangerouslySetInnerHTML={{ __html: RESTORE_SIDEBAR }} />
         </div>
       </body>
     </html>

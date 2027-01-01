@@ -44,6 +44,19 @@ describe("Panel", () => {
     expect(box(bar).top).toBe(before);
   });
 
+  it("is as tall as its content where it is given no height", async () => {
+    const screen = await render(
+      <div style={{ width: 300 }}>
+        <Panel bar={<Bar start={<Text text="Output" />} />}>
+          <div style={{ height: 600 }} />
+        </Panel>
+      </div>,
+    );
+    const body = part(screen.container, "body");
+    expect(box(body).height).toBeGreaterThanOrEqual(600);
+    expect(body.scrollHeight).toBe(body.clientHeight);
+  });
+
   it("can be scrolled by keyboard when nothing in it takes the focus", async () => {
     const text = sized(
       <Panel>

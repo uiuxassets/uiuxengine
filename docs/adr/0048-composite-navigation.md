@@ -9,7 +9,7 @@ Accepted for 0.6.0, Milestone 9's second group. It closes the gap log's "One cho
 Three of the shell's stand-ins are composites, one tab stop holding several controls that the arrow keys move between ([GAPS.md](../GAPS.md)):
 
 - **The color mode and density switches** in the top bar are Buttons with `aria-pressed`, one pressed at a time. That's one choice among a few, a radio group, announced as unrelated toggle buttons.
-- **The bottom panel's switch** between React, Spec and Events is the same kind of Buttons, and on the narrow tier the inspector and the bottom panel are stacked below the stage. Both are tabs.
+- **The bottom panel's switch** between React, Spec and Events is the same kind of Buttons, and in one column the inspector and the bottom panel are stacked below the stage. Both are tabs.
 - **The stage bars** above the workbench's and the token editor's stages are rows of Selects and Buttons, each its own tab stop. That's a toolbar.
 
 Core has one navigation policy, for vertical lists ([ADR 0032](0032-menu.md)): whether disabled items are reachable and whether moves wrap. Select, Menu and the multi-select listbox each have their own key table. A horizontal composite also needs the reading direction, which item holds the tab stop, and whether moving selects. When a composite holds another, such as a Select in a toolbar, both see the same keys.
@@ -93,7 +93,7 @@ A part can relate to an element its host owns, by an id the host passes. `semant
 
 ### Tabs: compound, with a root that draws nothing
 
-The site needs panels placed anywhere: on the narrow tier they are the shell's inspector and bottom panel, which main's grid places. So Tabs are compound:
+The site needs panels placed anywhere: in one column they are the shell's inspector and bottom panel, which main's grid places. So Tabs are compound:
 
 - **`Tabs`** owns the selected value and the ids that relate tabs to panels. It isn't a contract: it draws nothing, so it has no design, CSS or Figma component. In React it's a context provider with `value`, `defaultValue` and `onValueChange`.
 - **`uiux.tab-list`**, role `tablist`, holds `uiux.tab` items in a `tabs` slot. It declares the `value` state, which its Tabs root holds.
@@ -104,7 +104,7 @@ The model expresses this without a core change beyond the host relationships, so
 
 **Panels.** Inactive panels stay mounted and `hidden`, so a panel keeps its state, such as the event log, while it isn't shown. Ids come from `useId`. When the selected tab is removed or disabled, `repairActive` moves selection to the next tab, and focus with it if the tab had focus.
 
-**A panel needs a tab list.** A TabPanel acts as a panel only while its Tabs root has a TabList mounted. Without one, every panel is shown with no role, as plain content. The narrow tier relies on it: its tab list exists only once the page has hydrated in a narrow window, so without JavaScript, and on wider tiers, the inspector and the output stay as they are.
+**A panel needs a tab list.** A TabPanel acts as a panel only while its Tabs root has a TabList mounted. Without one, every panel is shown with no role, as plain content. The site's one column relies on it: its tab list exists only once the page has hydrated in a narrow window, so without JavaScript, and on wider tiers, the inspector and the output stay as they are.
 
 **Shared bars.** A TabList and a Toolbar can sit side by side in one visual bar, as tabs and their panel's actions do. They are siblings, never nested, and each is its own tab stop.
 
@@ -210,7 +210,7 @@ Every binding is to a semantic token: the segment's look is `color.fg.muted`, `c
 - Field around a Select inside a Toolbar, with the Select's keys kept while it's open and ArrowLeft and ArrowRight passing to the toolbar while it's closed.
 - A Menu inside a Toolbar, whose trigger keeps ArrowUp, ArrowDown, Enter and Space.
 - A TabList beside a Toolbar in one bar, each its own tab stop.
-- Nested Tabs, as the site's narrow tier holds the bottom panel's tabs, each list driving only its own panels.
+- Nested Tabs, as the site's one column holds the bottom panel's tabs, each list driving only its own panels.
 - A segmented control in a form, with `required`, submission, reset and a disabled fieldset.
 - A segmented control under a scaled ancestor, with segments of fractional width, whose layer still covers the checked one.
 
@@ -221,7 +221,7 @@ The browser tests check roles, names, the checked and selected states, the relat
 - Tabbing to "Shipping" announces a radio group and its name, then the radio, its label and its position, such as "1 of 3". The arrow keys announce each radio as checked, and "Pickup" as dimmed.
 - Tabbing to "Output" announces a tab list and the selected tab, "selected", with its position. The arrow keys announce each tab as selected, and the next Tab press reaches the panel, named after its tab.
 - Tabbing to "Output actions" announces a toolbar. The arrow keys move between Copy, Format, More and Clear, and the toolbar is one tab stop.
-- On the site's narrow tier, the "Panels" tabs switch between the inspector and the output, and the bottom panel's own tabs are announced as a separate tab list.
+- In the site's one column, the "Panels" tabs switch between the inspector and the output, and the bottom panel's own tabs are announced as a separate tab list.
 
 | Screen reader | Version | Browser | Version | Result     |
 | ------------- | ------- | ------- | ------- | ---------- |
@@ -233,14 +233,14 @@ The browser tests check roles, names, the checked and selected states, the relat
 
 - The color mode and density switches are segmented controls, and their tests read the checked state instead of `aria-pressed`.
 - The bottom panel's switch is a TabList with a panel for each view.
-- On the narrow tier, Tabs switch between the inspector and the output. Without JavaScript, the two stay stacked.
+- In one column, Tabs switch between the inspector and the output. Without JavaScript, the two stay stacked.
 - The stage bars are Toolbars.
 - The layout in `apps/site/src/store.ts` goes to version 2 with the selected tabs. A version 1 layout keeps its panels and gets the default tabs.
 
 ## Alternatives
 
 - **A radio-group key table over buttons,** with `role="radio"`. It would make every engine wrap and follow the reading direction, at the cost of rebuilding native forms, `required` and fieldsets. The spike found nothing that calls for it.
-- **One `Tabs` component with a design,** drawing the list above the panels. The narrow tier's panels are placed by the shell's grid, which such a component can't do.
+- **One `Tabs` component with a design,** drawing the list above the panels. The one column's panels are placed by the shell's grid, which such a component can't do.
 - **A TabList relating to panels the host owns.** It's the fallback the plan kept, and the host relationship it needs is built anyway. Compound Tabs give the same markup with less wiring in the host.
 - **A generic composite engine** in core, with every pattern's options. Three components don't call for one, and each pattern keeps its own key table.
 - **A hand-written indicator part, as ui-sdk.dev has.** Its look would be the consumer's, outside the definition, and Figma and customizations wouldn't follow it.
@@ -258,7 +258,7 @@ New contracts, policy options, roles and an optional `semantics.host` and `seman
 
 ## Consequences
 
-- The shell's top bar, bottom panel, narrow tier and stage bars use Engine components.
+- The shell's title bar, bottom panel, one column and stage bars use Engine components.
 - The segmented control behaves as each engine's native radios do, differences included.
 - A segmented control's selection and a tab list's underline slide to the new item, and any later container of selectable items gets the same motion, timing and accessibility behavior by declaring an indicator. The selected look still has one source, the item's design, on every platform.
 - A parent styles its items' fill and stroke for the first time, limited to the indicated part.

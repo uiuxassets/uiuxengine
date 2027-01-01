@@ -68,6 +68,30 @@ describe("Toolbar", () => {
     expect(results.violations.map(({ id }) => id)).toEqual([]);
   });
 
+  it("keeps a Select at its own width, on its own or in a Field, beside the other items", async () => {
+    const screen = await render(
+      <div style={{ width: 600 }}>
+        <Toolbar accessibleLabel="Stage">
+          <Select accessibleLabel="Width">
+            <Option value="full" label="Full width" />
+          </Select>
+          <Field label="Density">
+            <Select>
+              <Option value="compact" label="Compact" />
+            </Select>
+          </Field>
+          <Button label="Reset" />
+        </Toolbar>
+      </div>,
+    );
+    const at = (role: "combobox" | "button", name: string) =>
+      screen.getByRole(role, { name }).element().getBoundingClientRect();
+    expect([at("combobox", "Width").width, at("combobox", "Density").width]).toEqual([160, 160]);
+    expect(at("button", "Reset").bottom).toBe(at("combobox", "Width").bottom);
+    // The Field's row doesn't size the Select inside it.
+    expect(at("combobox", "Density").height).toBe(at("combobox", "Width").height);
+  });
+
   it("moves between items with ArrowLeft and ArrowRight, wrapping, and to the ends with Home and End", async () => {
     const { select, menu, button, stops } = await renderStage();
     select.focus();

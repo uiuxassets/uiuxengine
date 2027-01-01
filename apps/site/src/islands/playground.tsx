@@ -41,13 +41,15 @@ export function Playground({
 
   return (
     <div className="playground">
-      <Field label="Screen">
-        <Select value={screen.name} onValueChange={({ value }) => setName(value ?? undefined)}>
-          {options.map((option) => (
-            <Option key={option.name} value={option.name} label={option.title} />
-          ))}
-        </Select>
-      </Field>
+      <div className="playground-screen">
+        <Field label="Screen">
+          <Select value={screen.name} onValueChange={({ value }) => setName(value ?? undefined)}>
+            {options.map((option) => (
+              <Option key={option.name} value={option.name} label={option.title} />
+            ))}
+          </Select>
+        </Field>
+      </div>
       <Disclosure label="Instructions for an agent">
         <CodeBlock
           accessibleLabel="Instructions for an agent"

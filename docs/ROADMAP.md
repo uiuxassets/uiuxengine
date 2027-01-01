@@ -50,6 +50,10 @@ Customizing a component visually, with provenance and reset, and exporting `uiux
 
 Built, and released in 0.13.0. A spec can be a small working screen: Stack lays out any components ([ADR 0062](adr/0062-layout-container.md)), Heading and Text say what it is ([ADR 0064](adr/0064-heading-and-text.md)), and state shared between nodes lets a Button open a Dialog and a submit read a field ([ADR 0063](adr/0063-shared-state.md)). It stays inside [ADR 0035](adr/0035-reactive-runtime.md): no code, expressions or templates. Every component and block page has an Agent tab that runs whole screens and gives the instructions for an agent. The same screens were counted in our specs, A2UI and OpenUI Lang ([the result](reviews/landscape-2026-12.md#the-same-screens-in-each-format)), and a model keeps writing the spec's JSON ([ADR 0065](adr/0065-short-notation.md)).
 
+## Defaults and the parts of an application (0.14.0, released)
+
+Smaller defaults and one size scale for every control ([ADR 0066](adr/0066-control-sizes-and-defaults.md)), tabs for open documents ([ADR 0067](adr/0067-document-tabs.md)), and a sidebar's navigation, panels, bars and a tooltip ([ADR 0068](adr/0068-application-parts.md)). uiuxengine.com is an application made of them, with its pages in tabs and no CSS that restyles a component ([ADR 0069](adr/0069-site-as-an-application.md)).
+
 ## Milestone 12: navigation at scale and advanced application patterns
 
 Tree, a command palette built from Combobox and Dialog, and virtualization. Then, each when evidence asks: Data Grid, an agent bridge under the action rules of [ADR 0031](adr/0031-action-provenance-and-binding.md), and docking.
@@ -61,9 +65,10 @@ A second consumer of the Engine: a small, data-dense application on the public e
 ## Next
 
 1. **The screen reader passes** still owed, below. Figma self-tests run where the plugin is maintained, and this repository's releases don't wait for them ([ADR 0051](adr/0051-license-and-commercial-boundaries.md#figma)).
-2. **Milestone 10,** once Pro is established.
-3. **Milestone 13,** once Milestone 10 is in.
-4. **Milestone 12,** each item when a gap log asks for it.
+2. **The rest of an application:** Tree, a toggle Button, a table and a command palette, in one release.
+3. **Milestone 10,** once Pro is established.
+4. **Milestone 13,** once Milestone 10 is in.
+5. **The rest of Milestone 12,** each item when a gap log asks for it.
 
 New components come from the gap log, not to fill out the catalogue ([ADR 0038](adr/0038-reference-application.md)). A behavior hook becomes public when an independently distributed component or block needs it ([ADR 0032](adr/0032-menu.md)).
 
@@ -73,7 +78,7 @@ Pro is established first, in a private repository with its own roadmap, and Mile
 
 ## Still owed by released work
 
-Screen reader passes with VoiceOver and NVDA, each with a script and a results table in its ADR: [Select](adr/0026-semantics-forms-focus-keyboard.md#screen-reader-pass) with NVDA, [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass), [Dialog](adr/0034-dialog.md#screen-reader-pass), [the site's shell](adr/0044-application-shell.md#screen-reader-pass), [Checkbox](adr/0047-checkbox.md#screen-reader-pass), [the segmented control, Tabs and Toolbar](adr/0048-composite-navigation.md#screen-reader-pass), [Splitter](adr/0049-splitter.md#screen-reader-pass), [Link and LinkButton](adr/0050-link.md#screen-reader-pass), and [Disclosure and Code Block](adr/0061-content-components.md), whose script is still to write.
+Screen reader passes with VoiceOver and NVDA, each with a script and a results table in its ADR: [Select](adr/0026-semantics-forms-focus-keyboard.md#screen-reader-pass) with NVDA, [Menu](adr/0032-menu.md#screen-reader-pass), [Input and Field](adr/0033-input-and-field.md#screen-reader-pass), [Dialog](adr/0034-dialog.md#screen-reader-pass), [the site's state](adr/0044-application-shell.md#screen-reader-pass) and [its areas and tabs](adr/0069-site-as-an-application.md#screen-reader-pass), [Checkbox](adr/0047-checkbox.md#screen-reader-pass), [the segmented control, Tabs and Toolbar](adr/0048-composite-navigation.md#screen-reader-pass), [Splitter](adr/0049-splitter.md#screen-reader-pass), [Link and LinkButton](adr/0050-link.md#screen-reader-pass), [document tabs](adr/0067-document-tabs.md), [navigation, panels and the tooltip](adr/0068-application-parts.md), and [Disclosure and Code Block](adr/0061-content-components.md), whose script is still to write.
 No component has been tested with a mobile screen reader yet.
 
 ## Never built in this repository

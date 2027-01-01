@@ -1,4 +1,5 @@
 import { LinkButton } from "@uiuxengine/react";
+import { IconUser } from "@uiuxicons/react/icons/user";
 import { useEffect, useState } from "react";
 
 /** How long the page waits to hear whether someone is signed in. */
@@ -31,6 +32,8 @@ export function SignIn() {
   return (
     <LinkButton
       className="sign-in-link"
+      size="sm"
+      icon={IconUser}
       href="/account/"
       label={signedIn ? "Account" : "Sign in"}
     />

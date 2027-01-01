@@ -3596,7 +3596,7 @@
       "description": "One area of an application, such as a sidebar or an inspector: a surface that fills its place, with an optional bar over content that scrolls.",
       "guidelines": [
         "Use it for the areas an application is divided into, side by side with a thin gap. Content in a page needs no panel around it.",
-        "It fills the height it is given, so give its container one.",
+        "It fills the height it is given, and scrolls. In a container without one it is as tall as its content.",
         "Use sm padding around a nav, md around controls, and none around what reaches the edges, such as a list or a canvas.",
         "Put it in the element that says what it is, such as main or aside, or give it a role and a name."
       ],

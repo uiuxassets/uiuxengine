@@ -219,7 +219,7 @@ function workbenchProps(
   { container, item, pro }: Origin,
   data: SiteData,
   path: string,
-): WorkbenchProps {
+): Omit<WorkbenchProps, "content"> {
   const examples: Record<string, SpecNode> = {};
   for (const slot of Object.values(contract.slots ?? {})) {
     if (slot.kind !== "content" || slot.multiple) continue;
@@ -294,200 +294,206 @@ function definitionPage(definition: AgentDefinition, origin: Origin, data: SiteD
     path,
     title,
     section: isBlock ? "blocks" : "components",
-    inspector: true,
-    workbench: true,
+    panels: ["bottom", "inspector"],
     description:
       definition.description || `${title}, a UI/UX Engine ${isBlock ? "block" : "component"}.`,
     body: (
-      <>
-        <header className="intro">
-          <div className="page-bar">
-            <div>
-              <p className="eyebrow">
-                <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
-                  {isBlock ? "Blocks" : "Components"}
-                </a>{" "}
-                · <Identity definition={definition} />
-              </p>
-              <h1>{title}</h1>
-            </div>
-            <ul className="page-actions" aria-label={`${title} links`}>
-              <li>
-                {pro ? (
-                  <a href={href(path, "/pro/")}>Get Pro</a>
-                ) : (
-                  <a
-                    href={`${REPOSITORY_URL}/tree/main/${
-                      isBlock ? `registry/blocks/${folder}` : `packages/components/src/${folder}`
-                    }`}
-                  >
-                    Source
-                  </a>
-                )}
-              </li>
-              {isBlock && item ? (
-                <li>
-                  <a href={href(path, `/r/${item.name}.json`)}>Registry item</a>
-                </li>
-              ) : null}
-            </ul>
-          </div>
-          <p className="lead">{definition.description}</p>
-        </header>
-
-        <Island
-          name="workbench"
-          className="workbench-island"
-          props={workbenchProps(definition, contract, origin, data, path)}
-        />
-
-        <div className="reference">
-          {pro ? null : (
-            <Section title="Every variant and state" id="preview">
-              <p>
-                Every variant in every state, drawn by the same definition that the Figma sync and
-                the tests use.
-              </p>
-              <Island name="matrix" props={{ id: definition.id }} />
-            </Section>
-          )}
-
-          <Section title="Install" id="install">
-            {pro ? (
-              <p>
-                This block is part of <a href={href(path, "/pro/")}>Pro</a>, so installing it needs
-                a membership. Sign in once on each computer, then add it.
-              </p>
-            ) : null}
-            {definition.install ? <CodeBlock code={definition.install} language="bash" /> : null}
-            {isBlock ? (
-              <p>
-                The CLI copies the block's files into <code>src/blocks/{folder}/</code> and records
-                them in <code>uiuxengine.lock.json</code>.{" "}
-                {pro ? (
-                  <>
-                    They work without an account, and you can edit them, under the{" "}
-                    <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>.
-                  </>
-                ) : (
-                  "The files are yours to edit."
-                )}{" "}
-                Upgrading with <code>upgrade</code> keeps your edits. See{" "}
-                <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
-              </p>
-            ) : (
-              <p>
-                Components come from npm and stay identical to their definition and their Figma
-                component. See <a href={href(path, "/docs/installation/")}>Installation</a>.
-              </p>
-            )}
-          </Section>
-
-          <Section title="Usage" id="usage">
-            <CodeBlock code={reactExample(example, importOf)} language="tsx" />
-          </Section>
-
-          {contract.guidelines?.length ? (
-            <Section title="Guidelines" id="guidelines">
-              <ul>
-                {contract.guidelines.map((guideline) => (
-                  <li key={guideline}>{guideline}</li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          <Reference contract={contract} />
-
-          <Section title="As a spec" id="spec">
-            {inSpecs(contract) ? (
-              <>
-                <p>
-                  Agents describe interfaces as JSON specs. A spec renders only after it validates
-                  against the installed contracts, the approved icons, and the host's actions and
-                  destinations.
-                  {container
-                    ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
-                    : null}{" "}
-                  {pro
-                    ? "This one does once the block is installed."
-                    : "Edit it in the Agent tab above, or start from a whole screen there."}
-                </p>
-                <CodeBlock
-                  code={JSON.stringify(container?.example ?? example, null, 2)}
-                  language="json"
-                />
-              </>
-            ) : (
-              <p>
-                Specs can't use {title}: its contract sets <code>specs: false</code>, so spec
-                validation rejects it and the agent index leaves it out. Render it from React.
-              </p>
-            )}
-            <Disclosure className="schema" label="JSON Schema of the props">
-              <CodeBlock code={JSON.stringify(definition.schema, null, 2)} language="json" />
-            </Disclosure>
-          </Section>
-
-          {item || pro ? (
-            <Section title="Registry item" id="item">
-              <dl className="terms">
-                {item ? (
-                  <>
-                    <div>
-                      <dt>Files</dt>
-                      <dd>
-                        {item.files.map((file) => (
-                          <code key={file.path} className="block">
-                            {`src/blocks/${item.name}/${file.path}`}
-                          </code>
-                        ))}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Packages it imports</dt>
-                      <dd>
-                        {item.dependencies.map((dependency) => (
-                          <code key={dependency}>{dependency} </code>
-                        ))}
-                      </dd>
-                    </div>
-                  </>
-                ) : null}
+      <Island
+        name="workbench"
+        className="contents"
+        props={workbenchProps(definition, contract, origin, data, path)}
+        content={{
+          intro: (
+            <>
+              <div className="page-bar">
                 <div>
-                  <dt>Engine</dt>
-                  <dd>
-                    <code>{(item ?? pro)?.engineRange}</code>
-                  </dd>
+                  <p className="eyebrow">
+                    <a href={href(path, isBlock ? "/blocks/" : "/components/")}>
+                      {isBlock ? "Blocks" : "Components"}
+                    </a>{" "}
+                    · <Identity definition={definition} />
+                  </p>
+                  <h1>{title}</h1>
                 </div>
-                <div>
-                  <dt>License</dt>
-                  <dd>
-                    {item ? (
-                      `${item.license}, free`
+                <ul className="page-actions" aria-label={`${title} links`}>
+                  <li>
+                    {pro ? (
+                      <a href={href(path, "/pro/")}>Get Pro</a>
                     ) : (
-                      <>
-                        <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>, for
-                        members. The contract on this page is public to read, which gives no license
-                        to the block.
-                      </>
+                      <a
+                        href={`${REPOSITORY_URL}/tree/main/${
+                          isBlock
+                            ? `registry/blocks/${folder}`
+                            : `packages/components/src/${folder}`
+                        }`}
+                      >
+                        Source
+                      </a>
                     )}
-                  </dd>
-                </div>
-                {item ? (
-                  <div>
-                    <dt>Item</dt>
-                    <dd>
-                      <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>, in{" "}
-                      <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
-                    </dd>
-                  </div>
+                  </li>
+                  {isBlock && item ? (
+                    <li>
+                      <a href={href(path, `/r/${item.name}.json`)}>Registry item</a>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+              <p className="lead">{definition.description}</p>
+            </>
+          ),
+          reference: (
+            <>
+              {pro ? null : (
+                <Section title="Every variant and state" id="preview">
+                  <p>
+                    Every variant in every state, drawn by the same definition that the Figma sync
+                    and the tests use.
+                  </p>
+                  <Island name="matrix" props={{ id: definition.id }} />
+                </Section>
+              )}
+
+              <Section title="Install" id="install">
+                {pro ? (
+                  <p>
+                    This block is part of <a href={href(path, "/pro/")}>Pro</a>, so installing it
+                    needs a membership. Sign in once on each computer, then add it.
+                  </p>
                 ) : null}
-              </dl>
-            </Section>
-          ) : null}
-        </div>
-      </>
+                {definition.install ? (
+                  <CodeBlock code={definition.install} language="bash" />
+                ) : null}
+                {isBlock ? (
+                  <p>
+                    The CLI copies the block's files into <code>src/blocks/{folder}/</code> and
+                    records them in <code>uiuxengine.lock.json</code>.{" "}
+                    {pro ? (
+                      <>
+                        They work without an account, and you can edit them, under the{" "}
+                        <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>.
+                      </>
+                    ) : (
+                      "The files are yours to edit."
+                    )}{" "}
+                    Upgrading with <code>upgrade</code> keeps your edits. See{" "}
+                    <a href={href(path, "/docs/blocks/")}>Blocks and the CLI</a>.
+                  </p>
+                ) : (
+                  <p>
+                    Components come from npm and stay identical to their definition and their Figma
+                    component. See <a href={href(path, "/docs/installation/")}>Installation</a>.
+                  </p>
+                )}
+              </Section>
+
+              <Section title="Usage" id="usage">
+                <CodeBlock code={reactExample(example, importOf)} language="tsx" />
+              </Section>
+
+              {contract.guidelines?.length ? (
+                <Section title="Guidelines" id="guidelines">
+                  <ul>
+                    {contract.guidelines.map((guideline) => (
+                      <li key={guideline}>{guideline}</li>
+                    ))}
+                  </ul>
+                </Section>
+              ) : null}
+
+              <Reference contract={contract} />
+
+              <Section title="As a spec" id="spec">
+                {inSpecs(contract) ? (
+                  <>
+                    <p>
+                      Agents describe interfaces as JSON specs. A spec renders only after it
+                      validates against the installed contracts, the approved icons, and the host's
+                      actions and destinations.
+                      {container
+                        ? ` ${title}s render in a ${container.title}, so this spec has some in one.`
+                        : null}{" "}
+                      {pro
+                        ? "This one does once the block is installed."
+                        : "Edit it in the Agent tab above, or start from a whole screen there."}
+                    </p>
+                    <CodeBlock
+                      code={JSON.stringify(container?.example ?? example, null, 2)}
+                      language="json"
+                    />
+                  </>
+                ) : (
+                  <p>
+                    Specs can't use {title}: its contract sets <code>specs: false</code>, so spec
+                    validation rejects it and the agent index leaves it out. Render it from React.
+                  </p>
+                )}
+                <Disclosure className="schema" label="JSON Schema of the props">
+                  <CodeBlock code={JSON.stringify(definition.schema, null, 2)} language="json" />
+                </Disclosure>
+              </Section>
+
+              {item || pro ? (
+                <Section title="Registry item" id="item">
+                  <dl className="terms">
+                    {item ? (
+                      <>
+                        <div>
+                          <dt>Files</dt>
+                          <dd>
+                            {item.files.map((file) => (
+                              <code key={file.path} className="block">
+                                {`src/blocks/${item.name}/${file.path}`}
+                              </code>
+                            ))}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Packages it imports</dt>
+                          <dd>
+                            {item.dependencies.map((dependency) => (
+                              <code key={dependency}>{dependency} </code>
+                            ))}
+                          </dd>
+                        </div>
+                      </>
+                    ) : null}
+                    <div>
+                      <dt>Engine</dt>
+                      <dd>
+                        <code>{(item ?? pro)?.engineRange}</code>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>License</dt>
+                      <dd>
+                        {item ? (
+                          `${item.license}, free`
+                        ) : (
+                          <>
+                            <a href={href(path, "/legal/pro-license/")}>Pro License Agreement</a>,
+                            for members. The contract on this page is public to read, which gives no
+                            license to the block.
+                          </>
+                        )}
+                      </dd>
+                    </div>
+                    {item ? (
+                      <div>
+                        <dt>Item</dt>
+                        <dd>
+                          <a href={href(path, `/r/${item.name}.json`)}>{`/r/${item.name}.json`}</a>,
+                          in{" "}
+                          <a href={href(path, "/docs/registry/")}>item format {item.itemFormat}</a>
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </Section>
+              ) : null}
+            </>
+          ),
+        }}
+      />
     ),
   };
 }

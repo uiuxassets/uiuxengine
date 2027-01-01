@@ -7,3 +7,13 @@
 .uiux-toolbar > [data-uiux-part="items"] {
   min-inline-size: 0;
 }
+
+/* An item that fills the width it's given, such as a Select, is as wide here as it has to be. */
+@property --_uiux-row {
+  syntax: "*";
+  inherits: false;
+}
+
+.uiux-toolbar > [data-uiux-part="items"] > * {
+  --_uiux-row: 0 1 var(--_uiux-minimum, 0px);
+}

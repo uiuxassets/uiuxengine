@@ -13,6 +13,7 @@ import {
   slotItems,
 } from "@uiuxengine/core";
 import {
+  Bar,
   Button,
   Checkbox,
   CodeBlock,
@@ -20,12 +21,14 @@ import {
   Field,
   Input,
   Option,
+  Panel,
   reactComponents,
   Select,
   Tab,
   TabList,
   TabPanel,
   Tabs,
+  Text,
   Toolbar,
 } from "@uiuxengine/react";
 import { collections } from "@uiuxengine/tokens";
@@ -41,7 +44,8 @@ import {
 import { designs, siteComponents, words } from "../definitions.ts";
 import { destinations, destinationURL, nodeWithURLs, withURLs } from "../destinations.ts";
 import { icons } from "../icons.ts";
-import { layout, type NarrowView, type OutputView, store, useSetting } from "../store.ts";
+import { DOCKED, layout, type NarrowView, type OutputView, store, useSetting } from "../store.ts";
+import { keepShownPage } from "../tabs/shell.ts";
 import { reactExample } from "../workbench/code.ts";
 import { type Controls, controlsOf, type StateControl } from "../workbench/controls.ts";
 import {
@@ -64,8 +68,9 @@ import {
   type TokenIndex,
   tokenIndex,
 } from "../workbench/tokens.ts";
+import { type PageContent, PagePart } from "./content.tsx";
 import { withElements } from "./elements.tsx";
-import { PanelSplitter } from "./panel-sizes.tsx";
+import { PANEL_IDS, PanelSplitter } from "./panel-sizes.tsx";
 import { Playground } from "./playground.tsx";
 import { type SourceLocation, SourceView } from "./source.tsx";
 import { Issues } from "./spec.tsx";
@@ -89,6 +94,8 @@ const npm = new Set(reactComponents.map(({ contract }) => contract.id));
 
 const COLOR_MODES = ["inherit", "light", "dark"] as const;
 const DENSITIES = ["inherit", "compact", "standard", "comfortable"] as const;
+/** What fills the width it's given, and on a whole stage would be far wider than in a form. */
+const FORM_CONTROLS = ["uiux.field", "uiux.input", "uiux.select", "uiux.textarea"];
 const NONE = "(none)";
 const EXAMPLE = "example";
 /** What a framed preview's prop is until a person sets it, since its example may compute it. */
@@ -109,18 +116,15 @@ const VIEW_LABELS: Readonly<Record<OutputView, string>> = {
   source: "Source",
 };
 
-/** The narrow tier, where the inspector and the output take turns below the stage. */
-const NARROW = "(max-width: 56em)";
-
-/** Whether the page is on the narrow tier. While it hydrates it isn't, as on the server. */
-function useNarrow(): boolean {
+/** Whether the page is one column. While it hydrates it isn't, as on the server. */
+export function useOneColumn(): boolean {
   return useSyncExternalStore(
     (listener) => {
-      const query = window.matchMedia(NARROW);
+      const query = window.matchMedia(DOCKED);
       query.addEventListener("change", listener);
       return () => query.removeEventListener("change", listener);
     },
-    () => window.matchMedia(NARROW).matches,
+    () => !window.matchMedia(DOCKED).matches,
     () => false,
   );
 }
@@ -176,6 +180,8 @@ export interface WorkbenchProps {
   framed?: FramedPreview;
   /** Where a block's files are. Components come from npm, so they have none. */
   source?: SourceLocation;
+  /** What the page says around the stage. */
+  content: PageContent;
 }
 
 /** What stands for a Pro block's component and design, which the site doesn't have. */
@@ -218,6 +224,7 @@ function Bench({
   root,
   framed,
   source,
+  content,
 }: WorkbenchProps & {
   contract: ComponentContract;
   design: DesignDefinition | undefined;
@@ -245,11 +252,12 @@ function Bench({
   const [log, setLog] = useState<string[]>([]);
   const [generation, setGeneration] = useState(0);
   const { tabs, panels } = useSetting(layout);
-  const narrow = useNarrow();
+  const oneColumn = useOneColumn();
   const { stored } = useStoredTokens();
   const page = usePageModes();
 
   const restart = (next: WorkbenchNode) => {
+    keepShownPage();
     setNode(next);
     setChosen({});
     setForced({});
@@ -269,8 +277,10 @@ function Bench({
     restart(start);
   };
 
-  const set = (group: "props" | "slots" | "state", name: string, value: unknown) =>
+  const set = (group: "props" | "slots" | "state", name: string, value: unknown) => {
+    keepShownPage();
     setNode((current) => ({ ...current, [group]: { ...current[group], [name]: value } }));
+  };
   /** Sets a prop of a framed preview, or gives it back to the example. */
   const setFramed = (name: string, value: unknown) => {
     const { [name]: _previous, ...others } = chosen;
@@ -295,7 +305,7 @@ function Bench({
     ...(source ? (["source"] as const) : []),
   ];
   const view = views.includes(tabs.output) ? tabs.output : "react";
-  const outputShown = narrow ? tabs.narrow === "output" : panels.bottom;
+  const outputShown = oneColumn ? tabs.narrow === "output" : panels.bottom;
   // The playground renders whole screens, so it waits until a person opens it, and then stays.
   const [playing, setPlaying] = useState(false);
   if (view === "agent" && outputShown && !playing) setPlaying(true);
@@ -372,235 +382,344 @@ function Bench({
     }
   }
 
-  return (
-    <>
-      <section className="stage-area" aria-labelledby={`${baseId}stage`}>
-        <h2 id={`${baseId}stage`} className="sr-only">
-          Workbench
-        </h2>
-        <Toolbar className="stage-bar" accessibleLabel="Stage">
-          {options.length > 0 ? (
-            <Field label="Start from">
-              <Select
-                value={scenario}
-                onValueChange={({ value }) => chooseScenario(value ?? EXAMPLE)}
-              >
-                <Option value={EXAMPLE} label="The example" />
-                {options.map((option, index) => (
-                  <Option key={option.title} value={String(index)} label={option.title} />
+  const output = (
+    <Tabs
+      value={view}
+      onValueChange={({ value }) => {
+        const next = views.find((name) => name === value);
+        if (next) chooseTab({ output: next });
+      }}
+    >
+      <Panel
+        bar={
+          <Bar
+            start={
+              <TabList accessibleLabel="Output">
+                {views.map((name) => (
+                  <Tab key={name} value={name} label={VIEW_LABELS[name]} />
                 ))}
-              </Select>
-            </Field>
-          ) : null}
-          <Field label="Width">
-            <Select
-              value={width}
-              onValueChange={({ value }) => {
-                if (value && value in STAGE_WIDTHS) {
-                  setSize({ ...size, width: STAGE_WIDTHS[value as StageWidth] });
-                }
-              }}
-            >
-              {(Object.keys(STAGE_WIDTHS) as StageWidth[]).map((name) => (
-                <Option key={name} value={name} label={WIDTH_LABELS[name]} />
-              ))}
-              {width === "custom" ? <Option value="custom" label={`${size.width} pixels`} /> : null}
-            </Select>
-          </Field>
-          <Field label="Stage color mode">
-            <Select
-              value={colorMode}
-              onValueChange={({ value }) => setColorMode(value ?? "inherit")}
-            >
-              {COLOR_MODES.map((value) => (
-                <Option
-                  key={value}
-                  value={value}
-                  label={value === "inherit" ? "As the page" : value}
-                />
-              ))}
-            </Select>
-          </Field>
-          <Field label="Stage density">
-            <Select value={density} onValueChange={({ value }) => setDensity(value ?? "inherit")}>
-              {DENSITIES.map((value) => (
-                <Option
-                  key={value}
-                  value={value}
-                  label={value === "inherit" ? "As the page" : value}
-                />
-              ))}
-            </Select>
-          </Field>
-          {canFill ? (
-            <Button
-              variant="ghost"
-              label="Full screen"
-              onPress={() =>
-                void screen.current?.requestFullscreen().catch(() => setCanFill(false))
-              }
-            />
-          ) : null}
-          <Button variant="ghost" label="Reset" onPress={reset} />
-        </Toolbar>
-        <Stage size={size} onSize={setSize} screen={screen}>
-          {framed ? (
-            <PreviewFrame
-              key={generation}
-              title={framed.title}
-              images={framed.images}
-              address={previewAddress(framed.preview, {
-                mode: shownMode ?? "light",
-                density: shownDensity ?? "standard",
-                props: chosen,
-              })}
-            />
-          ) : (
-            <div
-              className="stage"
-              data-uiux-color-mode={colorMode === "inherit" ? undefined : colorMode}
-              data-uiux-density={density === "inherit" ? undefined : density}
-              style={
-                stored?.scope === "preview"
-                  ? stageProperties(stored.file, { "color-mode": shownMode, density: shownDensity })
+              </TabList>
+            }
+          />
+        }
+      >
+        <TabPanel value="react" tabIndex={-1}>
+          <CodeBlock
+            accessibleLabel="React code"
+            code={reactExample(
+              nodeWithURLs(spec, contracts, (name) => destinations[name]?.path),
+              importOf,
+            )}
+          />
+        </TabPanel>
+        <TabPanel value="spec" tabIndex={-1}>
+          <CodeBlock
+            accessibleLabel="Spec"
+            code={JSON.stringify(shownSpec(node, contracts, start, example), null, 2)}
+          />
+        </TabPanel>
+        <TabPanel value="agent" tabIndex={-1}>
+          {playing ? (
+            <Playground
+              root={root}
+              own={
+                ownSpec && !framed && inSpecs(contract)
+                  ? { title: words(contract.name), spec: ownSpec }
                   : undefined
               }
-              key={generation}
-              onClickCapture={(event) => {
-                const link = (event.target as Element).closest("a[href]");
-                if (!link) return;
-                event.preventDefault();
-                addLog(`Link to ${link.getAttribute("href")}, not followed in the stage`);
-              }}
-            >
-              {preview}
-            </div>
-          )}
-        </Stage>
-        {container ? (
-          <p className="muted stage-note">
-            Shown in a {byId.get(container.id)?.contract.name}, held open, because its role needs
-            that container.
-          </p>
-        ) : null}
-        {issues.length > 0 ? (
-          <div className="stage-issues" role="status">
-            <Issues issues={issues} />
-          </div>
-        ) : null}
-      </section>
-      <Tabs
-        value={tabs.narrow}
-        onValueChange={({ value }) => {
-          if (value === "inspector" || value === "output") chooseTab({ narrow: value });
-        }}
-      >
-        {narrow ? (
-          <TabList className="narrow-tabs" accessibleLabel="Panels">
-            <Tab value="inspector" label="Inspector" />
-            <Tab value="output" label="Output" />
-          </TabList>
-        ) : null}
-        <section className="bottom-panel" id="bottom-panel" aria-label="Output">
-          <PanelSplitter panel="bottom" />
-          <TabPanel value="output" className="narrow-panel" tabIndex={-1}>
-            <Tabs
-              value={view}
-              onValueChange={({ value }) => {
-                const next = views.find((name) => name === value);
-                if (next) chooseTab({ output: next });
-              }}
-            >
-              <div className="bottom-bar">
-                <TabList accessibleLabel="Output">
-                  {views.map((name) => (
-                    <Tab key={name} value={name} label={VIEW_LABELS[name]} />
-                  ))}
-                </TabList>
-              </div>
-              <TabPanel value="react" className="output-panel" tabIndex={-1}>
-                <CodeBlock
-                  className="panel-code"
-                  accessibleLabel="React code"
-                  code={reactExample(
-                    nodeWithURLs(spec, contracts, (name) => destinations[name]?.path),
-                    importOf,
-                  )}
-                />
-              </TabPanel>
-              <TabPanel value="spec" className="output-panel" tabIndex={-1}>
-                <CodeBlock
-                  className="panel-code"
-                  accessibleLabel="Spec"
-                  code={JSON.stringify(shownSpec(node, contracts, start, example), null, 2)}
-                />
-              </TabPanel>
-              <TabPanel value="agent" className="output-panel" tabIndex={-1}>
-                {playing ? (
-                  <Playground
-                    root={root}
-                    own={
-                      ownSpec && !framed && inSpecs(contract)
-                        ? { title: words(contract.name), spec: ownSpec }
-                        : undefined
-                    }
-                  />
-                ) : null}
-              </TabPanel>
-              {hasEvents ? (
-                <TabPanel value="events" className="output-panel" tabIndex={-1}>
-                  <Events
-                    baseId={baseId}
-                    contract={contract}
-                    events={controls.events}
-                    log={framed ? undefined : log}
-                  />
-                </TabPanel>
-              ) : null}
-              {source ? (
-                <TabPanel value="source" className="output-panel" tabIndex={-1}>
-                  <SourceView location={source} open={view === "source" && outputShown} />
-                </TabPanel>
-              ) : null}
-            </Tabs>
-          </TabPanel>
-        </section>
-        <section className="inspector" id="inspector" aria-labelledby={`${baseId}inspector`}>
-          <PanelSplitter panel="inspector" />
-          <TabPanel value="inspector" className="narrow-panel" tabIndex={-1}>
-            <h2 id={`${baseId}inspector`}>Inspector</h2>
-            <Inspector
-              contract={contract}
-              contracts={contracts}
-              controls={controls}
-              node={node}
-              forced={forced}
-              examples={examples}
-              set={set}
-              force={(name, value) => setForced((current) => ({ ...current, [name]: value }))}
-              {...(framed ? { framed: { chosen, set: setFramed } } : {})}
             />
-            {design ? (
-              <PartTokens
-                design={design}
-                context={{
-                  props: applyDefaults(contract, { ...node.props, ...node.slots }),
-                  states: forced,
-                  state: node.state,
-                }}
-                tokensPage={tokensPage}
-              />
-            ) : (
-              <Group title="Tokens">
-                <p className="muted inspector-note">
-                  Comes with the source: the design says which token each part uses.
-                </p>
-              </Group>
-            )}
+          ) : null}
+        </TabPanel>
+        {hasEvents ? (
+          <TabPanel value="events" tabIndex={-1}>
+            <Events
+              baseId={baseId}
+              contract={contract}
+              events={controls.events}
+              log={framed ? undefined : log}
+            />
           </TabPanel>
+        ) : null}
+        {source ? (
+          <TabPanel value="source" tabIndex={-1}>
+            <SourceView location={source} open={view === "source" && outputShown} />
+          </TabPanel>
+        ) : null}
+      </Panel>
+    </Tabs>
+  );
+
+  const inspector = (
+    // In one column its tab says what it is.
+    <Panel bar={oneColumn ? undefined : <Bar start={<Text text="Inspector" weight="strong" />} />}>
+      <Inspector
+        contract={contract}
+        contracts={contracts}
+        controls={controls}
+        node={node}
+        forced={forced}
+        examples={examples}
+        set={set}
+        force={(name, value) => {
+          keepShownPage();
+          setForced((current) => ({ ...current, [name]: value }));
+        }}
+        {...(framed ? { framed: { chosen, set: setFramed } } : {})}
+      />
+      {design ? (
+        <PartTokens
+          design={design}
+          context={{
+            props: applyDefaults(contract, { ...node.props, ...node.slots }),
+            states: forced,
+            state: node.state,
+          }}
+          tokensPage={tokensPage}
+        />
+      ) : (
+        <Group title="Tokens">
+          <p className="muted inspector-note">
+            Comes with the source: the design says which token each part uses.
+          </p>
+        </Group>
+      )}
+    </Panel>
+  );
+
+  const stage = (
+    <section className="stage-area" aria-labelledby={`${baseId}stage`}>
+      <h2 id={`${baseId}stage`} className="sr-only">
+        Workbench
+      </h2>
+      <Toolbar className="stage-bar" accessibleLabel="Stage">
+        {options.length > 0
+          ? stageChoice({
+              label: "Start from",
+              value: scenario,
+              values: [
+                { value: EXAMPLE, label: "The example" },
+                ...options.map((option, index) => ({ value: String(index), label: option.title })),
+              ],
+              onChange: chooseScenario,
+            })
+          : null}
+        {stageChoice({
+          label: "Width",
+          value: width,
+          values: [
+            ...(Object.keys(STAGE_WIDTHS) as StageWidth[]).map((name) => ({
+              value: name,
+              label: WIDTH_LABELS[name],
+            })),
+            ...(width === "custom" ? [{ value: "custom", label: `${size.width} pixels` }] : []),
+          ],
+          onChange: (value) => {
+            if (value in STAGE_WIDTHS) {
+              setSize({ ...size, width: STAGE_WIDTHS[value as StageWidth] });
+            }
+          },
+        })}
+        {stageModes({
+          colorMode,
+          density,
+          onColorMode: setColorMode,
+          onDensity: setDensity,
+        })}
+        {canFill ? (
+          <Button
+            variant="ghost"
+            label="Full screen"
+            onPress={() => void screen.current?.requestFullscreen().catch(() => setCanFill(false))}
+          />
+        ) : null}
+        <Button variant="ghost" label="Reset" onPress={reset} />
+      </Toolbar>
+      <Stage size={size} onSize={setSize} screen={screen}>
+        {framed ? (
+          <PreviewFrame
+            key={generation}
+            title={framed.title}
+            images={framed.images}
+            address={previewAddress(framed.preview, {
+              mode: shownMode ?? "light",
+              density: shownDensity ?? "standard",
+              props: chosen,
+            })}
+          />
+        ) : (
+          <div
+            className="stage"
+            data-form={FORM_CONTROLS.includes(contract.id) ? "" : undefined}
+            data-uiux-color-mode={colorMode === "inherit" ? undefined : colorMode}
+            data-uiux-density={density === "inherit" ? undefined : density}
+            style={
+              stored?.scope === "preview"
+                ? stageProperties(stored.file, { "color-mode": shownMode, density: shownDensity })
+                : undefined
+            }
+            key={generation}
+            onClickCapture={(event) => {
+              const link = (event.target as Element).closest("a[href]");
+              if (!link) return;
+              event.preventDefault();
+              addLog(`Link to ${link.getAttribute("href")}, not followed in the stage`);
+            }}
+          >
+            {preview}
+          </div>
+        )}
+      </Stage>
+      {container ? (
+        <p className="muted stage-note">
+          Shown in a {byId.get(container.id)?.contract.name}, held open, because its role needs that
+          container.
+        </p>
+      ) : null}
+      {issues.length > 0 ? (
+        <div className="stage-issues" role="status">
+          <Issues issues={issues} />
+        </div>
+      ) : null}
+    </section>
+  );
+
+  return (
+    <WorkbenchPage
+      content={content}
+      stage={stage}
+      oneColumn={oneColumn}
+      docked={
+        <>
+          <section className="bottom-panel" id={PANEL_IDS.bottom} aria-label="Output">
+            {output}
+            <PanelSplitter panel="bottom" />
+          </section>
+          <InspectorArea>{inspector}</InspectorArea>
+        </>
+      }
+      stacked={
+        <section className="stacked-panels" aria-label="Panels">
+          <Tabs
+            value={tabs.narrow}
+            onValueChange={({ value }) => {
+              if (value === "inspector" || value === "output") chooseTab({ narrow: value });
+            }}
+          >
+            <TabList accessibleLabel="Panels">
+              <Tab value="inspector" label="Inspector" />
+              <Tab value="output" label="Output" />
+            </TabList>
+            <TabPanel value="inspector" id={PANEL_IDS.inspector} tabIndex={-1}>
+              {inspector}
+            </TabPanel>
+            <TabPanel value="output" id={PANEL_IDS.bottom} tabIndex={-1}>
+              {output}
+            </TabPanel>
+          </Tabs>
         </section>
-      </Tabs>
+      }
+    />
+  );
+}
+
+/** The inspector's place beside the canvas. */
+export function InspectorArea({ children }: { children: ReactNode }) {
+  return (
+    <aside className="inspector" id={PANEL_IDS.inspector} aria-label="Inspector">
+      {children}
+      <PanelSplitter panel="inspector" />
+    </aside>
+  );
+}
+
+/**
+ * A page with a stage: the canvas with what the page says and the stage between, and the panels.
+ * They stand around the canvas where they fit, and follow the stage where they don't.
+ */
+export function WorkbenchPage({
+  content,
+  stage,
+  oneColumn,
+  docked,
+  stacked,
+}: {
+  content: PageContent;
+  stage: ReactNode;
+  oneColumn: boolean;
+  docked: ReactNode;
+  stacked: ReactNode;
+}) {
+  return (
+    <>
+      <Panel className="canvas" padding="none">
+        <main id="main" tabIndex={-1}>
+          <PagePart name="intro" html={content.intro} />
+          {stage}
+          {oneColumn ? stacked : null}
+          <PagePart name="reference" html={content.reference} />
+        </main>
+      </Panel>
+      {oneColumn ? null : docked}
     </>
+  );
+}
+
+const AS_THE_PAGE = (setting: string, values: readonly string[]) =>
+  values.map((value) => ({
+    value,
+    label:
+      value === "inherit" ? `Page ${setting}` : `${value.charAt(0).toUpperCase()}${value.slice(1)}`,
+  }));
+
+/** The color mode and density a stage shows, which are the page's until a person picks others. */
+export const stageModes = (props: {
+  colorMode: string;
+  density: string;
+  onColorMode: (value: string) => void;
+  onDensity: (value: string) => void;
+}) => [
+  stageChoice({
+    label: "Stage color mode",
+    value: props.colorMode,
+    values: AS_THE_PAGE("color mode", COLOR_MODES),
+    onChange: props.onColorMode,
+  }),
+  stageChoice({
+    label: "Stage density",
+    value: props.density,
+    values: AS_THE_PAGE("density", DENSITIES),
+    onChange: props.onDensity,
+  }),
+];
+
+/**
+ * A Select in the stage's toolbar, whose values say what it sets. It's an element and not a
+ * component, because a Toolbar takes the Engine's own controls.
+ */
+function stageChoice({
+  label,
+  value,
+  values,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  values: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Select
+      key={label}
+      accessibleLabel={label}
+      value={value}
+      onValueChange={({ value: next }) => {
+        if (next !== null) onChange(next);
+      }}
+    >
+      {values.map((option) => (
+        <Option key={option.value} value={option.value} label={option.label} />
+      ))}
+    </Select>
   );
 }
 
@@ -613,7 +732,7 @@ export function Group({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-function Choose({
+function ChooseField({
   label,
   value,
   values,
@@ -689,7 +808,7 @@ function Inspector({
                 const unset =
                   !framed && (def.required || def.default !== undefined) ? [] : [same(none)];
                 return (
-                  <Choose
+                  <ChooseField
                     key={name}
                     label={name}
                     value={String(value ?? (framed ? none : (def.default ?? none)))}
@@ -701,7 +820,7 @@ function Inspector({
               case "boolean":
                 if (framed) {
                   return (
-                    <Choose
+                    <ChooseField
                       key={name}
                       label={name}
                       value={String(value ?? AS_EXAMPLE)}
@@ -768,7 +887,7 @@ function Inspector({
             if (slot.kind === "icon" && !framed) {
               const id = (value as { id?: string } | undefined)?.id ?? NONE;
               return (
-                <Choose
+                <ChooseField
                   key={slot.name}
                   label={slot.name}
                   value={id}
@@ -794,7 +913,7 @@ function Inspector({
             if (!slot.def.multiple && choices.length > 1) {
               const current = items[0]?.component ?? NONE;
               return (
-                <Choose
+                <ChooseField
                   key={slot.name}
                   label={slot.name}
                   value={current}
@@ -863,7 +982,7 @@ function Inspector({
             }
             return (
               <div key={name}>
-                <Choose
+                <ChooseField
                   label={name}
                   value={String(forced[name] ?? values[0])}
                   values={values.map((value) => same(String(value)))}
@@ -896,12 +1015,7 @@ function Events({
   log: readonly string[] | undefined;
 }) {
   return (
-    <section
-      className="events"
-      aria-label="Events"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll the log in a short panel
-      tabIndex={0}
-    >
+    <section className="events" aria-label="Events">
       <div>
         <p className="inspector-name" id={`${baseId}log`}>
           Log
@@ -1055,7 +1169,7 @@ function StateInput({
         return typeof key === "string" ? [key] : [];
       });
     return (
-      <Choose
+      <ChooseField
         label={state.name}
         value={typeof value === "string" ? value : NONE}
         values={[same(NONE), ...keys.map(same)]}

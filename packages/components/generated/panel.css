@@ -45,6 +45,7 @@
 }
 
 .uiux-panel > [data-uiux-part="body"] {
+  flex-basis: auto;
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

@@ -8,12 +8,12 @@ declare module "vitest/browser" {
   }
 }
 
-/** The shell at each tier (ADR 0044), on a workbench page, and the token editor. */
+/** The shell in both layouts (ADR 0069), on a workbench page, and the token editor. */
 const views = [
-  { name: "workbench-wide", path: "/components/button/", width: 1440, height: 900 },
-  { name: "workbench-medium", path: "/components/button/", width: 1000, height: 800 },
-  { name: "workbench-narrow", path: "/components/button/", width: 600, height: 900 },
-  { name: "tokens-wide", path: "/tokens/", width: 1440, height: 900 },
+  { name: "workbench-docked", path: "/components/button/", width: 1440, height: 900 },
+  { name: "workbench-docked-small", path: "/components/button/", width: 1000, height: 800 },
+  { name: "workbench-column", path: "/components/button/", width: 600, height: 900 },
+  { name: "tokens-docked", path: "/tokens/", width: 1440, height: 900 },
 ];
 
 describe.skipIf(inject("platform") !== "linux")("how the site looks", () => {

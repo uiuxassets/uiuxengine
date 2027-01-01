@@ -303,7 +303,7 @@ describe("emitCSS", () => {
     expect(validateDesign(sideways, contract, standalone)).toEqual([]);
     const fill = { scroll: { block: "fill" }, layout: { direction: "vertical", height: "fill" } };
     const filling = emitCSS(contract, scrolling(fill), collections);
-    expect(filling).toContain("  min-block-size: 0;\n  overflow-y: auto;");
+    expect(filling).toContain("  flex-basis: auto;\n  min-block-size: 0;\n  overflow-y: auto;");
     expect(filling).not.toContain("max-block-size");
     const messages = (root: object) =>
       validateDesign(scrolling(root), contract, standalone).map(({ message }) => message);

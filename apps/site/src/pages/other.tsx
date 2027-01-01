@@ -54,6 +54,7 @@ function Prices({ offer, path }: { offer: ProOffer; path: string }) {
               a year, before tax
             </p>
             <LinkButton
+              className="price-link"
               variant="primary"
               href={href(path, `/account/buy?size=${size}`)}
               label={`Get ${name}`}

@@ -7,13 +7,13 @@
   align-items: flex-start;
   gap: 16px;
   width: 100%;
-  min-width: 240px;
+  min-width: 160px;
   border-radius: var(--uiux-radius-control);
   color: var(--uiux-color-fg-default);
 }
 
 :where(.uiux-tab-panel) {
-  --_uiux-minimum: 240px;
+  --_uiux-minimum: 160px;
   flex: var(--_uiux-row, 0 1 auto);
 }
 

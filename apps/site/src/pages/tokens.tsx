@@ -55,7 +55,7 @@ export function tokensPage(): Page {
     title: "Tokens",
     section: "tokens",
     sectionIndex: true,
-    inspector: true,
+    panels: ["inspector"],
     anchors: sorted.map((collection) => ({
       id: `collection-${collection.id}`,
       title: collection.name,
@@ -63,27 +63,28 @@ export function tokensPage(): Page {
     description:
       "Every UI/UX Engine design token in every color mode and density, with the primitive it refers to and the components it reaches. Point them at your own primitives and export the override file.",
     body: (
-      <>
-        <header className="intro">
-          <h1>Tokens</h1>
-          <p className="lead">
-            Components bind to semantic tokens, and semantic tokens point at primitives. Each row
-            shows a token's value in every mode, the token it refers to, and what it reaches.
-          </p>
-          <p>
-            The editor points color, theme and density tokens at other primitives, or at your own,
-            and exports the file <code>generate</code> reads. Read{" "}
-            <a href={href(path, "/docs/theming/")}>Theming and density</a> for how modes are chosen.
-            A component's own page shows which tokens each of its parts uses.
-          </p>
-        </header>
-        <Island
-          name="tokenEditor"
-          props={{ guide: href(path, "/docs/theming/") }}
-          className="workbench-island"
-        />
-        <article className="reference tokens">
-          {sorted.map((collection) => {
+      <Island
+        name="tokenEditor"
+        className="contents"
+        props={{ guide: href(path, "/docs/theming/") }}
+        content={{
+          intro: (
+            <>
+              <h1>Tokens</h1>
+              <p className="lead">
+                Components bind to semantic tokens, and semantic tokens point at primitives. Each
+                row shows a token's value in every mode, the token it refers to, and what it
+                reaches.
+              </p>
+              <p>
+                The editor points color, theme and density tokens at other primitives, or at your
+                own, and exports the file <code>generate</code> reads. Read{" "}
+                <a href={href(path, "/docs/theming/")}>Theming and density</a> for how modes are
+                chosen. A component's own page shows which tokens each of its parts uses.
+              </p>
+            </>
+          ),
+          reference: sorted.map((collection) => {
             const entries = [...index.values()].filter(
               (entry) => entry.collection === collection.id,
             );
@@ -151,9 +152,9 @@ export function tokensPage(): Page {
                 </section>
               </Section>
             );
-          })}
-        </article>
-      </>
+          }),
+        }}
+      />
     ),
   };
 }

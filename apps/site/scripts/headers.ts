@@ -10,9 +10,6 @@ const HSTS_MAX_AGE = 31_536_000;
 const SHORT = "public, max-age=300";
 const IMMUTABLE = "public, max-age=31536000, immutable";
 
-/** The paths that belong to other deployments on the same hostname, where the site has no file. */
-export const RESERVED_PATHS = ["/api/", "/account/"] as const;
-
 /** The inline scripts a page runs: `<script>` elements with no attributes, such as `src`. */
 export function inlineScripts(html: string): string[] {
   return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1] ?? "");

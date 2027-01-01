@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { defaultClientConditions, defaultServerConditions, defineConfig } from "vite";
-import { RESERVED_PATHS } from "./scripts/headers.ts";
+import { RESERVED_PATHS } from "./src/site.ts";
 
 const source = "@uiuxengine/source";
 
