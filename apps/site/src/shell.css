@@ -275,10 +275,7 @@ main {
   }
 
   .panel-toggle,
-  .panel-sizes {
-    display: block;
-  }
-
+  .panel-sizes,
   .title-bar-modes {
     display: flex;
   }
