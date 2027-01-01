@@ -74,7 +74,8 @@ export default defineConfig({
           root: "packages/react",
           include: ["visual/**/*.visual.tsx"],
           provide: { platform: process.platform },
-          browser: browser({ width: 1280, height: 720 }),
+          // Taller than every component's grid: a screenshot leaves what is below the viewport blank.
+          browser: browser({ width: 1280, height: 3000 }),
         },
       },
       {
