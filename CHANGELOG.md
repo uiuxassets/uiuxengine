@@ -38,6 +38,10 @@ Changed:
 - **Tab Panel's minimum width is 160 px,** not 240, as every other component's that fills the width it is given.
 - **A Select in a Toolbar is 160 px wide,** or as narrow as the row makes it. It took a whole row before.
 
+Fixed:
+
+- **A control that leaves the page as it renders isn't reported as unnamed.** In development, one with a `<label>` was, when its host removed it before effects ran.
+
 ## 0.13.0
 
 A spec can be a whole screen: laid out, with fields, a submit and a dialog ([ADR 0062](docs/adr/0062-layout-container.md), [ADR 0063](docs/adr/0063-shared-state.md), [ADR 0064](docs/adr/0064-heading-and-text.md)).
