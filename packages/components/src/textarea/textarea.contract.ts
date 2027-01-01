@@ -1,9 +1,10 @@
 import { defineContract, event, prop, state } from "@uiuxengine/core";
+import { controlSize } from "../control.ts";
 
 export const textareaContract = defineContract({
   id: "uiux.textarea",
   name: "textarea",
-  version: "0.2.0",
+  version: "0.3.0",
   description:
     "Several lines of text that a person types. Takes part in forms like a native textarea.",
   guidelines: [
@@ -14,6 +15,7 @@ export const textareaContract = defineContract({
     "Set invalid while the host shows a validation message for it. The textarea doesn't set it by itself.",
   ],
   props: {
+    size: controlSize(),
     accessibleLabel: prop.text({
       maxLength: 160,
       description: "Accessible name, when no field or label element names the textarea.",

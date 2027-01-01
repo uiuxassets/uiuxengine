@@ -6,6 +6,7 @@ import {
   instanceProps,
   isContentItem,
   isNodeVisible,
+  itemProps,
   slotItems,
   type TextNode,
 } from "@uiuxengine/core";
@@ -87,12 +88,13 @@ function renderNode(
   } else if (node.kind === "text") children = textContent(node, content);
   else if (node.kind === "icon") children = content.icon(node);
   else {
+    const slot = node;
     children = slotItems(context.props[node.source.slot]).map((item, index) => {
       const key = content.itemKey?.(item, index);
       return (
         <Fragment key={key === undefined ? `#${index}` : `=${key}`}>
           {isContentItem(item)
-            ? renderComponent(content, item.component, { ...item.props })
+            ? renderComponent(content, item.component, itemProps(slot, item, context.props))
             : (item as ReactNode)}
         </Fragment>
       );

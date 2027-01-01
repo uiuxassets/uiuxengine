@@ -1,9 +1,10 @@
 import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/core";
+import { controlSize } from "../control.ts";
 
 export const segmentedControlContract = defineContract({
   id: "uiux.segmented-control",
   name: "segmentedControl",
-  version: "0.1.0",
+  version: "0.2.0",
   description:
     "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
   guidelines: [
@@ -13,6 +14,7 @@ export const segmentedControlContract = defineContract({
     "Don't put one in a toolbar: both use the arrow keys.",
   ],
   props: {
+    size: controlSize(),
     accessibleLabel: prop.text({
       maxLength: 160,
       description: "Accessible name, when no element names the control.",

@@ -4,7 +4,13 @@ import {
   isCompositeType,
   type TokenType,
 } from "@uiuxengine/tokens";
-import { acceptedIds, acceptsComponent, isContentItem, slotItems } from "./composition.ts";
+import {
+  acceptedIds,
+  acceptsComponent,
+  isContentItem,
+  ownerProps,
+  slotItems,
+} from "./composition.ts";
 import type { ComponentContract, ContentSlotDef, PropDef } from "./contract.ts";
 import {
   type ContentItem,
@@ -17,6 +23,7 @@ import {
   isPropBinding,
   isTokenRef,
   type PointerState,
+  type SlotNode,
   type StateDimension,
   type TextLayout,
   type TextStyle,
@@ -264,6 +271,7 @@ export function validateDesign(
           if (indicators > 1) problem(path, "A design has at most one indicator.");
           checkIndicator(node.indicator, slot, options, path, problem);
         }
+        checkItemProps(node, slot, contract, options.component, path, problem);
         items.forEach((item, index) => {
           checkContent(item, slot, options.component, `${path}.placeholder.${index}`, 0, problem);
         });
@@ -588,7 +596,8 @@ function checkInstance(
 
 /**
  * Checks an indicator against the items its slot accepts: each holds the state, set by its owner,
- * and draws the part, the same for every value of its props, so one layer can take its look.
+ * and draws the part, the same for every value of its props, so one layer can take its look. Axes
+ * its owner sets are the same for every item, and may change anything but that look.
  */
 function checkIndicator(
   indicator: Indicator,
@@ -622,8 +631,16 @@ function checkIndicator(
       (dimension) => dimension.kind === "state" && dimension.state === indicator.state,
     );
     if (!follows) problem(at, `A state dimension of ${id} must follow "${indicator.state}".`);
-    if (design.axes.length > 0) {
-      problem(at, `${id} has variant axes, so one layer can't draw it.`);
+    const own = design.axes.filter((axis) => !ownerProps(item).includes(axis));
+    if (own.length > 0) {
+      problem(at, `${id} sets its own ${own.join(" and ")}, so one layer can't draw its items.`);
+    }
+    for (const rule of design.rules) {
+      const look = rule.when.props ? Object.keys(rule.set[indicator.part]?.style ?? {}) : [];
+      const drawn = look.filter((key) => LOOK_KEYS.has(key));
+      if (drawn.length > 0) {
+        problem(at, `Rule "${rule.id}" of ${id} gives ${drawn.join(" and ")} by a prop.`);
+      }
     }
     const frames: string[] = [];
     walkDesign(design.root, (node) => {
@@ -631,6 +648,52 @@ function checkIndicator(
     });
     if (!frames.includes(indicator.part)) {
       problem(at, `"${indicator.part}" isn't a frame of ${id}.`);
+    }
+  }
+}
+
+/** What an indicator's layer draws of the part it covers. */
+const LOOK_KEYS: ReadonlySet<string> = new Set(["fill", "stroke", "shadow", "radius"]);
+
+/**
+ * Checks the props a slot sets on its items: every item it accepts has each of them, as a prop its
+ * owner sets, with the values of the owner's own prop, and none of an item's is left unset.
+ */
+function checkItemProps(
+  node: SlotNode,
+  slot: ContentSlotDef,
+  contract: ComponentContract,
+  lookup: ValidateDesignOptions["component"],
+  path: string,
+  problem: (path: string, message: string) => void,
+) {
+  const at = `${path}.itemProps`;
+  const set = Object.entries(node.itemProps ?? {});
+  if (slot.accepts === "any" && set.length > 0) {
+    problem(at, "A slot that sets props of its items names the components it accepts.");
+  }
+  for (const [name, from] of set) {
+    if (contract.props[from]?.kind !== "enum") {
+      problem(`${at}.${name}`, `"${from}" must be an enum prop.`);
+    }
+  }
+  for (const id of acceptedIds(slot)) {
+    const item = lookup(id);
+    if (!item) continue;
+    const owned = ownerProps(item);
+    for (const [name, from] of set) {
+      const own = contract.props[from];
+      const def = item.props[name];
+      if (!owned.includes(name) || def?.kind !== "enum") {
+        problem(`${at}.${name}`, `"${name}" must be a prop that ${id}'s owner sets.`);
+      } else if (own?.kind === "enum" && own.values.some((value) => !def.values.includes(value))) {
+        problem(`${at}.${name}`, `${id}'s "${name}" doesn't have every value of "${from}".`);
+      }
+    }
+    for (const name of owned) {
+      if (!node.itemProps || !Object.hasOwn(node.itemProps, name)) {
+        problem(at, `${id}'s "${name}" is set by its owner, so the slot sets it.`);
+      }
     }
   }
 }
@@ -656,6 +719,11 @@ function checkContent(
   if (!child) {
     problem(path, `Unknown component "${item.component}".`);
     return;
+  }
+  for (const name of ownerProps(child)) {
+    if (item.props?.[name] !== undefined) {
+      problem(`${path}.props.${name}`, `"${name}" is set by the component that holds the item.`);
+    }
   }
   for (const issue of validateProps(child, item.props ?? {}).issues) {
     problem(`${path}.props${issue.path ? `.${issue.path}` : ""}`, issue.message);

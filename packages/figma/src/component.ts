@@ -16,6 +16,7 @@ import {
   instanceProps,
   isPresent,
   isPropBinding,
+  itemProps,
   type ManifestComponent,
   partKey,
   propKey,
@@ -504,7 +505,7 @@ function node(
         props: instance(
           childSet(item.component, context.children)[1].name,
           true,
-          item,
+          { ...item, props: itemProps(resolved, item, context.design.props) },
           resolved.items ?? {},
           context,
         ),

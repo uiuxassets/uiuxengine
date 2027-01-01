@@ -1,9 +1,10 @@
 import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
+import { controlTokens, sizeRules } from "../control.ts";
 
 export const segmentDesign = defineDesign({
   component: "uiux.segment",
-  axes: [],
+  axes: ["size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover"] },
     focus: { kind: "focus", part: "input" },
@@ -19,9 +20,8 @@ export const segmentDesign = defineDesign({
       direction: "horizontal",
       align: "center",
       justify: "center",
-      padding: { x: token("control.padding-x.sm"), y: 0 },
+      padding: { x: token("control.padding-x.md"), y: 0 },
       width: "hug",
-      height: { fixed: token("control.height.sm") },
     },
     style: {
       radius: token("radius.control-inner"),
@@ -34,11 +34,15 @@ export const segmentDesign = defineDesign({
         kind: "text",
         content: { prop: "label" },
         placeholder: "Segment",
-        style: { typography: token("text.control.sm") },
+        style: { typography: token("text.control.md") },
       },
     ],
   },
   rules: [
+    ...sizeRules((size) => ({
+      root: { layout: { padding: { x: controlTokens(size).paddingX } } },
+      label: { style: { typography: token(`text.control.${size}`) } },
+    })),
     {
       id: "hover",
       when: { states: { pointer: "hover" } },

@@ -171,7 +171,7 @@
       "id": "uiux.input",
       "alias": "input",
       "name": "input",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "source": "npm",
       "description": "A single line of text that a person types. Takes part in forms like a native input.",
       "guidelines": [
@@ -184,11 +184,21 @@
       "className": "uiux-input",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.input@0.4.0",
+        "$id": "urn:uiuxengine:component:uiux.input@0.5.0",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "type": {
             "description": "What it takes. The browser checks email, url and number values. A number's value is still text, and empty while what's typed isn't a number.",
             "type": "string",
@@ -384,7 +394,7 @@
       "id": "uiux.textarea",
       "alias": "textarea",
       "name": "textarea",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "source": "npm",
       "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
       "guidelines": [
@@ -397,11 +407,21 @@
       "className": "uiux-textarea",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.textarea@0.2.0",
+        "$id": "urn:uiuxengine:component:uiux.textarea@0.3.0",
         "title": "textarea",
         "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "accessibleLabel": {
             "description": "Accessible name, when no field or label element names the textarea.",
             "type": "string",
@@ -983,7 +1003,7 @@
       "id": "uiux.select",
       "alias": "select",
       "name": "select",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "source": "npm",
       "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
       "guidelines": [
@@ -996,11 +1016,21 @@
       "className": "uiux-select",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.select@0.4.1",
+        "$id": "urn:uiuxengine:component:uiux.select@0.5.0",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "accessibleLabel": {
             "description": "Accessible name, when no label element names the select.",
             "type": "string",
@@ -1357,7 +1387,7 @@
       "id": "uiux.segment",
       "alias": "segment",
       "name": "segment",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "One choice in a segmented control.",
       "guidelines": [
@@ -1368,7 +1398,7 @@
       "className": "uiux-segment",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.segment@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.segment@0.2.0",
         "title": "segment",
         "description": "One choice in a segmented control.",
         "type": "object",
@@ -1437,7 +1467,7 @@
       "id": "uiux.segmented-control",
       "alias": "segmented-control",
       "name": "segmentedControl",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
       "guidelines": [
@@ -1449,11 +1479,21 @@
       "className": "uiux-segmented-control",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.segmented-control@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.segmented-control@0.2.0",
         "title": "segmentedControl",
         "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "accessibleLabel": {
             "description": "Accessible name, when no element names the control.",
             "type": "string",

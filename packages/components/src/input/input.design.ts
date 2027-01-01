@@ -1,9 +1,10 @@
 import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
+import { CONTROL_SIZES, controlTokens, sizeRules } from "../control.ts";
 
 export const inputDesign = defineDesign({
   component: "uiux.input",
-  axes: [],
+  axes: ["size"],
   states: {
     focus: { kind: "focus", part: "input" },
     invalid: { kind: "prop", prop: "invalid" },
@@ -49,6 +50,20 @@ export const inputDesign = defineDesign({
     ],
   },
   rules: [
+    ...sizeRules((size) => {
+      const { height, paddingX, gap, iconSize } = controlTokens(size);
+      return {
+        root: { layout: { height: { fixed: height }, padding: { x: paddingX }, gap } },
+        icon: { style: { size: iconSize } },
+        input: { style: { typography: token(`text.body.${size}`) } },
+      };
+    }),
+    // The icon is as far from the edge as in a Button (ADR 0041).
+    ...CONTROL_SIZES.map((size) => ({
+      id: `icon-${size}`,
+      when: { props: { size }, present: ["icon"] },
+      set: { root: { layout: { padding: { start: controlTokens(size).paddingIcon } } } },
+    })),
     {
       id: "focus",
       when: { states: { focus: true } },

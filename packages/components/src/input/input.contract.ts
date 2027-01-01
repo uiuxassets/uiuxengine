@@ -1,9 +1,10 @@
 import { defineContract, event, prop, slot, state } from "@uiuxengine/core";
+import { controlSize } from "../control.ts";
 
 export const inputContract = defineContract({
   id: "uiux.input",
   name: "input",
-  version: "0.4.0",
+  version: "0.5.0",
   description:
     "A single line of text that a person types. Takes part in forms like a native input.",
   guidelines: [
@@ -14,6 +15,7 @@ export const inputContract = defineContract({
     "Set invalid while the host shows a validation message for it. The input doesn't set it by itself.",
   ],
   props: {
+    size: controlSize(),
     type: prop.enum(["text", "email", "url", "tel", "number"], {
       default: "text",
       description:

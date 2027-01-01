@@ -1,12 +1,12 @@
 import { defineDesign, icon, type Rule } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
+import { CONTROL_SIZES, type ControlSize } from "../control.ts";
 
-const sizes = ["sm", "md", "lg"] as const;
-type Size = (typeof sizes)[number];
+const sizes = CONTROL_SIZES;
 
 const iconParts = ["spinner", "icon", "icon-end"] as const;
 
-function sizeRule(size: Size): Rule {
+function sizeRule(size: ControlSize): Rule {
   const iconSize = { style: { size: token(`icon.size.${size}`) } };
   return {
     id: `size-${size}`,
@@ -26,7 +26,7 @@ function sizeRule(size: Size): Rule {
 }
 
 /** A side with an icon or the spinner is as far from the icon as an icon-only button's sides. */
-function insetRules(size: Size): Rule[] {
+function insetRules(size: ControlSize): Rule[] {
   const inset = token(`control.padding-icon.${size}`);
   return [
     {
@@ -47,7 +47,7 @@ function insetRules(size: Size): Rule[] {
   ];
 }
 
-function iconOnlyRule(size: Size): Rule {
+function iconOnlyRule(size: ControlSize): Rule {
   return {
     id: `icon-only-${size}`,
     when: { props: { size }, absent: ["label"] },

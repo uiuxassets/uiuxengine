@@ -1,9 +1,10 @@
 import { defineDesign, icon } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
+import { controlTokens, sizeRules } from "../control.ts";
 
 export const selectDesign = defineDesign({
   component: "uiux.select",
-  axes: [],
+  axes: ["size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover"], part: "trigger" },
     focus: { kind: "focus", part: "trigger" },
@@ -29,7 +30,8 @@ export const selectDesign = defineDesign({
           align: "center",
           justify: "space-between",
           gap: token("control.gap.md"),
-          padding: { x: token("control.padding-x.md") },
+          // The chevron is as far from the edge as a Button's icon (ADR 0041).
+          padding: { x: token("control.padding-x.md"), end: token("control.padding-icon.md") },
           width: "fill",
           height: { fixed: token("control.height.md") },
         },
@@ -95,6 +97,17 @@ export const selectDesign = defineDesign({
     ],
   },
   rules: [
+    // The list keeps one size: it is a menu over the page, not a control in the row.
+    ...sizeRules((size) => {
+      const { height, paddingX, paddingIcon, gap, iconSize } = controlTokens(size);
+      return {
+        trigger: {
+          layout: { height: { fixed: height }, padding: { x: paddingX, end: paddingIcon }, gap },
+        },
+        value: { style: { typography: token(`text.control.${size}`) } },
+        chevron: { style: { size: iconSize } },
+      };
+    }),
     {
       id: "hover",
       when: { states: { pointer: "hover" } },

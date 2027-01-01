@@ -446,9 +446,10 @@ describe("composites in Figma", () => {
     expect(set("uiux.tab").columns).toEqual(["pointer", "selected", "disabled"]);
     for (const id of ["uiux.segment", "uiux.tab"]) {
       expect(set(id).toggles, id).toEqual(["focus"]);
-      // Disabled suppresses the pointer: 2 × 2 enabled, and 2 disabled.
-      expect(set(id).variants, id).toHaveLength(4 + 2);
     }
+    // Disabled suppresses the pointer: 2 × 2 enabled, and 2 disabled. A segment has three sizes.
+    expect(set("uiux.tab").variants).toHaveLength(4 + 2);
+    expect(set("uiux.segment").variants).toHaveLength(3 * (4 + 2));
   });
 
   it("draws a segment without a layer for its native radio", () => {
@@ -460,12 +461,29 @@ describe("composites in Figma", () => {
   });
 
   it("plans the containers as one variant each, and a panel with its focus ring", () => {
-    for (const id of ["uiux.segmented-control", "uiux.tab-list", "uiux.toolbar"]) {
+    for (const id of ["uiux.tab-list", "uiux.toolbar"]) {
       expect(set(id).variants, id).toHaveLength(1);
       expect(set(id).toggles ?? [], id).toEqual([]);
     }
     expect(set("uiux.tab-panel").variants).toHaveLength(1);
     expect(set("uiux.tab-panel").toggles).toEqual(["focus"]);
+  });
+
+  it("gives a segmented control's segments its size in every variant", () => {
+    const control = set("uiux.segmented-control");
+    expect(control.variants.map(({ name }) => name)).toEqual(["size=sm", "size=md", "size=lg"]);
+    const segmentOf = new Map(
+      set("uiux.segment").variants.map((variant) => [variant.root.id, variant.values.size]),
+    );
+    for (const variant of control.variants) {
+      const segments = variant.root.children[0]?.children ?? [];
+      expect(segments.length).toBeGreaterThan(1);
+      for (const { props } of segments) {
+        if (props.kind !== "instance") throw new Error("Expected a segment instance.");
+        expect(segmentOf.get(props.component), variant.name).toBe(variant.values.size);
+        expect(props.height).toBe("fill");
+      }
+    }
   });
 
   it("keeps a segment's checked look on its variants, rounded inside the track", () => {
@@ -475,7 +493,7 @@ describe("composites in Figma", () => {
       });
     }
     const checked = set("uiux.segment").variants.find(
-      (variant) => variant.name === "pointer=rest, checked=true, disabled=false",
+      (variant) => variant.name === "size=md, pointer=rest, checked=true, disabled=false",
     );
     expect(checked?.root.props).toMatchObject({ fill: "color.action.secondary.bg" });
     expect(set("uiux.segmented-control").limitations).toContain(
@@ -491,11 +509,11 @@ describe("composites in Figma", () => {
       return found.root.props;
     };
     for (const checked of ["false", "true"]) {
-      const rest = variant(`pointer=rest, checked=${checked}, disabled=false`);
-      const hover = variant(`pointer=hover, checked=${checked}, disabled=false`);
+      const rest = variant(`size=md, pointer=rest, checked=${checked}, disabled=false`);
+      const hover = variant(`size=md, pointer=hover, checked=${checked}, disabled=false`);
       expect(hover.fill, checked).toEqual(rest.fill);
     }
-    expect(variant("pointer=rest, checked=false, disabled=false").fill).toBe(
+    expect(variant("size=md, pointer=rest, checked=false, disabled=false").fill).toBe(
       "color.action.ghost.bg",
     );
   });
@@ -622,7 +640,7 @@ describe("Select in Figma", () => {
   };
 
   it("plans state dimensions as variants, with focus as a ring toggle", () => {
-    expect(select.variants).toHaveLength(10);
+    expect(select.variants).toHaveLength(3 * 10);
     expect(select.columns).toEqual(["pointer", "open", "invalid", "disabled"]);
     expect(select.toggles).toEqual(["focus"]);
     expect(option.variants).toHaveLength(6);
@@ -1233,7 +1251,7 @@ describe("icon keys", () => {
 describe("parseManifest", () => {
   it("accepts the generated manifest and rejects other versions", () => {
     expect(parseManifest(JSON.parse(JSON.stringify(manifest)))).toEqual(manifest);
-    for (const manifestVersion of [5, 7]) {
+    for (const manifestVersion of [6, 8]) {
       expect(() => parseManifest({ ...manifest, manifestVersion })).toThrow(
         /Unsupported manifest version/,
       );

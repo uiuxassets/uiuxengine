@@ -50,7 +50,7 @@ A single line of text that a person types. Takes part in forms like a native inp
 - Use type number for an amount a person may step up or down. A code made of digits, such as a postcode, is text.
 - Set invalid while the host shows a validation message for it. The input doesn't set it by itself.
 
-Props: `type` (`text` or `email` or `url` or `tel` or `number`), `accessibleLabel` (string), `placeholder` (string), `name` (string), `autoComplete` (string), `required` (boolean), `minLength` (integer), `maxLength` (integer), `min` (number), `max` (number), `step` (number), `readOnly` (boolean), `disabled` (boolean), `invalid` (boolean).
+Props: `size` (`sm` or `md` or `lg`), `type` (`text` or `email` or `url` or `tel` or `number`), `accessibleLabel` (string), `placeholder` (string), `name` (string), `autoComplete` (string), `required` (boolean), `minLength` (integer), `maxLength` (integer), `min` (number), `max` (number), `step` (number), `readOnly` (boolean), `disabled` (boolean), `invalid` (boolean).
 
 Slots: `icon` (an icon).
 
@@ -76,7 +76,7 @@ Several lines of text that a person types. Takes part in forms like a native tex
 - Act on valueCommit, when a person leaves the field, rather than on every keystroke.
 - Set invalid while the host shows a validation message for it. The textarea doesn't set it by itself.
 
-Props: `accessibleLabel` (string), `placeholder` (string), `font` (`ui` or `code`), `rows` (integer), `name` (string), `autoComplete` (string), `required` (boolean), `minLength` (integer), `maxLength` (integer), `readOnly` (boolean), `disabled` (boolean), `invalid` (boolean).
+Props: `size` (`sm` or `md` or `lg`), `accessibleLabel` (string), `placeholder` (string), `font` (`ui` or `code`), `rows` (integer), `name` (string), `autoComplete` (string), `required` (boolean), `minLength` (integer), `maxLength` (integer), `readOnly` (boolean), `disabled` (boolean), `invalid` (boolean).
 
 Events: `valueChange` (value), `valueCommit` (value).
 
@@ -162,7 +162,7 @@ Chooses one option from a list that opens below a button. Takes part in forms li
 - Set invalid while the host shows a validation message for it. The select doesn't set it by itself.
 - Keep options short. Long lists scroll; a select is not a search field.
 
-Props: `accessibleLabel` (string), `placeholder` (string), `name` (string), `required` (boolean), `disabled` (boolean), `invalid` (boolean).
+Props: `size` (`sm` or `md` or `lg`), `accessibleLabel` (string), `placeholder` (string), `name` (string), `required` (boolean), `disabled` (boolean), `invalid` (boolean).
 
 Slots: `options` (`uiux.option`, several, required).
 
@@ -228,7 +228,7 @@ Chooses one of a few options, all shown side by side. Takes part in forms like n
 - The arrow keys move the choice, as with native radio buttons, so each browser wraps and follows the reading direction as its own radio buttons do.
 - Don't put one in a toolbar: both use the arrow keys.
 
-Props: `accessibleLabel` (string), `name` (string), `required` (boolean), `disabled` (boolean).
+Props: `size` (`sm` or `md` or `lg`), `accessibleLabel` (string), `name` (string), `required` (boolean), `disabled` (boolean).
 
 Slots: `segments` (`uiux.segment`, several, required).
 

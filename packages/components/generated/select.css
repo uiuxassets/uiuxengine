@@ -22,6 +22,7 @@
   justify-content: space-between;
   gap: var(--uiux-control-gap-md);
   padding-inline: var(--uiux-control-padding-x-md);
+  padding-inline-end: var(--uiux-control-padding-icon-md);
   align-self: stretch;
   height: var(--uiux-control-height-md);
   background-color: var(--uiux-color-bg-surface);
@@ -116,6 +117,50 @@
 
 .uiux-select > [data-uiux-part="list"] > [data-uiux-part="options"] > * {
   align-self: stretch;
+}
+
+/* size-sm */
+.uiux-select:where([data-uiux-size="sm"]) > [data-uiux-part="trigger"] {
+  gap: var(--uiux-control-gap-sm);
+  padding-inline: var(--uiux-control-padding-x-sm);
+  padding-inline-end: var(--uiux-control-padding-icon-sm);
+  height: var(--uiux-control-height-sm);
+}
+
+/* size-sm */
+.uiux-select:where([data-uiux-size="sm"]) > [data-uiux-part="trigger"] > [data-uiux-part="value"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+/* size-sm */
+.uiux-select:where([data-uiux-size="sm"]) > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
+}
+
+/* size-lg */
+.uiux-select:where([data-uiux-size="lg"]) > [data-uiux-part="trigger"] {
+  gap: var(--uiux-control-gap-lg);
+  padding-inline: var(--uiux-control-padding-x-lg);
+  padding-inline-end: var(--uiux-control-padding-icon-lg);
+  height: var(--uiux-control-height-lg);
+}
+
+/* size-lg */
+.uiux-select:where([data-uiux-size="lg"]) > [data-uiux-part="trigger"] > [data-uiux-part="value"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-lg);
+  line-height: var(--uiux-font-line-height-lg);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+/* size-lg */
+.uiux-select:where([data-uiux-size="lg"]) > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  width: var(--uiux-icon-size-lg);
+  height: var(--uiux-icon-size-lg);
 }
 
 /* hover */

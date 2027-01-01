@@ -7,6 +7,7 @@
   align-items: center;
   padding-inline: 2px;
   padding-block: 2px;
+  height: var(--uiux-control-height-md);
   background-color: var(--uiux-color-bg-canvas);
   box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-default);
   border-radius: var(--uiux-radius-control);
@@ -19,6 +20,21 @@
   flex-direction: row;
   align-items: flex-start;
   gap: 1px;
+  align-self: stretch;
+}
+
+.uiux-segmented-control > [data-uiux-part="segments"] > * {
+  align-self: stretch;
+}
+
+/* size-sm */
+.uiux-segmented-control:where([data-uiux-size="sm"]) {
+  height: var(--uiux-control-height-sm);
+}
+
+/* size-lg */
+.uiux-segmented-control:where([data-uiux-size="lg"]) {
+  height: var(--uiux-control-height-lg);
 }
 
 /* indicator */

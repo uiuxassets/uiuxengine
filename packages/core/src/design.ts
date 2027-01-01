@@ -237,6 +237,11 @@ export interface SlotNode extends NodeBase {
   layout: Layout;
   /** Sizing of each item. */
   items?: ChildSizing;
+  /**
+   * The items' props that this component sets, each from an enum prop of its own (ADR 0066):
+   * `{ size: "size" }`. Every one is `setBy: "owner"` in the item's contract.
+   */
+  itemProps?: Readonly<Record<string, string>>;
   /** Content shown in design tools and previews when the slot is empty. */
   placeholder?: readonly ContentItem[];
   indicator?: Indicator;
