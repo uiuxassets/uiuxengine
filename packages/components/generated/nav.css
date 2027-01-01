@@ -6,12 +6,12 @@
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
-  min-width: 160px;
+  min-width: 120px;
   color: var(--uiux-color-fg-default);
 }
 
 :where(.uiux-nav) {
-  --_uiux-minimum: 160px;
+  --_uiux-minimum: 120px;
   flex: var(--_uiux-row, 0 1 auto);
 }
 

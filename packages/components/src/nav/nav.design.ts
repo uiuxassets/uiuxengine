@@ -11,7 +11,7 @@ export const navDesign = defineDesign({
   root: {
     id: "root",
     kind: "frame",
-    layout: { direction: "vertical", width: "fill", minWidth: 160 },
+    layout: { direction: "vertical", width: "fill", minWidth: 120 },
     style: { foreground: token("color.fg.default") },
     children: [
       {

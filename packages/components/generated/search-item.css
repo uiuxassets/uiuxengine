@@ -49,7 +49,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   flex: none;
-  max-width: 120px;
+  max-width: 96px;
   font-family: var(--uiux-font-family-ui);
   font-size: var(--uiux-font-size-sm);
   line-height: var(--uiux-font-line-height-sm);

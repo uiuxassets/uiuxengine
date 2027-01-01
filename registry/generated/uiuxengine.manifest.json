@@ -13171,7 +13171,7 @@
       "namespace": "uiux",
       "name": "nav",
       "version": "0.1.0",
-      "hash": "02af4dfac2b66c",
+      "hash": "0044e17f838853",
       "className": "uiux-nav",
       "contract": {
         "id": "uiux.nav",
@@ -13230,7 +13230,7 @@
           "layout": {
             "direction": "vertical",
             "width": "fill",
-            "minWidth": 160
+            "minWidth": 120
           },
           "style": {
             "foreground": {
@@ -14959,7 +14959,7 @@
       "namespace": "uiux",
       "name": "searchItem",
       "version": "0.1.0",
-      "hash": "1c2f52268fb353",
+      "hash": "19916df4f1b369",
       "className": "uiux-search-item",
       "contract": {
         "id": "uiux.search-item",
@@ -15116,7 +15116,7 @@
               "layout": {
                 "truncate": "end",
                 "width": "hug",
-                "maxWidth": 120
+                "maxWidth": 96
               },
               "style": {
                 "typography": {
@@ -15221,7 +15221,7 @@
       "namespace": "uiux",
       "name": "searchList",
       "version": "0.1.0",
-      "hash": "03d48aba4624c1",
+      "hash": "158fc71a654f14",
       "className": "uiux-search-list",
       "contract": {
         "id": "uiux.search-list",
@@ -15276,7 +15276,7 @@
           "role": "generic",
           "nativeElement": "div",
           "parts": {
-            "items": {
+            "list": {
               "role": "listbox",
               "label": "accessibleLabel"
             },
@@ -15294,9 +15294,6 @@
         "root": {
           "id": "root",
           "kind": "frame",
-          "scroll": {
-            "block": "fill"
-          },
           "layout": {
             "direction": "vertical",
             "width": "fill",
@@ -15312,46 +15309,6 @@
             }
           },
           "children": [
-            {
-              "id": "items",
-              "kind": "slot",
-              "source": {
-                "slot": "items"
-              },
-              "layout": {
-                "direction": "vertical",
-                "width": "fill"
-              },
-              "items": {
-                "width": "fill"
-              },
-              "placeholder": [
-                {
-                  "component": "uiux.search-item",
-                  "props": {
-                    "value": "button",
-                    "label": "Button",
-                    "detail": "Component",
-                    "icon": {
-                      "type": "icon",
-                      "id": "cube"
-                    }
-                  }
-                },
-                {
-                  "component": "uiux.search-item",
-                  "props": {
-                    "value": "tokens",
-                    "label": "Tokens",
-                    "detail": "Guide",
-                    "icon": {
-                      "type": "icon",
-                      "id": "book-open"
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "status",
               "kind": "frame",
@@ -15385,6 +15342,60 @@
                       "token": "color.fg.muted"
                     }
                   }
+                }
+              ]
+            },
+            {
+              "id": "list",
+              "kind": "frame",
+              "scroll": {
+                "block": "fill"
+              },
+              "layout": {
+                "direction": "vertical",
+                "width": "fill",
+                "height": "fill"
+              },
+              "children": [
+                {
+                  "id": "items",
+                  "kind": "slot",
+                  "source": {
+                    "slot": "items"
+                  },
+                  "layout": {
+                    "direction": "vertical",
+                    "width": "fill"
+                  },
+                  "items": {
+                    "width": "fill"
+                  },
+                  "placeholder": [
+                    {
+                      "component": "uiux.search-item",
+                      "props": {
+                        "value": "button",
+                        "label": "Button",
+                        "detail": "Component",
+                        "icon": {
+                          "type": "icon",
+                          "id": "cube"
+                        }
+                      }
+                    },
+                    {
+                      "component": "uiux.search-item",
+                      "props": {
+                        "value": "tokens",
+                        "label": "Tokens",
+                        "detail": "Guide",
+                        "icon": {
+                          "type": "icon",
+                          "id": "book-open"
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }

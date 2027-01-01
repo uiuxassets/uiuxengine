@@ -230,14 +230,15 @@ function fillGap(
     : Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
   const content = size(container) - padding;
   const alongDirection = (parent.layout.direction === "horizontal") === horizontal;
-  if (!alongDirection) return Math.round(content - size(element));
+  // Adding 0 makes a rounded -0 a 0, which `toBe` tells apart.
+  if (!alongDirection) return Math.round(content - size(element)) + 0;
   // A status placed over the component takes no room in it.
   const children = [...container.children].filter(
     (child) => getComputedStyle(child).position !== "absolute",
   );
   const gap = Number.parseFloat(horizontal ? style.columnGap : style.rowGap) || 0;
   const used = children.reduce((sum, child) => sum + size(child), 0) + gap * (children.length - 1);
-  return Math.round(content - used);
+  return Math.round(content - used) + 0;
 }
 
 /** Every transition and animation under an element, its pseudo-elements included. */
