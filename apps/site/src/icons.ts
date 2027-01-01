@@ -4,6 +4,7 @@ import { IconCheck } from "@uiuxicons/react/icons/check";
 import { IconChevronDown } from "@uiuxicons/react/icons/chevron-down";
 import { IconCopy } from "@uiuxicons/react/icons/copy";
 import { IconEnvelope } from "@uiuxicons/react/icons/envelope";
+import { IconFile } from "@uiuxicons/react/icons/file";
 import { IconFilter } from "@uiuxicons/react/icons/filter";
 import { IconGear } from "@uiuxicons/react/icons/gear";
 import { IconInbox } from "@uiuxicons/react/icons/inbox";
@@ -23,6 +24,7 @@ export const icons: Readonly<Record<string, IconComponent>> = {
   "chevron-down": IconChevronDown,
   copy: IconCopy,
   envelope: IconEnvelope,
+  file: IconFile,
   filter: IconFilter,
   gear: IconGear,
   inbox: IconInbox,

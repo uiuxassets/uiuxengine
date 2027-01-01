@@ -73,6 +73,8 @@ export interface TextStyle {
   color?: TokenRef;
   /** A line under the text, such as a link's, so it isn't told from text by color alone. */
   decoration?: "underline" | "none";
+  /** Italic, such as the name of a tab that the next page replaces. */
+  fontStyle?: "italic" | "normal";
 }
 
 export interface IconStyle {
@@ -118,10 +120,12 @@ export interface Overlay {
   flip?: "block";
 }
 
-/** Scrolls along the block axis once its content is taller than `block`. */
-export interface Scroll {
-  block: Dimension;
-}
+/**
+ * How a frame scrolls, along one axis. `block` is the height past which its content scrolls, or
+ * `fill` for a frame that its container gives a height. `inline` scrolls a row sideways instead of
+ * shrinking or wrapping what it holds.
+ */
+export type Scroll = { block: Dimension | "fill" } | { inline: true };
 
 export interface FrameNode extends NodeBase {
   kind: "frame";
@@ -136,7 +140,8 @@ export interface FrameNode extends NodeBase {
 
 /**
  * How a text part takes space (ADR 0014). Without any of these, the text is one line that hugs
- * its content. Text that wraps or truncates needs a width its container decides: `fill` or fixed.
+ * its content. Text that wraps or truncates needs a width its container decides, `fill` or fixed, or a
+ * `maxWidth` that one line is cut at.
  */
 export interface TextLayout {
   /** `words` breaks between words, and inside a word longer than the line. Defaults to `none`. */

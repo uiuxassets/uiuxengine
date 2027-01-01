@@ -5,6 +5,8 @@ import {
   codeBlockContract,
   dialogContract,
   disclosureContract,
+  documentTabContract,
+  documentTabListContract,
   fieldContract,
   headingContract,
   inputContract,
@@ -40,6 +42,7 @@ import { Checkbox } from "./checkbox.tsx";
 import { CodeBlock } from "./code-block.tsx";
 import { Dialog } from "./dialog.tsx";
 import { Disclosure } from "./disclosure.tsx";
+import { DocumentTab, DocumentTabList } from "./document-tabs.tsx";
 import { Field } from "./field.tsx";
 import { Heading } from "./heading.tsx";
 import { Input } from "./input.tsx";
@@ -116,6 +119,8 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: checkboxContract, component: Checkbox }),
   defineReactComponent({ contract: segmentContract, component: Segment }),
   defineReactComponent({ contract: segmentedControlContract, component: SegmentedControl }),
+  defineReactComponent({ contract: documentTabContract, component: DocumentTab }),
+  defineReactComponent({ contract: documentTabListContract, component: DocumentTabList }),
   defineReactComponent({ contract: tabContract, component: Tab }),
   defineReactComponent({ contract: tabListContract, component: TabList }),
   defineReactComponent({ contract: fieldContract, component: Field }),

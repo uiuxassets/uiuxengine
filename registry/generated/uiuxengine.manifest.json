@@ -2491,9 +2491,11 @@
       "check",
       "chevron-down",
       "envelope",
+      "file",
       "inbox",
       "plus",
-      "spinner"
+      "spinner",
+      "x"
     ]
   },
   "components": [
@@ -7446,6 +7448,578 @@
         "required": [
           "segments"
         ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.document-tab",
+      "namespace": "uiux",
+      "name": "documentTab",
+      "version": "0.1.0",
+      "hash": "04c935f6a8f407",
+      "className": "uiux-document-tab",
+      "contract": {
+        "id": "uiux.document-tab",
+        "name": "documentTab",
+        "version": "0.1.0",
+        "description": "One open document in a document tab list: a page, a file or a record, which a person can close.",
+        "guidelines": [
+          "Use only inside a document tab list. For the fixed views of one thing, use a tab.",
+          "The label is the document's own name. Long ones are cut, so put what tells them apart first.",
+          "Set preview for a document a person is only looking at, which the next one replaces. Its name is italic.",
+          "Keep a preview tab when a person double-clicks it, presses Enter on it or changes the document."
+        ],
+        "props": {
+          "value": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 2000,
+            "description": "Identifies the document and the panel that shows it, such as its path."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 200,
+            "description": "The document's name."
+          },
+          "preview": {
+            "kind": "boolean",
+            "default": false,
+            "description": "The next document opened replaces this one. Its name is italic."
+          }
+        },
+        "slots": {
+          "icon": {
+            "kind": "icon",
+            "description": "What kind of document it is, before the name."
+          }
+        },
+        "item": {
+          "key": "value",
+          "text": "label"
+        },
+        "state": {
+          "selected": {
+            "kind": "boolean",
+            "description": "The document that is shown."
+          }
+        },
+        "semantics": {
+          "role": "tab",
+          "nativeElement": "div",
+          "host": [
+            "controls"
+          ],
+          "states": {
+            "selected": "aria-selected"
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "uiux.document-tab",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          },
+          "selected": {
+            "kind": "state",
+            "state": "selected"
+          },
+          "preview": {
+            "kind": "prop",
+            "prop": "preview"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.md"
+            },
+            "padding": {
+              "x": {
+                "token": "control.padding-x.lg"
+              },
+              "end": {
+                "token": "control.padding-icon.md"
+              }
+            },
+            "width": "hug",
+            "height": {
+              "fixed": {
+                "token": "control.height.lg"
+              }
+            }
+          },
+          "style": {
+            "fill": {
+              "token": "color.bg.canvas"
+            },
+            "foreground": {
+              "token": "color.fg.muted"
+            }
+          },
+          "children": [
+            {
+              "id": "icon",
+              "kind": "icon",
+              "source": {
+                "slot": "icon"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "file"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "icon",
+                  "present": true
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.sm"
+                }
+              }
+            },
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Document",
+              "layout": {
+                "truncate": "end",
+                "width": "hug",
+                "maxWidth": 200
+              },
+              "style": {
+                "typography": {
+                  "token": "text.control.sm"
+                }
+              }
+            },
+            {
+              "id": "close",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "justify": "center",
+                "width": {
+                  "fixed": {
+                    "token": "icon.size.lg"
+                  }
+                },
+                "height": {
+                  "fixed": {
+                    "token": "icon.size.lg"
+                  }
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                }
+              },
+              "children": [
+                {
+                  "id": "close-icon",
+                  "kind": "icon",
+                  "source": {
+                    "icon": {
+                      "type": "icon",
+                      "id": "x"
+                    }
+                  },
+                  "style": {
+                    "size": {
+                      "token": "icon.size.sm"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "selected",
+            "when": {
+              "states": {
+                "selected": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.bg.surface"
+                  },
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "preview",
+            "when": {
+              "states": {
+                "preview": true
+              }
+            },
+            "set": {
+              "label": {
+                "style": {
+                  "fontStyle": "italic"
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": -2
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.document-tab@0.1.0",
+        "title": "documentTab",
+        "description": "One open document in a document tab list: a page, a file or a record, which a person can close.",
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Identifies the document and the panel that shows it, such as its path.",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "label": {
+            "description": "The document's name.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "preview": {
+            "description": "The next document opened replaces this one. Its name is italic.",
+            "type": "boolean",
+            "default": false
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "What kind of document it is, before the name."
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.document-tab-list",
+      "namespace": "uiux",
+      "name": "documentTabList",
+      "version": "0.1.0",
+      "hash": "0d6efe58ac3c41",
+      "className": "uiux-document-tab-list",
+      "contract": {
+        "id": "uiux.document-tab-list",
+        "name": "documentTabList",
+        "version": "0.1.0",
+        "description": "The documents a person has open, as tabs they can close. Arrow keys move between them and show each one, and Delete closes the one in focus.",
+        "guidelines": [
+          "Use it over the main area of an application, where people open pages, files or records and go between them. For the fixed views of one thing, use a tab list.",
+          "Put it and its tab panels in a Tabs root, which holds the value. A panel keeps its state while another is shown.",
+          "Show a document that is open already rather than opening it twice.",
+          "Keep at most one preview tab. Opening a document replaces it, and a kept one stays.",
+          "When the last tab closes, show something: a start page, or an empty state that says how to open a document.",
+          "Name it with accessibleLabel, such as 'Open pages'."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the list."
+          }
+        },
+        "slots": {
+          "tabs": {
+            "kind": "content",
+            "accepts": [
+              "uiux.document-tab"
+            ],
+            "multiple": true,
+            "description": "The open documents, in order."
+          }
+        },
+        "state": {
+          "value": {
+            "kind": "text",
+            "event": "valueChange",
+            "description": "The shown document's value."
+          }
+        },
+        "events": {
+          "valueChange": {
+            "description": "A person went to a document, or closed the one that was shown.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "nullable": true,
+                "description": "The shown document's value."
+              }
+            }
+          },
+          "tabClose": {
+            "description": "A person closes a document, with its close button, a middle click or Delete. The host removes the tab.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "description": "The document's value."
+              }
+            }
+          },
+          "tabKeep": {
+            "description": "A person keeps a preview tab, by double-clicking it or pressing Enter on it. The host turns preview off.",
+            "payload": {
+              "value": {
+                "kind": "text",
+                "description": "The document's value."
+              }
+            }
+          }
+        },
+        "constraints": [
+          {
+            "kind": "keyOf",
+            "state": "value",
+            "slot": "tabs",
+            "message": "The value must be the value of one of the tabs."
+          }
+        ],
+        "semantics": {
+          "role": "tablist",
+          "nativeElement": "div",
+          "label": "accessibleLabel"
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "uiux.document-tab-list",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "scroll": {
+            "inline": true
+          },
+          "layout": {
+            "direction": "horizontal",
+            "width": "fill",
+            "minWidth": 160
+          },
+          "style": {
+            "fill": {
+              "token": "color.bg.canvas"
+            }
+          },
+          "children": [
+            {
+              "id": "tabs",
+              "kind": "slot",
+              "source": {
+                "slot": "tabs"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "gap": {
+                  "token": "stroke.control"
+                }
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.document-tab",
+                  "props": {
+                    "value": "/docs/",
+                    "label": "Getting started",
+                    "icon": {
+                      "type": "icon",
+                      "id": "file"
+                    }
+                  }
+                },
+                {
+                  "component": "uiux.document-tab",
+                  "props": {
+                    "value": "/theming/",
+                    "label": "Theming",
+                    "icon": {
+                      "type": "icon",
+                      "id": "file"
+                    }
+                  }
+                },
+                {
+                  "component": "uiux.document-tab",
+                  "props": {
+                    "value": "/button/",
+                    "label": "Button",
+                    "icon": {
+                      "type": "icon",
+                      "id": "file"
+                    },
+                    "preview": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.document-tab-list@0.1.0",
+        "title": "documentTabList",
+        "description": "The documents a person has open, as tabs they can close. Arrow keys move between them and show each one, and Delete closes the one in focus.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the list.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "tabs": {
+            "description": "The open documents, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.document-tab"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
         "additionalProperties": false,
         "$defs": {
           "iconRef": {

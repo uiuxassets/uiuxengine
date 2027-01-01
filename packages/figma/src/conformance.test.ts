@@ -25,7 +25,7 @@ import {
   planSync,
   presenceProperty,
 } from "./index.ts";
-import { underlinedStyleId } from "./styles.ts";
+import { styleCopyId } from "./styles.ts";
 import { appliedSnapshot } from "./testing.ts";
 
 const definitions: { contract: ComponentContract; design: DesignDefinition; shipped: boolean }[] = [
@@ -78,7 +78,10 @@ function parity(resolved: ResolvedNode, planned: NodePlan | undefined, path: str
       same(
         "textStyle",
         props.textStyle,
-        resolved.style.decoration === "underline" ? underlinedStyleId(typography) : typography,
+        styleCopyId(typography, {
+          ...(resolved.style.fontStyle === "italic" ? { italic: true as const } : {}),
+          ...(resolved.style.decoration === "underline" ? { underline: true as const } : {}),
+        }),
       );
     }
     same("underline", props.underline ?? false, resolved.style.decoration === "underline");

@@ -126,7 +126,10 @@ export const COMPONENT_GROUPS: readonly { title: string; names: readonly string[
       "segment",
     ],
   },
-  { title: "Navigation", names: ["tab-list", "tab", "tab-panel", "toolbar"] },
+  {
+    title: "Navigation",
+    names: ["document-tab-list", "document-tab", "tab-list", "tab", "tab-panel", "toolbar"],
+  },
   { title: "Content", names: ["heading", "text", "badge", "code-block", "disclosure"] },
   { title: "Overlays", names: ["dialog"] },
   { title: "Layout", names: ["stack", "splitter"] },

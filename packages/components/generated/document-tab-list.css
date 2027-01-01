@@ -1,0 +1,31 @@
+/* Generated from the uiux.document-tab-list design definition. Do not edit. */
+
+.uiux-document-tab-list {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 160px;
+  background-color: var(--uiux-color-bg-canvas);
+}
+
+:where(.uiux-document-tab-list) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-document-tab-list {
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+}
+
+.uiux-document-tab-list > [data-uiux-part="tabs"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--uiux-stroke-control);
+}

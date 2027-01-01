@@ -21,6 +21,7 @@ import {
   type Overlay,
   type PartOverride,
   type RuleCondition,
+  type Scroll,
   type Sizing,
   type SlotNode,
   type StateDimension,
@@ -192,6 +193,23 @@ function frameStyleDeclarations(
   return out;
 }
 
+function scrollDeclarations(scroll: Scroll): Declarations {
+  if ("inline" in scroll) {
+    return [
+      ["min-inline-size", "0"],
+      ["overflow-x", "auto"],
+      // Without it, `overflow-x` makes the other axis scroll too.
+      ["overflow-y", "hidden"],
+      ["overscroll-behavior-inline", "contain"],
+    ];
+  }
+  return [
+    scroll.block === "fill" ? ["min-block-size", "0"] : ["max-block-size", length(scroll.block)],
+    ["overflow-y", "auto"],
+    ["overscroll-behavior", "contain"],
+  ];
+}
+
 function textStyleDeclarations(style: Partial<TextStyle>, expand: Composites): Declarations {
   const out: Declarations = [];
   if (style.typography) out.push(...expand.typography(style.typography.token));
@@ -201,6 +219,7 @@ function textStyleDeclarations(style: Partial<TextStyle>, expand: Composites): D
   if (style.fontWeight !== undefined) out.push(["font-weight", tokenValue(style.fontWeight)]);
   if (style.color) out.push(["color", tokenValue(style.color)]);
   if (style.decoration) out.push(["text-decoration-line", style.decoration]);
+  if (style.fontStyle) out.push(["font-style", style.fontStyle]);
   return out;
 }
 
@@ -598,13 +617,7 @@ export function emitCSS(
       blocks.push(...overlayBlocks(node.overlay, selector, closed, inPlace));
     }
     if (node.kind === "frame" && node.scroll) {
-      blocks.push(
-        block(selector, [
-          ["max-block-size", length(node.scroll.block)],
-          ["overflow-y", "auto"],
-          ["overscroll-behavior", "contain"],
-        ]),
-      );
+      blocks.push(block(selector, scrollDeclarations(node.scroll)));
     }
   });
 

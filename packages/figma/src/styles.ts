@@ -25,6 +25,11 @@ export function fontStyle(weight: number): string {
   return fontStyles[weight] ?? "Regular";
 }
 
+/** The italic of a Figma font style: "Medium Italic", and "Italic" for "Regular". */
+export function italicStyle(style: string): string {
+  return style === "Regular" ? "Italic" : `${style} Italic`;
+}
+
 type Resolver = ReturnType<typeof createManifestResolver>;
 
 function field(fields: ManifestCompositeFields, name: string): string {
@@ -96,28 +101,55 @@ function effectStyle(
   };
 }
 
-/** The id of a typography style's underlined copy, which an underlined text uses. */
-export function underlinedStyleId(id: string): string {
-  return `${id}#underline`;
+/** What a text adds to its typography style. Figma keeps it in a copy of the style. */
+export interface StyleVariation {
+  italic?: true | undefined;
+  underline?: true | undefined;
 }
 
-/** The styles, with the underlined copy of each typography style an underlined text uses. */
-export function withUnderlinedStyles(
+const variations: readonly StyleVariation[] = [
+  { italic: true },
+  { underline: true },
+  { italic: true, underline: true },
+];
+
+/** The id of a typography style's copy with a variation, or the style's own id without one. */
+export function styleCopyId(id: string, { italic, underline }: StyleVariation): string {
+  return `${id}${italic ? "#italic" : ""}${underline ? "#underline" : ""}`;
+}
+
+/** The styles, with the italic and underlined copies of each typography style that texts use. */
+export function withStyleCopies(
   styles: readonly StylePlan[],
   used: ReadonlySet<string>,
 ): StylePlan[] {
-  const copies = styles.flatMap((style): StylePlan[] =>
-    style.type === "TEXT" && used.has(underlinedStyleId(style.id))
-      ? [
-          {
-            ...style,
-            id: underlinedStyleId(style.id),
-            name: `${style.name} underlined`,
-            description: `${style.description} Underlined.`.trim(),
-            underline: true,
-          },
-        ]
-      : [],
+  const copies = styles.flatMap((style) =>
+    variations.flatMap((variation): StylePlan[] => {
+      const id = styleCopyId(style.id, variation);
+      if (style.type !== "TEXT" || !used.has(id)) return [];
+      const { italic, underline } = variation;
+      const name = [
+        style.name,
+        ...(italic ? ["italic"] : []),
+        ...(underline ? ["underlined"] : []),
+      ];
+      const says = [...(italic ? ["Italic."] : []), ...(underline ? ["Underlined."] : [])];
+      return [
+        {
+          ...style,
+          id,
+          name: name.join(" "),
+          description: [style.description, ...says].join(" ").trim(),
+          ...(italic
+            ? {
+                italic,
+                literal: { ...style.literal, fontStyle: italicStyle(style.literal.fontStyle) },
+              }
+            : {}),
+          ...(underline ? { underline } : {}),
+        },
+      ];
+    }),
   );
   return [...styles, ...copies];
 }

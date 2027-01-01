@@ -83,6 +83,8 @@ describe("generate", () => {
       "uiux.checkbox",
       "uiux.segment",
       "uiux.segmented-control",
+      "uiux.document-tab",
+      "uiux.document-tab-list",
       "uiux.tab",
       "uiux.tab-list",
       "uiux.field",

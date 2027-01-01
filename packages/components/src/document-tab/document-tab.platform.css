@@ -1,0 +1,37 @@
+/*
+ * Browser-only document tab behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in document-tab.design.ts.
+ */
+
+.uiux-document-tab {
+  flex: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--uiux-duration-feedback) ease-out;
+}
+
+/* A design follows the pointer on one part, which is the whole tab here (ADR 0067). */
+@media (hover: hover) {
+  .uiux-document-tab > [data-uiux-part="close"]:hover {
+    background-color: var(--uiux-color-action-ghost-bg-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiux-document-tab {
+    transition: none;
+  }
+}
+
+/* Forced colors replace backgrounds, which tell the shown document's tab from the others. */
+@media (forced-colors: active) {
+  .uiux-document-tab:where([data-uiux-selected]) {
+    border-block-start: 2px solid Highlight;
+  }
+
+  .uiux-document-tab:where(:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}

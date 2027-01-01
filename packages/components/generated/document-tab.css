@@ -1,0 +1,85 @@
+/* Generated from the uiux.document-tab design definition. Do not edit. */
+
+.uiux-document-tab {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--uiux-control-gap-md);
+  padding-inline: var(--uiux-control-padding-x-lg);
+  padding-inline-end: var(--uiux-control-padding-icon-md);
+  height: var(--uiux-control-height-lg);
+  background-color: var(--uiux-color-bg-canvas);
+  color: var(--uiux-color-fg-muted);
+}
+
+.uiux-document-tab > [data-uiux-part="icon"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
+}
+
+.uiux-document-tab > [data-uiux-part="icon"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.uiux-document-tab > [data-uiux-part="label"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+  max-width: 200px;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+.uiux-document-tab > [data-uiux-part="close"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: var(--uiux-icon-size-lg);
+  height: var(--uiux-icon-size-lg);
+  border-radius: var(--uiux-radius-control);
+}
+
+.uiux-document-tab > [data-uiux-part="close"] > [data-uiux-part="close-icon"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
+}
+
+.uiux-document-tab > [data-uiux-part="close"] > [data-uiux-part="close-icon"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* hover */
+.uiux-document-tab:where(:is(:hover, [data-uiux-pointer="hover"])) {
+  color: var(--uiux-color-fg-default);
+}
+
+/* selected */
+.uiux-document-tab:where([data-uiux-selected]) {
+  background-color: var(--uiux-color-bg-surface);
+  color: var(--uiux-color-fg-default);
+}
+
+/* preview */
+.uiux-document-tab:where([data-uiux-preview]) > [data-uiux-part="label"] {
+  font-style: italic;
+}
+
+/* focus */
+.uiux-document-tab:where(:is(:focus-visible, [data-uiux-focus])) {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: -2px;
+}

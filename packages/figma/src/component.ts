@@ -34,7 +34,7 @@ import {
   walkDesign,
 } from "@uiuxengine/core";
 import { propertyKey } from "./diff.ts";
-import { fontStyle, underlinedStyleId } from "./styles.ts";
+import { fontStyle, italicStyle, styleCopyId } from "./styles.ts";
 import type {
   ComponentPropertyPlan,
   ComponentSetPlan,
@@ -519,13 +519,14 @@ function node(
       default: resolved.placeholder,
     };
     const fill = color(resolved.style.color, context);
+    const italic = resolved.style.fontStyle === "italic" ? (true as const) : undefined;
     const layout = {
       ...(resolved.style.decoration === "underline" ? { underline: true as const } : {}),
       ...textLayout(resolved.layout ?? {}, context),
     };
     if (resolved.style.typography) {
       const typography = context.resolver.id(resolved.style.typography.token);
-      const textStyle = layout.underline ? underlinedStyleId(typography) : typography;
+      const textStyle = styleCopyId(typography, { italic, underline: layout.underline });
       const props: TextProps = {
         kind: "text",
         name: resolved.id,
@@ -553,7 +554,7 @@ function node(
       visible,
       characters,
       fontFamily: family,
-      fontStyle: fontStyle(weight),
+      fontStyle: italic ? italicStyle(fontStyle(weight)) : fontStyle(weight),
       fontSize: value(resolved.style.fontSize, 14, context),
       lineHeight: value(resolved.style.lineHeight, 20, context),
       fill,
@@ -672,8 +673,11 @@ function frameProps(
     }
   }
   if (frame.scroll) {
-    props.maxHeight = value(frame.scroll.block, 0, context);
-    props.scroll = true;
+    if ("inline" in frame.scroll) props.scroll = "horizontal";
+    else {
+      props.scroll = "vertical";
+      if (frame.scroll.block !== "fill") props.maxHeight = value(frame.scroll.block, 0, context);
+    }
   }
   return props;
 }
@@ -697,7 +701,8 @@ function ringNode(frame: ResolvedFrame, frameId: string, context: Context): Node
     color: context.resolver.id(ring.color.token),
     width: value(ring.width, 0, context),
     offset,
-    radius: resolvedNumber(radius, context) + offset,
+    // A ring inside its frame has a negative offset.
+    radius: Math.max(0, resolvedNumber(radius, context) + offset),
   };
   return [{ id: `${frameId}/:ring`, props, children: [] }];
 }

@@ -10,7 +10,7 @@ import {
 } from "@uiuxengine/core";
 import { planComponentSet } from "./component.ts";
 import { flattenNodes } from "./diff.ts";
-import { planStyles, withUnderlinedStyles } from "./styles.ts";
+import { planStyles, withStyleCopies } from "./styles.ts";
 import type { ComponentSetPlan, SyncPlan } from "./types.ts";
 import { planCollections } from "./variables.ts";
 
@@ -140,7 +140,7 @@ export function planSync(manifest: EngineManifest): SyncPlan {
   return {
     engineVersion: manifest.engineVersion,
     collections: planCollections(manifest),
-    styles: withUnderlinedStyles(planStyles(manifest), textStyles),
+    styles: withStyleCopies(planStyles(manifest), textStyles),
     componentSets,
     icons: [...icons.values()].sort((a, b) => a.id.localeCompare(b.id)),
     limitations: [
