@@ -5,7 +5,7 @@ type ElementSemantics = Omit<Semantics, "parts">;
 
 /**
  * The roles each state attribute is allowed on, from WAI-ARIA 1.2, including roles that inherit
- * it. `aria-busy` is global. Only the attributes contracts can name are listed.
+ * it. `aria-busy` and `aria-current` are global. Only the attributes contracts can name are listed.
  */
 const ROLES: Readonly<Record<AriaState, readonly string[] | "global">> = {
   "aria-disabled": [
@@ -71,6 +71,7 @@ const ROLES: Readonly<Record<AriaState, readonly string[] | "global">> = {
     "treeitem",
   ],
   "aria-busy": "global",
+  "aria-current": "global",
   "aria-invalid": [
     "application",
     "checkbox",
@@ -218,7 +219,9 @@ function elementAttributes(
   for (const [source, attribute] of Object.entries(semantics.states ?? {})) {
     if (native.includes(attribute)) continue;
     const on = (Object.hasOwn(props, source) ? props[source] : state[source]) === true;
-    if (on || STATED_WHEN_FALSE.has(attribute)) attributes[attribute] = String(on);
+    // A link that is current is the page it leads to, which has a word of its own.
+    if (on && attribute === "aria-current" && role === "link") attributes[attribute] = "page";
+    else if (on || STATED_WHEN_FALSE.has(attribute)) attributes[attribute] = String(on);
   }
   return attributes;
 }

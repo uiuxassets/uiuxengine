@@ -210,6 +210,7 @@ export type AriaState =
   | "aria-pressed"
   | "aria-expanded"
   | "aria-busy"
+  | "aria-current"
   | "aria-invalid"
   | "aria-required";
 

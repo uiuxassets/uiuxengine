@@ -354,8 +354,15 @@ function unfill(
   value: Sizing | undefined,
   parent: Container | undefined,
 ): Declarations {
-  if (base !== "fill" || value === undefined || value === "fill" || !parent) return [];
-  return undoFill(axis, parent);
+  if (base !== "fill" || value === undefined || value === "fill") return [];
+  if (parent) return undoFill(axis, parent);
+  // A root that fills has a full size of its own, and grows in a row that takes any component.
+  return axis === "width"
+    ? [
+        ["width", "auto"],
+        ["flex", "0 1 auto"],
+      ]
+    : [["height", "auto"]];
 }
 
 type ChildSizes = Pick<Layout, "width" | "height" | "minWidth" | "minHeight">;

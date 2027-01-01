@@ -8844,846 +8844,6 @@
       }
     },
     {
-      "id": "uiux.toolbar",
-      "namespace": "uiux",
-      "name": "toolbar",
-      "version": "0.2.0",
-      "hash": "0225710a14bef1",
-      "className": "uiux-toolbar",
-      "contract": {
-        "id": "uiux.toolbar",
-        "name": "toolbar",
-        "version": "0.2.0",
-        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
-        "guidelines": [
-          "Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.",
-          "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
-          "It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
-          "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
-        ],
-        "props": {
-          "accessibleLabel": {
-            "kind": "text",
-            "maxLength": 160,
-            "description": "Accessible name, when no element names the toolbar."
-          }
-        },
-        "slots": {
-          "items": {
-            "kind": "content",
-            "accepts": [
-              "uiux.button",
-              "uiux.select",
-              "uiux.menu",
-              "uiux.field"
-            ],
-            "multiple": true,
-            "required": true,
-            "description": "The controls, in order."
-          }
-        },
-        "semantics": {
-          "role": "toolbar",
-          "nativeElement": "div",
-          "label": "accessibleLabel"
-        }
-      },
-      "design": {
-        "component": "uiux.toolbar",
-        "axes": [],
-        "states": {},
-        "root": {
-          "id": "root",
-          "kind": "frame",
-          "layout": {
-            "direction": "horizontal",
-            "align": "end",
-            "width": "fill"
-          },
-          "style": {
-            "foreground": {
-              "token": "color.fg.default"
-            }
-          },
-          "children": [
-            {
-              "id": "items",
-              "kind": "slot",
-              "source": {
-                "slot": "items"
-              },
-              "layout": {
-                "direction": "horizontal",
-                "align": "end",
-                "gap": {
-                  "token": "control.gap.lg"
-                },
-                "wraps": true
-              },
-              "placeholder": [
-                {
-                  "component": "uiux.button",
-                  "props": {
-                    "variant": "secondary",
-                    "label": "Run"
-                  }
-                },
-                {
-                  "component": "uiux.button",
-                  "props": {
-                    "variant": "ghost",
-                    "label": "Reset"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        "rules": []
-      },
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.toolbar@0.2.0",
-        "title": "toolbar",
-        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
-        "type": "object",
-        "properties": {
-          "accessibleLabel": {
-            "description": "Accessible name, when no element names the toolbar.",
-            "type": "string",
-            "maxLength": 160
-          },
-          "items": {
-            "description": "The controls, in order.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "component": {
-                  "enum": [
-                    "uiux.button",
-                    "uiux.select",
-                    "uiux.menu",
-                    "uiux.field"
-                  ]
-                },
-                "props": {
-                  "type": "object"
-                }
-              },
-              "required": [
-                "component"
-              ],
-              "additionalProperties": false
-            },
-            "minItems": 1
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "iconRef": {
-            "type": "object",
-            "description": "A reference to an icon in the host's approved catalog.",
-            "properties": {
-              "type": {
-                "const": "icon"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "variant": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "weight": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
-      "id": "uiux.code-block",
-      "namespace": "uiux",
-      "name": "codeBlock",
-      "version": "0.1.0",
-      "hash": "099ced8d678228",
-      "className": "uiux-code-block",
-      "contract": {
-        "id": "uiux.code-block",
-        "name": "codeBlock",
-        "version": "0.1.0",
-        "description": "Code a person reads and copies, with its line breaks, and a button that copies it.",
-        "guidelines": [
-          "Give it the exact text to copy, without a prompt such as '$' in front of a command.",
-          "Set accessibleLabel to what the code is when a page has several blocks, such as 'Install command'.",
-          "It shows code. Use a textarea with the code font for code a person edits."
-        ],
-        "props": {
-          "code": {
-            "kind": "text",
-            "required": true,
-            "description": "The code, as it is copied."
-          },
-          "accessibleLabel": {
-            "kind": "text",
-            "default": "Code",
-            "maxLength": 160,
-            "description": "Names the code for assistive technology."
-          },
-          "copyable": {
-            "kind": "boolean",
-            "default": true,
-            "description": "Shows the button that copies it."
-          },
-          "copyLabel": {
-            "kind": "text",
-            "default": "Copy code",
-            "maxLength": 80,
-            "description": "The copy button's accessible name."
-          },
-          "copiedText": {
-            "kind": "text",
-            "default": "Copied",
-            "maxLength": 80,
-            "description": "Said for a moment once the code is copied."
-          },
-          "failedText": {
-            "kind": "text",
-            "default": "Couldn't copy. Select the text instead.",
-            "maxLength": 120,
-            "description": "Said for a moment when the browser refuses to copy."
-          }
-        },
-        "semantics": {
-          "role": "generic",
-          "nativeElement": "div",
-          "parts": {
-            "scroll": {
-              "role": "group",
-              "nativeElement": "pre",
-              "label": "accessibleLabel"
-            },
-            "copy": {
-              "role": "button",
-              "nativeElement": "button"
-            }
-          }
-        }
-      },
-      "design": {
-        "component": "uiux.code-block",
-        "axes": [],
-        "states": {
-          "focus": {
-            "kind": "focus",
-            "part": "scroll"
-          }
-        },
-        "root": {
-          "id": "root",
-          "kind": "frame",
-          "layout": {
-            "direction": "horizontal",
-            "align": "start",
-            "gap": 8,
-            "padding": {
-              "x": 6,
-              "y": 6
-            },
-            "width": "fill",
-            "minWidth": 160
-          },
-          "style": {
-            "radius": {
-              "token": "radius.control"
-            },
-            "fill": {
-              "token": "color.bg.surface"
-            },
-            "foreground": {
-              "token": "color.fg.default"
-            },
-            "stroke": {
-              "color": {
-                "token": "color.border.default"
-              },
-              "width": {
-                "token": "stroke.control"
-              }
-            }
-          },
-          "children": [
-            {
-              "id": "scroll",
-              "kind": "frame",
-              "layout": {
-                "direction": "horizontal",
-                "align": "start",
-                "padding": {
-                  "x": 8,
-                  "y": 6
-                },
-                "width": "fill"
-              },
-              "style": {
-                "radius": {
-                  "token": "radius.control-inner"
-                }
-              },
-              "children": [
-                {
-                  "id": "code",
-                  "kind": "text",
-                  "content": {
-                    "prop": "code"
-                  },
-                  "placeholder": "const answer = 42;",
-                  "style": {
-                    "typography": {
-                      "token": "text.code"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "copy",
-              "kind": "instance",
-              "component": "uiux.button",
-              "visibleWhen": [
-                {
-                  "prop": "copyable",
-                  "equals": true
-                }
-              ],
-              "props": {
-                "size": "sm",
-                "icon": {
-                  "type": "icon",
-                  "id": "copy"
-                },
-                "accessibleLabel": {
-                  "prop": "copyLabel"
-                }
-              }
-            }
-          ]
-        },
-        "rules": [
-          {
-            "id": "focus",
-            "when": {
-              "states": {
-                "focus": true
-              }
-            },
-            "set": {
-              "scroll": {
-                "style": {
-                  "ring": {
-                    "color": {
-                      "token": "color.focus.ring"
-                    },
-                    "width": {
-                      "token": "stroke.focus"
-                    },
-                    "offset": {
-                      "token": "stroke.focus-offset"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.code-block@0.1.0",
-        "title": "codeBlock",
-        "description": "Code a person reads and copies, with its line breaks, and a button that copies it.",
-        "type": "object",
-        "properties": {
-          "code": {
-            "description": "The code, as it is copied.",
-            "type": "string"
-          },
-          "accessibleLabel": {
-            "description": "Names the code for assistive technology.",
-            "type": "string",
-            "maxLength": 160,
-            "default": "Code"
-          },
-          "copyable": {
-            "description": "Shows the button that copies it.",
-            "type": "boolean",
-            "default": true
-          },
-          "copyLabel": {
-            "description": "The copy button's accessible name.",
-            "type": "string",
-            "maxLength": 80,
-            "default": "Copy code"
-          },
-          "copiedText": {
-            "description": "Said for a moment once the code is copied.",
-            "type": "string",
-            "maxLength": 80,
-            "default": "Copied"
-          },
-          "failedText": {
-            "description": "Said for a moment when the browser refuses to copy.",
-            "type": "string",
-            "maxLength": 120,
-            "default": "Couldn't copy. Select the text instead."
-          }
-        },
-        "required": [
-          "code"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "iconRef": {
-            "type": "object",
-            "description": "A reference to an icon in the host's approved catalog.",
-            "properties": {
-              "type": {
-                "const": "icon"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "variant": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "weight": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
-      "id": "uiux.link",
-      "namespace": "uiux",
-      "name": "link",
-      "version": "0.3.0",
-      "hash": "00ebe048d8b2eb",
-      "className": "uiux-link",
-      "contract": {
-        "id": "uiux.link",
-        "name": "link",
-        "version": "0.3.0",
-        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
-        "guidelines": [
-          "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
-          "Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.",
-          "Use the muted tone where many links stand together and none is the point, such as a footer.",
-          "A link on its own is as high as its text. Leave at least 24 px from the middle of one to the next, the WCAG 2.2 target size.",
-          "A call to action that looks like a button is a LinkButton.",
-          "Labels say where the link goes, for example 'Read the installation guide'.",
-          "In a spec, href names a destination the host registers. An unknown destination is rejected."
-        ],
-        "props": {
-          "href": {
-            "kind": "destination",
-            "required": true,
-            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers."
-          },
-          "label": {
-            "kind": "text",
-            "required": true,
-            "maxLength": 120,
-            "description": "Visible text. Also the accessible name."
-          },
-          "tone": {
-            "kind": "enum",
-            "values": [
-              "accent",
-              "muted"
-            ],
-            "default": "accent",
-            "description": "The link color, or muted text that turns to the default text color on hover."
-          },
-          "size": {
-            "kind": "enum",
-            "values": [
-              "sm",
-              "md"
-            ],
-            "default": "md",
-            "description": "The body text size of a link on its own. An inline link keeps its sentence's."
-          },
-          "inline": {
-            "kind": "boolean",
-            "default": false,
-            "description": "In a sentence or paragraph: always underlined, and without an icon."
-          }
-        },
-        "slots": {
-          "iconEnd": {
-            "kind": "icon",
-            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
-          }
-        },
-        "semantics": {
-          "role": "link",
-          "nativeElement": "a"
-        }
-      },
-      "design": {
-        "component": "uiux.link",
-        "axes": [
-          "tone",
-          "size"
-        ],
-        "states": {
-          "pointer": {
-            "kind": "pointer",
-            "values": [
-              "rest",
-              "hover",
-              "pressed"
-            ]
-          },
-          "focus": {
-            "kind": "focus"
-          },
-          "inline": {
-            "kind": "prop",
-            "prop": "inline"
-          }
-        },
-        "root": {
-          "id": "root",
-          "kind": "frame",
-          "inline": true,
-          "layout": {
-            "direction": "horizontal",
-            "align": "center",
-            "gap": {
-              "token": "control.gap.sm"
-            },
-            "padding": {
-              "x": 0,
-              "y": 0
-            },
-            "width": "hug",
-            "height": "hug"
-          },
-          "style": {
-            "radius": {
-              "token": "radius.control"
-            },
-            "foreground": {
-              "token": "color.fg.link"
-            }
-          },
-          "children": [
-            {
-              "id": "label",
-              "kind": "text",
-              "content": {
-                "prop": "label"
-              },
-              "placeholder": "Link",
-              "style": {
-                "typography": {
-                  "token": "text.body.md"
-                }
-              }
-            },
-            {
-              "id": "icon-end",
-              "kind": "icon",
-              "source": {
-                "slot": "iconEnd"
-              },
-              "placeholder": {
-                "type": "icon",
-                "id": "arrow-right"
-              },
-              "visibleWhen": [
-                {
-                  "prop": "iconEnd",
-                  "present": true
-                },
-                {
-                  "prop": "inline",
-                  "equals": false
-                }
-              ],
-              "style": {
-                "size": {
-                  "token": "icon.size.sm"
-                }
-              }
-            }
-          ]
-        },
-        "rules": [
-          {
-            "id": "inline",
-            "when": {
-              "states": {
-                "inline": true
-              }
-            },
-            "set": {
-              "label": {
-                "style": {
-                  "decoration": "underline"
-                }
-              }
-            }
-          },
-          {
-            "id": "size-sm",
-            "when": {
-              "props": {
-                "size": "sm"
-              }
-            },
-            "set": {
-              "label": {
-                "style": {
-                  "typography": {
-                    "token": "text.body.sm"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "muted",
-            "when": {
-              "props": {
-                "tone": "muted"
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "foreground": {
-                    "token": "color.fg.muted"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "hover",
-            "when": {
-              "states": {
-                "pointer": "hover"
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "foreground": {
-                    "token": "color.fg.link-hover"
-                  }
-                }
-              },
-              "label": {
-                "style": {
-                  "decoration": "underline"
-                }
-              }
-            }
-          },
-          {
-            "id": "muted-hover",
-            "when": {
-              "props": {
-                "tone": "muted"
-              },
-              "states": {
-                "pointer": "hover"
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "foreground": {
-                    "token": "color.fg.default"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "pressed",
-            "when": {
-              "states": {
-                "pointer": "pressed"
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "foreground": {
-                    "token": "color.fg.link-hover"
-                  }
-                }
-              },
-              "label": {
-                "style": {
-                  "decoration": "underline"
-                }
-              }
-            }
-          },
-          {
-            "id": "muted-pressed",
-            "when": {
-              "props": {
-                "tone": "muted"
-              },
-              "states": {
-                "pointer": "pressed"
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "foreground": {
-                    "token": "color.fg.default"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "id": "focus",
-            "when": {
-              "states": {
-                "focus": true
-              }
-            },
-            "set": {
-              "root": {
-                "style": {
-                  "ring": {
-                    "color": {
-                      "token": "color.focus.ring"
-                    },
-                    "width": {
-                      "token": "stroke.focus"
-                    },
-                    "offset": {
-                      "token": "stroke.focus-offset"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link@0.3.0",
-        "title": "link",
-        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
-        "type": "object",
-        "properties": {
-          "href": {
-            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
-            "type": "string",
-            "minLength": 1
-          },
-          "label": {
-            "description": "Visible text. Also the accessible name.",
-            "type": "string",
-            "maxLength": 120
-          },
-          "tone": {
-            "description": "The link color, or muted text that turns to the default text color on hover.",
-            "type": "string",
-            "enum": [
-              "accent",
-              "muted"
-            ],
-            "default": "accent"
-          },
-          "size": {
-            "description": "The body text size of a link on its own. An inline link keeps its sentence's.",
-            "type": "string",
-            "enum": [
-              "sm",
-              "md"
-            ],
-            "default": "md"
-          },
-          "inline": {
-            "description": "In a sentence or paragraph: always underlined, and without an icon.",
-            "type": "boolean",
-            "default": false
-          },
-          "iconEnd": {
-            "$ref": "#/$defs/iconRef",
-            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
-          }
-        },
-        "required": [
-          "href",
-          "label"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "iconRef": {
-            "type": "object",
-            "description": "A reference to an icon in the host's approved catalog.",
-            "properties": {
-              "type": {
-                "const": "icon"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "variant": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "weight": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    {
       "id": "uiux.link-button",
       "namespace": "uiux",
       "name": "linkButton",
@@ -10611,6 +9771,1089 @@
       }
     },
     {
+      "id": "uiux.tooltip",
+      "namespace": "uiux",
+      "name": "tooltip",
+      "version": "0.1.0",
+      "hash": "011c717af3181c",
+      "className": "uiux-tooltip",
+      "contract": {
+        "id": "uiux.tooltip",
+        "name": "tooltip",
+        "version": "0.1.0",
+        "description": "Shows the name of a control that has only an icon, on hover and on keyboard focus.",
+        "guidelines": [
+          "Use it on every control that shows only an icon. Its label is the control's name.",
+          "Don't put in it what people need to do their task. It can't be opened on a touch screen.",
+          "Keep it to a few words, without a period. Anything longer belongs in the page.",
+          "Don't use it on a control that already shows its name."
+        ],
+        "props": {
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "The control's name, which is also its accessible name."
+          }
+        },
+        "slots": {
+          "trigger": {
+            "kind": "content",
+            "accepts": [
+              "uiux.button",
+              "uiux.link-button"
+            ],
+            "required": true,
+            "description": "The control it names."
+          }
+        },
+        "state": {
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "description": "Whether the name is shown."
+          }
+        },
+        "events": {
+          "openChange": {
+            "description": "A person pointed at the control, focused it, left it or pressed Escape.",
+            "payload": {
+              "open": {
+                "kind": "boolean",
+                "description": "Whether it should now be open."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "span",
+          "parts": {
+            "popup": {
+              "role": "tooltip"
+            }
+          }
+        },
+        "specs": false
+      },
+      "design": {
+        "component": "uiux.tooltip",
+        "axes": [],
+        "states": {
+          "open": {
+            "kind": "state",
+            "state": "open"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "vertical",
+            "align": "start"
+          },
+          "children": [
+            {
+              "id": "trigger",
+              "kind": "slot",
+              "source": {
+                "slot": "trigger"
+              },
+              "layout": {
+                "direction": "vertical"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.button",
+                  "props": {
+                    "variant": "ghost",
+                    "icon": {
+                      "type": "icon",
+                      "id": "plus"
+                    },
+                    "accessibleLabel": "Add"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "popup",
+              "kind": "frame",
+              "overlay": {
+                "anchor": "trigger",
+                "open": "open",
+                "side": "block-end",
+                "align": "center",
+                "offset": 4,
+                "flip": "block"
+              },
+              "layout": {
+                "direction": "vertical",
+                "maxWidth": 240,
+                "padding": {
+                  "x": {
+                    "token": "control.padding-x.md"
+                  },
+                  "y": 4
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                },
+                "fill": {
+                  "token": "color.bg.surface"
+                },
+                "foreground": {
+                  "token": "color.fg.default"
+                },
+                "stroke": {
+                  "color": {
+                    "token": "color.border.default"
+                  },
+                  "width": {
+                    "token": "stroke.control"
+                  }
+                },
+                "shadow": {
+                  "token": "shadow.overlay"
+                }
+              },
+              "children": [
+                {
+                  "id": "label",
+                  "kind": "text",
+                  "content": {
+                    "prop": "label"
+                  },
+                  "placeholder": "Add",
+                  "layout": {
+                    "wrap": "words",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.control.sm"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.tooltip@0.1.0",
+        "title": "tooltip",
+        "description": "Shows the name of a control that has only an icon, on hover and on keyboard focus.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "The control's name, which is also its accessible name.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "trigger": {
+            "description": "The control it names.",
+            "type": "object",
+            "properties": {
+              "component": {
+                "enum": [
+                  "uiux.button",
+                  "uiux.link-button"
+                ]
+              },
+              "props": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "component"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "label",
+          "trigger"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.toolbar",
+      "namespace": "uiux",
+      "name": "toolbar",
+      "version": "0.2.0",
+      "hash": "066492e1a37379",
+      "className": "uiux-toolbar",
+      "contract": {
+        "id": "uiux.toolbar",
+        "name": "toolbar",
+        "version": "0.2.0",
+        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
+        "guidelines": [
+          "Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.",
+          "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
+          "It takes Buttons, Selects and Menus, a Field around a Select and a Tooltip around a Button. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
+          "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the toolbar."
+          }
+        },
+        "slots": {
+          "items": {
+            "kind": "content",
+            "accepts": [
+              "uiux.button",
+              "uiux.select",
+              "uiux.menu",
+              "uiux.field",
+              "uiux.tooltip"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The controls, in order."
+          }
+        },
+        "semantics": {
+          "role": "toolbar",
+          "nativeElement": "div",
+          "label": "accessibleLabel"
+        }
+      },
+      "design": {
+        "component": "uiux.toolbar",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "end",
+            "width": "fill"
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "items",
+              "kind": "slot",
+              "source": {
+                "slot": "items"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "align": "end",
+                "gap": {
+                  "token": "control.gap.lg"
+                },
+                "wraps": true
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.button",
+                  "props": {
+                    "variant": "secondary",
+                    "label": "Run"
+                  }
+                },
+                {
+                  "component": "uiux.button",
+                  "props": {
+                    "variant": "ghost",
+                    "label": "Reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.toolbar@0.2.0",
+        "title": "toolbar",
+        "description": "A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the toolbar.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "items": {
+            "description": "The controls, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.button",
+                    "uiux.select",
+                    "uiux.menu",
+                    "uiux.field",
+                    "uiux.tooltip"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.code-block",
+      "namespace": "uiux",
+      "name": "codeBlock",
+      "version": "0.1.0",
+      "hash": "099ced8d678228",
+      "className": "uiux-code-block",
+      "contract": {
+        "id": "uiux.code-block",
+        "name": "codeBlock",
+        "version": "0.1.0",
+        "description": "Code a person reads and copies, with its line breaks, and a button that copies it.",
+        "guidelines": [
+          "Give it the exact text to copy, without a prompt such as '$' in front of a command.",
+          "Set accessibleLabel to what the code is when a page has several blocks, such as 'Install command'.",
+          "It shows code. Use a textarea with the code font for code a person edits."
+        ],
+        "props": {
+          "code": {
+            "kind": "text",
+            "required": true,
+            "description": "The code, as it is copied."
+          },
+          "accessibleLabel": {
+            "kind": "text",
+            "default": "Code",
+            "maxLength": 160,
+            "description": "Names the code for assistive technology."
+          },
+          "copyable": {
+            "kind": "boolean",
+            "default": true,
+            "description": "Shows the button that copies it."
+          },
+          "copyLabel": {
+            "kind": "text",
+            "default": "Copy code",
+            "maxLength": 80,
+            "description": "The copy button's accessible name."
+          },
+          "copiedText": {
+            "kind": "text",
+            "default": "Copied",
+            "maxLength": 80,
+            "description": "Said for a moment once the code is copied."
+          },
+          "failedText": {
+            "kind": "text",
+            "default": "Couldn't copy. Select the text instead.",
+            "maxLength": 120,
+            "description": "Said for a moment when the browser refuses to copy."
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div",
+          "parts": {
+            "scroll": {
+              "role": "group",
+              "nativeElement": "pre",
+              "label": "accessibleLabel"
+            },
+            "copy": {
+              "role": "button",
+              "nativeElement": "button"
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "uiux.code-block",
+        "axes": [],
+        "states": {
+          "focus": {
+            "kind": "focus",
+            "part": "scroll"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "start",
+            "gap": 8,
+            "padding": {
+              "x": 6,
+              "y": 6
+            },
+            "width": "fill",
+            "minWidth": 160
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            },
+            "stroke": {
+              "color": {
+                "token": "color.border.default"
+              },
+              "width": {
+                "token": "stroke.control"
+              }
+            }
+          },
+          "children": [
+            {
+              "id": "scroll",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "start",
+                "padding": {
+                  "x": 8,
+                  "y": 6
+                },
+                "width": "fill"
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control-inner"
+                }
+              },
+              "children": [
+                {
+                  "id": "code",
+                  "kind": "text",
+                  "content": {
+                    "prop": "code"
+                  },
+                  "placeholder": "const answer = 42;",
+                  "style": {
+                    "typography": {
+                      "token": "text.code"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "copy",
+              "kind": "instance",
+              "component": "uiux.button",
+              "visibleWhen": [
+                {
+                  "prop": "copyable",
+                  "equals": true
+                }
+              ],
+              "props": {
+                "size": "sm",
+                "icon": {
+                  "type": "icon",
+                  "id": "copy"
+                },
+                "accessibleLabel": {
+                  "prop": "copyLabel"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "scroll": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.code-block@0.1.0",
+        "title": "codeBlock",
+        "description": "Code a person reads and copies, with its line breaks, and a button that copies it.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "The code, as it is copied.",
+            "type": "string"
+          },
+          "accessibleLabel": {
+            "description": "Names the code for assistive technology.",
+            "type": "string",
+            "maxLength": 160,
+            "default": "Code"
+          },
+          "copyable": {
+            "description": "Shows the button that copies it.",
+            "type": "boolean",
+            "default": true
+          },
+          "copyLabel": {
+            "description": "The copy button's accessible name.",
+            "type": "string",
+            "maxLength": 80,
+            "default": "Copy code"
+          },
+          "copiedText": {
+            "description": "Said for a moment once the code is copied.",
+            "type": "string",
+            "maxLength": 80,
+            "default": "Copied"
+          },
+          "failedText": {
+            "description": "Said for a moment when the browser refuses to copy.",
+            "type": "string",
+            "maxLength": 120,
+            "default": "Couldn't copy. Select the text instead."
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.link",
+      "namespace": "uiux",
+      "name": "link",
+      "version": "0.3.0",
+      "hash": "00ebe048d8b2eb",
+      "className": "uiux-link",
+      "contract": {
+        "id": "uiux.link",
+        "name": "link",
+        "version": "0.3.0",
+        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
+        "guidelines": [
+          "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
+          "Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.",
+          "Use the muted tone where many links stand together and none is the point, such as a footer.",
+          "A link on its own is as high as its text. Leave at least 24 px from the middle of one to the next, the WCAG 2.2 target size.",
+          "A call to action that looks like a button is a LinkButton.",
+          "Labels say where the link goes, for example 'Read the installation guide'.",
+          "In a spec, href names a destination the host registers. An unknown destination is rejected."
+        ],
+        "props": {
+          "href": {
+            "kind": "destination",
+            "required": true,
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "Visible text. Also the accessible name."
+          },
+          "tone": {
+            "kind": "enum",
+            "values": [
+              "accent",
+              "muted"
+            ],
+            "default": "accent",
+            "description": "The link color, or muted text that turns to the default text color on hover."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md"
+            ],
+            "default": "md",
+            "description": "The body text size of a link on its own. An inline link keeps its sentence's."
+          },
+          "inline": {
+            "kind": "boolean",
+            "default": false,
+            "description": "In a sentence or paragraph: always underlined, and without an icon."
+          }
+        },
+        "slots": {
+          "iconEnd": {
+            "kind": "icon",
+            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
+          }
+        },
+        "semantics": {
+          "role": "link",
+          "nativeElement": "a"
+        }
+      },
+      "design": {
+        "component": "uiux.link",
+        "axes": [
+          "tone",
+          "size"
+        ],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover",
+              "pressed"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          },
+          "inline": {
+            "kind": "prop",
+            "prop": "inline"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "inline": true,
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.sm"
+            },
+            "padding": {
+              "x": 0,
+              "y": 0
+            },
+            "width": "hug",
+            "height": "hug"
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.link"
+            }
+          },
+          "children": [
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Link",
+              "style": {
+                "typography": {
+                  "token": "text.body.md"
+                }
+              }
+            },
+            {
+              "id": "icon-end",
+              "kind": "icon",
+              "source": {
+                "slot": "iconEnd"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "arrow-right"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "iconEnd",
+                  "present": true
+                },
+                {
+                  "prop": "inline",
+                  "equals": false
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.sm"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "inline",
+            "when": {
+              "states": {
+                "inline": true
+              }
+            },
+            "set": {
+              "label": {
+                "style": {
+                  "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "label": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "muted",
+            "when": {
+              "props": {
+                "tone": "muted"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.muted"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.link-hover"
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "muted-hover",
+            "when": {
+              "props": {
+                "tone": "muted"
+              },
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "pressed",
+            "when": {
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.link-hover"
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "muted-pressed",
+            "when": {
+              "props": {
+                "tone": "muted"
+              },
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": {
+                      "token": "stroke.focus-offset"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.link@0.3.0",
+        "title": "link",
+        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "tone": {
+            "description": "The link color, or muted text that turns to the default text color on hover.",
+            "type": "string",
+            "enum": [
+              "accent",
+              "muted"
+            ],
+            "default": "accent"
+          },
+          "size": {
+            "description": "The body text size of a link on its own. An inline link keeps its sentence's.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md"
+            ],
+            "default": "md"
+          },
+          "inline": {
+            "description": "In a sentence or paragraph: always underlined, and without an icon.",
+            "type": "boolean",
+            "default": false
+          },
+          "iconEnd": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the text, for a link on its own. An inline link doesn't show it."
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
       "id": "uiux.badge",
       "namespace": "uiux",
       "name": "badge",
@@ -10918,13 +11161,13 @@
       "namespace": "uiux",
       "name": "text",
       "version": "0.2.0",
-      "hash": "03c4428144078d",
+      "hash": "173ee6c5f653db",
       "className": "uiux-text",
       "contract": {
         "id": "uiux.text",
         "name": "text",
         "version": "0.2.0",
-        "description": "A paragraph of plain text.",
+        "description": "A paragraph of plain text, or one line of it.",
         "guidelines": [
           "Use for what a person needs to read to decide or to go on. Help for one control goes in its field.",
           "Write one short paragraph. Use a heading to name a part, never a text on its own.",
@@ -10964,6 +11207,11 @@
             ],
             "default": "regular",
             "description": "Strong for a short text that stands out, such as a name or a status."
+          },
+          "truncate": {
+            "kind": "boolean",
+            "default": false,
+            "description": "One line, as wide as what it says and cut at its end when there's less room, such as a title in a bar."
           }
         },
         "semantics": {
@@ -10978,7 +11226,12 @@
           "size",
           "weight"
         ],
-        "states": {},
+        "states": {
+          "truncate": {
+            "kind": "prop",
+            "prop": "truncate"
+          }
+        },
         "root": {
           "id": "root",
           "kind": "frame",
@@ -11013,6 +11266,28 @@
           ]
         },
         "rules": [
+          {
+            "id": "truncate",
+            "when": {
+              "states": {
+                "truncate": true
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "width": "hug",
+                  "minWidth": 0
+                }
+              },
+              "text": {
+                "layout": {
+                  "wrap": "none",
+                  "truncate": "end"
+                }
+              }
+            }
+          },
           {
             "id": "size-sm",
             "when": {
@@ -11088,7 +11363,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "urn:uiuxengine:component:uiux.text@0.2.0",
         "title": "text",
-        "description": "A paragraph of plain text.",
+        "description": "A paragraph of plain text, or one line of it.",
         "type": "object",
         "properties": {
           "text": {
@@ -11122,6 +11397,11 @@
               "strong"
             ],
             "default": "regular"
+          },
+          "truncate": {
+            "description": "One line, as wide as what it says and cut at its end when there's less room, such as a title in a bar.",
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -12735,6 +13015,1485 @@
             "description": "The value in words, for assistive technology, such as '320 pixels'.",
             "type": "string",
             "maxLength": 80
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.nav-item",
+      "namespace": "uiux",
+      "name": "navItem",
+      "version": "0.1.0",
+      "hash": "0a499315f4ef10",
+      "className": "uiux-nav-item",
+      "contract": {
+        "id": "uiux.nav-item",
+        "name": "navItem",
+        "version": "0.1.0",
+        "description": "A link to one place, in a nav.",
+        "guidelines": [
+          "Use only inside a nav or a nav group. A link anywhere else is a Link.",
+          "The label is the name of the page it goes to. Long ones are cut, so keep it short.",
+          "Set current on the item of the page that is shown, and on no other.",
+          "In a spec, href names a destination the host registers. An unknown destination is rejected."
+        ],
+        "props": {
+          "href": {
+            "kind": "destination",
+            "required": true,
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers."
+          },
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "The name of the place."
+          },
+          "current": {
+            "kind": "boolean",
+            "default": false,
+            "description": "The page that is shown."
+          }
+        },
+        "slots": {
+          "icon": {
+            "kind": "icon",
+            "description": "Icon before the label."
+          }
+        },
+        "semantics": {
+          "role": "link",
+          "nativeElement": "a",
+          "states": {
+            "current": "aria-current"
+          }
+        }
+      },
+      "design": {
+        "component": "uiux.nav-item",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ]
+          },
+          "focus": {
+            "kind": "focus"
+          },
+          "current": {
+            "kind": "prop",
+            "prop": "current"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "control.gap.md"
+            },
+            "padding": {
+              "x": {
+                "token": "control.padding-x.sm"
+              }
+            },
+            "width": "fill",
+            "minHeight": {
+              "token": "control.height.md"
+            }
+          },
+          "style": {
+            "radius": {
+              "token": "radius.control"
+            },
+            "foreground": {
+              "token": "color.fg.muted"
+            }
+          },
+          "children": [
+            {
+              "id": "icon",
+              "kind": "icon",
+              "source": {
+                "slot": "icon"
+              },
+              "placeholder": {
+                "type": "icon",
+                "id": "file"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "icon",
+                  "present": true
+                }
+              ],
+              "style": {
+                "size": {
+                  "token": "icon.size.sm"
+                }
+              }
+            },
+            {
+              "id": "label",
+              "kind": "text",
+              "content": {
+                "prop": "label"
+              },
+              "placeholder": "Page",
+              "layout": {
+                "truncate": "end",
+                "width": "fill"
+              },
+              "style": {
+                "typography": {
+                  "token": "text.control.md"
+                }
+              }
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "current",
+            "when": {
+              "states": {
+                "current": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "fill": {
+                    "token": "color.item.bg-active"
+                  },
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": -2
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.nav-item@0.1.0",
+        "title": "navItem",
+        "description": "A link to one place, in a nav.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "description": "The name of the place.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "current": {
+            "description": "The page that is shown.",
+            "type": "boolean",
+            "default": false
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the label."
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.nav-group",
+      "namespace": "uiux",
+      "name": "navGroup",
+      "version": "0.1.0",
+      "hash": "001de2310fea18",
+      "className": "uiux-nav-group",
+      "contract": {
+        "id": "uiux.nav-group",
+        "name": "navGroup",
+        "version": "0.1.0",
+        "description": "A named group of links in a nav, which a person can close. It starts open.",
+        "guidelines": [
+          "Use it when a nav has more links than people can scan at once.",
+          "The label names what the links have in common. It isn't a link: put the group's own page first in it, such as 'Overview'.",
+          "A group holds links, not other groups. Places that nest deeper need a tree.",
+          "Close the groups people need less, and keep the one with the current page open."
+        ],
+        "props": {
+          "label": {
+            "kind": "text",
+            "required": true,
+            "maxLength": 120,
+            "description": "What the links share."
+          }
+        },
+        "slots": {
+          "items": {
+            "kind": "content",
+            "accepts": [
+              "uiux.nav-item"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The links in it, in order."
+          }
+        },
+        "state": {
+          "open": {
+            "kind": "boolean",
+            "event": "openChange",
+            "initial": true,
+            "description": "Whether its links are shown."
+          }
+        },
+        "events": {
+          "openChange": {
+            "description": "A person opened or closed it, or the browser opened it to show text it found inside.",
+            "payload": {
+              "open": {
+                "kind": "boolean",
+                "description": "Whether it should now be open."
+              }
+            }
+          }
+        },
+        "semantics": {
+          "role": "group",
+          "nativeElement": "details",
+          "parts": {
+            "trigger": {
+              "role": "button",
+              "nativeElement": "summary",
+              "states": {
+                "open": "aria-expanded"
+              }
+            }
+          }
+        }
+      },
+      "design": {
+        "component": "uiux.nav-group",
+        "axes": [],
+        "states": {
+          "pointer": {
+            "kind": "pointer",
+            "values": [
+              "rest",
+              "hover"
+            ],
+            "part": "trigger"
+          },
+          "focus": {
+            "kind": "focus",
+            "part": "trigger"
+          }
+        },
+        "previewState": {
+          "open": true
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "width": "fill"
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "trigger",
+              "kind": "frame",
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "gap": {
+                  "token": "control.gap.md"
+                },
+                "padding": {
+                  "x": {
+                    "token": "control.padding-x.sm"
+                  }
+                },
+                "width": "fill",
+                "minHeight": {
+                  "token": "control.height.md"
+                }
+              },
+              "style": {
+                "radius": {
+                  "token": "radius.control"
+                }
+              },
+              "children": [
+                {
+                  "id": "chevron",
+                  "kind": "icon",
+                  "source": {
+                    "icon": {
+                      "type": "icon",
+                      "id": "chevron-down"
+                    }
+                  },
+                  "style": {
+                    "size": {
+                      "token": "icon.size.sm"
+                    },
+                    "color": {
+                      "token": "color.fg.muted"
+                    }
+                  }
+                },
+                {
+                  "id": "label",
+                  "kind": "text",
+                  "content": {
+                    "prop": "label"
+                  },
+                  "placeholder": "Group",
+                  "layout": {
+                    "truncate": "end",
+                    "width": "fill"
+                  },
+                  "style": {
+                    "typography": {
+                      "token": "text.control.md"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "items",
+              "kind": "slot",
+              "source": {
+                "slot": "items"
+              },
+              "layout": {
+                "direction": "vertical",
+                "gap": {
+                  "token": "stroke.control"
+                },
+                "padding": {
+                  "start": {
+                    "token": "layout.gap.lg"
+                  }
+                },
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.nav-item",
+                  "props": {
+                    "href": "home",
+                    "label": "Overview"
+                  }
+                },
+                {
+                  "component": "uiux.nav-item",
+                  "props": {
+                    "href": "home",
+                    "label": "Button",
+                    "current": true
+                  }
+                },
+                {
+                  "component": "uiux.nav-item",
+                  "props": {
+                    "href": "home",
+                    "label": "Link"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "hover",
+            "when": {
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "chevron": {
+                "style": {
+                  "color": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "trigger": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": -2
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.nav-group@0.1.0",
+        "title": "navGroup",
+        "description": "A named group of links in a nav, which a person can close. It starts open.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "What the links share.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "items": {
+            "description": "The links in it, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.nav-item"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "label",
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.nav",
+      "namespace": "uiux",
+      "name": "nav",
+      "version": "0.1.0",
+      "hash": "05bab5aff6fd34",
+      "className": "uiux-nav",
+      "contract": {
+        "id": "uiux.nav",
+        "name": "nav",
+        "version": "0.1.0",
+        "description": "The places in an application or a site, as a column of links that can be grouped.",
+        "guidelines": [
+          "Use it for moving between pages. For commands use a menu, and for views of one thing use tabs.",
+          "Name it with accessibleLabel, such as 'Main', so it's told from other navigation on the page.",
+          "Mark the page that is shown with the item's current, and open the groups it's in.",
+          "Give all the items beside each other an icon, or none of them."
+        ],
+        "props": {
+          "accessibleLabel": {
+            "kind": "text",
+            "maxLength": 160,
+            "description": "Accessible name, when no element names the navigation."
+          }
+        },
+        "slots": {
+          "items": {
+            "kind": "content",
+            "accepts": [
+              "uiux.nav-item",
+              "uiux.nav-group"
+            ],
+            "multiple": true,
+            "required": true,
+            "description": "The links and groups of links, in order."
+          }
+        },
+        "semantics": {
+          "role": "navigation",
+          "nativeElement": "nav",
+          "label": "accessibleLabel"
+        }
+      },
+      "design": {
+        "component": "uiux.nav",
+        "axes": [],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "width": "fill",
+            "minWidth": 160
+          },
+          "style": {
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "items",
+              "kind": "slot",
+              "source": {
+                "slot": "items"
+              },
+              "layout": {
+                "direction": "vertical",
+                "gap": {
+                  "token": "stroke.control"
+                },
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.nav-item",
+                  "props": {
+                    "href": "home",
+                    "label": "Home",
+                    "icon": {
+                      "type": "icon",
+                      "id": "house"
+                    },
+                    "current": true
+                  }
+                },
+                {
+                  "component": "uiux.nav-item",
+                  "props": {
+                    "href": "home",
+                    "label": "Docs",
+                    "icon": {
+                      "type": "icon",
+                      "id": "book-open"
+                    }
+                  }
+                },
+                {
+                  "component": "uiux.nav-item",
+                  "props": {
+                    "href": "home",
+                    "label": "Components",
+                    "icon": {
+                      "type": "icon",
+                      "id": "cube"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": []
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.nav@0.1.0",
+        "title": "nav",
+        "description": "The places in an application or a site, as a column of links that can be grouped.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the navigation.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "items": {
+            "description": "The links and groups of links, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.nav-item",
+                    "uiux.nav-group"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.bar",
+      "namespace": "uiux",
+      "name": "bar",
+      "version": "0.1.0",
+      "hash": "1eca9b9eb9c816",
+      "className": "uiux-bar",
+      "contract": {
+        "id": "uiux.bar",
+        "name": "bar",
+        "version": "0.1.0",
+        "description": "A row along an edge of an application or a panel, with something at its start, center and end.",
+        "guidelines": [
+          "Use sm for a status bar, md over a panel and lg for an application's title bar.",
+          "The center stays in the middle of the bar when the two sides differ. Leave it empty when nothing belongs there.",
+          "Use small controls in it. Put three or more that act on one thing in a toolbar.",
+          "A bar is one row, which doesn't wrap. Set truncate on a text in it. On a narrow screen, show less in it."
+        ],
+        "props": {
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "How high it is: a status bar, a panel's bar or a title bar."
+          }
+        },
+        "slots": {
+          "start": {
+            "kind": "content",
+            "accepts": "any",
+            "multiple": true,
+            "description": "What it starts with, such as a name."
+          },
+          "center": {
+            "kind": "content",
+            "accepts": "any",
+            "multiple": true,
+            "description": "What is in the middle, such as a title."
+          },
+          "end": {
+            "kind": "content",
+            "accepts": "any",
+            "multiple": true,
+            "description": "What it ends with, such as actions."
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div"
+        }
+      },
+      "design": {
+        "component": "uiux.bar",
+        "axes": [
+          "size"
+        ],
+        "states": {},
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "horizontal",
+            "align": "center",
+            "gap": {
+              "token": "layout.gap.md"
+            },
+            "padding": {
+              "x": 8,
+              "y": 4
+            },
+            "width": "fill",
+            "minHeight": 32
+          },
+          "style": {
+            "fill": {
+              "token": "color.bg.surface"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "start",
+              "kind": "slot",
+              "source": {
+                "slot": "start"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "gap": {
+                  "token": "layout.gap.md"
+                },
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.text",
+                  "props": {
+                    "text": "Output",
+                    "weight": "strong",
+                    "truncate": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "center",
+              "kind": "slot",
+              "source": {
+                "slot": "center"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "center",
+                  "present": true
+                }
+              ],
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "gap": {
+                  "token": "layout.gap.md"
+                }
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.text",
+                  "props": {
+                    "text": "Title",
+                    "tone": "muted",
+                    "truncate": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "end",
+              "kind": "slot",
+              "source": {
+                "slot": "end"
+              },
+              "layout": {
+                "direction": "horizontal",
+                "align": "center",
+                "justify": "end",
+                "gap": {
+                  "token": "layout.gap.md"
+                },
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.button",
+                  "props": {
+                    "size": "sm",
+                    "variant": "secondary",
+                    "label": "Run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "gap": {
+                    "token": "layout.gap.sm"
+                  },
+                  "padding": {
+                    "x": 8,
+                    "y": 2
+                  },
+                  "minHeight": 22
+                }
+              },
+              "start": {
+                "layout": {
+                  "gap": {
+                    "token": "layout.gap.sm"
+                  }
+                }
+              },
+              "center": {
+                "layout": {
+                  "gap": {
+                    "token": "layout.gap.sm"
+                  }
+                }
+              },
+              "end": {
+                "layout": {
+                  "gap": {
+                    "token": "layout.gap.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "x": 8,
+                    "y": 8
+                  },
+                  "minHeight": 40
+                }
+              }
+            }
+          },
+          {
+            "id": "no-center",
+            "when": {
+              "absent": [
+                "center"
+              ]
+            },
+            "set": {
+              "end": {
+                "layout": {
+                  "width": "hug"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.bar@0.1.0",
+        "title": "bar",
+        "description": "A row along an edge of an application or a panel, with something at its start, center and end.",
+        "type": "object",
+        "properties": {
+          "size": {
+            "description": "How high it is: a status bar, a panel's bar or a title bar.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "start": {
+            "description": "What it starts with, such as a name.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "center": {
+            "description": "What is in the middle, such as a title.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "end": {
+            "description": "What it ends with, such as actions.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "id": "uiux.panel",
+      "namespace": "uiux",
+      "name": "panel",
+      "version": "0.1.0",
+      "hash": "1aef651f3ea0bf",
+      "className": "uiux-panel",
+      "contract": {
+        "id": "uiux.panel",
+        "name": "panel",
+        "version": "0.1.0",
+        "description": "One area of an application, such as a sidebar or an inspector: a surface that fills its place, with an optional bar over content that scrolls.",
+        "guidelines": [
+          "Use it for the areas an application is divided into, side by side with a thin gap. Content in a page needs no panel around it.",
+          "It fills the height it is given, so give its container one.",
+          "Use sm padding around a nav, md around controls, and none around what reaches the edges, such as a list or a canvas.",
+          "Put it in the element that says what it is, such as main or aside, or give it a role and a name."
+        ],
+        "props": {
+          "padding": {
+            "kind": "enum",
+            "values": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "The space around its content."
+          }
+        },
+        "slots": {
+          "bar": {
+            "kind": "content",
+            "accepts": [
+              "uiux.bar"
+            ],
+            "description": "A bar that stays over the content while it scrolls."
+          },
+          "content": {
+            "kind": "content",
+            "accepts": "any",
+            "multiple": true,
+            "description": "What the panel holds."
+          }
+        },
+        "semantics": {
+          "role": "generic",
+          "nativeElement": "div"
+        }
+      },
+      "design": {
+        "component": "uiux.panel",
+        "axes": [
+          "padding"
+        ],
+        "states": {
+          "focus": {
+            "kind": "focus",
+            "part": "body"
+          }
+        },
+        "root": {
+          "id": "root",
+          "kind": "frame",
+          "layout": {
+            "direction": "vertical",
+            "gap": {
+              "token": "stroke.control"
+            },
+            "width": "fill",
+            "height": "fill",
+            "minWidth": 160,
+            "minHeight": 80
+          },
+          "style": {
+            "fill": {
+              "token": "color.bg.canvas"
+            },
+            "foreground": {
+              "token": "color.fg.default"
+            }
+          },
+          "children": [
+            {
+              "id": "bar",
+              "kind": "slot",
+              "source": {
+                "slot": "bar"
+              },
+              "visibleWhen": [
+                {
+                  "prop": "bar",
+                  "present": true
+                }
+              ],
+              "layout": {
+                "direction": "vertical",
+                "width": "fill"
+              },
+              "items": {
+                "width": "fill"
+              },
+              "placeholder": [
+                {
+                  "component": "uiux.bar",
+                  "props": {
+                    "start": [
+                      {
+                        "component": "uiux.text",
+                        "props": {
+                          "text": "Output",
+                          "weight": "strong",
+                          "truncate": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "body",
+              "kind": "frame",
+              "scroll": {
+                "block": "fill"
+              },
+              "layout": {
+                "direction": "vertical",
+                "padding": {
+                  "x": {
+                    "token": "layout.gap.md"
+                  },
+                  "y": {
+                    "token": "layout.gap.md"
+                  }
+                },
+                "width": "fill",
+                "height": "fill"
+              },
+              "style": {
+                "fill": {
+                  "token": "color.bg.surface"
+                }
+              },
+              "children": [
+                {
+                  "id": "content",
+                  "kind": "slot",
+                  "source": {
+                    "slot": "content"
+                  },
+                  "layout": {
+                    "direction": "vertical",
+                    "width": "fill"
+                  },
+                  "items": {
+                    "width": "fill"
+                  },
+                  "placeholder": [
+                    {
+                      "component": "uiux.text",
+                      "props": {
+                        "text": "Content"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "id": "padding-none",
+            "when": {
+              "props": {
+                "padding": "none"
+              }
+            },
+            "set": {
+              "body": {
+                "layout": {
+                  "padding": {
+                    "x": 0,
+                    "y": 0
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "padding-sm",
+            "when": {
+              "props": {
+                "padding": "sm"
+              }
+            },
+            "set": {
+              "body": {
+                "layout": {
+                  "padding": {
+                    "x": {
+                      "token": "layout.gap.sm"
+                    },
+                    "y": {
+                      "token": "layout.gap.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "padding-lg",
+            "when": {
+              "props": {
+                "padding": "lg"
+              }
+            },
+            "set": {
+              "body": {
+                "layout": {
+                  "padding": {
+                    "x": {
+                      "token": "layout.gap.lg"
+                    },
+                    "y": {
+                      "token": "layout.gap.lg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "focus",
+            "when": {
+              "states": {
+                "focus": true
+              }
+            },
+            "set": {
+              "body": {
+                "style": {
+                  "ring": {
+                    "color": {
+                      "token": "color.focus.ring"
+                    },
+                    "width": {
+                      "token": "stroke.focus"
+                    },
+                    "offset": -2
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.panel@0.1.0",
+        "title": "panel",
+        "description": "One area of an application, such as a sidebar or an inspector: a surface that fills its place, with an optional bar over content that scrolls.",
+        "type": "object",
+        "properties": {
+          "padding": {
+            "description": "The space around its content.",
+            "type": "string",
+            "enum": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "bar": {
+            "description": "A bar that stays over the content while it scrolls.",
+            "type": "object",
+            "properties": {
+              "component": {
+                "enum": [
+                  "uiux.bar"
+                ]
+              },
+              "props": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "component"
+            ],
+            "additionalProperties": false
+          },
+          "content": {
+            "description": "What the panel holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "additionalProperties": false,

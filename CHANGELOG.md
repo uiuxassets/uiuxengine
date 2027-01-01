@@ -4,7 +4,7 @@ The published packages share one version ([ADR 0009](docs/adr/0009-version-polic
 
 ## 0.14.0
 
-Defaults for a dense application, and one size scale for every control ([ADR 0066](docs/adr/0066-control-sizes-and-defaults.md)).
+Defaults for a dense application, one size scale for every control ([ADR 0066](docs/adr/0066-control-sizes-and-defaults.md)), and the parts an application is made of ([ADR 0068](docs/adr/0068-application-parts.md)).
 
 Breaking changes:
 
@@ -21,6 +21,11 @@ New:
 - **`setBy: "owner"`** on an enum prop and **`itemProps`** on a slot, for components whose items follow a prop of theirs.
 - **`size.3` and `size.7`** among the primitives.
 - **Document Tab and Document Tab List,** for the pages, files or records a person has open: an icon, a name, a close button, an italic name for a preview, and a strip that scrolls sideways ([ADR 0067](docs/adr/0067-document-tabs.md)). They work in a Tabs root, with Tab Panels.
+- **Nav, Nav Group and Nav Item,** a sidebar of real links in groups that close, with an icon and a current item.
+- **Panel and Bar,** for the areas of an application: a surface whose content scrolls under its bar, and a row with a start, a center and an end.
+- **Tooltip,** the name of an icon-only control, on hover and focus. It is the control's accessible name too, so it's written once.
+- **Text's `truncate`,** for one line that is cut when there is less room.
+- **`aria-current`** in a contract's `semantics.states`.
 - **Italic text, and frames that scroll sideways or in the height they are given,** in a design.
 
 ## 0.13.0

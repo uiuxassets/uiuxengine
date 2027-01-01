@@ -63,7 +63,7 @@ A frame style gains `ring: { color, width, offset }` or `"none"`.
 
 ### Semantics
 
-- `semantics.states` maps boolean props to ARIA states: `{ disabled: "aria-disabled", selected: "aria-selected" }`. The supported attributes are `aria-disabled`, `aria-selected`, `aria-checked`, `aria-pressed`, `aria-expanded` and `aria-busy`.
+- `semantics.states` maps boolean props to ARIA states: `{ disabled: "aria-disabled", selected: "aria-selected" }`. The supported attributes are `aria-disabled`, `aria-selected`, `aria-checked`, `aria-pressed`, `aria-expanded`, `aria-busy` and `aria-current`, which is `page` on a link ([ADR 0068](0068-application-parts.md)).
 - `validateContract` checks each attribute against the role with a small owned table taken from WAI-ARIA 1.2, including inheriting roles. There's no ARIA library.
 - `ariaAttributes(contract, props)` in core gives the root's `role`, unless the native element already exposes it, and the state attributes. `aria-selected`, `aria-checked`, `aria-pressed` and `aria-expanded` state `false`; `aria-disabled` and `aria-busy` are left out when off.
 - `useComponent` applies them, and the React conformance suite checks them on every case, together with axe.

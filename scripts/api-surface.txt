@@ -82,6 +82,8 @@
 @uiuxengine/components
   badgeContract
   badgeDesign
+  barContract
+  barDesign
   buildManifest
   type BuildManifestOptions
   buttonContract
@@ -117,8 +119,16 @@
   menuDesign
   menuItemContract
   menuItemDesign
+  navContract
+  navDesign
+  navGroupContract
+  navGroupDesign
+  navItemContract
+  navItemDesign
   optionContract
   optionDesign
+  panelContract
+  panelDesign
   records
   segmentContract
   segmentDesign
@@ -142,6 +152,8 @@
   textDesign
   toolbarContract
   toolbarDesign
+  tooltipContract
+  tooltipDesign
 
 @uiuxengine/core
   acceptedIds
@@ -500,6 +512,8 @@
 @uiuxengine/react
   Badge
   type BadgeProps
+  Bar
+  type BarProps
   Button
   type ButtonProps
   Checkbox
@@ -539,8 +553,16 @@
   MenuItem
   type MenuItemProps
   type MenuProps
+  Nav
+  NavGroup
+  type NavGroupProps
+  NavItem
+  type NavItemProps
+  type NavProps
   Option
   type OptionProps
+  Panel
+  type PanelProps
   type PartBinding
   type PartBindings
   type PartContent
@@ -573,6 +595,8 @@
   toIconRef
   Toolbar
   type ToolbarProps
+  Tooltip
+  type TooltipProps
   useComponent
   useIconRenderer
 

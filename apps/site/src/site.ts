@@ -128,11 +128,21 @@ export const COMPONENT_GROUPS: readonly { title: string; names: readonly string[
   },
   {
     title: "Navigation",
-    names: ["document-tab-list", "document-tab", "tab-list", "tab", "tab-panel", "toolbar"],
+    names: [
+      "nav",
+      "nav-group",
+      "nav-item",
+      "document-tab-list",
+      "document-tab",
+      "tab-list",
+      "tab",
+      "tab-panel",
+      "toolbar",
+    ],
   },
   { title: "Content", names: ["heading", "text", "badge", "code-block", "disclosure"] },
-  { title: "Overlays", names: ["dialog"] },
-  { title: "Layout", names: ["stack", "splitter"] },
+  { title: "Overlays", names: ["dialog", "tooltip"] },
+  { title: "Layout", names: ["stack", "panel", "bar", "splitter"] },
 ];
 
 /** The group for components that aren't in one yet. A test keeps it empty. */

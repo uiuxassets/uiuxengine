@@ -1,0 +1,49 @@
+/*
+ * Browser-only nav group behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in nav-group.design.ts.
+ */
+
+/* The browser puts the links in a box of its own, which fills the group. */
+.uiux-nav-group::details-content {
+  inline-size: 100%;
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"] {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"]::-webkit-details-marker {
+  display: none;
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  transition: rotate var(--uiux-duration-feedback) ease-out;
+}
+
+/* Closed, the chevron points to where the label starts reading. */
+.uiux-nav-group:where(:not([open])) > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  rotate: -90deg;
+}
+
+.uiux-nav-group:where(:not([open]):dir(rtl))
+  > [data-uiux-part="trigger"]
+  > [data-uiux-part="chevron"] {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiux-nav-group > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+    transition: none;
+  }
+}
+
+/* Forced colors remove box shadows, which draw the ring. */
+@media (forced-colors: active) {
+  .uiux-nav-group > [data-uiux-part="trigger"]:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}

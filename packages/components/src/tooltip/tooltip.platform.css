@@ -1,0 +1,15 @@
+/*
+ * Browser-only tooltip behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in tooltip.design.ts.
+ */
+
+.uiux-tooltip {
+  position: relative;
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .uiux-tooltip > [data-uiux-part="popup"] {
+    border: 1px solid CanvasText;
+  }
+}

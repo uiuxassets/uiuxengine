@@ -1,0 +1,34 @@
+/*
+ * Browser-only nav item behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in nav-item.design.ts.
+ */
+
+.uiux-nav-item {
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--uiux-duration-feedback) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiux-nav-item {
+    transition: none;
+  }
+}
+
+/* Forced colors replace backgrounds and shadows, which draw the current item and the ring. */
+@media (forced-colors: active) {
+  .uiux-nav-item {
+    color: LinkText;
+  }
+
+  .uiux-nav-item:where([data-uiux-current]) {
+    border-inline-start: 2px solid Highlight;
+  }
+
+  .uiux-nav-item:where(:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+}

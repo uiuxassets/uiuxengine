@@ -24,6 +24,7 @@
 
 /* horizontal */
 .uiux-splitter:where([data-uiux-orientation="horizontal"]) {
+  height: auto;
   width: 100%;
   height: 24px;
   min-width: 96px;

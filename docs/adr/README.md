@@ -71,5 +71,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0065](0065-short-notation.md)                               | A short notation for specs                                        | Accepted |
 | [0066](0066-control-sizes-and-defaults.md)                   | One size scale for controls, and smaller defaults                 | Accepted |
 | [0067](0067-document-tabs.md)                                | Document tabs: open, preview, keep and close                      | Accepted |
+| [0068](0068-application-parts.md)                            | The parts of an application: navigation, panels, bars, a tooltip  | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.
