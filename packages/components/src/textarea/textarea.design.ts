@@ -1,10 +1,14 @@
 import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
+import { type ControlSize, controlTokens, sizeRules } from "../control.ts";
+
+/** About three lines and the padding, in the smallest density. */
+const MIN_HEIGHT: Readonly<Record<ControlSize, number>> = { sm: 56, md: 66, lg: 76 };
 
 /** An Input's look around several lines, at least three of them high. */
 export const textareaDesign = defineDesign({
   component: "uiux.textarea",
-  axes: ["font"],
+  axes: ["font", "size"],
   states: {
     focus: { kind: "focus", part: "textarea" },
     invalid: { kind: "prop", prop: "invalid" },
@@ -18,10 +22,10 @@ export const textareaDesign = defineDesign({
     layout: {
       direction: "horizontal",
       align: "start",
-      padding: { x: token("control.padding-x.md"), y: 8 },
+      padding: { x: token("control.padding-x.md"), y: token("control.padding-x.md") },
       width: "fill",
       minWidth: 160,
-      minHeight: 72,
+      minHeight: MIN_HEIGHT.md,
     },
     style: {
       radius: token("radius.control"),
@@ -41,6 +45,13 @@ export const textareaDesign = defineDesign({
     ],
   },
   rules: [
+    ...sizeRules((size) => {
+      const { paddingX } = controlTokens(size);
+      return {
+        root: { layout: { padding: { x: paddingX, y: paddingX }, minHeight: MIN_HEIGHT[size] } },
+        textarea: { style: { typography: token(`text.body.${size}`) } },
+      };
+    }),
     {
       id: "code",
       when: { props: { font: "code" } },

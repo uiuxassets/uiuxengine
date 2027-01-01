@@ -14,6 +14,8 @@ export {
   dependencies,
   instanceProps,
   isContentItem,
+  itemProps,
+  ownerProps,
   slotItems,
 } from "./composition.ts";
 export {

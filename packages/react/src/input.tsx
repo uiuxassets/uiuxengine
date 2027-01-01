@@ -42,6 +42,7 @@ export interface InputProps
  * reported once for a whole composition.
  */
 export function Input({
+  size,
   type,
   accessibleLabel,
   placeholder,
@@ -98,6 +99,7 @@ export function Input({
     inputContract,
     inputDesign,
     {
+      size,
       type,
       accessibleLabel,
       placeholder,

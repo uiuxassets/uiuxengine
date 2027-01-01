@@ -5,6 +5,7 @@ import {
   type ComponentPropsWithRef,
   type CSSProperties,
   createContext,
+  type ReactNode,
   useContext,
 } from "react";
 import { renderParts } from "./parts.tsx";
@@ -15,6 +16,7 @@ type ContractProps = InferProps<typeof segmentContract>;
 /** What a segmented control gives its segments: the shared radio group and its value. */
 export interface SegmentGroup {
   name: string;
+  size: ContractProps["size"];
   value: string | null;
   required: boolean;
   /** The control's `disabled` prop, which disables every radio. */
@@ -27,7 +29,7 @@ export interface SegmentGroup {
 export const SegmentGroupContext = createContext<SegmentGroup | null>(null);
 
 export interface SegmentProps
-  extends ContractProps,
+  extends Omit<ContractProps, "size">,
     Omit<
       ComponentPropsWithRef<"input">,
       keyof ContractProps | "type" | "name" | "checked" | "defaultChecked" | "onChange" | "children"
@@ -42,7 +44,17 @@ export interface SegmentProps
  * design draws (ADR 0048). It must be a direct child of the control, which decides whether it is
  * checked; that isn't a prop.
  */
-export function Segment({ value, label, disabled, className, style, ...rest }: SegmentProps) {
+export function Segment(props: SegmentProps): ReactNode;
+export function Segment({
+  value,
+  label,
+  disabled,
+  // The control's. Only a preview of a segment on its own passes one.
+  size: previewSize,
+  className,
+  style,
+  ...rest
+}: SegmentProps & Partial<Pick<ContractProps, "size">>) {
   const group = useContext(SegmentGroupContext);
   const checked = group !== null && group.value === value;
   const disabledAttribute = disabled === true || group?.disabled === true;
@@ -50,7 +62,7 @@ export function Segment({ value, label, disabled, className, style, ...rest }: S
   const { props, rootProps } = useComponent(
     segmentContract,
     segmentDesign,
-    { value, label, disabled: isDisabled },
+    { value, label, disabled: isDisabled, size: group?.size ?? previewSize },
     className,
     { checked },
   );

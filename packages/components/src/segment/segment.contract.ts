@@ -1,9 +1,10 @@
 import { defineContract, prop, state } from "@uiuxengine/core";
+import { CONTROL_SIZES } from "../control.ts";
 
 export const segmentContract = defineContract({
   id: "uiux.segment",
   name: "segment",
-  version: "0.1.0",
+  version: "0.2.0",
   description: "One choice in a segmented control.",
   guidelines: [
     "Use only inside a segmented control.",
@@ -18,6 +19,11 @@ export const segmentContract = defineContract({
     }),
     label: prop.text({ required: true, maxLength: 40, description: "The text people read." }),
     disabled: prop.boolean({ default: false, description: "Shown, but can't be chosen." }),
+    size: prop.enum(CONTROL_SIZES, {
+      default: "md",
+      setBy: "owner",
+      description: "The segmented control's size.",
+    }),
   },
   item: { key: "value", text: "label", disabled: "disabled" },
   // Set by the segmented control from its value.

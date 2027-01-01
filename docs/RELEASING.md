@@ -14,7 +14,6 @@ Publishing takes a person's time, so a release carries a lot of work. That work 
 
 The release commit is the last one on `next`, and its pull request merges `next` into `main`. Pull requests are rebase-merged, which makes new commits, so after the release `next` starts again from `main`.
 
-
 1. Add the changes under `## <version>` at the top of [CHANGELOG.md](../CHANGELOG.md).
 2. Run `pnpm release version <version>`. It sets the version of the seven packages, runs `pnpm generate`, records the identity baseline ([ADR 0012](adr/0012-rename-identity.md)) and writes `registry/releases/<version>/`. It refuses a version that isn't after the last release, and one without a changelog entry. Until the tag exists, `pnpm test` fails if a later change makes the snapshot stale. Since nothing has released it yet, delete `registry/releases/<version>/` and run this step again.
 

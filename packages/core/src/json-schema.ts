@@ -1,3 +1,4 @@
+import { ownerProps } from "./composition.ts";
 import type {
   ComponentContract,
   PayloadDef,
@@ -143,7 +144,9 @@ export function toJSONSchema(contract: ComponentContract): JsonSchema {
   const properties: Record<string, JsonSchema> = {};
   const required: string[] = [];
 
+  const owned = ownerProps(contract);
   for (const [name, def] of Object.entries(contract.props)) {
+    if (owned.includes(name)) continue;
     properties[name] = propSchema(def);
     if (def.required) required.push(name);
   }

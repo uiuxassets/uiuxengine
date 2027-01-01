@@ -32,7 +32,7 @@ import { validateContract } from "./validate.ts";
  * rules on present props and padding per side (ADR 0041). 4 names the icon axis `variant`, in
  * icon defaults and references (ADR 0053).
  */
-export const MANIFEST_VERSION = 6;
+export const MANIFEST_VERSION = 7;
 
 /** The fields of a composite, each an alias to a token path. */
 export type ManifestCompositeFields = Record<string, { alias: string }>;

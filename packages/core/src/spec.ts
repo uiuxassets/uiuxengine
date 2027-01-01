@@ -1,5 +1,5 @@
 import { createCollection } from "./behavior/collection.ts";
-import { acceptsComponent } from "./composition.ts";
+import { acceptsComponent, ownerProps } from "./composition.ts";
 import type { ComponentContract, ContentSlotDef, KeyOfConstraint, PayloadDef } from "./contract.ts";
 import type { IconRef } from "./icon.ts";
 import { type IdentityRecord, resolveRename } from "./identity.ts";
@@ -580,6 +580,14 @@ function validateNode(
     const group = Object.hasOwn(declaredSlots, key) ? "slots" : "props";
     issues.push({ ...issue, path: issue.path ? joinPath(path, `${group}.${issue.path}`) : path });
   }
+  for (const name of ownerProps(contract)) {
+    if (merged[name] === undefined) continue;
+    issues.push({
+      code: "unknown_prop",
+      path: joinPath(path, `props.${name}`),
+      message: `"${name}" is set by the component that holds it. Set it there.`,
+    });
+  }
   if (result.ok) checkDestinations(contract, result.value, path, walk);
   for (const names of labelled ? [] : partNames(contract)) {
     if (names.some((name) => merged[name] !== undefined || contract.props[name]?.required)) {
@@ -792,7 +800,9 @@ function nodeSchema(
   const requiredProps: string[] = [];
   const requiredSlots: string[] = [];
   const names = labelled ? [] : partNames(contract);
+  const owned = ownerProps(contract);
   for (const [name, def] of Object.entries(contract.props)) {
+    if (owned.includes(name)) continue;
     props[name] =
       def.kind === "destination"
         ? {

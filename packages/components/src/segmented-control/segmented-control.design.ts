@@ -1,9 +1,10 @@
 import { defineDesign } from "@uiuxengine/core";
 import { CONTROL_TRACK_INSET, token } from "@uiuxengine/tokens";
+import { controlTokens, sizeRules } from "../control.ts";
 
 export const segmentedControlDesign = defineDesign({
   component: "uiux.segmented-control",
-  axes: [],
+  axes: ["size"],
   // Each segment draws its own states. A disabled control disables every segment.
   states: {},
   root: {
@@ -15,6 +16,7 @@ export const segmentedControlDesign = defineDesign({
       align: "center",
       padding: { x: CONTROL_TRACK_INSET, y: CONTROL_TRACK_INSET },
       width: "hug",
+      height: { fixed: token("control.height.md") },
     },
     style: {
       radius: token("radius.control"),
@@ -29,7 +31,10 @@ export const segmentedControlDesign = defineDesign({
         source: { slot: "segments" },
         // The track's stroke is drawn inside its padding, so segments are as far apart as they are
         // from the stroke: the inset minus the stroke.
-        layout: { direction: "horizontal", gap: 1 },
+        layout: { direction: "horizontal", gap: 1, height: "fill" },
+        // The track is as high as a Button, and the segments fill what its inset leaves.
+        items: { height: "fill" },
+        itemProps: { size: "size" },
         // The checked segment's look slides between segments on the web (ADR 0048).
         indicator: { state: "checked", part: "root" },
         placeholder: [
@@ -40,5 +45,7 @@ export const segmentedControlDesign = defineDesign({
       },
     ],
   },
-  rules: [],
+  rules: sizeRules((size) => ({
+    root: { layout: { height: { fixed: controlTokens(size).height } } },
+  })),
 });

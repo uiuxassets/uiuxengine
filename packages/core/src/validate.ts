@@ -110,6 +110,10 @@ export function validateContract(contract: ComponentContract): Issue[] {
         if (def.default !== undefined && !def.values.includes(def.default)) {
           problem(path, `Default "${def.default}" is not one of its values.`);
         }
+        if (def.setBy !== undefined) {
+          if (def.setBy !== "owner") problem(path, 'setBy is "owner". Leave it out otherwise.');
+          if (def.default === undefined) problem(path, "A prop its owner sets needs a default.");
+        }
         for (const value of Object.keys(def.valueKeys ?? {})) {
           if (!def.values.includes(value))
             problem(path, `valueKeys names "${value}", which isn't a value.`);

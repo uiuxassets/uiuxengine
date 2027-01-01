@@ -6,9 +6,8 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding-inline: var(--uiux-control-padding-x-sm);
+  padding-inline: var(--uiux-control-padding-x-md);
   padding-block: 0;
-  height: var(--uiux-control-height-sm);
   background-color: var(--uiux-color-action-ghost-bg);
   border-radius: var(--uiux-radius-control-inner);
   color: var(--uiux-color-fg-muted);
@@ -17,8 +16,34 @@
 .uiux-segment > [data-uiux-part="label"] {
   white-space: nowrap;
   font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+/* size-sm */
+.uiux-segment:where([data-uiux-size="sm"]) {
+  padding-inline: var(--uiux-control-padding-x-sm);
+}
+
+/* size-sm */
+.uiux-segment:where([data-uiux-size="sm"]) > [data-uiux-part="label"] {
+  font-family: var(--uiux-font-family-ui);
   font-size: var(--uiux-font-size-sm);
   line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+/* size-lg */
+.uiux-segment:where([data-uiux-size="lg"]) {
+  padding-inline: var(--uiux-control-padding-x-lg);
+}
+
+/* size-lg */
+.uiux-segment:where([data-uiux-size="lg"]) > [data-uiux-part="label"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-lg);
+  line-height: var(--uiux-font-line-height-lg);
   font-weight: var(--uiux-font-weight-control);
 }
 

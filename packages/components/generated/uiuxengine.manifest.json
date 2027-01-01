@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 6,
+  "manifestVersion": 7,
   "engineVersion": "0.13.0",
   "tokens": {
     "hash": "0b71b661052076",
@@ -3536,13 +3536,13 @@
       "id": "uiux.input",
       "namespace": "uiux",
       "name": "input",
-      "version": "0.4.0",
-      "hash": "145d7fb70c4a63",
+      "version": "0.5.0",
+      "hash": "09173f3566a50f",
       "className": "uiux-input",
       "contract": {
         "id": "uiux.input",
         "name": "input",
-        "version": "0.4.0",
+        "version": "0.5.0",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "guidelines": [
           "Name every input: put it in a field, or use accessibleLabel or a label element that points at its id.",
@@ -3552,6 +3552,16 @@
           "Set invalid while the host shows a validation message for it. The input doesn't set it by itself."
         ],
         "props": {
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one."
+          },
           "type": {
             "kind": "enum",
             "values": [
@@ -3682,7 +3692,9 @@
       },
       "design": {
         "component": "uiux.input",
-        "axes": [],
+        "axes": [
+          "size"
+        ],
         "states": {
           "focus": {
             "kind": "focus",
@@ -3791,6 +3803,154 @@
           ]
         },
         "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  },
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.sm"
+                    }
+                  },
+                  "gap": {
+                    "token": "control.gap.sm"
+                  }
+                }
+              },
+              "icon": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.sm"
+                  }
+                }
+              },
+              "input": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.lg"
+                    }
+                  },
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.lg"
+                    }
+                  },
+                  "gap": {
+                    "token": "control.gap.lg"
+                  }
+                }
+              },
+              "icon": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.lg"
+                  }
+                }
+              },
+              "input": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.lg"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "icon-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              },
+              "present": [
+                "icon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "icon-md",
+            "when": {
+              "props": {
+                "size": "md"
+              },
+              "present": [
+                "icon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.md"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "icon-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              },
+              "present": [
+                "icon"
+              ]
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "start": {
+                      "token": "control.padding-icon.lg"
+                    }
+                  }
+                }
+              }
+            }
+          },
           {
             "id": "focus",
             "when": {
@@ -3902,11 +4062,21 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.input@0.4.0",
+        "$id": "urn:uiuxengine:component:uiux.input@0.5.0",
         "title": "input",
         "description": "A single line of text that a person types. Takes part in forms like a native input.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "type": {
             "description": "What it takes. The browser checks email, url and number values. A number's value is still text, and empty while what's typed isn't a number.",
             "type": "string",
@@ -4022,13 +4192,13 @@
       "id": "uiux.textarea",
       "namespace": "uiux",
       "name": "textarea",
-      "version": "0.2.0",
-      "hash": "14f663332b1ad1",
+      "version": "0.3.0",
+      "hash": "0a16094ab89abe",
       "className": "uiux-textarea",
       "contract": {
         "id": "uiux.textarea",
         "name": "textarea",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
         "guidelines": [
           "Use it when an answer may take more than one line, and an input when it can't.",
@@ -4038,6 +4208,16 @@
           "Set invalid while the host shows a validation message for it. The textarea doesn't set it by itself."
         ],
         "props": {
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one."
+          },
           "accessibleLabel": {
             "kind": "text",
             "maxLength": 160,
@@ -4155,7 +4335,8 @@
       "design": {
         "component": "uiux.textarea",
         "axes": [
-          "font"
+          "font",
+          "size"
         ],
         "states": {
           "focus": {
@@ -4188,11 +4369,13 @@
               "x": {
                 "token": "control.padding-x.md"
               },
-              "y": 8
+              "y": {
+                "token": "control.padding-x.md"
+              }
             },
             "width": "fill",
             "minWidth": 160,
-            "minHeight": 72
+            "minHeight": 66
           },
           "style": {
             "radius": {
@@ -4234,6 +4417,66 @@
           ]
         },
         "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.sm"
+                    },
+                    "y": {
+                      "token": "control.padding-x.sm"
+                    }
+                  },
+                  "minHeight": 56
+                }
+              },
+              "textarea": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.lg"
+                    },
+                    "y": {
+                      "token": "control.padding-x.lg"
+                    }
+                  },
+                  "minHeight": 76
+                }
+              },
+              "textarea": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.lg"
+                  }
+                }
+              }
+            }
+          },
           {
             "id": "code",
             "when": {
@@ -4355,11 +4598,21 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.textarea@0.2.0",
+        "$id": "urn:uiuxengine:component:uiux.textarea@0.3.0",
         "title": "textarea",
         "description": "Several lines of text that a person types. Takes part in forms like a native textarea.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "accessibleLabel": {
             "description": "Accessible name, when no field or label element names the textarea.",
             "type": "string",
@@ -5351,13 +5604,13 @@
       "id": "uiux.select",
       "namespace": "uiux",
       "name": "select",
-      "version": "0.4.1",
-      "hash": "1ed272f0cad8d1",
+      "version": "0.5.0",
+      "hash": "10f92e09271405",
       "className": "uiux-select",
       "contract": {
         "id": "uiux.select",
         "name": "select",
-        "version": "0.4.1",
+        "version": "0.5.0",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "guidelines": [
           "Use for choosing one of several known options. For two options, consider a switch or radio buttons.",
@@ -5367,6 +5620,16 @@
           "Keep options short. Long lists scroll; a select is not a search field."
         ],
         "props": {
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one."
+          },
           "accessibleLabel": {
             "kind": "text",
             "maxLength": 160,
@@ -5476,7 +5739,9 @@
       },
       "design": {
         "component": "uiux.select",
-        "axes": [],
+        "axes": [
+          "size"
+        ],
         "states": {
           "pointer": {
             "kind": "pointer",
@@ -5530,6 +5795,9 @@
                 "padding": {
                   "x": {
                     "token": "control.padding-x.md"
+                  },
+                  "end": {
+                    "token": "control.padding-icon.md"
                   }
                 },
                 "width": "fill",
@@ -5688,6 +5956,94 @@
         },
         "rules": [
           {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "trigger": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  },
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.sm"
+                    },
+                    "end": {
+                      "token": "control.padding-icon.sm"
+                    }
+                  },
+                  "gap": {
+                    "token": "control.gap.sm"
+                  }
+                }
+              },
+              "value": {
+                "style": {
+                  "typography": {
+                    "token": "text.control.sm"
+                  }
+                }
+              },
+              "chevron": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "trigger": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.lg"
+                    }
+                  },
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.lg"
+                    },
+                    "end": {
+                      "token": "control.padding-icon.lg"
+                    }
+                  },
+                  "gap": {
+                    "token": "control.gap.lg"
+                  }
+                }
+              },
+              "value": {
+                "style": {
+                  "typography": {
+                    "token": "text.control.lg"
+                  }
+                }
+              },
+              "chevron": {
+                "style": {
+                  "size": {
+                    "token": "icon.size.lg"
+                  }
+                }
+              }
+            }
+          },
+          {
             "id": "hover",
             "when": {
               "states": {
@@ -5790,11 +6146,21 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.select@0.4.1",
+        "$id": "urn:uiuxengine:component:uiux.select@0.5.0",
         "title": "select",
         "description": "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "accessibleLabel": {
             "description": "Accessible name, when no label element names the select.",
             "type": "string",
@@ -6368,13 +6734,13 @@
       "id": "uiux.segment",
       "namespace": "uiux",
       "name": "segment",
-      "version": "0.1.0",
-      "hash": "0b3771b2322a4e",
+      "version": "0.2.0",
+      "hash": "0b00ee801ac688",
       "className": "uiux-segment",
       "contract": {
         "id": "uiux.segment",
         "name": "segment",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "One choice in a segmented control.",
         "guidelines": [
           "Use only inside a segmented control.",
@@ -6398,6 +6764,17 @@
             "kind": "boolean",
             "default": false,
             "description": "Shown, but can't be chosen."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "setBy": "owner",
+            "description": "The segmented control's size."
           }
         },
         "item": {
@@ -6429,7 +6806,9 @@
       },
       "design": {
         "component": "uiux.segment",
-        "axes": [],
+        "axes": [
+          "size"
+        ],
         "states": {
           "pointer": {
             "kind": "pointer",
@@ -6465,16 +6844,11 @@
             "justify": "center",
             "padding": {
               "x": {
-                "token": "control.padding-x.sm"
+                "token": "control.padding-x.md"
               },
               "y": 0
             },
-            "width": "hug",
-            "height": {
-              "fixed": {
-                "token": "control.height.sm"
-              }
-            }
+            "width": "hug"
           },
           "style": {
             "radius": {
@@ -6497,13 +6871,65 @@
               "placeholder": "Segment",
               "style": {
                 "typography": {
-                  "token": "text.control.sm"
+                  "token": "text.control.md"
                 }
               }
             }
           ]
         },
         "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.sm"
+                    }
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "typography": {
+                    "token": "text.control.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "padding": {
+                    "x": {
+                      "token": "control.padding-x.lg"
+                    }
+                  }
+                }
+              },
+              "label": {
+                "style": {
+                  "typography": {
+                    "token": "text.control.lg"
+                  }
+                }
+              }
+            }
+          },
           {
             "id": "hover",
             "when": {
@@ -6595,7 +7021,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.segment@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.segment@0.2.0",
         "title": "segment",
         "description": "One choice in a segmented control.",
         "type": "object",
@@ -6655,13 +7081,13 @@
       "id": "uiux.segmented-control",
       "namespace": "uiux",
       "name": "segmentedControl",
-      "version": "0.1.0",
-      "hash": "1e5d7eacdc4bea",
+      "version": "0.2.0",
+      "hash": "1ba52cafefd12a",
       "className": "uiux-segmented-control",
       "contract": {
         "id": "uiux.segmented-control",
         "name": "segmentedControl",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
         "guidelines": [
           "Use for two to five short options that change something at once, such as the color mode. For more, or longer, options use a select.",
@@ -6670,6 +7096,16 @@
           "Don't put one in a toolbar: both use the arrow keys."
         ],
         "props": {
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md",
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one."
+          },
           "accessibleLabel": {
             "kind": "text",
             "maxLength": 160,
@@ -6740,7 +7176,9 @@
       },
       "design": {
         "component": "uiux.segmented-control",
-        "axes": [],
+        "axes": [
+          "size"
+        ],
         "states": {},
         "root": {
           "id": "root",
@@ -6753,7 +7191,12 @@
               "x": 2,
               "y": 2
             },
-            "width": "hug"
+            "width": "hug",
+            "height": {
+              "fixed": {
+                "token": "control.height.md"
+              }
+            }
           },
           "style": {
             "radius": {
@@ -6783,7 +7226,14 @@
               },
               "layout": {
                 "direction": "horizontal",
-                "gap": 1
+                "gap": 1,
+                "height": "fill"
+              },
+              "items": {
+                "height": "fill"
+              },
+              "itemProps": {
+                "size": "size"
               },
               "indicator": {
                 "state": "checked",
@@ -6815,15 +7265,64 @@
             }
           ]
         },
-        "rules": []
+        "rules": [
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "size-lg",
+            "when": {
+              "props": {
+                "size": "lg"
+              }
+            },
+            "set": {
+              "root": {
+                "layout": {
+                  "height": {
+                    "fixed": {
+                      "token": "control.height.lg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.segmented-control@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.segmented-control@0.2.0",
         "title": "segmentedControl",
         "description": "Chooses one of a few options, all shown side by side. Takes part in forms like native radio buttons.",
         "type": "object",
         "properties": {
+          "size": {
+            "description": "Size within the current density. Controls of one size are equally high, so give those in a row the same one.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
           "accessibleLabel": {
             "description": "Accessible name, when no element names the control.",
             "type": "string",

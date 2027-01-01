@@ -216,6 +216,7 @@
   type IssueCode
   isTokenRef
   type ItemDescriptor
+  itemProps
   type JsonSchema
   kebab
   keyOf
@@ -237,6 +238,7 @@
   type NumberPropDef
   type NumberStateDef
   type Overlay
+  ownerProps
   type Padding
   partAriaAttributes
   type PartAriaContext

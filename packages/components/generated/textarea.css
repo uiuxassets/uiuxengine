@@ -6,10 +6,10 @@
   flex-direction: row;
   align-items: flex-start;
   padding-inline: var(--uiux-control-padding-x-md);
-  padding-block: 8px;
+  padding-block: var(--uiux-control-padding-x-md);
   width: 100%;
   min-width: 160px;
-  min-height: 72px;
+  min-height: 66px;
   background-color: var(--uiux-color-bg-surface);
   box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-strong);
   border-radius: var(--uiux-radius-control);
@@ -29,6 +29,36 @@
   font-family: var(--uiux-font-family-ui);
   font-size: var(--uiux-font-size-md);
   line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-body);
+}
+
+/* size-sm */
+.uiux-textarea:where([data-uiux-size="sm"]) {
+  padding-inline: var(--uiux-control-padding-x-sm);
+  padding-block: var(--uiux-control-padding-x-sm);
+  min-height: 56px;
+}
+
+/* size-sm */
+.uiux-textarea:where([data-uiux-size="sm"]) > [data-uiux-part="textarea"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-body);
+}
+
+/* size-lg */
+.uiux-textarea:where([data-uiux-size="lg"]) {
+  padding-inline: var(--uiux-control-padding-x-lg);
+  padding-block: var(--uiux-control-padding-x-lg);
+  min-height: 76px;
+}
+
+/* size-lg */
+.uiux-textarea:where([data-uiux-size="lg"]) > [data-uiux-part="textarea"] {
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-lg);
+  line-height: var(--uiux-font-line-height-lg);
   font-weight: var(--uiux-font-weight-body);
 }
 

@@ -40,6 +40,7 @@ export interface TextareaProps
  * reported once for a whole composition.
  */
 export function Textarea({
+  size,
   font,
   rows,
   accessibleLabel,
@@ -92,6 +93,7 @@ export function Textarea({
     textareaContract,
     textareaDesign,
     {
+      size,
       font,
       rows,
       accessibleLabel,

@@ -16,6 +16,12 @@ export interface EnumPropDef<V extends string = string> extends PropBase {
   default?: V;
   /** Keys of values that were renamed, by current value. */
   valueKeys?: Readonly<Partial<Record<V, string>>>;
+  /**
+   * The component that holds this one sets it, for all its items at once, through the `itemProps`
+   * of its slot, as a segmented control sets its segments' size (ADR 0066). Nobody else can: it
+   * isn't in the component's schema, and a spec that sets it is rejected. It needs a default.
+   */
+  setBy?: "owner";
 }
 
 export interface BooleanPropDef extends PropBase {
@@ -349,6 +355,7 @@ export const prop = {
     const V extends string,
     const O extends Options<NoInfer<V>> & {
       valueKeys?: Partial<Record<NoInfer<V>, string>>;
+      setBy?: "owner";
     } = NoOptions,
   >(values: readonly V[], options?: O): EnumPropDef<V> & O {
     return { kind: "enum", values, ...options } as EnumPropDef<V> & O;

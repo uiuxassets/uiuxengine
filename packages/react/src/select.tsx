@@ -69,6 +69,7 @@ const preventDefault = (event: { preventDefault: () => void }) => event.preventD
  * trigger; the host shows the message.
  */
 export function Select({
+  size,
   accessibleLabel,
   placeholder,
   name,
@@ -254,6 +255,7 @@ export function Select({
     selectContract,
     selectDesign,
     {
+      size,
       accessibleLabel,
       placeholder,
       name,

@@ -56,6 +56,7 @@ const indicator = indicatorSelectors(segmentedControlContract, segmentedControlD
  * is a request; a controlled host accepts it by passing it back.
  */
 export function SegmentedControl({
+  size,
   accessibleLabel,
   name,
   required,
@@ -146,6 +147,7 @@ export function SegmentedControl({
     segmentedControlContract,
     segmentedControlDesign,
     {
+      size,
       accessibleLabel,
       name,
       required,
@@ -159,13 +161,14 @@ export function SegmentedControl({
   const group = useMemo<SegmentGroup>(
     () => ({
       name: groupName,
+      size: props.size,
       value: value.value,
       required: required === true,
       disabled: disabled === true,
       inDisabledFieldset,
       request: (next) => request(next),
     }),
-    [groupName, value.value, required, disabled, inDisabledFieldset, request],
+    [groupName, props.size, value.value, required, disabled, inDisabledFieldset, request],
   );
 
   const setRef = (element: HTMLDivElement | null) => {

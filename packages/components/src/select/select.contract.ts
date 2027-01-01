@@ -1,9 +1,10 @@
 import { defineContract, event, keyOf, prop, slot, state } from "@uiuxengine/core";
+import { controlSize } from "../control.ts";
 
 export const selectContract = defineContract({
   id: "uiux.select",
   name: "select",
-  version: "0.4.1",
+  version: "0.5.0",
   description:
     "Chooses one option from a list that opens below a button. Takes part in forms like a native select.",
   guidelines: [
@@ -14,6 +15,7 @@ export const selectContract = defineContract({
     "Keep options short. Long lists scroll; a select is not a search field.",
   ],
   props: {
+    size: controlSize(),
     accessibleLabel: prop.text({
       maxLength: 160,
       description: "Accessible name, when no label element names the select.",

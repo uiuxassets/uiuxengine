@@ -4,6 +4,7 @@ import {
   type DesignDefinition,
   type InstanceNode,
   isPropBinding,
+  type SlotNode,
   walkDesign,
 } from "./design.ts";
 
@@ -61,6 +62,23 @@ export function instanceProps(
     }
   }
   return result;
+}
+
+/** An item's props in its owner's slot: its own, and those the owner sets from its props. */
+export function itemProps(
+  slot: Pick<SlotNode, "itemProps">,
+  item: ContentItem,
+  owner: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const set = Object.entries(slot.itemProps ?? {}).map(([name, from]) => [name, owner[from]]);
+  return { ...item.props, ...Object.fromEntries(set.filter(([, value]) => value !== undefined)) };
+}
+
+/** The props of a component that the one holding it sets, by name. */
+export function ownerProps(contract: Pick<ComponentContract, "props">): string[] {
+  return Object.entries(contract.props).flatMap(([name, def]) =>
+    def.kind === "enum" && def.setBy === "owner" ? [name] : [],
+  );
 }
 
 /** The components a design places, as owned instances or as accepted slot content, by contract id. */
