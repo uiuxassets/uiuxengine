@@ -10,11 +10,16 @@ export const navContract = defineContract({
     "Name it with accessibleLabel, such as 'Main', so it's told from other navigation on the page.",
     "Mark the page that is shown with the item's current, and open the groups it's in.",
     "Give all the items beside each other an icon, or none of them.",
+    "Set iconOnly for a slim column of an application's sections. Every item then needs an icon, shows its name beside it on hover and focus, and isn't in a group.",
   ],
   props: {
     accessibleLabel: prop.text({
       maxLength: 160,
       description: "Accessible name, when no element names the navigation.",
+    }),
+    iconOnly: prop.boolean({
+      default: false,
+      description: "Shows the items as icons, each with its name in a tooltip.",
     }),
   },
   slots: {

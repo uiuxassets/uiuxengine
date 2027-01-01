@@ -96,3 +96,53 @@ describe("Nav", () => {
     expect(error.mock.calls.flat().join("\n")).toContain("<Nav> has no accessible name");
   });
 });
+
+describe("Nav with icons only", () => {
+  const sections = (
+    <div data-uiux-color-mode="light" data-uiux-density="standard" style={{ width: 200 }}>
+      <Nav accessibleLabel="Sections" iconOnly>
+        <NavItem href="#home" label="Home" icon="house" current />
+        <NavItem href="#docs" label="Docs" icon="book-open" />
+      </Nav>
+    </div>
+  );
+
+  it("names each link, shows no label, and is as wide as its items", async () => {
+    const screen = await render(sections);
+    const nav = screen.getByRole("navigation", { name: "Sections" }).element();
+    const home = screen.getByRole("link", { name: "Home" }).element();
+    expect(home.getAttribute("aria-current")).toBe("page");
+    expect(home.querySelector('[data-uiux-part="label"]')).toBeNull();
+    const box = home.getBoundingClientRect();
+    expect(box.width).toBe(box.height);
+    expect(nav.getBoundingClientRect().width).toBe(box.width);
+  });
+
+  it("shows the name beside the icon under the pointer, and on focus", async () => {
+    const screen = await render(sections);
+    const docs = screen.getByRole("link", { name: "Docs" });
+    await docs.hover();
+    const shown = () => document.querySelector<HTMLElement>(":popover-open");
+    await expect.poll(() => shown()?.textContent).toBe("Docs");
+    const link = docs.element().getBoundingClientRect();
+    const name = (shown() as HTMLElement).getBoundingClientRect();
+    expect(name.left).toBeGreaterThanOrEqual(link.right);
+    expect(Math.abs(name.top + name.height / 2 - (link.top + link.height / 2))).toBeLessThan(2);
+  });
+
+  it("says what an item without an icon and a group are missing", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await render(
+      <Nav accessibleLabel="Sections" iconOnly>
+        <NavItem href="#home" label="Home" />
+        <NavGroup label="Forms">
+          <NavItem href="#input" label="Input" />
+        </NavGroup>
+      </Nav>,
+    );
+    const messages = error.mock.calls.map(([message]) => String(message));
+    error.mockRestore();
+    expect(messages).toContainEqual(expect.stringContaining('"Home" needs an icon'));
+    expect(messages).toContainEqual(expect.stringContaining('<NavGroup> "Forms"'));
+  });
+});

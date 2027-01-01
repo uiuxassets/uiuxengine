@@ -655,7 +655,7 @@ function frameProps(
     if (anchorId) {
       props.overlay = {
         anchor: anchorId,
-        side: side === "block-start" ? "above" : "below",
+        side: SIDES[side],
         align: align[frame.overlay.align],
         offset: resolvedNumber(offset, context),
         matchWidth: matchAnchorWidth === true,
@@ -681,6 +681,14 @@ function frameProps(
   }
   return props;
 }
+
+/** Figma has no writing direction, so the sides are those of a page that reads left to right. */
+const SIDES = {
+  "block-start": "above",
+  "block-end": "below",
+  "inline-start": "before",
+  "inline-end": "after",
+} as const;
 
 function resolvedNumber(dimension: Dimension | undefined, context: Context): number {
   return typeof dimension === "object"
@@ -721,6 +729,7 @@ function focusToggle(design: DesignDefinition, warnings: Set<string>): string | 
         Object.values(rule.set).some(
           (override) =>
             override.layout !== undefined ||
+            override.overlay !== undefined ||
             Object.keys(override.style ?? {}).some((field) => field !== "ring"),
         ),
     );

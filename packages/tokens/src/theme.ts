@@ -32,7 +32,7 @@ export const defaultTheme = {
     weight: text("regular", "Default UI/UX Icons weight for every icon that doesn't set one."),
   },
   duration: {
-    feedback: alias("duration", "duration.fast"),
-    movement: alias("duration", "duration.normal"),
+    feedback: alias("duration", "duration.none"),
+    movement: alias("duration", "duration.none"),
   },
 } satisfies TokenGroup;

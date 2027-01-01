@@ -27,6 +27,8 @@ export interface EnumPropDef<V extends string = string> extends PropBase {
 export interface BooleanPropDef extends PropBase {
   kind: "boolean";
   default?: boolean;
+  /** See `EnumPropDef.setBy`. Off when the slot that holds the component doesn't set it. */
+  setBy?: "owner";
 }
 
 export interface TextPropDef extends PropBase {
@@ -361,7 +363,9 @@ export const prop = {
   >(values: readonly V[], options?: O): EnumPropDef<V> & O {
     return { kind: "enum", values, ...options } as EnumPropDef<V> & O;
   },
-  boolean<const O extends Options<boolean> = NoOptions>(options?: O): BooleanPropDef & O {
+  boolean<const O extends Options<boolean> & { setBy?: "owner" } = NoOptions>(
+    options?: O,
+  ): BooleanPropDef & O {
     return { kind: "boolean", ...options } as BooleanPropDef & O;
   },
   text<const O extends Options<string> & { maxLength?: number; nullable?: boolean } = NoOptions>(

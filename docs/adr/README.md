@@ -73,5 +73,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0067](0067-document-tabs.md)                                | Document tabs: open, preview, keep and close                      | Accepted |
 | [0068](0068-application-parts.md)                            | The parts of an application: navigation, panels, bars, a tooltip  | Accepted |
 | [0069](0069-site-as-an-application.md)                       | uiuxengine.com as an application, with pages in tabs              | Accepted |
+| [0070](0070-popover-and-search.md)                           | Popover, and a search field with its results                      | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

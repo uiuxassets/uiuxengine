@@ -1,11 +1,19 @@
-import { createContext, type ReactNode, useCallback, useContext, useId, useRef } from "react";
+import {
+  createContext,
+  type MouseEvent,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useId,
+  useRef,
+} from "react";
 
 /** What an owner gives the item with a key: its owner-set state, element id and handlers. */
 export interface ItemBinding {
   state: Readonly<Record<string, boolean>>;
   id: string;
   onPointerMove: () => void;
-  onClick: () => void;
+  onClick: (event: MouseEvent) => void;
 }
 
 /** The owner of a collection, as its items see it. */

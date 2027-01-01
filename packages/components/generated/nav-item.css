@@ -43,6 +43,21 @@
   font-weight: var(--uiux-font-weight-control);
 }
 
+/* icon-only */
+.uiux-nav-item:where([data-uiux-icon-only]) {
+  width: auto;
+  flex: 0 1 auto;
+  justify-content: center;
+  padding-inline: 0;
+  width: var(--uiux-control-height-md);
+}
+
+/* icon-only */
+.uiux-nav-item:where([data-uiux-icon-only]) > [data-uiux-part="icon"] {
+  width: var(--uiux-icon-size-md);
+  height: var(--uiux-icon-size-md);
+}
+
 /* hover */
 .uiux-nav-item:where(:is(:hover, [data-uiux-pointer="hover"])) {
   color: var(--uiux-color-fg-default);

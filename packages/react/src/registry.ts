@@ -20,6 +20,10 @@ import {
   navItemContract,
   optionContract,
   panelContract,
+  popoverContract,
+  searchFieldContract,
+  searchItemContract,
+  searchListContract,
   segmentContract,
   segmentedControlContract,
   selectContract,
@@ -60,6 +64,8 @@ import { MenuItem } from "./menu-item.tsx";
 import { Nav, NavGroup, NavItem } from "./nav.tsx";
 import { Option } from "./option.tsx";
 import { Panel } from "./panel.tsx";
+import { Popover } from "./popover.tsx";
+import { SearchField, SearchItem, SearchList } from "./search.tsx";
 import { Segment } from "./segment.tsx";
 import { SegmentedControl } from "./segmented-control.tsx";
 import { Select } from "./select.tsx";
@@ -129,8 +135,6 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: checkboxContract, component: Checkbox }),
   defineReactComponent({ contract: segmentContract, component: Segment }),
   defineReactComponent({ contract: segmentedControlContract, component: SegmentedControl }),
-  defineReactComponent({ contract: documentTabContract, component: DocumentTab }),
-  defineReactComponent({ contract: documentTabListContract, component: DocumentTabList }),
   defineReactComponent({ contract: tabContract, component: Tab }),
   defineReactComponent({ contract: tabListContract, component: TabList }),
   defineReactComponent({ contract: fieldContract, component: Field }),
@@ -152,6 +156,12 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: navContract, component: Nav }),
   defineReactComponent({ contract: barContract, component: Bar }),
   defineReactComponent({ contract: panelContract, component: Panel }),
+  defineReactComponent({ contract: popoverContract, component: Popover }),
+  defineReactComponent({ contract: searchFieldContract, component: SearchField }),
+  defineReactComponent({ contract: searchItemContract, component: SearchItem }),
+  defineReactComponent({ contract: searchListContract, component: SearchList }),
+  defineReactComponent({ contract: documentTabContract, component: DocumentTab }),
+  defineReactComponent({ contract: documentTabListContract, component: DocumentTabList }),
 ];
 
 /**

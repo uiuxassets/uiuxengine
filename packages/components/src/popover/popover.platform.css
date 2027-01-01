@@ -1,0 +1,24 @@
+/*
+ * Browser-only popover behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in popover.design.ts. The trigger is a Button and styles itself.
+ */
+
+.uiux-popover {
+  position: relative;
+}
+
+.uiux-popover > [data-uiux-part="surface"] {
+  max-inline-size: calc(100vw - 16px);
+}
+
+/* A list that scrolls gives way first, so what stands over it, such as its field, stays in view. */
+.uiux-popover > [data-uiux-part="surface"] > [data-uiux-part="content"] {
+  min-block-size: 0;
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .uiux-popover > [data-uiux-part="surface"] {
+    border: 1px solid CanvasText;
+  }
+}

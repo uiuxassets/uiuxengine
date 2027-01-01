@@ -131,8 +131,10 @@ export function resolveDesign(design: DesignDefinition, input: DesignContext): R
     if (node.kind === "frame") {
       let layout = node.layout;
       let style: FrameStyle = { ...node.style };
+      let overlay = node.overlay;
       for (const override of applied) {
         layout = mergeLayout(layout, override.layout);
+        if (overlay && override.overlay) overlay = { ...overlay, ...override.overlay };
         style = { ...style, ...(override.style as FrameStyle | undefined) };
       }
       const inherited = style.foreground ?? foreground;
@@ -140,6 +142,7 @@ export function resolveDesign(design: DesignDefinition, input: DesignContext): R
         ...node,
         layout,
         style,
+        ...(overlay ? { overlay } : {}),
         children: node.children.map((child) => resolve(child, inherited)),
       };
       return resolved;

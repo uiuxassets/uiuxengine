@@ -5,7 +5,9 @@ export const navDesign = defineDesign({
   component: "uiux.nav",
   axes: [],
   // Each item draws its own states. The panel a nav sits in is the host's.
-  states: {},
+  states: {
+    iconOnly: { kind: "prop", prop: "iconOnly" },
+  },
   root: {
     id: "root",
     kind: "frame",
@@ -18,6 +20,7 @@ export const navDesign = defineDesign({
         source: { slot: "items" },
         layout: { direction: "vertical", gap: token("stroke.control"), width: "fill" },
         items: { width: "fill" },
+        itemProps: { iconOnly: "iconOnly" },
         placeholder: [
           {
             component: "uiux.nav-item",
@@ -35,5 +38,14 @@ export const navDesign = defineDesign({
       },
     ],
   },
-  rules: [],
+  rules: [
+    {
+      id: "icon-only",
+      when: { states: { iconOnly: true } },
+      // As wide as its items, which are square.
+      set: {
+        root: { layout: { width: { fixed: token("control.height.md") }, minWidth: 0 } },
+      },
+    },
+  ],
 });

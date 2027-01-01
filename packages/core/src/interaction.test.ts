@@ -560,7 +560,7 @@ describe("state dimensions and overlays", () => {
       content: { selectedText: { state: "open", slot: "options", empty: "missing" } },
       placeholder: "Choose",
     };
-    list.overlay = { anchor: "list", open: "highlighted", side: "inline-end", align: "middle" };
+    list.overlay = { anchor: "list", open: "highlighted", side: "left", align: "middle" };
     list.id = "popup";
     expect(
       validateDesign(broken as unknown as DesignDefinition, picker, standalone).map(
@@ -573,7 +573,7 @@ describe("state dimensions and overlays", () => {
         '"open" must be a text state.',
         '"missing" must be a text prop.',
         'A state dimension must follow "highlighted".',
-        'side "inline-end" isn\'t a block side.',
+        'side "left" isn\'t block-start, block-end, inline-start, inline-end.',
         'align "middle" isn\'t start, center or end.',
         'Unknown anchor part "list".',
         'The contract\'s semantic part "list" has no design part.',
@@ -590,6 +590,67 @@ describe("state dimensions and overlays", () => {
     expect(css).toContain("overscroll-behavior: contain");
     expect(css).toContain(":not([data-uiux-open])");
     expect(css).toContain(':has(> [data-uiux-part="trigger"]:hover)');
+  });
+
+  describe("beside its anchor", () => {
+    const changed = (change: (design: DesignDefinition) => void) => {
+      const design = JSON.parse(JSON.stringify(pickerDesign)) as DesignDefinition;
+      change(design);
+      return design;
+    };
+    const listOf = (design: DesignDefinition) => {
+      const part = design.root.children[1];
+      if (part?.kind !== "frame" || !part.overlay) throw new Error("No list.");
+      return part as typeof part & { overlay: NonNullable<typeof part.overlay> };
+    };
+    const messages = (design: DesignDefinition) =>
+      validateDesign(design, picker, standalone).map(({ message }) => message);
+
+    it("is placed along the inline axis, and turns to the other side along it", () => {
+      const design = changed((draft) => {
+        const { overlay } = listOf(draft);
+        Object.assign(overlay, { side: "inline-end", align: "start", flip: "inline" });
+      });
+      expect(messages(design)).toEqual([]);
+      const css = emitCSS(picker, design, collections);
+      expect(css).toContain("position-area: inline-end span-block-end;");
+      expect(css).toContain("margin-inline-start: 4px;");
+      expect(css).toContain("position-try-fallbacks: flip-inline;");
+    });
+
+    it("can be where a rule puts it, in the flow of a preview too", () => {
+      const design = changed((draft) => {
+        draft.rules = [
+          ...draft.rules,
+          {
+            id: "beside",
+            when: { states: { open: true } },
+            set: {
+              root: { layout: { direction: "horizontal" } },
+              list: { overlay: { side: "inline-end", flip: "inline" } },
+            },
+          },
+        ];
+      });
+      expect(messages(design)).toEqual([]);
+      const css = emitCSS(picker, design, collections);
+      const rule = css.slice(css.indexOf("/* beside */"));
+      expect(rule).toContain("position-area: inline-end");
+      expect(rule).toMatch(/:not\(\[popover\]\) \{\n {2}margin: 0;[^}]*margin-inline-start: 4px;/);
+    });
+
+    it("flips along the axis of its side only, and only an overlay is placed", () => {
+      const flipped = changed((draft) => {
+        Object.assign(listOf(draft).overlay, { side: "inline-end", flip: "block" });
+      });
+      expect(messages(flipped)).toEqual(['flip "block" isn\'t "inline", the axis of its side.']);
+      const placed = changed((draft) => {
+        draft.rules = [
+          { id: "odd", when: {}, set: { trigger: { overlay: { side: "inline-end" } } } },
+        ];
+      });
+      expect(messages(placed)).toContain("\"trigger\" isn't an overlay, so a rule can't place it.");
+    });
   });
 
   describe("in a forced preview, without popover", () => {

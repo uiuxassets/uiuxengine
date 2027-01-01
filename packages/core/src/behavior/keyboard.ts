@@ -209,3 +209,28 @@ export function listboxKeyAction(state: { typing: boolean }, input: KeyInput): L
   if (character !== undefined) return { type: "typeahead", character };
   return { type: "none" };
 }
+
+/**
+ * What a key does to a search field with a list (ADR 0070). Focus stays in the field, so the keys
+ * that edit or move the caret, such as Home and End, stay the field's. A renderer prevents the
+ * default of every action but `none`.
+ */
+export type SearchKeyAction =
+  | { type: "move"; move: Move }
+  | { type: "open" }
+  | { type: "clear" }
+  | { type: "none" };
+
+/** The search field's keyboard contract. Enter with a modifier opens a link as a click with it does. */
+export function searchKeyAction(state: { filled: boolean }, input: KeyInput): SearchKeyAction {
+  const { key } = input;
+  if (key === "Enter") return { type: "open" };
+  if (input.altKey || input.ctrlKey || input.metaKey) return { type: "none" };
+  if (key === "ArrowDown") return { type: "move", move: "next" };
+  if (key === "ArrowUp") return { type: "move", move: "previous" };
+  if (key === "PageDown") return { type: "move", move: "pageNext" };
+  if (key === "PageUp") return { type: "move", move: "pagePrevious" };
+  // An empty field leaves Escape to what it is in, such as a popover.
+  if (key === "Escape" && state.filled) return { type: "clear" };
+  return { type: "none" };
+}

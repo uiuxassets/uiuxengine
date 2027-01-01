@@ -22,6 +22,7 @@ import {
   type InstanceNode,
   isPropBinding,
   isTokenRef,
+  type Overlay,
   type PointerState,
   type SlotNode,
   type StateDimension,
@@ -235,19 +236,14 @@ export function validateDesign(
       }
     }
     if (node.kind === "frame" && node.overlay) {
-      const { open, side, align, flip } = node.overlay;
+      const { open } = node.overlay;
       if (contract.state?.[open]?.kind !== "boolean")
         problem(path, `"${open}" must be a boolean state.`);
       const followed = Object.values(design.states).some(
         (dimension) => dimension.kind === "state" && dimension.state === open,
       );
       if (!followed) problem(path, `A state dimension must follow "${open}".`);
-      if (side !== "block-start" && side !== "block-end")
-        problem(path, `side "${side}" isn't a block side.`);
-      if (align !== "start" && align !== "center" && align !== "end") {
-        problem(path, `align "${align}" isn't start, center or end.`);
-      }
-      if (flip !== undefined && flip !== "block") problem(path, `flip "${flip}" isn't "block".`);
+      for (const message of placementProblems(node.overlay)) problem(path, message);
     }
     if (node.kind === "icon") {
       if ("slot" in node.source) {
@@ -428,6 +424,15 @@ export function validateDesign(
       if (override.layout && (node.kind === "frame" || node.kind === "slot")) {
         for (const message of wrapProblems({ ...node.layout, ...override.layout })) {
           problem(`${path}.${partId}`, message);
+        }
+      }
+      if (override.overlay) {
+        if (node.kind !== "frame" || !node.overlay) {
+          problem(path, `"${partId}" isn't an overlay, so a rule can't place it.`);
+        } else {
+          for (const message of placementProblems({ ...node.overlay, ...override.overlay })) {
+            problem(`${path}.${partId}`, message);
+          }
         }
       }
       checkStyleKeys(node.kind, override.style ?? {}, `${path}.${partId}`, problem);
@@ -664,12 +669,29 @@ function checkIndicator(
   }
 }
 
+const SIDES: readonly string[] = ["block-start", "block-end", "inline-start", "inline-end"];
+
+/** What is wrong with where an overlay stands. */
+function placementProblems({ side, align, flip }: Overlay): string[] {
+  const problems: string[] = [];
+  const axis = side.split("-")[0];
+  if (!SIDES.includes(side)) problems.push(`side "${side}" isn't ${SIDES.join(", ")}.`);
+  else if (flip !== undefined && flip !== axis) {
+    problems.push(`flip "${flip}" isn't "${axis}", the axis of its side.`);
+  }
+  if (align !== "start" && align !== "center" && align !== "end") {
+    problems.push(`align "${align}" isn't start, center or end.`);
+  }
+  return problems;
+}
+
 /** What an indicator's layer draws of the part it covers. */
 const LOOK_KEYS: ReadonlySet<string> = new Set(["fill", "stroke", "shadow", "radius"]);
 
 /**
- * Checks the props a slot sets on its items: every item it accepts has each of them, as a prop its
- * owner sets, with the values of the owner's own prop, and none of an item's is left unset.
+ * Checks the props a slot sets on its items. An enum is a prop of every item the slot accepts, which
+ * its owner sets, with the values of the owner's own. A boolean is one of at least one of them, and
+ * one the slot doesn't set is off.
  */
 function checkItemProps(
   node: SlotNode,
@@ -685,8 +707,13 @@ function checkItemProps(
     problem(at, "A slot that sets props of its items names the components it accepts.");
   }
   for (const [name, from] of set) {
-    if (contract.props[from]?.kind !== "enum") {
-      problem(`${at}.${name}`, `"${from}" must be an enum prop.`);
+    const kind = contract.props[from]?.kind;
+    if (kind !== "enum" && kind !== "boolean") {
+      problem(`${at}.${name}`, `"${from}" must be an enum or a boolean prop.`);
+    }
+    const items = acceptedIds(slot).flatMap((id) => lookup(id) ?? []);
+    if (kind === "boolean" && !items.some((item) => ownerProps(item).includes(name))) {
+      problem(`${at}.${name}`, `No item of the slot has a "${name}" that its owner sets.`);
     }
   }
   for (const id of acceptedIds(slot)) {
@@ -696,13 +723,19 @@ function checkItemProps(
     for (const [name, from] of set) {
       const own = contract.props[from];
       const def = item.props[name];
-      if (!owned.includes(name) || def?.kind !== "enum") {
+      if (own?.kind === "boolean" && def === undefined) continue;
+      if (!owned.includes(name) || (own !== undefined && def?.kind !== own.kind)) {
         problem(`${at}.${name}`, `"${name}" must be a prop that ${id}'s owner sets.`);
-      } else if (own?.kind === "enum" && own.values.some((value) => !def.values.includes(value))) {
+      } else if (
+        own?.kind === "enum" &&
+        def?.kind === "enum" &&
+        own.values.some((value) => !def.values.includes(value))
+      ) {
         problem(`${at}.${name}`, `${id}'s "${name}" doesn't have every value of "${from}".`);
       }
     }
     for (const name of owned) {
+      if (item.props[name]?.kind === "boolean") continue;
       if (!node.itemProps || !Object.hasOwn(node.itemProps, name)) {
         problem(at, `${id}'s "${name}" is set by its owner, so the slot sets it.`);
       }

@@ -125,7 +125,7 @@ describe("a prop the owner sets", () => {
       `nodes.items.itemProps: test.item's "size" is set by its owner, so the slot sets it.`,
     ]);
     expect(problems(groupDesign({ size: "name" }))).toContain(
-      'nodes.items.itemProps.size: "name" must be an enum prop.',
+      'nodes.items.itemProps.size: "name" must be an enum or a boolean prop.',
     );
     expect(
       problems(groupDesign({ size: "size" }), { child: item(prop.enum(sizes, { default: "md" })) }),
@@ -138,6 +138,52 @@ describe("a prop the owner sets", () => {
     expect(problems(groupDesign({ size: "size" }), { contract: group("any") })).toContain(
       "nodes.items.itemProps: A slot that sets props of its items names the components it accepts.",
     );
+  });
+
+  describe("when it is a boolean", () => {
+    const flag = (values: Parameters<typeof prop.boolean>[0]): ComponentContract => ({
+      ...item(),
+      props: {
+        label: prop.text({ required: true }),
+        size: ownerSize(),
+        bare: prop.boolean(values),
+      },
+    });
+    const owner: ComponentContract = {
+      ...group(["test.item", "test.other"]),
+      props: { size: prop.enum(sizes, { default: "md" }), bare: prop.boolean({ default: false }) },
+    };
+    const other: ComponentContract = { ...item(), id: "test.other" };
+    const check = (props: Record<string, string>, child: ComponentContract) =>
+      validateDesign(groupDesign(props), owner, {
+        component: (id) => ({ "test.item": child, "test.other": other })[id],
+        design: (id) => (id.startsWith("test.") ? { ...itemDesign(), component: id } : undefined),
+        tokenType: () => "color",
+      }).map(({ path, message }) => `${path}: ${message}`);
+
+    it("may be one of some of the items only, and is off where the slot doesn't set it", () => {
+      const child = flag({ default: false, setBy: "owner" });
+      expect(ownerProps(child)).toEqual(["size", "bare"]);
+      expect(check({ size: "size", bare: "bare" }, child)).toEqual([]);
+      expect(check({ size: "size" }, child)).toEqual([]);
+    });
+
+    it("is one the owner sets, on at least one of the items", () => {
+      expect(check({ size: "size", bare: "bare" }, flag({ default: false }))).toContain(
+        `nodes.items.itemProps.bare: "bare" must be a prop that test.item's owner sets.`,
+      );
+      expect(check({ size: "size", bare: "bare" }, item())).toContain(
+        'nodes.items.itemProps.bare: No item of the slot has a "bare" that its owner sets.',
+      );
+    });
+
+    it("is off by default", () => {
+      const messages = (child: ComponentContract) =>
+        validateContract(child).map(({ message }) => message);
+      expect(messages(flag({ default: false, setBy: "owner" }))).toEqual([]);
+      expect(messages(flag({ default: true, setBy: "owner" }))).toHaveLength(1);
+      expect(messages(flag({ setBy: "owner" }))).toHaveLength(1);
+    });
   });
 
   it("can't be set on a placeholder item", () => {

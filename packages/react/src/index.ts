@@ -44,6 +44,7 @@ export {
 export { Option, type OptionProps } from "./option.tsx";
 export { Panel, type PanelProps } from "./panel.tsx";
 export { type PartBinding, type PartBindings, type PartContent, renderParts } from "./parts.tsx";
+export { Popover, type PopoverProps } from "./popover.tsx";
 export {
   componentsById,
   defineReactComponent,
@@ -51,6 +52,16 @@ export {
   reactComponents,
   type SpecProps,
 } from "./registry.ts";
+export {
+  Search,
+  SearchField,
+  type SearchFieldProps,
+  SearchItem,
+  type SearchItemProps,
+  SearchList,
+  type SearchListProps,
+  type SearchProps,
+} from "./search.tsx";
 export { Segment, type SegmentProps } from "./segment.tsx";
 export { SegmentedControl, type SegmentedControlProps } from "./segmented-control.tsx";
 export { Select, type SelectProps } from "./select.tsx";

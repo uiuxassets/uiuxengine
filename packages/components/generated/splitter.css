@@ -19,7 +19,7 @@
   align-items: flex-start;
   width: var(--uiux-stroke-control);
   align-self: stretch;
-  background-color: var(--uiux-color-border-default);
+  background-color: var(--uiux-color-bg-canvas);
 }
 
 /* horizontal */

@@ -32,6 +32,7 @@ Policy, in [ADR 0051](adr/0051-license-and-commercial-boundaries.md). One open f
 - Future versions may draw different commercial boundaries, provided that rights already granted are preserved, the necessary intellectual property rights are held, and each change is deliberate, recorded in a new ADR and in this document, and announced in the changelog of the release that makes it.
 - Customizing in code, with the workbench's token export, stays free whatever else changes.
 - Pro may build on free capabilities and offer enhanced versions of them.
+- A part that any application needs is free, and a finished composition of parts may be Pro. A search field with its results is free ([ADR 0070](adr/0070-popover-and-search.md)); a command palette with commands, groups and recent items may become a Pro block.
 - A customer's application keeps working without a commercial service, a runtime license check or a renewed membership.
 - The public Engine builds, tests and works with no private dependency.
 

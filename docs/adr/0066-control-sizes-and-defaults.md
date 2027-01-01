@@ -54,8 +54,9 @@ size: prop.enum(CONTROL_SIZES, { default: "md", setBy: "owner" });
 itemProps: { size: "size" },
 ```
 
-- **`setBy: "owner"`** on an enum prop says that the component holding this one sets it, as a state without an event is set ([ADR 0024](0024-component-state-and-events.md)). It needs a default, is in no JSON Schema, and a spec that sets it is rejected.
+- **`setBy: "owner"`** on an enum or a boolean prop says that the component holding this one sets it, as a state without an event is set ([ADR 0024](0024-component-state-and-events.md)). It needs a default, is in no JSON Schema, and a spec that sets it is rejected.
 - **`itemProps`** on a slot gives every item a value from an enum prop of the owner. Every component the slot accepts must have that prop, set by its owner, with each of the owner's values, and a slot can't leave one out. So a slot that takes `"any"` has no `itemProps`.
+- **A boolean is off unless the slot sets it.** Its default is `false`, and only some of the items need to have it: Nav's `iconOnly` is a prop of its items, and not of its groups.
 - **In React** the owner passes the value through its context. **In Figma** each variant of the owner holds items of its own size.
 - **An indicator allows such an axis,** because every item has the same value, so one layer still has one look. No rule on the prop may change the fill, stroke, shadow or radius that the layer draws.
 

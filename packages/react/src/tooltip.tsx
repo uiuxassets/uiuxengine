@@ -19,13 +19,11 @@ import { useComponent } from "./use-component.ts";
 
 const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
-/** How long the pointer rests on a control before its name shows. */
-const SHOW_MS = 500;
-/** How long the pointer may take from the control to the tooltip, and to the next control. */
+/** How long the pointer may take from the control to the tooltip. */
 const LEAVE_MS = 150;
 
-/** When a tooltip last closed. The next control's shows at once while a person goes along a row. */
-let lastClosed = Number.NEGATIVE_INFINITY;
+/** Closes the tooltip a person opened last, which the next one to open takes the place of. */
+let closeLast: (() => void) | undefined;
 
 type ContractProps = InferProps<typeof tooltipContract>;
 
@@ -59,6 +57,7 @@ interface ControlProps {
  */
 export function Tooltip({
   label,
+  side,
   open: controlledOpen,
   defaultOpen,
   onOpenChange,
@@ -92,14 +91,26 @@ export function Tooltip({
     clearTimeout(timer.current);
     if (forced) return;
     const change = () => {
-      if (latest.current.value === next) return;
-      if (!next) lastClosed = performance.now();
-      latest.current.request(next);
+      if (latest.current.value !== next) latest.current.request(next);
     };
+    if (next && closeLast !== close.current) {
+      closeLast?.();
+      closeLast = close.current;
+    }
     if (wait === 0) change();
     else timer.current = setTimeout(change, wait);
   };
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const close = useRef(() => {
+    clearTimeout(timer.current);
+    if (latest.current.value) latest.current.request(false);
+  });
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      if (closeLast === close.current) closeLast = undefined;
+    },
+    [],
+  );
 
   useIsomorphicLayoutEffect(() => {
     const element = popup.current;
@@ -146,7 +157,7 @@ export function Tooltip({
   const { props, rootProps } = useComponent(
     tooltipContract,
     tooltipDesign,
-    { label, trigger: control },
+    { label, side, trigger: control },
     className,
     { open },
   );
@@ -159,8 +170,7 @@ export function Tooltip({
       onPointerEnter={(event: PointerEvent<HTMLSpanElement>) => {
         onPointerEnter?.(event);
         if (event.pointerType === "touch") return;
-        const recent = performance.now() - lastClosed < SHOW_MS;
-        set(true, recent ? 0 : SHOW_MS);
+        set(true);
       }}
       onPointerLeave={(event: PointerEvent<HTMLSpanElement>) => {
         onPointerLeave?.(event);

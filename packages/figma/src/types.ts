@@ -144,7 +144,7 @@ export interface FrameProps {
  */
 export interface OverlayPlacement {
   anchor: string;
-  side: "above" | "below";
+  side: "above" | "below" | "before" | "after";
   align: "MIN" | "CENTER" | "MAX";
   /** Positions can't be bound to variables, so the gap is a resolved number. */
   offset: number;

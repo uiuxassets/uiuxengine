@@ -129,7 +129,15 @@
   optionDesign
   panelContract
   panelDesign
+  popoverContract
+  popoverDesign
   records
+  searchFieldContract
+  searchFieldDesign
+  searchItemContract
+  searchItemDesign
+  searchListContract
+  searchListDesign
   segmentContract
   segmentDesign
   segmentedControlContract
@@ -382,6 +390,8 @@
   PAGE_SIZE
   type PrimaryPane
   repairActive
+  searchKeyAction
+  type SearchKeyAction
   type SelectionPolicy
   selectItem
   selectKeyAction
@@ -566,9 +576,19 @@
   type PartBinding
   type PartBindings
   type PartContent
+  Popover
+  type PopoverProps
   reactComponents
   type RegisteredComponent
   renderParts
+  Search
+  SearchField
+  type SearchFieldProps
+  SearchItem
+  type SearchItemProps
+  SearchList
+  type SearchListProps
+  type SearchProps
   Segment
   SegmentedControl
   type SegmentedControlProps

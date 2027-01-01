@@ -264,6 +264,9 @@ const STILL = new Set([
   "uiux.heading",
   "uiux.menu-item",
   "uiux.option",
+  "uiux.search-field",
+  "uiux.search-item",
+  "uiux.search-list",
   "uiux.text",
 ]);
 

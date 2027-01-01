@@ -44,18 +44,25 @@ What is inside a `tab` is its name to a screen reader, and a button in it isn't 
 
 Someone who uses a touch screen with a screen reader has neither. An application for them also needs a command that closes the document that is shown.
 
+### The action after the tabs
+
+`action` is a slot for what opens another document: a Button, a Menu or a [Popover](0070-popover-and-search.md) with a search.
+
+- **It follows the last tab,** and stays at the end of the strip when the tabs fill it and scroll.
+- **It is outside the `tablist`,** which may hold only tabs. So the role is on the part that holds the tabs, not on the root, and the action is a tab stop of its own.
+
 ### Design
 
 - The strip is `color.bg.canvas`. The shown tab is `color.bg.surface`, the color of the document under it, and the others are the strip's, one `stroke.control` apart.
 - A tab is `control.height.lg` high, its name is `text.control.sm` and is cut at 200 px.
 - A preview's name is italic.
 - The close part is always there. One that appears on hover can't be found on a touch screen, and can be pressed by accident.
-- The focus ring is inside the tab, because the strip scrolls and would cut one outside.
+- The focus ring is inside the tab, because the part with the tabs scrolls and would cut one outside.
 - The close part's own hover is platform CSS. A design follows the pointer on one part ([ADR 0011](0011-state-model.md)), which is the whole tab.
 
 ### Scrolling
 
-The strip scrolls sideways and has no scrollbar. It brings the shown tab into view, and a mouse wheel that turns one way scrolls it while the pointer is over it, until its end.
+The part with the tabs scrolls sideways and has no scrollbar. It brings the shown tab into view, and a mouse wheel that turns one way scrolls it while the pointer is over it, until its end.
 
 ### What the model gains
 

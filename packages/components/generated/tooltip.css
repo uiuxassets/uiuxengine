@@ -66,3 +66,25 @@
   line-height: var(--uiux-font-line-height-sm);
   font-weight: var(--uiux-font-weight-control);
 }
+
+/* beside */
+.uiux-tooltip:where([data-uiux-side="beside"]) {
+  flex-direction: row;
+}
+
+/* beside */
+.uiux-tooltip:where([data-uiux-side="beside"]) > [data-uiux-part="popup"]:not([popover]) {
+  margin: 0;
+  align-self: center;
+  margin-inline-start: 4px;
+}
+
+@supports (position-area: block-end) {
+  .uiux-tooltip:where([data-uiux-side="beside"]) > [data-uiux-part="popup"][popover] {
+    margin: 0;
+    inset: auto;
+    position-area: inline-end;
+    margin-inline-start: 4px;
+    position-try-fallbacks: flip-inline;
+  }
+}

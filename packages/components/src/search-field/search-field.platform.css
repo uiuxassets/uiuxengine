@@ -1,0 +1,76 @@
+/*
+ * Browser-only search field behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in search-field.design.ts.
+ */
+
+.uiux-search-field {
+  cursor: text;
+}
+
+/* The native input fills the box the design draws and draws nothing itself. */
+.uiux-search-field > [data-uiux-part="input"] {
+  appearance: none;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  outline: none;
+}
+
+.uiux-search-field > [data-uiux-part="input"]::-webkit-search-cancel-button,
+.uiux-search-field > [data-uiux-part="input"]::-webkit-search-decoration {
+  display: none;
+}
+
+.uiux-search-field > [data-uiux-part="input"]::placeholder {
+  color: var(--uiux-color-fg-muted);
+  opacity: 1;
+}
+
+.uiux-search-field > [data-uiux-part="clear"] {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+}
+
+/* WCAG 2.5.8 asks for a target of 24 px, and the icon is smaller. */
+.uiux-search-field > [data-uiux-part="clear"]::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 24px;
+  block-size: 24px;
+  translate: -50% -50%;
+}
+
+.uiux-search-field:where(:not([data-uiux-filled])) > [data-uiux-part="clear"] {
+  visibility: hidden;
+}
+
+.uiux-search-field:where([data-uiux-disabled]),
+.uiux-search-field:where([data-uiux-disabled]) > * {
+  cursor: not-allowed;
+}
+
+.uiux-search-field:where([data-uiux-disabled]) > [data-uiux-part="input"]::placeholder {
+  color: inherit;
+}
+
+/* Forced colors remove box shadows, which draw the generated strokes. */
+@media (forced-colors: active) {
+  .uiux-search-field {
+    border: 1px solid FieldText;
+  }
+
+  .uiux-search-field:where([data-uiux-disabled]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

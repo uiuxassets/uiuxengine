@@ -83,12 +83,12 @@ Weights and families are theme tokens: `font.weight.body`, `font.weight.control`
 
 Two theme tokens say how long a change takes:
 
-| Token               | Default             | Used for                                             |
-| ------------------- | ------------------- | ---------------------------------------------------- |
-| `duration.feedback` | `{duration.fast}`   | A control's answer to the pointer, such as hover     |
-| `duration.movement` | `{duration.normal}` | Something that moves, such as a tab list's underline |
+| Token               | Default           | Used for                                             |
+| ------------------- | ----------------- | ---------------------------------------------------- |
+| `duration.feedback` | `{duration.none}` | A control's answer to the pointer, such as hover     |
+| `duration.movement` | `{duration.none}` | Something that moves, such as a tab list's underline |
 
-A project points them at other duration primitives, its own included, in its token override file. No token decides whether anything moves: that is the person's [reduced motion setting](#system-preferences).
+Both are 0 ms, so everything answers at once ([ADR 0058](adr/0058-color-mode-and-theme.md#motion-is-part-of-the-theme)). A project that wants motion points them at `duration.fast` and `duration.normal`, or at durations of its own, in its token override file. No token decides whether anything moves: that is the person's [reduced motion setting](#system-preferences).
 
 ## Layout vocabulary
 

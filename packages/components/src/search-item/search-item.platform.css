@@ -1,0 +1,19 @@
+/*
+ * Browser-only search item behavior. This file is hand-written and is not synchronized to Figma.
+ * Visual design belongs in search-item.design.ts.
+ */
+
+.uiux-search-item {
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Forced colors replace backgrounds, which draw the active result. */
+@media (forced-colors: active) {
+  .uiux-search-item:where([data-uiux-active]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

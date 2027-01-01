@@ -27,3 +27,11 @@
 .uiux-nav > [data-uiux-part="items"] > * {
   align-self: stretch;
 }
+
+/* icon-only */
+.uiux-nav:where([data-uiux-icon-only]) {
+  width: auto;
+  flex: 0 1 auto;
+  width: var(--uiux-control-height-md);
+  min-width: 0;
+}

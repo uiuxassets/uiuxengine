@@ -35,6 +35,7 @@ Token paths and variables don't name their collection, so `--uiux-color-*` and `
 ### Motion is part of the theme
 
 - **`duration.feedback`** is a control's answer to the pointer, such as hover. **`duration.movement`** is something that moves, such as a sliding indicator ([ADR 0048](0048-composite-navigation.md#sliding-indicators)).
+- **Both are 0 ms,** the primitive `duration.none`. An interface that people work in all day answers at once: a hover that fades in looks slow, and a selection that slides is still moving when the next key comes. A project that wants motion points them at `duration.fast` and `duration.normal`, and every component moves.
 - **Components use only these,** in platform CSS as in designs. A test reads every component's CSS for primitives, and allows them only in a shadow's layers.
 - **A project's primitives can be durations,** in milliseconds, so an override isn't limited to the Engine's own speeds.
 - **Reduced motion isn't a token.** It is a person's setting, so platform CSS answers it whatever the tokens say, and no theme or override can bring motion back. A test gives every component five-second durations and checks that nothing transitions when motion is reduced. Button's spinner slows down instead of stopping, because it says that something is happening.

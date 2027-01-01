@@ -4,13 +4,13 @@
 
 ## Packages used
 
-| Package                   | Where               | Used for                                                                                                             |
-| ------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `@uiuxicons/react`        | `@uiuxengine/react` | The built-in icons (`chevron-down`, `spinner`, `x`), imported per icon, and the `IconVariant` and `IconWeight` types |
-| `@uiuxicons/core`         | `@uiuxengine/cli`   | `svg/{variant}-{weight}/{name}.svg`, for the Figma bundle and server's fallback icons                                |
-| `@uiuxicons/core`         | `@uiuxengine/mcp`   | `uiuxicons.json`, to check a spec's icon ids                                                                         |
-| `@uiuxicons/core`         | `@uiuxengine/figma` | `uiuxicons.json`, in the conformance test: every icon a design places is published in that variant and weight        |
-| UI/UX Icons Figma library | Figma plugin, Pro   | Icon instances in generated Figma components                                                                         |
+| Package                   | Where               | Used for                                                                                                                       |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `@uiuxicons/react`        | `@uiuxengine/react` | The built-in icons (`chevron-down`, `search`, `spinner`, `x`), imported per icon, and the `IconVariant` and `IconWeight` types |
+| `@uiuxicons/core`         | `@uiuxengine/cli`   | `svg/{variant}-{weight}/{name}.svg`, for the Figma bundle and server's fallback icons                                          |
+| `@uiuxicons/core`         | `@uiuxengine/mcp`   | `uiuxicons.json`, to check a spec's icon ids                                                                                   |
+| `@uiuxicons/core`         | `@uiuxengine/figma` | `uiuxicons.json`, in the conformance test: every icon a design places is published in that variant and weight                  |
+| UI/UX Icons Figma library | Figma plugin, Pro   | Icon instances in generated Figma components                                                                                   |
 
 The site, the playground and the checks in `scripts/` import `@uiuxicons/react` per icon, like an app does.
 

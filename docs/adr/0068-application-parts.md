@@ -31,6 +31,7 @@ The Engine doesn't arrange them. Which areas there are, how large they are and w
 - **`current`** is `aria-current="page"`. Contracts can map a boolean to `aria-current`, which is `page` on a link and `true` on anything else.
 - **A group is a Disclosure** in how it works ([ADR 0061](0061-content-components.md)), from one internal hook, and starts open. Its label isn't a link, because one row can't both open and go somewhere.
 - **One level.** A group holds items only, because a component can't contain itself ([ADR 0010](0010-composition.md)): Figma needs a component before the one that holds it. Places that nest deeper need a tree.
+- **`iconOnly`** makes a slim column of an application's sections. Each item is a square with its icon, its label is its accessible name, and a Tooltip shows it beside the icon. Every item needs an icon, and groups aren't allowed, because neither could say what it is.
 - An item's icon sits under its group's chevron, and its ring is inside it, because a panel scrolls and would cut one outside.
 
 ### Panel and Bar
@@ -46,7 +47,8 @@ Text gains `truncate`, for a title or a status: one line, as wide as what it say
 ### Tooltip
 
 - **It names the control.** `<Tooltip label="Add"><Button icon={IconPlus} /></Tooltip>` writes the name once: it is shown, and is the button's accessible name. Nothing is announced twice. A control that has another name is described by the label instead.
-- **It shows** after the pointer rests for half a second, at once for the next control in a row, and at once on keyboard focus. Not on touch, which has no hover.
+- **It shows at once,** under the pointer and on keyboard focus. Not on touch, which has no hover. Only one shows at a time.
+- **`side`** is `below` the control, or `beside` it for controls in a column, where a name below would cover the next one.
 - **It can be dismissed, reached and read** (WCAG 1.4.13): Escape hides it and does nothing else, the pointer can move onto it, and it stays until the pointer or the focus leaves.
 - **It is a manual popover.** An automatic one would close the menu that is open.
 - **Not in specs.** There a control states its own name, which validation checks. A name that comes from a parent couldn't be.

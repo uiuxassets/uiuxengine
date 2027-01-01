@@ -15,6 +15,7 @@ export const documentTabListContract = defineContract({
     "Keep at most one preview tab. Opening a document replaces it, and a kept one stays.",
     "When the last tab closes, show something: a start page, or an empty state that says how to open a document.",
     "Name it with accessibleLabel, such as 'Open pages'.",
+    "Put what opens another document in action, as an icon with a name: a button, or a popover with a search.",
   ],
   props: {
     accessibleLabel: prop.text({
@@ -27,6 +28,10 @@ export const documentTabListContract = defineContract({
       accepts: ["uiux.document-tab"],
       multiple: true,
       description: "The open documents, in order.",
+    }),
+    action: slot.content({
+      accepts: ["uiux.button", "uiux.tooltip", "uiux.menu", "uiux.popover"],
+      description: "What opens another document. It follows the last tab, and stays in view.",
     }),
   },
   // The Tabs root holds the value; a list on its own holds its own.
@@ -52,6 +57,11 @@ export const documentTabListContract = defineContract({
     }),
   },
   constraints: [keyOf("value", "tabs", "The value must be the value of one of the tabs.")],
-  semantics: { role: "tablist", nativeElement: "div", label: "accessibleLabel" },
+  // A tab list may contain tabs only, so the action is beside it.
+  semantics: {
+    role: "generic",
+    nativeElement: "div",
+    parts: { list: { role: "tablist", label: "accessibleLabel" } },
+  },
   specs: false,
 });

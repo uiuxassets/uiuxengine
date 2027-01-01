@@ -9,6 +9,7 @@ export const navItemDesign = defineDesign({
     pointer: { kind: "pointer", values: ["rest", "hover"] },
     focus: { kind: "focus" },
     current: { kind: "prop", prop: "current" },
+    iconOnly: { kind: "prop", prop: "iconOnly" },
   },
   root: {
     id: "root",
@@ -36,12 +37,27 @@ export const navItemDesign = defineDesign({
         kind: "text",
         content: { prop: "label" },
         placeholder: "Page",
+        visibleWhen: [{ prop: "iconOnly", equals: false }],
         layout: { truncate: "end", width: "fill" },
         style: { typography: token("text.control.md") },
       },
     ],
   },
   rules: [
+    {
+      id: "icon-only",
+      when: { states: { iconOnly: true } },
+      set: {
+        root: {
+          layout: {
+            justify: "center",
+            padding: { x: 0 },
+            width: { fixed: token("control.height.md") },
+          },
+        },
+        icon: { style: { size: token("icon.size.md") } },
+      },
+    },
     {
       id: "hover",
       when: { states: { pointer: "hover" } },
