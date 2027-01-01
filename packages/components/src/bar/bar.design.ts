@@ -56,7 +56,10 @@ export const barDesign = defineDesign({
           width: "fill",
         },
         placeholder: [
-          { component: "uiux.button", props: { size: "sm", variant: "secondary", label: "Run" } },
+          {
+            component: "uiux.button",
+            props: { size: "sm", variant: "secondary", label: "Copy all" },
+          },
         ],
       },
     ],

@@ -13830,7 +13830,7 @@
       "namespace": "uiux",
       "name": "bar",
       "version": "0.1.0",
-      "hash": "1eca9b9eb9c816",
+      "hash": "16e1dd99b4e860",
       "className": "uiux-bar",
       "contract": {
         "id": "uiux.bar",
@@ -13987,7 +13987,7 @@
                   "props": {
                     "size": "sm",
                     "variant": "secondary",
-                    "label": "Run"
+                    "label": "Copy all"
                   }
                 }
               ]

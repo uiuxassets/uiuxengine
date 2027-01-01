@@ -561,7 +561,7 @@ Install: `npm install @uiuxengine/react`
 Example spec:
 
 ```json
-{"component":"uiux.bar","slots":{"start":[{"component":"uiux.text","props":{"text":"Output","weight":"strong","truncate":true}}],"center":[{"component":"uiux.text","props":{"text":"Title","tone":"muted","truncate":true}}],"end":[{"component":"uiux.button","props":{"size":"sm","variant":"secondary","label":"Run"}}]}}
+{"component":"uiux.bar","slots":{"start":[{"component":"uiux.text","props":{"text":"Output","weight":"strong","truncate":true}}],"center":[{"component":"uiux.text","props":{"text":"Title","tone":"muted","truncate":true}}],"end":[{"component":"uiux.button","props":{"size":"sm","variant":"secondary","label":"Copy all"}}]}}
 ```
 
 ### uiux.panel (alias `panel`)
