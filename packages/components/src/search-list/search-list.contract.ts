@@ -45,7 +45,7 @@ export const searchListContract = defineContract({
     role: "generic",
     nativeElement: "div",
     parts: {
-      items: { role: "listbox", label: "accessibleLabel" },
+      list: { role: "listbox", label: "accessibleLabel" },
       status: { role: "status" },
     },
   },

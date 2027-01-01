@@ -387,11 +387,12 @@ export function SearchList({
             itemKey: (_, index) => items.children[index]?.key,
           },
           {
-            items: {
+            list: {
               element: "div",
               // Focus stays in the field.
-              props: { ...aria("items"), id: listId, onMouseDown: preventDefault },
+              props: { ...aria("list"), id: listId, onMouseDown: preventDefault },
             },
+            items: { element: "div" },
             status: { element: "div", props: aria("status") },
           },
         )}

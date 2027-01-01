@@ -43,7 +43,7 @@ export const searchItemDesign = defineDesign({
         content: { prop: "detail" },
         placeholder: "Detail",
         visibleWhen: [{ prop: "detail", present: true }],
-        layout: { truncate: "end", width: "hug", maxWidth: 120 },
+        layout: { truncate: "end", width: "hug", maxWidth: 96 },
         style: { typography: token("text.control.sm"), color: token("color.fg.muted") },
       },
     ],

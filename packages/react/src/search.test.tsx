@@ -152,8 +152,8 @@ describe("Search", () => {
   it("scrolls in the height it is given, and shows the result it moves to", async () => {
     const pages = Array.from({ length: 40 }, (_, index) => `Page ${index}`);
     const { screen, field } = await renderPages({ pages, height: 120 });
-    const list = screen.container.querySelector<HTMLElement>(".uiux-search-list");
-    if (!list) throw new Error("No list.");
+    // The listbox itself, which a search field's keys scroll.
+    const list = screen.getByRole("listbox").element() as HTMLElement;
     expect(list.clientHeight).toBe(120);
     await field.click();
     await userEvent.keyboard("{PageDown}");

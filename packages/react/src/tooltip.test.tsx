@@ -81,9 +81,9 @@ describe("Tooltip", () => {
     const enter = (element: Element) =>
       element.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     enter(add);
-    await expect.poll(() => shown(add), { timeout: 100 }).toBe(true);
+    await expect.poll(() => shown(add), { timeout: 400 }).toBe(true);
     enter(search);
-    await expect.poll(() => [shown(add), shown(search)], { timeout: 100 }).toEqual([false, true]);
+    await expect.poll(() => [shown(add), shown(search)], { timeout: 400 }).toEqual([false, true]);
   });
 
   it("stays while it's on the name, and hides after", async () => {

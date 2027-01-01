@@ -9,7 +9,6 @@ export const searchListDesign = defineDesign({
   root: {
     id: "root",
     kind: "frame",
-    scroll: { block: "fill" },
     layout: {
       direction: "vertical",
       width: "fill",
@@ -19,23 +18,6 @@ export const searchListDesign = defineDesign({
     },
     style: { foreground: token("color.fg.default") },
     children: [
-      {
-        id: "items",
-        kind: "slot",
-        source: { slot: "items" },
-        layout: { direction: "vertical", width: "fill" },
-        items: { width: "fill" },
-        placeholder: [
-          {
-            component: "uiux.search-item",
-            props: { value: "button", label: "Button", detail: "Component", icon: icon("cube") },
-          },
-          {
-            component: "uiux.search-item",
-            props: { value: "tokens", label: "Tokens", detail: "Guide", icon: icon("book-open") },
-          },
-        ],
-      },
       {
         id: "status",
         kind: "frame",
@@ -49,6 +31,42 @@ export const searchListDesign = defineDesign({
             visibleWhen: [{ prop: "items", present: false }],
             layout: { wrap: "words", width: "fill" },
             style: { typography: token("text.body.md"), color: token("color.fg.muted") },
+          },
+        ],
+      },
+      {
+        // The listbox scrolls, since a search field's arrow keys move through it.
+        id: "list",
+        kind: "frame",
+        scroll: { block: "fill" },
+        layout: { direction: "vertical", width: "fill", height: "fill" },
+        children: [
+          {
+            id: "items",
+            kind: "slot",
+            source: { slot: "items" },
+            layout: { direction: "vertical", width: "fill" },
+            items: { width: "fill" },
+            placeholder: [
+              {
+                component: "uiux.search-item",
+                props: {
+                  value: "button",
+                  label: "Button",
+                  detail: "Component",
+                  icon: icon("cube"),
+                },
+              },
+              {
+                component: "uiux.search-item",
+                props: {
+                  value: "tokens",
+                  label: "Tokens",
+                  detail: "Guide",
+                  icon: icon("book-open"),
+                },
+              },
+            ],
           },
         ],
       },
