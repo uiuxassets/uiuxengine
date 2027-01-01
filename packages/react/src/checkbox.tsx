@@ -12,7 +12,7 @@ import {
 import { useControllableState } from "./behavior/controllable.ts";
 import { useFieldControl, withField } from "./behavior/field.ts";
 import { useInDisabledFieldset } from "./behavior/fieldset.ts";
-import { isDev } from "./dev.ts";
+import { isDev, mayHaveLabel } from "./dev.ts";
 import { useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
 import { useComponent } from "./use-component.ts";
@@ -101,9 +101,8 @@ export function Checkbox({
 
   const unnamed = !hasLabel && accessibleLabel === undefined && labelledBy === undefined;
   useEffect(() => {
-    if (!isDev || !unnamed) return;
-    const labels = [...(input.current?.labels ?? [])];
-    if (labels.some((element) => !element.contains(input.current))) return;
+    const box = input.current;
+    if (!isDev || !unnamed || mayHaveLabel(box, (element) => !element.contains(box))) return;
     console.error(
       "[uiuxengine] <Checkbox> has no accessible name. Set label or accessibleLabel, put it in a <Field>, or point a <label> at its id.",
     );

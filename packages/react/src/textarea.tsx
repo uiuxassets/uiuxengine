@@ -10,7 +10,7 @@ import {
 import { useFieldControl, withField } from "./behavior/field.ts";
 import { useInDisabledFieldset } from "./behavior/fieldset.ts";
 import { useTextValue } from "./behavior/text.ts";
-import { isDev } from "./dev.ts";
+import { isDev, mayHaveLabel } from "./dev.ts";
 import { renderParts } from "./parts.tsx";
 import { useComponent } from "./use-component.ts";
 
@@ -83,7 +83,7 @@ export function Textarea({
 
   const unnamed = accessibleLabel === undefined && labelledBy === undefined;
   useEffect(() => {
-    if (!isDev || !unnamed || (textarea.current?.labels?.length ?? 0) > 0) return;
+    if (!isDev || !unnamed || mayHaveLabel(textarea.current)) return;
     console.error(
       "[uiuxengine] <Textarea> has no accessible name. Put it in a <Field>, or set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the textarea's id.",
     );

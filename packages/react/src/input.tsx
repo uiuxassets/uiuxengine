@@ -10,7 +10,7 @@ import {
 import { useFieldControl, withField } from "./behavior/field.ts";
 import { useInDisabledFieldset } from "./behavior/fieldset.ts";
 import { useTextValue } from "./behavior/text.ts";
-import { isDev } from "./dev.ts";
+import { isDev, mayHaveLabel } from "./dev.ts";
 import { type IconSource, toIconRef, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
 import { useComponent } from "./use-component.ts";
@@ -89,7 +89,7 @@ export function Input({
 
   const unnamed = accessibleLabel === undefined && labelledBy === undefined;
   useEffect(() => {
-    if (!isDev || !unnamed || (input.current?.labels?.length ?? 0) > 0) return;
+    if (!isDev || !unnamed || mayHaveLabel(input.current)) return;
     console.error(
       "[uiuxengine] <Input> has no accessible name. Put it in a <Field>, or set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the input's id.",
     );

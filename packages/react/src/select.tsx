@@ -23,7 +23,7 @@ import { useInDisabledFieldset } from "./behavior/fieldset.ts";
 import { ItemOwnerProvider, useItemIds } from "./behavior/items.tsx";
 import { usePopover } from "./behavior/overlay.ts";
 import { useTypeahead } from "./behavior/typeahead.ts";
-import { isDev } from "./dev.ts";
+import { isDev, mayHaveLabel } from "./dev.ts";
 import { useIconRenderer } from "./icons.tsx";
 import { Option } from "./option.tsx";
 import { renderParts } from "./parts.tsx";
@@ -200,7 +200,7 @@ export function Select({
     setLabelText(text === "" ? undefined : text);
   }, [unnamed, open]);
   useEffect(() => {
-    if (!isDev || !unnamed || (trigger.current?.labels?.length ?? 0) > 0) return;
+    if (!isDev || !unnamed || mayHaveLabel(trigger.current)) return;
     console.error(
       "[uiuxengine] <Select> has no accessible name. Put it in a <Field>, or set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the select's id.",
     );

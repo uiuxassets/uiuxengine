@@ -29,7 +29,7 @@ import { useControllableState } from "./behavior/controllable.ts";
 import { useInDisabledFieldset } from "./behavior/fieldset.ts";
 import { ItemOwnerProvider, useItemBinding, useItemIds } from "./behavior/items.tsx";
 import { useTextValue } from "./behavior/text.ts";
-import { isDev } from "./dev.ts";
+import { isDev, mayHaveLabel } from "./dev.ts";
 import { type IconSource, toIconRef, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
 import { setRefs } from "./tabs.tsx";
@@ -153,7 +153,7 @@ export function SearchField({
 
   const unnamed = accessibleLabel === undefined && rest["aria-labelledby"] === undefined;
   useEffect(() => {
-    if (!isDev || !unnamed || (input.current?.labels?.length ?? 0) > 0) return;
+    if (!isDev || !unnamed || mayHaveLabel(input.current)) return;
     console.error(
       "[uiuxengine] <SearchField> has no accessible name. Set accessibleLabel, aria-labelledby, or a <label> whose htmlFor is the field's id.",
     );
