@@ -25,9 +25,18 @@ describe("link design", () => {
     });
     expect(rest.layout.padding).toEqual({ x: 0, y: 0 });
     expect(rest.layout.height).toBe("hug");
+    expect(rest.layout.minHeight).toBeUndefined();
     expect(link({}, { pointer: "hover" }).style.foreground).toEqual({
       token: "color.fg.link-hover",
     });
+  });
+
+  it("is muted text that turns to the default color on hover, in the muted tone", () => {
+    const color = (states = {}) => link({ tone: "muted" }, states).style.foreground;
+    expect(color()).toEqual({ token: "color.fg.muted" });
+    expect(color({ pointer: "hover" })).toEqual({ token: "color.fg.default" });
+    expect(color({ pointer: "pressed" })).toEqual({ token: "color.fg.default" });
+    expect(underlined(link({ tone: "muted" }, { pointer: "hover" }))).toBe(true);
   });
 
   it("underlines an inline link always, and one on its own on hover and press", () => {

@@ -3,7 +3,7 @@ import { token } from "@uiuxengine/tokens";
 
 export const textDesign = defineDesign({
   component: "uiux.text",
-  axes: ["tone"],
+  axes: ["tone", "size", "weight"],
   states: {},
   root: {
     id: "root",
@@ -22,6 +22,21 @@ export const textDesign = defineDesign({
     ],
   },
   rules: [
+    {
+      id: "size-sm",
+      when: { props: { size: "sm" } },
+      set: { text: { style: { typography: token("text.body.sm") } } },
+    },
+    {
+      id: "strong",
+      when: { props: { weight: "strong" } },
+      set: { text: { style: { typography: token("text.body-strong.md") } } },
+    },
+    {
+      id: "strong-sm",
+      when: { props: { size: "sm", weight: "strong" } },
+      set: { text: { style: { typography: token("text.body-strong.sm") } } },
+    },
     {
       id: "tone-muted",
       when: { props: { tone: "muted" } },

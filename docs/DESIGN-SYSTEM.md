@@ -68,15 +68,16 @@ Type follows one ramp of font size and line height pairs: 11/16, 12/16, 13/18, 1
 
 Text styles are typography composites grouped by role, with a size suffix where a role has more than one. Components bind to a style rather than to font sizes.
 
-| Style                        | Ramp steps               | Weight   | Use                                       |
-| ---------------------------- | ------------------------ | -------- | ----------------------------------------- |
-| `text.caption`               | `xs`                     | regular  | Meta and helper text                      |
-| `text.body.{sm,md,lg}`       | `sm`, `md`, `lg`         | regular  | Text that may wrap, such as a description |
-| `text.control.{sm,md,lg}`    | `sm`, `md`, `lg`         | medium   | Text in a control, a label or a value     |
-| `text.heading.{sm,md,lg,xl}` | `md`, `lg`, `2xl`, `3xl` | semibold | Titles of dialogs, panels and sections    |
-| `text.code`                  | `sm`, in the mono family | regular  | Code and values a person may copy         |
+| Style                         | Ramp steps               | Weight   | Use                                       |
+| ----------------------------- | ------------------------ | -------- | ----------------------------------------- |
+| `text.caption`                | `xs`                     | regular  | Meta and helper text                      |
+| `text.body.{sm,md,lg}`        | `sm`, `md`, `lg`         | regular  | Text that may wrap, such as a description |
+| `text.body-strong.{sm,md,lg}` | `sm`, `md`, `lg`         | semibold | Body text that stands out, such as a name |
+| `text.control.{sm,md,lg}`     | `sm`, `md`, `lg`         | medium   | Text in a control, a label or a value     |
+| `text.heading.{sm,md,lg,xl}`  | `md`, `lg`, `2xl`, `3xl` | semibold | Titles of dialogs, panels and sections    |
+| `text.code`                   | `sm`, in the mono family | regular  | Code and values a person may copy         |
 
-Weights and families are theme tokens: `font.weight.body`, `font.weight.control`, `font.weight.heading`, `font.family.ui` and `font.family.code`.
+Weights and families are theme tokens: `font.weight.body`, `font.weight.control`, `font.weight.heading`, `font.weight.strong`, `font.family.ui` and `font.family.code`.
 
 ## Motion
 

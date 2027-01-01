@@ -120,14 +120,14 @@ The model expresses this without a core change beyond the host relationships, so
 
 ### Design and Figma
 
-- **Segmented control:** a track with the control's stroke, holding the segments 2 px inside it. An unchecked segment is its label in `color.fg.muted`, which hover brightens to `color.fg.default` without a background, as a tab's does. The checked one is drawn as a secondary Button, and hover doesn't change it. Pointer and focus follow the segment; disabled suppresses them. A segment's corners and the gap between segments follow the track, and on the web the checked look slides between segments (see [Sliding indicators](#sliding-indicators)).
+- **Segmented control:** a track with the control's stroke and a Button's height, holding the segments 2 px inside it, in three sizes ([ADR 0066](0066-control-sizes-and-defaults.md)). An unchecked segment is its label in `color.fg.muted`, which hover brightens to `color.fg.default` without a background, as a tab's does. The checked one is drawn as a secondary Button, and hover doesn't change it. Pointer and focus follow the segment; disabled suppresses them. A segment's corners and the gap between segments follow the track, and on the web the checked look slides between segments (see [Sliding indicators](#sliding-indicators)).
 - **Tab:** the label centred in the tab, above an indicator on its bottom edge, which the selected tab fills with `color.item.indicator`. A transparent spacer as tall as the indicator sits on the top edge, so the label stays centred at any control height. Pointer and focus follow the tab. On the web, the underline slides between tabs.
 - **TabList and Toolbar:** a horizontal frame of their items, with no style of their own, so a bar's surface is the host's.
 - **TabPanel:** a frame that holds its content, with the focus ring the panel takes.
 
 In Figma, each is a component set, with focus as a ring toggle as for Select. Tabs as a whole are an arrangement a designer makes from a TabList and TabPanels, as a developer does.
 
-- **Variants:** a segment has 6, its pointer, checked and disabled states with disabled suppressing pointer, and a tab has 6, the same with selected. The segmented control, the tab list, the tab panel and the toolbar have one each, and the tab panel's focus is its ring toggle. That's 16 variants in six sets.
+- **Variants:** a segment has 18, its pointer, checked and disabled states with disabled suppressing pointer, in three sizes, and a tab has 6, the same with selected and one size. The segmented control has 3. The tab list, the tab panel and the toolbar have one each, and the tab panel's focus is its ring toggle. That's 30 variants in six sets.
 - **Identity:** each set and layer has its Engine id, as every component does, so renaming a prop, a part or a value keeps instances linked through `key`. The radio a segment covers has no layer, so it has no identity in Figma.
 
 ### Sliding indicators
@@ -157,7 +157,7 @@ The tab list declares `{ state: "selected", part: "indicator" }` on its `tabs` s
   - The slot takes several items.
   - A design has at most one indicator.
   - On every item the slot accepts, `state` is a boolean state the owner sets, with no event of its own, and a state dimension follows it.
-  - The item's design has no variant axes, because one layer can't draw several items' looks at once.
+  - The item's design has no variant axes but those its owner sets for every item, and no rule on one changes what the layer draws, because one layer can't draw several items' looks at once ([ADR 0066](0066-control-sizes-and-defaults.md)).
   - `part` is a frame of the item.
   - `duration` is a duration token.
   - `validateDesign` takes the other components' designs as a `design` lookup for these checks. The manifest and the Figma plan pass it.

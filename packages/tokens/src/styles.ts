@@ -5,7 +5,7 @@ type Step = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
 
 const text = (
   step: Step,
-  weight: "body" | "control" | "heading",
+  weight: "body" | "strong" | "control" | "heading",
   family: "ui" | "code" = "ui",
   description?: string,
 ) =>
@@ -25,6 +25,7 @@ const text = (
  * different modes.
  */
 const body = "Text that reads as prose and may wrap, such as a description.";
+const strong = "Body text that stands out, such as a name or a status in a line of text.";
 const control = "Text in a control, such as a label or a value.";
 const heading = "The title of a dialog, a panel or a section.";
 
@@ -35,6 +36,11 @@ export const styleTokens = {
       sm: text("sm", "body", "ui", body),
       md: text("md", "body", "ui", body),
       lg: text("lg", "body", "ui", body),
+    },
+    "body-strong": {
+      sm: text("sm", "strong", "ui", strong),
+      md: text("md", "strong", "ui", strong),
+      lg: text("lg", "strong", "ui", strong),
     },
     control: {
       sm: text("sm", "control", "ui", control),

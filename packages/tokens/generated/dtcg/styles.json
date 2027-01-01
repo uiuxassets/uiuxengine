@@ -42,6 +42,38 @@
         "$description": "Text that reads as prose and may wrap, such as a description."
       }
     },
+    "body-strong": {
+      "sm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.sm}",
+          "lineHeight": "{font.line-height.sm}",
+          "fontWeight": "{font.weight.strong}"
+        },
+        "$description": "Body text that stands out, such as a name or a status in a line of text."
+      },
+      "md": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.md}",
+          "lineHeight": "{font.line-height.md}",
+          "fontWeight": "{font.weight.strong}"
+        },
+        "$description": "Body text that stands out, such as a name or a status in a line of text."
+      },
+      "lg": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{font.family.ui}",
+          "fontSize": "{font.size.lg}",
+          "lineHeight": "{font.line-height.lg}",
+          "fontWeight": "{font.weight.strong}"
+        },
+        "$description": "Body text that stands out, such as a name or a status in a line of text."
+      }
+    },
     "control": {
       "sm": {
         "$type": "typography",

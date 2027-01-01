@@ -24,6 +24,7 @@ export const defaultTheme = {
       control: alias("fontWeight", "font.weight.medium"),
       body: alias("fontWeight", "font.weight.regular"),
       heading: alias("fontWeight", "font.weight.semibold"),
+      strong: alias("fontWeight", "font.weight.semibold"),
     },
   },
   icon: {

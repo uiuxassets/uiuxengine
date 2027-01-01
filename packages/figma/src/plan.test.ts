@@ -557,11 +557,11 @@ describe("Link in Figma", () => {
     return found;
   };
 
-  it("plans three pointer states by inline, with focus as a ring toggle", () => {
+  it("plans three pointer states by inline, in two tones and sizes, with focus as a ring toggle", () => {
     expect(link.columns).toEqual(["pointer", "inline"]);
-    expect(link.variants).toHaveLength(3 * 2);
+    expect(link.variants).toHaveLength(3 * 2 * 2 * 2);
     expect(link.toggles).toEqual(["focus"]);
-    expect(link.description).toContain("in the font of the text around it");
+    expect(link.description).toContain("in the font of its sentence");
     expect(link.limitations).toContain(
       '"href" is where the link goes, which Figma doesn\'t model.',
     );
@@ -569,10 +569,10 @@ describe("Link in Figma", () => {
 
   it("underlines through the underlined copy of body text, except a standalone link at rest", () => {
     for (const variant of link.variants) {
-      const { pointer, inline } = variant.values;
+      const { pointer, inline, size } = variant.values;
       const underlined = inline === "true" || pointer !== "rest";
       expect(label(variant).textStyle, variant.name).toBe(
-        underlined ? "text.body.md#underline" : "text.body.md",
+        underlined ? `text.body.${size}#underline` : `text.body.${size}`,
       );
     }
     const base = plan.styles.find((style) => style.id === "text.body.md");
@@ -585,14 +585,13 @@ describe("Link in Figma", () => {
     });
     expect(
       plan.styles.filter((style) => style.id.endsWith("#underline")).map((style) => style.id),
-    ).toEqual(["text.body.md#underline"]);
+    ).toEqual(["text.body.sm#underline", "text.body.md#underline"]);
   });
 
-  it("gives a link on its own a small control's height, and an inline link no minimum", () => {
-    for (const variant of link.variants) {
-      expect(variant.root.props.kind === "frame" && variant.root.props.minHeight).toEqual(
-        variant.values.inline === "true" ? undefined : { variable: "control.height.sm" },
-      );
+  it("is as high as its text", () => {
+    for (const { name, root } of link.variants) {
+      expect(root.props, name).toMatchObject({ height: "hug" });
+      expect(root.props.kind === "frame" && root.props.minHeight, name).toBeUndefined();
     }
   });
 

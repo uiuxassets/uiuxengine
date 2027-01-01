@@ -174,7 +174,7 @@ describe("a prop the owner sets", () => {
     expect(result.issues).toEqual([
       {
         code: "unknown_prop",
-        path: "slots.items[0].props.size",
+        path: "slots.items.0.props.size",
         message: '"size" is set by the component that holds it. Set it there.',
       },
     ]);
