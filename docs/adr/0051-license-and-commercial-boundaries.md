@@ -9,7 +9,7 @@ Accepted, for 0.7.0, the first release without the Figma plugin. It changes no l
 The Engine is under the MIT license ([LICENSE](../../LICENSE)), its names are covered by a trademark policy ([TRADEMARKS.md](../../TRADEMARKS.md)), and a commercial product, Pro, is planned ([COMMERCIAL.md](../COMMERCIAL.md)). Five things were assumed and never written down:
 
 - **Why MIT.** Tools at the same layer use Apache 2.0, UI SDK among them ([landscape review](../reviews/landscape-2026-12.md)). The choice is easiest to examine while the Engine is an early preview.
-- **What is free and what is Pro.** The Engine has no outside users yet, so the line can still be drawn where it serves the product, as long as what was released keeps its license.
+- **What is free and what is Pro.** The Engine is before 1.0, so the line can still be drawn where it serves the product, as long as what was released keeps its license.
 - **What a tier is.** A registry item carries a `license` and an `access` ([ADR 0017](0017-registry-items.md)), each release's registry is a snapshot that never changes ([ADR 0020](0020-registry-snapshots.md)), and the item hash covers one of the two fields and not the other ([ADR 0022](0022-native-registry-format.md)). Nothing says what these mean for an item that moves between free and Pro.
 - **What covers Figma.** A plugin writes variables, styles and component sets into a person's file. Nothing states the license of what it generates, or of an official library file.
 - **Where contributions come from.** They are accepted under MIT ([CONTRIBUTING.md](../../CONTRIBUTING.md)), with no statement of origin.

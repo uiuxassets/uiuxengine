@@ -2,18 +2,28 @@
 
 The seven packages in `packages/` (all but `fixtures`) share one version and are released together ([ADR 0009](adr/0009-version-policy.md)). A release is a commit tagged `v<version>`. It publishes the packages to npm, adds the registry snapshot at `https://uiuxengine.com/r/v/<version>/` ([ADR 0020](adr/0020-registry-snapshots.md)) and deploys the site. The reasons are in [ADR 0019](adr/0019-releases.md).
 
+## Between releases
+
+Publishing takes a person's time, so a release carries a lot of work. That work collects on the `next` branch:
+
+- A change to `packages/` or `registry/`, and any change to the site or the docs that goes with it, is a pull request into `next`. CI runs on it as on any other.
+- A change to `apps/site`, `docs` or `scripts` that can't wait is a pull request into `main`, and the site deploys from there. Then rebase `next` on `main`.
+- `pnpm site:preview` builds the site from `next`'s definitions, to review locally. It is never deployed.
+
 ## Every release
+
+The release commit is the last one on `next`, and its pull request merges `next` into `main`. Pull requests are rebase-merged, which makes new commits, so after the release `next` starts again from `main`.
+
 
 1. Add the changes under `## <version>` at the top of [CHANGELOG.md](../CHANGELOG.md).
 2. Run `pnpm release version <version>`. It sets the version of the seven packages, runs `pnpm generate`, records the identity baseline ([ADR 0012](adr/0012-rename-identity.md)) and writes `registry/releases/<version>/`. It refuses a version that isn't after the last release, and one without a changelog entry. Until the tag exists, `pnpm test` fails if a later change makes the snapshot stale. Since nothing has released it yet, delete `registry/releases/<version>/` and run this step again.
 
    Then put the new version in the examples of the guides and [DISTRIBUTION.md](DISTRIBUTION.md). `pnpm test` names each one that is out of date.
-3. Review the diff, run the checks in [CONTRIBUTING.md](../CONTRIBUTING.md), then commit on a branch and open a pull request:
+3. Review the diff, run the checks in [CONTRIBUTING.md](../CONTRIBUTING.md), then commit on `next` and open a pull request into `main`:
 
    ```bash
-   git switch -c release-<version>
    git add -A && git commit -m "Release <version>"
-   git push origin release-<version>
+   git push origin next
    ```
 
 4. Merge the pull request once CI passes, then wait for CI to pass on `main` for the merged commit. Tag that commit, and push only the tag:
@@ -26,7 +36,7 @@ The seven packages in `packages/` (all but `fixtures`) share one version and are
 
 5. The tag starts [publish.yml](../.github/workflows/publish.yml). After a reviewer approves the `publish` environment:
    - `pnpm release gate` checks that a CI run from a push to `main` passed the required `check` and `visual` jobs on exactly the tagged commit, and waits while that run is still going. A pull request's run doesn't count, because merging can make a new commit.
-   - It runs every check, then `pnpm release publish`.
+   - It runs `pnpm generate:check` and `pnpm release publish`, which checks the packed packages. Lint, types and tests don't run again: the gate requires that they passed on this commit.
    - Its `verify` job checks the release from outside, as described under [After a release](#after-a-release).
 6. Once the packages are on npm, a maintainer [deploys the site](#the-site). The `verify` job waits up to ten minutes for it. If the site was deployed later, run that job again.
 

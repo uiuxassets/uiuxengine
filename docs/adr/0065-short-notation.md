@@ -84,7 +84,7 @@ The flatter JSON is then the first to test, and the notation above the second.
 ## Alternatives considered
 
 - **Build the notation now.** It works, and this model writes it reliably. It costs a second public format for a saving that nobody has asked for.
-- **Make the flatter JSON the spec format.** Without outside users this is the time to change a format, so it is the strongest alternative. It saves the same 29%. But a text that starts with `$` would need an escape, a node's kind would be a key instead of a value, and an unknown name could no longer be reported as a wrong prop, slot or event. The validator's messages are what a model corrects itself with.
+- **Make the flatter JSON the spec format.** Before 1.0 is the time to change a format, so it is the strongest alternative. It saves the same 29%. But a text that starts with `$` would need an escape, a node's kind would be a key instead of a value, and an unknown name could no longer be reported as a wrong prop, slot or event. The validator's messages are what a model corrects itself with.
 - **Positional arguments,** as A2UI Express and OpenUI Lang have. They save more, and make the order of a contract's props part of its API. Leaving out only the name of a component's main argument, such as a Button's label, takes the saving from 29% to 34%.
 - **Export contracts to A2UI Express or OpenUI Lang.** The saving is the largest, about half. The Engine would then follow another project's language and its versions, and shared state and actions would have to fit it. It stays possible, since a catalog can be generated from the contracts.
 
