@@ -28,11 +28,13 @@ export type ShellStart = Pick<ShellState, "page" | "root">;
 export interface ShellActions {
   /** Shows a page that is open, or opens it. */
   show(path: string): void;
+  /** Shows a page in a kept tab of its own. */
+  add(path: string): void;
   keep(path: string): void;
   close(path: string): void;
 }
 
-const NO_ACTIONS: ShellActions = { show() {}, keep() {}, close() {} };
+const NO_ACTIONS: ShellActions = { show() {}, add() {}, keep() {}, close() {} };
 
 let state: ShellState | undefined;
 let actions = NO_ACTIONS;
@@ -51,6 +53,7 @@ export const shell = {
 };
 
 export const showPage = (path: string) => actions.show(path);
+export const addPage = (path: string) => actions.add(path);
 export const keepPage = (path: string) => actions.keep(path);
 export const closePage = (path: string) => actions.close(path);
 

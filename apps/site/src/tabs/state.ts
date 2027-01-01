@@ -41,6 +41,17 @@ export function openTab(state: PageTabs, page: PageTab): PageTabs {
   return { tabs, active: page.path, preview: page.path };
 }
 
+/** Shows a page in a kept tab of its own, after the active one. The preview stays. */
+export function addTab(state: PageTabs, page: PageTab): PageTabs {
+  if (state.tabs.some(({ path }) => path === page.path)) {
+    return keepTab({ ...state, active: page.path }, page.path);
+  }
+  const after = state.tabs.findIndex(({ path }) => path === state.active);
+  const tabs = [...state.tabs];
+  tabs.splice(after < 0 ? tabs.length : after + 1, 0, page);
+  return { ...state, tabs, active: page.path };
+}
+
 /** Keeps a preview, so the next page opens beside it. */
 export function keepTab(state: PageTabs, path: string): PageTabs {
   return state.preview === path ? { ...state, preview: null } : state;

@@ -41,7 +41,8 @@ import { SITE_URL } from "./src/config.ts";
 import { islands } from "./src/islands/index.tsx";
 import { TOKEN_SHEET } from "./src/islands/token-store.ts";
 import { LEGAL } from "./src/pages/other.tsx";
-import { href, RESERVED_PATHS, UNGROUPED } from "./src/site.ts";
+import type { SearchEntry } from "./src/search.ts";
+import { href, RESERVED_PATHS, SECTIONS, UNGROUPED } from "./src/site.ts";
 
 const released = releasedVersions();
 const generated = join(siteRoot, "../../registry/generated");
@@ -220,14 +221,57 @@ describe("the built site", () => {
   });
 
   it("puts every component in a group of the sidebar", () => {
-    const sidebar =
-      html("/components/").match(/<div [^>]*data-island="sidebar".*?<\/nav>/s)?.[0] ?? "";
+    const sidebar = html("/components/").match(/<div [^>]*data-section=.*?<\/nav>/s)?.[0] ?? "";
     expect(sidebar).not.toContain(`>${UNGROUPED}<`);
     for (const { path } of site.pages) {
       if (path.startsWith("/components/") && path !== "/components/") {
         expect(sidebar, path).toContain(`href="..${path}"`);
       }
     }
+  });
+
+  it("lists a section's pages beside the sections, and everything under one of them", () => {
+    const listed = (path: string) => {
+      const list = html(path).match(/<div [^>]*data-section="([^"]*)".*?<\/nav>/s);
+      const links = [...(list?.[0] ?? "").matchAll(/href="([^"]*)"/g)].map(([, to]) =>
+        new URL(to ?? "", `${SITE_URL}${path}`).href.slice(SITE_URL.length),
+      );
+      return { section: list?.[1], links };
+    };
+    expect(listed("/pro/")).toEqual({
+      section: "/",
+      links: ["/", "/pro/", ...LEGAL.map(({ path }) => path)],
+    });
+    expect(listed("/docs/theming/").links).toEqual(
+      site.pages.map(({ path }) => path).filter((path) => path.startsWith("/docs/")),
+    );
+    expect(listed("/tokens/").links).toContain("/tokens/#collection-density");
+    expect(listed("/changelog/").links[0]).toMatch(/^\/changelog\/#\d/);
+    const all = SECTIONS.flatMap(({ path }) => [path, ...listed(path).links]);
+    for (const { path, hidden } of site.pages) {
+      if (!hidden) expect(all, path).toContain(path);
+    }
+  });
+
+  it("writes what the search finds, with an address that exists for each", () => {
+    const entries: SearchEntry[] = JSON.parse(readFileSync(join(out, "search.json"), "utf8"));
+    expect(new Set(entries.map(({ kind }) => kind))).toEqual(
+      new Set(["page", "heading", "version", "prop", "slot", "event", "token"]),
+    );
+    expect(entries.filter(({ kind }) => kind === "page").map(({ path }) => path)).toEqual(
+      site.pages.filter(({ hidden }) => !hidden).map(({ path }) => path),
+    );
+    const documents = new Map<string, Set<string>>();
+    for (const { path: to, title } of entries) {
+      const [path = "", id] = to.split("#");
+      const ids =
+        documents.get(path) ??
+        new Set([...html(path).matchAll(/ id="([^"]+)"/g)].map((match) => match[1] ?? ""));
+      documents.set(path, ids);
+      if (id !== undefined) expect(ids.has(id), `${title} at ${to}`).toBe(true);
+    }
+    const keys = entries.map(({ kind, title, path }) => `${kind} ${title} ${path}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 
   it("links each component and block to its source folder", () => {
@@ -1139,8 +1183,11 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         expect(await page.getByRole("banner").count()).toBe(1);
         expect(await page.getByRole("main").count()).toBe(1);
         expect(await page.getByRole("contentinfo").count()).toBe(1);
-        expect(await page.getByRole("navigation", { name: "Site", exact: true }).count()).toBe(1);
-        expect(await page.getByRole("navigation").count()).toBe(1);
+        const navigations = page.getByRole("complementary", { name: "Sidebar" });
+        for (const name of ["Sections", "Components"]) {
+          expect(await navigations.getByRole("navigation", { name, exact: true }).count()).toBe(1);
+        }
+        expect(await page.getByRole("navigation").count()).toBe(2);
         expect(
           await page.evaluate(() => document.body.firstElementChild?.getAttribute("href")),
         ).toBe("#main");
@@ -1240,7 +1287,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           }
           expect(
             await page
-              .locator('#sidebar [aria-current="page"]')
+              .locator('#sidebar [data-section] [aria-current="page"]')
               .evaluate((element) => getComputedStyle(element).borderInlineStartStyle),
           ).toBe("solid");
           await close();
@@ -1343,6 +1390,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         expect(await page.locator("#bottom-panel").isVisible()).toBe(true);
         expect(await page.getByRole("tablist", { name: "Panels" }).count()).toBe(0);
         await page.getByRole("button", { name: "Menu" }).click();
+        expect(await page.locator(".sidebar-search").isVisible()).toBe(false);
         const dialogLink = page.locator("#sidebar").getByRole("link", { name: "Dialog" });
         await expect.poll(() => dialogLink.isVisible()).toBe(true);
         await dialogLink.click();
@@ -1356,6 +1404,8 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         expect(await page.getByRole("radiogroup", { name: "Color mode" }).count()).toBe(0);
         await page.locator("#sidebar").getByRole("link", { name: "Select", exact: true }).click();
         await page.waitForURL("**/components/select/");
+        await page.locator("#sidebar").getByRole("link", { name: "Docs", exact: true }).click();
+        await page.waitForURL("**/docs/");
         await close();
       });
 
@@ -1496,9 +1546,9 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await close();
       });
 
-      it("resizes each panel with single clicks from the Sizes menu, within its bounds", async () => {
+      it("resizes each panel with single clicks from the View menu, within its bounds", async () => {
         const { page, errors, close } = await isolated("/components/button/");
-        const sizes = page.getByRole("button", { name: "Sizes" });
+        const sizes = page.getByRole("button", { name: "View" });
         const item = (name: string) => page.getByRole("menuitem", { name });
         const press = async (name: string) => {
           await sizes.click();
@@ -1583,7 +1633,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         for (const splitter of await blocked.page.locator(".panel-splitter").all()) {
           expect(await splitter.isHidden()).toBe(true);
         }
-        expect(await blocked.page.locator(".panel-sizes").isHidden()).toBe(true);
+        expect(await blocked.page.locator(".view-menu").isHidden()).toBe(true);
         await blocked.close();
 
         const { page, close } = await isolated("/components/button/");
@@ -1602,7 +1652,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await expect.poll(shown).toEqual(["Resize inspector", "Resize sidebar"]);
         await page.setViewportSize({ width: 600, height: 800 });
         expect(await shown()).toEqual([]);
-        expect(await page.locator(".panel-sizes").isVisible()).toBe(false);
+        expect(await page.locator(".view-menu").isVisible()).toBe(false);
         await close();
       });
 
@@ -1841,8 +1891,9 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
             const top = document.getElementById(id)?.getBoundingClientRect().top;
             return !!area && top !== undefined && top >= area.top - 1 && top < area.bottom;
           }, id);
-        await side(page, "Density").click();
+        await side(page, "Tokens").click();
         await expectTabs(page, ["*Tokens~"]);
+        await side(page, "Density").click();
         await expect.poll(() => isShown("collection-density")).toBe(true);
         expect(new URL(page.url()).hash).toBe("#collection-density");
         await side(page, "Theme").click();
@@ -1850,7 +1901,251 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await page.goBack();
         await expect.poll(() => new URL(page.url()).hash).toBe("#collection-density");
         await page.goBack();
+        await page.goBack();
         await expect.poll(() => title(page)).toBe("Button");
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("lists the pages of the section that is shown, and keeps each list's place", async () => {
+        const { page, errors, close } = await isolated("/components/button/");
+        await page.setViewportSize({ width: 1300, height: 600 });
+        const list = page.locator("#sidebar [data-section]");
+        const section = () => list.getAttribute("data-section");
+        const scroller = list.locator(SCROLLER);
+        const current = (name: string) => side(page, name).getAttribute("aria-current");
+        expect(await section()).toBe("/components/");
+        expect(await current("Components")).toBe("page");
+        await side(page, "Menu").dblclick();
+        await expectTabs(page, ["*Menu"]);
+        await list.locator("summary").first().click();
+        await expect.poll(() => side(page, "Link Button").isVisible()).toBe(false);
+        await scroller.evaluate((element) => element.scrollTo(0, 60));
+
+        await side(page, "Docs").click();
+        await expectTabs(page, ["Menu", "*Docs~"]);
+        await expect.poll(section).toBe("/docs/");
+        expect(await current("Docs")).toBe("page");
+        expect(await current("Introduction")).toBe("page");
+        expect(await scroller.evaluate((element) => element.scrollTop)).toBe(0);
+        await side(page, "Installation").click();
+        await expectTabs(page, ["Menu", "*Installation~"]);
+        expect(await section()).toBe("/docs/");
+
+        // The list follows a tab too, and comes back as it was.
+        await tab(page, "Menu").click();
+        await expect.poll(section).toBe("/components/");
+        expect(await scroller.evaluate((element) => element.scrollTop)).toBe(60);
+        expect(await side(page, "Link Button").isVisible()).toBe(false);
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("fills the sidebar below a short list, docked and in one column", async () => {
+        for (const width of [1280, 390]) {
+          const { page, close } = await isolated("/docs/theming/", {
+            options: { viewport: { width, height: 1000 } },
+          });
+          if (width === 390) await page.getByRole("button", { name: "Menu", exact: true }).click();
+          const sidebar = await page.locator("#sidebar").boundingBox();
+          for (const part of [".sidebar-sections", ".sidebar-list"]) {
+            const box = await page.locator(part).boundingBox();
+            if (!sidebar || !box) throw new Error("The sidebar isn't shown.");
+            expect(Math.abs(box.y + box.height - sidebar.y - sidebar.height)).toBeLessThan(1);
+          }
+          await close();
+        }
+      });
+
+      it("names a section beside its icon, as soon as the pointer or the focus is on it", async () => {
+        const { page, close } = await isolated("/components/button/");
+        const name = page.locator("#sidebar [role='tooltip']", { hasText: "Changelog" });
+        expect(await name.isVisible()).toBe(false);
+        await side(page, "Changelog").hover();
+        expect(await name.isVisible()).toBe(true);
+        const [icon, label] = [
+          await side(page, "Changelog").boundingBox(),
+          await name.boundingBox(),
+        ];
+        if (!icon || !label) throw new Error("The name isn't shown.");
+        expect(label.x).toBeGreaterThanOrEqual(icon.x + icon.width);
+        await close();
+      });
+
+      it("shows the sections' names when asked, from the first paint, and beside the same list", async () => {
+        const { page, errors, close } = await isolated("/components/button/");
+        const view = page.getByRole("button", { name: "View" });
+        const names = page.locator(".sidebar-labels");
+        const width = async (selector: string) =>
+          Math.round((await page.locator(selector).boundingBox())?.width ?? 0);
+        const before = { sidebar: await width("#sidebar"), list: await width(".sidebar-list") };
+        expect(before.sidebar).toBe(240);
+        expect(await names.isVisible()).toBe(false);
+
+        await view.click();
+        await page.getByRole("menuitem", { name: "Show section labels" }).click();
+        await expect.poll(() => names.isVisible()).toBe(true);
+        expect(await page.locator(".sidebar-icons").isVisible()).toBe(false);
+        expect(await width("#sidebar")).toBe(before.sidebar + 96);
+        expect(await width(".sidebar-list")).toBe(before.list);
+        const splitter = page.getByRole("separator", { name: "Resize sidebar" });
+        await expect.poll(() => splitter.getAttribute("aria-valuenow")).toBe("336");
+        await splitter.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect.poll(() => width("#sidebar")).toBe(344);
+
+        // Without its script the page has them too, so nothing moves as it loads.
+        await page.route("**/*.js", (route) => route.abort());
+        await page.reload();
+        expect(await names.isVisible()).toBe(true);
+        expect(await width("#sidebar")).toBe(344);
+        await page.unroute("**/*.js");
+        await page.reload();
+        await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+
+        // A narrower window has room for the icons only.
+        await page.setViewportSize({ width: 1087, height: 800 });
+        expect(await names.isVisible()).toBe(false);
+        await view.click();
+        const hide = page.getByRole("menuitem", { name: "Hide section labels" });
+        expect(await hide.getAttribute("aria-disabled")).toBe("true");
+        await page.keyboard.press("Escape");
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await view.click();
+        await hide.click();
+        await expect.poll(() => names.isVisible()).toBe(false);
+        expect(await width("#sidebar")).toBe(248);
+        expect(errors.filter((error) => !/Failed to load|ERR_FAILED/.test(error))).toEqual([]);
+        await close();
+      });
+
+      it("keeps 480 px for the canvas at every docked width, with the panels as wide as they go", async () => {
+        const { page, close } = await isolated("/components/button/");
+        for (const labels of ["hidden", "shown"]) {
+          await page.evaluate((labels) => {
+            localStorage.setItem("uiuxengine.section-labels", labels);
+            localStorage.setItem(
+              "uiuxengine.layout",
+              JSON.stringify({
+                version: 3,
+                panels: { sidebar: true, inspector: true, bottom: true },
+                sizes: { sidebar: 2000, inspector: 2000, bottom: null },
+              }),
+            );
+          }, labels);
+          await page.reload();
+          for (const width of [960, 1000, 1087, 1088, 1280, 1440, 1920]) {
+            await page.setViewportSize({ width, height: 800 });
+            const canvas = await page.locator(".canvas").boundingBox();
+            expect(Math.round(canvas?.width ?? 0), `${width}, ${labels}`).toBeGreaterThanOrEqual(
+              480,
+            );
+            expect(
+              await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+            ).toBe(0);
+          }
+        }
+        await close();
+      });
+
+      // By selector: Firefox crashes in axe after `getByLabel` has read an input's `labels` and the
+      // document has changed.
+      const field = (page: Page) => page.locator("#sidebar input[type='search']");
+      const results = (page: Page) => page.getByRole("listbox", { name: "Results" });
+
+      it("searches from the keyboard, and steps through the results in the preview tab", async () => {
+        const { page, errors, close } = await isolated("/components/button/");
+        await tab(page, "Button").dblclick();
+        await page.getByRole("button", { name: "Sidebar", exact: true }).click();
+        await expect.poll(() => page.locator("#sidebar").isVisible()).toBe(false);
+        // The shortcut opens a closed sidebar.
+        await page.keyboard.press("Control+k");
+        expect(await field(page).getAttribute("aria-label")).toBe("Search the site");
+        await expect
+          .poll(() => field(page).evaluate((element) => element === document.activeElement))
+          .toBe(true);
+        await page.keyboard.type("dialog");
+        const options = results(page).getByRole("option");
+        await expect.poll(() => options.first().textContent()).toContain("Dialog");
+        expect(await side(page, "Components").isVisible()).toBe(true);
+        expect(await page.locator("#sidebar [data-section]").count()).toBe(0);
+        expect(await axeViolations(page)).toEqual([]);
+
+        await page.keyboard.press("Enter");
+        await expectTabs(page, ["Button", "*Dialog~"]);
+        expect(await field(page).evaluate((element) => element === document.activeElement)).toBe(
+          true,
+        );
+        await field(page).fill("color.bg.canvas");
+        await expect.poll(() => options.count()).toBe(1);
+        await page.keyboard.press("Enter");
+        await expectTabs(page, ["Button", "*Tokens~"]);
+        await expect.poll(() => new URL(page.url()).hash).toBe("#color.bg.canvas");
+        expect(await field(page).inputValue()).toBe("color.bg.canvas");
+
+        await field(page).fill("nothing has this name");
+        await expect
+          .poll(() => page.locator("#sidebar").getByText("No results").isVisible())
+          .toBe(true);
+        await page.keyboard.press("Escape");
+        await expect.poll(() => side(page, "Density").isVisible()).toBe(true);
+        expect(errors).toEqual([]);
+        await close();
+      });
+
+      it("searches with the pointer, and says so when it can't", async () => {
+        let blocked = true;
+        const { page, close } = await isolated("/components/button/", {
+          setup: (page) =>
+            page.route("**/search.json", (route) => (blocked ? route.abort() : route.continue())),
+        });
+        await field(page).fill("s");
+        await expect
+          .poll(() => page.locator("#sidebar").getByText("couldn't load").isVisible())
+          .toBe(true);
+        blocked = false;
+        await field(page).fill("select");
+        await results(page).getByRole("option").first().click();
+        await expectTabs(page, ["*Select~"]);
+        await results(page).getByRole("option").first().dblclick();
+        await expectTabs(page, ["*Select"]);
+        await page.locator("#sidebar").getByRole("button", { name: "Clear" }).click();
+        await expect.poll(() => side(page, "Select").isVisible()).toBe(true);
+        await close();
+      });
+
+      it("opens a page that isn't open in a kept tab, from the button after the tabs", async () => {
+        const { page, errors, close } = await isolated("/components/button/");
+        await mark(page);
+        const add = page.getByRole("button", { name: "Open a page" });
+        const find = page.locator(".page-tabs input[type='search']");
+        await add.click();
+        const pages = page.getByRole("listbox", { name: "Pages" }).getByRole("option");
+        await expect.poll(() => pages.count()).toBeGreaterThan(50);
+        const names = () => pages.allTextContents();
+        expect((await names()).some((name) => name.startsWith("Button"))).toBe(false);
+        expect(await axeViolations(page)).toEqual([]);
+        await page.keyboard.type("checkb");
+        await expect.poll(() => pages.count()).toBe(1);
+        await page.keyboard.press("Enter");
+        await expectTabs(page, ["Button~", "*Checkbox"]);
+        expect(await title(page)).toBe("Checkbox");
+        expect(await page.getByRole("dialog", { name: "Open a page" }).count()).toBe(0);
+
+        // It starts again each time, and goes after the tab that is shown.
+        await tab(page, "Button").click();
+        await expectTabs(page, ["*Button~", "Checkbox"]);
+        await add.click();
+        await expect.poll(() => find.inputValue()).toBe("");
+        await find.fill("theming");
+        await pages.first().click();
+        await expectTabs(page, ["Button~", "*Theming and density", "Checkbox"]);
+        expect(await isMarked(page)).toBe(true);
+
+        await add.click();
+        await page.keyboard.press("Escape");
+        await expect.poll(() => page.getByRole("dialog", { name: "Open a page" }).count()).toBe(0);
+        expect(await add.evaluate((element) => element === document.activeElement)).toBe(true);
         expect(errors).toEqual([]);
         await close();
       });
@@ -1877,7 +2172,10 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await mark(page);
         expect(await strip(page).count()).toBe(0);
         await page.getByRole("button", { name: "Menu", exact: true }).click();
-        await side(page, "Select").click();
+        // Touch has no hover, so the sections have their names.
+        expect(await page.locator(".sidebar-labels").isVisible()).toBe(true);
+        await field(page).fill("select");
+        await page.getByRole("listbox", { name: "Results" }).getByRole("option").first().click();
         await page.waitForURL("**/components/select/");
         await expect.poll(() => title(page)).toBe("Select");
         expect(await isMarked(page)).toBe(false);

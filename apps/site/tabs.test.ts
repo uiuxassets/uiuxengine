@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createStore } from "./src/store.ts";
 import {
+  addTab,
   closeTab,
   HOME,
   keepTab,
@@ -36,6 +37,23 @@ describe("the page tabs", () => {
     const state = openTab(openTab(three, page("d")), page("a"));
     expect(paths(state)).toEqual(["/a/", "/b/", "/d/", "/c/"]);
     expect(state).toMatchObject({ active: "/a/", preview: "/d/" });
+  });
+
+  it("adds a page in a kept tab after the shown one, beside the preview", () => {
+    const state = addTab(openTab(three, page("d")), page("e"));
+    expect(paths(state)).toEqual(["/a/", "/b/", "/d/", "/e/", "/c/"]);
+    expect(state).toMatchObject({ active: "/e/", preview: "/d/" });
+    expect(addTab(startTabs(page("a")), page("b"))).toEqual({
+      tabs: [page("a"), page("b")],
+      active: "/b/",
+      preview: "/a/",
+    });
+  });
+
+  it("keeps and shows a page that is open when it's added again", () => {
+    const state = addTab(openTab(three, page("d")), page("d"));
+    expect(paths(state)).toEqual(["/a/", "/b/", "/d/", "/c/"]);
+    expect(state).toMatchObject({ active: "/d/", preview: null });
   });
 
   it("replaces a preview that isn't shown, where it stands", () => {

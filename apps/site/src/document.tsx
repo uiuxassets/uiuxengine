@@ -2,8 +2,9 @@ import { Bar, Link, Panel, Text } from "@uiuxengine/react";
 import { REPOSITORY_URL, SITE_URL } from "./config.ts";
 import { Island } from "./island.tsx";
 import { PANEL_IDS } from "./islands/panel-sizes.tsx";
+import { RESTORE_LIST } from "./islands/sidebar.tsx";
 import { APPLY_TOKENS } from "./islands/token-store.ts";
-import { type Heading, href, type NavGroup, type Page, type SiteData } from "./site.ts";
+import { type Heading, href, type Page, type SectionLists, type SiteData } from "./site.ts";
 import { APPLY_SETTINGS } from "./store.ts";
 import type { ShellStart, ShownPage } from "./tabs/shell.ts";
 
@@ -14,31 +15,49 @@ export interface Assets {
 }
 
 /**
- * Runs at the end of the shell, once its regions are laid out: restores where the sidebar was
- * scrolled to, then scrolls the current link into view if it isn't, and saves the position when
- * the page is left. Storage that throws leaves the sidebar at the top.
+ * Runs at the end of the shell, once its regions are laid out: restores where the section's list was
+ * scrolled to, then scrolls the current link into view if it isn't, and saves the position as the
+ * list scrolls and the page is left. The sidebar asks for the same with an event when it lists another section. Storage that
+ * throws leaves the list at the top.
  */
 export const RESTORE_SIDEBAR = `(() => {
-  const current = document.querySelector('#sidebar [aria-current="page"]');
-  let sidebar = document.querySelector("#sidebar nav");
-  while (sidebar && !/auto|scroll/.test(getComputedStyle(sidebar).overflowY)) sidebar = sidebar.parentElement;
-  if (!sidebar) return;
-  const key = "uiuxengine.sidebar";
-  try {
-    const top = Number(sessionStorage.getItem(key));
-    if (top > 0) sidebar.scrollTop = top;
-  } catch {}
-  if (current) {
-    const link = current.getBoundingClientRect();
-    const area = sidebar.getBoundingClientRect();
-    if (link.top < area.top || link.bottom > area.bottom) {
-      sidebar.scrollTop += link.top - area.top - (area.height - link.height) / 2;
-    }
-  }
-  addEventListener("pagehide", () => {
+  const sidebar = document.getElementById("sidebar");
+  const key = (list) => "uiuxengine.sidebar:" + list.dataset.section;
+  const save = (list, area) => {
     try {
-      sessionStorage.setItem(key, String(sidebar.scrollTop));
+      sessionStorage.setItem(key(list), String(area.scrollTop));
     } catch {}
+  };
+  const find = () => {
+    const list = sidebar.querySelector("[data-section]");
+    let area = list && list.querySelector("nav");
+    while (area && !/auto|scroll/.test(getComputedStyle(area).overflowY)) area = area.parentElement;
+    return area && list.contains(area) ? [list, area] : [];
+  };
+  const restore = () => {
+    const [list, area] = find();
+    if (!area) return;
+    try {
+      const top = Number(sessionStorage.getItem(key(list)));
+      if (top > 0) area.scrollTop = top;
+    } catch {}
+    const current = list.querySelector('[aria-current="page"]');
+    if (!current) return;
+    const link = current.getBoundingClientRect();
+    const box = area.getBoundingClientRect();
+    if (link.top < box.top || link.bottom > box.bottom) {
+      area.scrollTop += link.top - box.top - (box.height - link.height) / 2;
+    }
+  };
+  restore();
+  sidebar.addEventListener("${RESTORE_LIST}", restore);
+  sidebar.addEventListener("scroll", ({ target }) => {
+    const list = target.closest("[data-section]");
+    if (list) save(list, target);
+  }, true);
+  addEventListener("pagehide", () => {
+    const [list, area] = find();
+    if (area) save(list, area);
   });
 })();`;
 
@@ -122,7 +141,7 @@ export function Document({
   page: Page;
   data: SiteData;
   assets: Assets;
-  nav: NavGroup[];
+  nav: SectionLists;
 }) {
   const isHome = page.path === "/";
   const title = isHome ? page.title : `${page.title} · UI/UX Engine`;
@@ -185,7 +204,7 @@ export function Document({
             />
           </header>
           <aside className="navigation" id={PANEL_IDS.sidebar} aria-label="Sidebar" popover="auto">
-            <Island name="sidebar" props={{ start, groups: nav }} className="contents" />
+            <Island name="sidebar" props={{ start, lists: nav }} className="contents" />
           </aside>
           {page.hidden ? null : (
             <section className="page-tabs" aria-label="Tabs">

@@ -17,17 +17,42 @@ Pages must still be files that read without JavaScript, have addresses of their 
 
 ### Areas
 
-| Area         | What it holds                                                                                      | Engine components               |
-| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Title bar    | Panel toggles, the Sizes menu, color mode, density and, when accounts are on, Account              | Bar, Tooltip, Segmented Control |
-| Sidebar      | Every page: the six sections, then the guides, components, blocks and token collections in groups  | Panel, Nav                      |
-| Tabs         | The open pages                                                                                     | Document Tab List               |
-| Canvas       | The page                                                                                           | Panel                           |
-| Bottom panel | On workbench pages, the React code, the spec, the agent's tab, the events and a block's source     | Panel, Tabs                     |
-| Inspector    | On workbench pages, the controls and tokens. On Tokens, the editor. On guides, the page's headings | Panel                           |
-| Status bar   | The version, what it promises, and links                                                           | Bar, Link                       |
+| Area         | What it holds                                                                                      | Engine components                     |
+| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Title bar    | Panel toggles, the View menu, color mode, density and, when accounts are on, Account               | Bar, Tooltip, Menu, Segmented Control |
+| Sidebar      | The search, the six sections as icons, and the pages of the section that is shown                  | Search, Nav, Panel                    |
+| Tabs         | The open pages, and a + that opens another                                                         | Document Tab List, Popover, Search    |
+| Canvas       | The page                                                                                           | Panel                                 |
+| Bottom panel | On workbench pages, the React code, the spec, the agent's tab, the events and a block's source     | Panel, Tabs                           |
+| Inspector    | On workbench pages, the controls and tokens. On Tokens, the editor. On guides, the page's headings | Panel                                 |
+| Status bar   | The version, what it promises, and links                                                           | Bar, Link                             |
 
-The sidebar is the same on every page, so there is one place to look and nothing moves when a page opens.
+### The sidebar
+
+The search is on top, level with the tabs. Below it are two columns: a slim one with the sections, and the list of one section.
+
+| Section    | Its list                         |
+| ---------- | -------------------------------- |
+| Home       | Home, Pro and the legal pages    |
+| Docs       | The guides                       |
+| Components | The components, in groups        |
+| Blocks     | The blocks                       |
+| Tokens     | The collections, on the one page |
+| Changelog  | The versions, on the one page    |
+
+- **A section's icon opens its page,** as any link does, and the list follows the page that is shown. So going to another tab shows that page among its own, and nothing is open in the sidebar that isn't open in the canvas.
+- **Each list keeps its place** for the session, and a group that a person closed stays closed until the page is loaded again.
+- **The sections are icons,** each with its name in a tooltip beside it. "Show section labels" in the View menu shows the names instead. The sidebar is then wider by what they need, and its list is as wide as before. They need a window of 68em, which leaves the canvas its 480 px. One column always has the names, because touch has no hover.
+- **Both forms are in the HTML** and CSS shows one, so the setting applies before the page paints.
+
+### Search
+
+The build writes `search.json`: every page, its headings, the props, slots and events of every component and block, every token and every version. The browser loads it when a search is first used.
+
+- **A result is a link,** so it opens in the preview tab, and Cmd or Ctrl opens it in the browser's own. The results stay until the text is cleared, and the sections stay beside them, so a person can step through what was found. In one column the results take the place of the sections until the text is cleared.
+- **The order** is the name itself, names that start with the text, names with words that do, names that contain it, and then what belongs to something so named. Every word has to match. `search.ts` is one function without a page, and is tested as one.
+- **Cmd or Ctrl with K** goes to the field from anywhere, and opens the sidebar if it is closed.
+- **The + after the tabs** finds only pages, and only those that aren't open. A page chosen there opens in a kept tab after the one that is shown, because a person who asks for another tab wants to keep both.
 
 ### Two layouts
 
@@ -45,6 +70,7 @@ There is nothing in between. A layout that folds one panel at a time has more st
 | Action                                                                                          | Result                                                   |
 | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | A click in the sidebar or on a link in a page                                                   | Opens in the preview tab, replacing what it showed       |
+| A page chosen under the +                                                                       | Opens in a kept tab of its own, and the preview stays    |
 | A double click on the tab or the sidebar's item, Enter on the tab, or a change in the workbench | The tab is kept, and the next click opens a new one      |
 | A click on a page that is already open                                                          | Goes to its tab                                          |
 | The close button, a middle click or Delete                                                      | Closes the tab. After the last one, Home is shown        |
@@ -66,7 +92,7 @@ Only the docked layout has tabs. In one column a link loads its page.
 
 ### Landmarks
 
-The `banner`, the sidebar and the inspector as `complementary`, the site's one `navigation` in the sidebar, the tabs and the output as regions, `main`, and the `contentinfo`. The skip link comes first. Every Splitter is in the landmark of the panel it resizes.
+The `banner`, the sidebar and the inspector as `complementary`, the sidebar's two `navigation` landmarks, "Sections" and the name of the one that is shown, the tabs and the output as regions, `main`, and the `contentinfo`. The skip link comes first. Every Splitter is in the landmark of the panel it resizes.
 
 ## Alternatives
 
@@ -76,6 +102,10 @@ The `banner`, the sidebar and the inspector as `complementary`, the site's one `
 - **Hidden pages that stay in the document.** Their ids would repeat, and every label and link that names an id could find the wrong page's.
 - **Tabs on small screens.** Two rows of bars over a phone's page leave it little room, and the browser has tabs.
 
+- **Every page in one list,** in groups under the sections. It was longer than any screen, and a person who reads the guides has no use for forty components between them and the tokens.
+- **A section that opens its list and no page.** The list could then belong to another section than the page, and the sidebar would need a state of its own for it.
+- **A search service.** The site is static, and the whole index is smaller than one picture.
+
 ## Screen reader pass
 
 The pass uses a wide window at `/components/button/`, and checks that:
@@ -84,6 +114,9 @@ The pass uses a wide window at `/components/button/`, and checks that:
 - the tab strip announces "Open pages", each tab's name, its position and which one is selected;
 - Delete closes a tab, and the next one's name is announced;
 - the sidebar's groups announce expanded and collapsed;
+- the sections' icons announce their names, and "Sections" and "Components" are two navigation landmarks;
+- typing in "Search the site" announces the active result as the arrow keys move, and "No results" when there are none;
+- the + announces "Open a page", and a page chosen there announces as any does;
 - the landmarks are the ones above, and a panel that is closed leaves the reading order.
 
 | Screen reader | Version | Browser | Version | Result     |

@@ -5,6 +5,8 @@ import { guidePages } from "./pages/docs.tsx";
 import { homePage } from "./pages/home.tsx";
 import { changelogPage, legalPages, notFoundPage, proPage } from "./pages/other.tsx";
 import { tokensPage } from "./pages/tokens.tsx";
+import type { SearchEntry } from "./search.ts";
+import { searchIndex } from "./search-index.ts";
 import { navigation, type Page, type SiteData } from "./site.ts";
 
 export type { Assets } from "./document.tsx";
@@ -23,6 +25,9 @@ export function sitePages(data: SiteData): Page[] {
     notFoundPage(),
   ];
 }
+
+/** What the site's search finds, as `search.json` holds it. */
+export const siteSearch = (data: SiteData): SearchEntry[] => searchIndex(sitePages(data));
 
 export interface RenderedPage {
   path: string;

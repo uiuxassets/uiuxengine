@@ -5,12 +5,19 @@
 @property --sidebar-min {
   syntax: "<length>";
   inherits: false;
-  initial-value: 200px;
+  initial-value: 208px;
 }
 
 @property --sidebar-max {
   syntax: "<length>";
   inherits: false;
+  initial-value: 0px;
+}
+
+/* What the names of the sections add to the sidebar's width, which its preferred size leaves out */
+@property --sidebar-extra {
+  syntax: "<length>";
+  inherits: true;
   initial-value: 0px;
 }
 
@@ -121,7 +128,7 @@
 }
 
 .panel-toggle,
-.panel-sizes,
+.view-menu,
 .title-bar-modes,
 .page-tabs {
   display: none;
@@ -131,8 +138,8 @@
 .navigation {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 18rem;
-  max-width: calc(100vw - var(--uiux-size-32));
+  width: 21rem;
+  max-width: calc(100vw - var(--uiux-size-16));
   height: 100%;
   margin: 0;
   padding: 0;
@@ -146,16 +153,82 @@
   background: var(--uiux-color-backdrop);
 }
 
+/* The search over the sections, and beside those the pages of one, which fill the last row also where
+   the first one's modes are hidden. The lines are borders, as between the areas. */
+.sidebar {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.sidebar-modes,
+.sidebar-search {
+  grid-column: 1 / -1;
+  border-bottom: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  background: var(--uiux-color-bg-surface);
+}
+
 .sidebar-modes {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--uiux-size-8);
-  padding: 0 0 var(--uiux-size-12);
+  padding: var(--uiux-size-12) var(--uiux-size-8);
+}
+
+/* As high as the strip of tabs, which it continues */
+.sidebar-search {
+  display: flex;
+  grid-row: 2;
+  align-items: center;
+  height: var(--uiux-control-height-lg);
+  padding-inline: var(--uiux-size-6);
+}
+
+.sidebar-sections {
+  grid-row: 3;
+  padding: var(--uiux-size-8) var(--uiux-size-6);
+  border-inline-end: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  background: var(--uiux-color-bg-surface);
+  overflow-y: auto;
+}
+
+/* Touch has no hover that would name an icon, so one column shows the names */
+.sidebar-icons {
+  display: none;
+}
+
+.sidebar-list {
+  grid-row: 3;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* One column has no room for results beside the names of the sections */
+@media not ((min-width: 60em) and (min-height: 30em)) {
+  .sidebar[data-searching] .sidebar-sections {
+    display: none;
+  }
+
+  .sidebar[data-searching] .sidebar-list {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The results under the field of the + button, which stays in view as they scroll */
+.page-results {
+  display: flex;
+  height: 20rem;
+  max-height: 50dvh;
+}
+
+[data-island]:not([data-ready]) .sidebar-search {
+  visibility: hidden;
 }
 
 @media (scripting: none) {
-  .sidebar-modes {
+  .sidebar-modes,
+  .sidebar-search {
     display: none;
   }
 }
@@ -208,7 +281,13 @@ main {
    sidebar, the inspector and a canvas of 480 px fit. `DOCKED` in store.ts is the same query. */
 @media (min-width: 60em) and (min-height: 30em) {
   .shell {
-    --sidebar-width: clamp(200px, var(--sidebar-size, 240px), min(40rem, 100vw - 720px));
+    --sidebar-width: clamp(
+      208px +
+      var(--sidebar-extra),
+      var(--sidebar-size, 240px) +
+      var(--sidebar-extra),
+      min(40rem + var(--sidebar-extra), 100vw - 720px)
+    );
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
@@ -227,7 +306,8 @@ main {
   }
 
   .navigation {
-    --sidebar-max: min(40rem, 100vw - 720px);
+    --sidebar-min: calc(208px + var(--sidebar-extra));
+    --sidebar-max: min(40rem + var(--sidebar-extra), 100vw - 720px);
     display: block;
     grid-area: nav;
     position: relative;
@@ -274,8 +354,16 @@ main {
     display: none;
   }
 
+  .sidebar-icons {
+    display: block;
+  }
+
+  .sidebar-labels {
+    display: none;
+  }
+
   .panel-toggle,
-  .panel-sizes,
+  .view-menu,
   .title-bar-modes {
     display: flex;
   }
@@ -305,5 +393,25 @@ main {
     .title-bar-modes {
       display: none;
     }
+  }
+}
+
+/* Docked with room for the names of the sections. `ROOM_FOR_LABELS` in store.ts is the same query. */
+@media (min-width: 68em) and (min-height: 30em) {
+  [data-section-labels] .shell {
+    --sidebar-extra: 96px;
+  }
+
+  [data-section-labels][data-uiux-density="comfortable"] .shell {
+    --sidebar-extra: 112px;
+  }
+
+  [data-section-labels] .sidebar-icons {
+    display: none;
+  }
+
+  [data-section-labels] .sidebar-labels {
+    display: block;
+    width: calc(var(--uiux-control-height-md) + var(--sidebar-extra));
   }
 }

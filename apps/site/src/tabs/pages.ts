@@ -2,7 +2,7 @@ import type { Root } from "react-dom/client";
 import { RESERVED_PATHS } from "../site.ts";
 import { DOCKED, PANELS, store } from "../store.ts";
 import { type ShellState, type ShownPage, shell } from "./shell.ts";
-import { closeTab, keepTab, keptTabs, openTab, type PageTabs } from "./state.ts";
+import { addTab, closeTab, keepTab, keptTabs, openTab, type PageTabs } from "./state.ts";
 
 /** A page whose content is in this document, shown or not. */
 interface LoadedPage {
@@ -139,16 +139,17 @@ export function startPages(hydrate: (container: ParentNode) => Root[]): void {
   };
 
   /**
-   * Shows a page, in the place of the tab that is `closing` if there is one. `visited` is whether the
-   * browser already has the address, as after its back button.
+   * Shows a page, in the place of the tab that is `closing` if there is one, or in a tab of its `own`.
+   * `visited` is whether the browser already has the address, as after its back button.
    */
   const show = async (
     path: string,
     {
       closing,
       hash = "",
+      own = false,
       visited = false,
-    }: { closing?: string; hash?: string; visited?: boolean } = {},
+    }: { closing?: string; hash?: string; own?: boolean; visited?: boolean } = {},
   ) => {
     const request = { path, keep: false };
     pending = request;
@@ -172,7 +173,7 @@ export function startPages(hydrate: (container: ParentNode) => Root[]): void {
       }
     }
     const open = closing === undefined ? tabs : closeTab(tabs, closing);
-    const opened = openTab(open, next.page);
+    const opened = (own ? addTab : openTab)(open, next.page);
     publish(request.keep ? keepTab(opened, path) : opened);
     // The browser goes to the heading itself, so that `:target` and `hashchange` work.
     if (hash) location.replace(hash);
@@ -235,6 +236,11 @@ export function startPages(hydrate: (container: ParentNode) => Root[]): void {
     link.href = link.getAttribute("href")?.startsWith("#") ? link.hash : link.href;
   }
 
-  shell.start(state(), { show: (path) => void show(path), keep, close });
+  shell.start(state(), {
+    show: (path) => void show(path),
+    add: (path) => void show(path, { own: true }),
+    keep,
+    close,
+  });
   first.roots = hydrate(first.element);
 }

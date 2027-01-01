@@ -51,10 +51,7 @@ export interface ProItem {
 /** The paths that belong to other deployments on the same hostname, where the site has no file. */
 export const RESERVED_PATHS = ["/api/", "/account/"] as const;
 
-/** The sections whose pages the sidebar lists in groups. */
-export type SectionName = "guides" | "components" | "blocks" | "tokens";
-
-/** A heading of a page's own, which its outline links to. */
+/** A heading of a page's own, which links go to. */
 export interface Heading {
   id: string;
   title: string;
@@ -70,10 +67,10 @@ export interface Page {
   hidden?: boolean;
   /** The title of its tab, when that isn't the page's. */
   tab?: string;
-  /** The group of the sidebar that lists the page. */
-  section?: SectionName;
-  /** The section's own page, such as `/components/`, which the sidebar lists above the groups. */
-  sectionIndex?: boolean;
+  /** What it is, as search results say, such as `Component` or `Guide`. */
+  kind?: string;
+  /** The contract it documents, whose props, slots and events search finds. */
+  contract?: ComponentContract;
   /**
    * What the page has beside its canvas. Its body is then an island that holds the canvas too: a
    * workbench with an output and an inspector, or the token editor with an inspector.
@@ -81,8 +78,8 @@ export interface Page {
   panels?: readonly ("inspector" | "bottom")[];
   /** The headings the inspector lists as the page's outline, on pages that are only a canvas. */
   outline?: readonly Heading[];
-  /** Links within the page that the sidebar shows, for a section with one page. */
-  anchors?: readonly Heading[];
+  /** The headings search finds, when they aren't the outline's. */
+  headings?: readonly Heading[];
 }
 
 /** A link in the sidebar. */
@@ -91,10 +88,14 @@ export interface NavEntry {
   title: string;
 }
 
+/** Links in the sidebar's list, in a group that closes when they have a title. */
 export interface NavGroup {
-  title: string;
+  title?: string;
   entries: NavEntry[];
 }
+
+/** What the sidebar lists for each section, by the section's path. */
+export type SectionLists = Readonly<Record<string, readonly NavGroup[]>>;
 
 /** The sections, in order, with the UI/UX Icons id of each. */
 export const SECTIONS = [
@@ -105,6 +106,16 @@ export const SECTIONS = [
   { path: "/tokens/", title: "Tokens", icon: "palette" },
   { path: "/changelog/", title: "Changelog", icon: "clock" },
 ] as const;
+
+export type SectionIcon = (typeof SECTIONS)[number]["icon"];
+
+/** The path of the section a page is in, or nothing for a file such as `/404.html`. */
+export function sectionOf(path: string): string | undefined {
+  if (!path.replace(/#.*$/, "").endsWith("/")) return undefined;
+  return (
+    SECTIONS.find((section) => section.path !== "/" && path.startsWith(section.path))?.path ?? "/"
+  );
+}
 
 /**
  * The sidebar's groups of components, by the last segment of each page's path. They are the
@@ -151,29 +162,36 @@ export const UNGROUPED = "More";
 
 const nameOf = (path: string) => path.split("/").filter(Boolean).at(-1) ?? "";
 
-/** The sidebar's groups, the same on every page. The sections' own pages are above them. */
-export function navigation(pages: readonly Page[]): NavGroup[] {
-  const entriesOf = (section: SectionName): NavEntry[] =>
-    pages
-      .filter((page) => page.section === section && !page.sectionIndex)
-      .map(({ path, title }) => ({ path, title }));
-  const components = entriesOf("components");
-  const grouped = new Set(COMPONENT_GROUPS.flatMap((group) => group.names));
-  const collections = pages
-    .filter((page) => page.section === "tokens")
-    .flatMap(({ path, anchors = [] }) =>
-      anchors.map(({ id, title }) => ({ path: `${path}#${id}`, title })),
+/** What the sidebar lists for each section. The section's icon opens its own page (ADR 0069). */
+export function navigation(pages: readonly Page[]): SectionLists {
+  const pagesIn = (section: string) =>
+    pages.filter((page) => !page.hidden && sectionOf(page.path) === section);
+  const entries = (section: string): NavEntry[] =>
+    pagesIn(section).map(({ path, title }) => ({ path, title: path === "/" ? "Home" : title }));
+  /** The pages of a section without its own. */
+  const below = (section: string) => entries(section).filter(({ path }) => path !== section);
+  /** The headings of a section that is one page. */
+  const headings = (section: string) =>
+    pagesIn(section).flatMap(({ path, headings = [] }) =>
+      headings.map(({ id, title }) => ({ path: `${path}#${id}`, title })),
     );
-  return [
-    { title: "Guides", entries: entriesOf("guides") },
-    ...COMPONENT_GROUPS.map(({ title, names }) => ({
-      title,
-      entries: names.flatMap((name) => components.filter(({ path }) => nameOf(path) === name)),
-    })),
-    { title: UNGROUPED, entries: components.filter(({ path }) => !grouped.has(nameOf(path))) },
-    { title: "Blocks", entries: entriesOf("blocks") },
-    { title: "Token collections", entries: collections },
-  ].filter((group) => group.entries.length > 0);
+  const components = below("/components/");
+  const grouped = new Set(COMPONENT_GROUPS.flatMap((group) => group.names));
+  const lists: Record<(typeof SECTIONS)[number]["path"], NavGroup[]> = {
+    "/": [{ entries: entries("/") }],
+    "/docs/": [{ entries: entries("/docs/") }],
+    "/components/": [
+      ...COMPONENT_GROUPS.map(({ title, names }) => ({
+        title,
+        entries: names.flatMap((name) => components.filter(({ path }) => nameOf(path) === name)),
+      })),
+      { title: UNGROUPED, entries: components.filter(({ path }) => !grouped.has(nameOf(path))) },
+    ].filter((group) => group.entries.length > 0),
+    "/blocks/": [{ entries: below("/blocks/") }],
+    "/tokens/": [{ entries: headings("/tokens/") }],
+    "/changelog/": [{ entries: headings("/changelog/") }],
+  };
+  return lists;
 }
 
 /** The page's file in the output: `/docs/` is `docs/index.html`. */

@@ -22,6 +22,8 @@ import {
   layout,
   PANELS,
   type Panel,
+  ROOM_FOR_LABELS,
+  sectionLabels,
   store,
   useSetting,
 } from "../store.ts";
@@ -132,14 +134,17 @@ const SIZE_ITEMS: readonly { panel: Panel; by: 1 | -1; label: string }[] = [
 ];
 
 const RESET_SIZES = "reset";
+const LABELS = "labels";
 
 /**
- * Resizes the panels with single presses, the alternative to dragging their Splitters (WCAG
- * 2.5.7, ADR 0049). Each item moves a panel by `SIZE_STEP` from the size it has, within its
- * bounds, and is disabled where the panel isn't shown or is already at that bound.
+ * What the application shows and how large. Its sizes are the alternative to dragging the panels'
+ * Splitters (WCAG 2.5.7, ADR 0049): each item moves a panel by `SIZE_STEP` from the size it has,
+ * within its bounds, and is disabled where the panel isn't shown or is already at that bound.
  */
-function SizesMenu({ panels }: { panels: readonly Panel[] }) {
-  const { sizes } = useSetting(layout);
+function ViewMenu({ panels }: { panels: readonly Panel[] }) {
+  const { sizes, panels: open } = useSetting(layout);
+  const labels = useSetting(sectionLabels);
+  const [hasRoom, setHasRoom] = useState(true);
   const [extents, setExtents] = useState<Partial<Record<Panel, PanelExtent | null>>>({});
   const items = SIZE_ITEMS.filter((item) => panels.includes(item.panel));
   const itemValue = (item: (typeof SIZE_ITEMS)[number]) =>
@@ -147,13 +152,15 @@ function SizesMenu({ panels }: { panels: readonly Panel[] }) {
   const atBound = (item: (typeof SIZE_ITEMS)[number], extent: PanelExtent) =>
     item.by > 0 ? extent.size >= extent.max : extent.size <= extent.min;
   // Measured as the trigger is pressed, so the menu opens with its items up to date.
-  const measure = () =>
+  const measure = () => {
     setExtents(Object.fromEntries(PANELS.map((panel) => [panel, measurePanel(panel)])));
+    setHasRoom(matchMedia(ROOM_FOR_LABELS).matches);
+  };
   return (
     <Menu
-      className="panel-sizes needs-script"
+      className="view-menu needs-script"
       size="sm"
-      label="Sizes"
+      label="View"
       onPointerDownCapture={measure}
       onKeyDownCapture={measure}
       onOpenChange={({ open }) => {
@@ -161,6 +168,9 @@ function SizesMenu({ panels }: { panels: readonly Panel[] }) {
       }}
       onItemPress={({ value }) => {
         if (value === RESET_SIZES) return resetPanelSizes();
+        if (value === LABELS) {
+          return store.set(sectionLabels, labels === "shown" ? "hidden" : "shown");
+        }
         const item = items.find((candidate) => itemValue(candidate) === value);
         const extent = item && measurePanel(item.panel);
         if (!item || !extent) return;
@@ -168,6 +178,11 @@ function SizesMenu({ panels }: { panels: readonly Panel[] }) {
         setPanelSize(item.panel, Math.min(Math.max(next, extent.min), extent.max));
       }}
     >
+      <MenuItem
+        value={LABELS}
+        label={labels === "shown" ? "Hide section labels" : "Show section labels"}
+        disabled={!hasRoom || !open.sidebar}
+      />
       {items.map((item) => {
         const extent = extents[item.panel];
         return (
@@ -239,7 +254,7 @@ export function TitleBar({ start, title, accounts }: TitleBarProps) {
       end={
         <div className="title-bar-group">
           <TokensNotice />
-          <SizesMenu panels={["sidebar", ...page.panels]} />
+          <ViewMenu panels={["sidebar", ...page.panels]} />
           <PanelToggle panel="bottom" available={has("bottom")} />
           <PanelToggle panel="inspector" available={has("inspector")} />
           <div className="title-bar-modes">

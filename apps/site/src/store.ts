@@ -115,6 +115,12 @@ export type Density = (typeof DENSITIES)[number];
 export const colorMode = choice("uiuxengine.color-mode", COLOR_MODES, "system");
 export const density = choice("uiuxengine.density", DENSITIES, "standard");
 
+/** Whether the sidebar's sections have their names beside their icons, where there is room. */
+export const sectionLabels = choice("uiuxengine.section-labels", ["hidden", "shown"], "hidden");
+
+/** The attribute on the root element that says they do, as CSS reads it. */
+export const SECTION_LABELS = "data-section-labels";
+
 /** The panels a person can collapse, in the order they collapse as space shrinks. */
 export const PANELS = ["sidebar", "inspector", "bottom"] as const;
 export type Panel = (typeof PANELS)[number];
@@ -128,6 +134,9 @@ export type OutputView = (typeof OUTPUT_VIEWS)[number];
  * else the page is one column (ADR 0069). `shell.css` has the same query.
  */
 export const DOCKED = "(min-width: 60em) and (min-height: 30em)";
+
+/** Where the docked sidebar has room for the sections' names. `shell.css` has the same query. */
+export const ROOM_FOR_LABELS = "(min-width: 68em) and (min-height: 30em)";
 
 /** What one column shows below the stage, where the inspector and the output take turns. */
 export const NARROW_VIEWS = ["inspector", "output"] as const;
@@ -221,10 +230,10 @@ export const panelAttribute = (panel: Panel) => `data-${panel}-closed`;
 export const sizeProperty = (panel: Panel) => `--${panel}-size`;
 
 /**
- * Applies the saved color mode, density and layout to the root element before the page paints, with
+ * Applies the saved color mode, density, section labels and layout to the root element before the page paints, with
  * the checks `parse` makes. Inlined into every page's head.
  */
-export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${colorMode.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.uiuxColorMode=t;if(d==="compact"||d==="comfortable")r.dataset.uiuxDensity=d;var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
+export const APPLY_SETTINGS = `try{var l=localStorage,r=document.documentElement,t=l.getItem("${colorMode.key}"),d=l.getItem("${density.key}");if(t==="light"||t==="dark")r.dataset.uiuxColorMode=t;if(d==="compact"||d==="comfortable")r.dataset.uiuxDensity=d;if(l.getItem("${sectionLabels.key}")==="shown")r.setAttribute("${SECTION_LABELS}","");var p=JSON.parse(l.getItem("${layout.key}")||"null");if(p&&${JSON.stringify(LAYOUT_VERSIONS)}.indexOf(p.version)>=0&&p.panels&&${JSON.stringify(PANELS)}.every(function(n){return typeof p.panels[n]==="boolean"})){${JSON.stringify(PANELS)}.forEach(function(n){if(!p.panels[n])r.setAttribute("data-"+n+"-closed","");var s=p.version===${LAYOUT_VERSION}&&p.sizes&&p.sizes[n];if(typeof s==="number"&&s%1===0&&s>0&&s<=10000)r.style.setProperty("--"+n+"-size",s+"px")})}}catch(e){}`;
 
 /** Sets the root element's attributes from the store, now and whenever a setting changes. */
 export function applySettings(): void {
@@ -236,6 +245,7 @@ export function applySettings(): void {
     const chosenDensity = store.get(density);
     if (chosenDensity === "standard") delete root.dataset.uiuxDensity;
     else root.dataset.uiuxDensity = chosenDensity;
+    root.toggleAttribute(SECTION_LABELS, store.get(sectionLabels) === "shown");
     const { panels, sizes } = store.get(layout);
     for (const panel of PANELS) {
       root.toggleAttribute(panelAttribute(panel), !panels[panel]);
@@ -245,7 +255,7 @@ export function applySettings(): void {
     }
   };
   apply();
-  for (const setting of [colorMode, density, layout] as Setting<unknown>[]) {
+  for (const setting of [colorMode, density, sectionLabels, layout] as Setting<unknown>[]) {
     store.subscribe(setting, apply);
   }
 }

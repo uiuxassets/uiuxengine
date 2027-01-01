@@ -17,10 +17,14 @@ const reduceMotion: BrowserCommand<[]> = async ({ page }) => {
 
 /**
  * Waits until the site's page in the frame of that name has hydrated and loaded its fonts, and
- * blanks the Engine version in the status bar, which every release changes. Views share URLs, and
- * the previous view's frame may not be detached yet, so the frame is found by its name.
+ * blanks the Engine version in the status bar, which every release changes. Then it sets the root
+ * attributes of the view's settings, and opens what it `shows`: a search's results, the pages under
+ * the + button, or the menu of one column. Views share URLs, and the previous view's frame may not
+ * be detached yet, so the frame is found by its name.
  */
-const siteReady: BrowserCommand<[name: string]> = async ({ page }, name) => {
+const siteReady: BrowserCommand<
+  [name: string, settings: readonly string[], shows: string | undefined]
+> = async ({ page }, name, settings, shows) => {
   const frame = await waitFor(() =>
     page
       .frames()
@@ -30,11 +34,23 @@ const siteReady: BrowserCommand<[name: string]> = async ({ page }, name) => {
       ),
   );
   await frame.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
-  await frame.evaluate(async () => {
+  await frame.evaluate(async (settings) => {
+    const root = document.documentElement;
+    if (settings.includes("labels")) root.setAttribute("data-section-labels", "");
+    if (settings.includes("dark")) root.dataset.uiuxColorMode = "dark";
     await document.fonts.ready;
     const version = document.querySelector(".status-version strong");
     if (version) version.textContent = "Early preview.";
-  });
+  }, settings);
+  if (shows === "results") {
+    await frame.locator("#sidebar input[type='search']").fill("button");
+    await frame.getByRole("option").first().waitFor();
+  } else if (shows === "pages") {
+    await frame.getByRole("button", { name: "Open a page" }).click();
+    await frame.getByRole("option").first().waitFor();
+  } else if (shows === "menu") {
+    await frame.getByRole("button", { name: "Menu", exact: true }).click();
+  }
 };
 
 async function waitFor<T>(find: () => T | undefined): Promise<T> {
