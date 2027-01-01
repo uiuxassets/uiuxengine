@@ -3,7 +3,7 @@ import { token } from "@uiuxengine/tokens";
 
 export const tooltipDesign = defineDesign({
   component: "uiux.tooltip",
-  axes: [],
+  axes: ["side"],
   // The control draws its own pointer, focus and disabled states.
   states: {
     open: { kind: "state", state: "open" },
@@ -62,5 +62,15 @@ export const tooltipDesign = defineDesign({
       },
     ],
   },
-  rules: [],
+  rules: [
+    {
+      id: "beside",
+      when: { props: { side: "beside" } },
+      set: {
+        // The name stands beside the control in the flow too, where a preview holds it open.
+        root: { layout: { direction: "horizontal" } },
+        popup: { overlay: { side: "inline-end", flip: "inline" } },
+      },
+    },
+  ],
 });

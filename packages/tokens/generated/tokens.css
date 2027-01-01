@@ -59,6 +59,7 @@
   --uiux-font-weight-regular: 400;
   --uiux-font-weight-medium: 500;
   --uiux-font-weight-semibold: 600;
+  --uiux-duration-none: 0ms;
   --uiux-duration-fast: 100ms;
   --uiux-duration-normal: 160ms;
 }
@@ -208,8 +209,8 @@
   --uiux-font-weight-strong: var(--uiux-font-weight-semibold);
   --uiux-icon-variant: line;
   --uiux-icon-weight: regular;
-  --uiux-duration-feedback: var(--uiux-duration-fast);
-  --uiux-duration-movement: var(--uiux-duration-normal);
+  --uiux-duration-feedback: var(--uiux-duration-none);
+  --uiux-duration-movement: var(--uiux-duration-none);
 }
 
 [data-uiux-density="compact"] {

@@ -47,6 +47,12 @@ export function useTextValue<E extends TextElement>(options: {
 
   return {
     element,
+    /** Empties the control, as an edit does. */
+    clear: () => {
+      setDraft(null);
+      composed.current = null;
+      request("");
+    },
     /** Goes on the native control. */
     props: {
       value: draft ?? value ?? "",

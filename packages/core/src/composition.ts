@@ -77,7 +77,7 @@ export function itemProps(
 /** The props of a component that the one holding it sets, by name. */
 export function ownerProps(contract: Pick<ComponentContract, "props">): string[] {
   return Object.entries(contract.props).flatMap(([name, def]) =>
-    def.kind === "enum" && def.setBy === "owner" ? [name] : [],
+    (def.kind === "enum" || def.kind === "boolean") && def.setBy === "owner" ? [name] : [],
   );
 }
 

@@ -94,6 +94,10 @@ Private, not published:
 | Panel            | `uiux.panel`             | Yes                                                                                      |
 | Bar              | `uiux.bar`               | Yes                                                                                      |
 | Tooltip          | `uiux.tooltip`           | No: a control in a spec states its own name ([ADR 0068](adr/0068-application-parts.md))  |
+| Popover          | `uiux.popover`           | No: its contract sets `specs: false` ([ADR 0070](adr/0070-popover-and-search.md))        |
+| SearchField      | `uiux.search-field`      | No: its contract sets `specs: false` ([ADR 0070](adr/0070-popover-and-search.md))        |
+| SearchList       | `uiux.search-list`       | No: its contract sets `specs: false` ([ADR 0070](adr/0070-popover-and-search.md))        |
+| SearchItem       | `uiux.search-item`       | No: its contract sets `specs: false` ([ADR 0070](adr/0070-popover-and-search.md))        |
 
 The registry's one block, the Empty State (`uiux.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
 

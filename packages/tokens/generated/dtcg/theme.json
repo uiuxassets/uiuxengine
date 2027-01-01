@@ -68,11 +68,11 @@
   "duration": {
     "feedback": {
       "$type": "duration",
-      "$value": "{duration.fast}"
+      "$value": "{duration.none}"
     },
     "movement": {
       "$type": "duration",
-      "$value": "{duration.normal}"
+      "$value": "{duration.none}"
     }
   }
 }

@@ -461,26 +461,32 @@ function ringDeclarations(ring: FrameStyle["ring"]): Declarations {
   ];
 }
 
-const POSITION_AREA_ALIGN = {
-  start: " span-inline-end",
-  center: "",
-  end: " span-inline-start",
-} as const;
-
 const FLEX_ALIGN = { start: "flex-start", center: "center", end: "flex-end" } as const;
+
+/** The margin that keeps an overlay from its anchor, on the side that faces it. */
+const OVERLAY_MARGIN = {
+  "block-start": "margin-block-end",
+  "block-end": "margin-block-start",
+  "inline-start": "margin-inline-end",
+  "inline-end": "margin-inline-start",
+} as const;
 
 /**
  * Where a part rendered without `popover`, as a forced preview is, sits in the flow: right after
- * its anchor in a vertical frame, with the popover's offset, alignment and minimum width. The frame
- * already puts its gap between them, so the margin is the offset less the frame's base gap; a rule
- * that changes the gap isn't followed. Any other placement keeps the part where the flow puts it.
+ * its anchor, below it in a vertical frame or beside it in a horizontal one, with the popover's
+ * offset, alignment and minimum width. The frame already puts its gap between them, so the margin
+ * is the offset less the frame's base gap; a rule that changes the gap isn't followed. Any other
+ * placement keeps the part where the flow puts it.
  */
 function inPlaceDeclarations(
   overlay: Overlay,
   id: string,
   parent: FrameNode | undefined,
+  direction = parent?.layout.direction,
 ): Declarations | undefined {
-  if (overlay.side !== "block-end" || parent?.layout.direction !== "vertical") return undefined;
+  const along = { "block-end": "vertical", "inline-end": "horizontal" } as const;
+  if (!parent || !(overlay.side in along)) return undefined;
+  if (along[overlay.side as keyof typeof along] !== direction) return undefined;
   const index = parent.children.findIndex((child) => child.id === id);
   if (parent.children[index - 1]?.id !== overlay.anchor) return undefined;
   const declarations: Declarations = [["align-self", FLEX_ALIGN[overlay.align]]];
@@ -488,12 +494,29 @@ function inPlaceDeclarations(
   const gap = parent.layout.gap ?? 0;
   if (gap !== 0) {
     const from = offset === 0 ? "0px" : length(offset);
-    declarations.push(["margin-block-start", `calc(${from} - ${length(gap)})`]);
+    declarations.push([OVERLAY_MARGIN[overlay.side], `calc(${from} - ${length(gap)})`]);
   } else if (offset !== 0) {
-    declarations.push(["margin-block-start", length(offset)]);
+    declarations.push([OVERLAY_MARGIN[overlay.side], length(offset)]);
   }
   if (overlay.matchAnchorWidth) declarations.push(["min-inline-size", "100%"]);
   return declarations;
+}
+
+/** Where a popover stands against its anchor, for browsers with anchor positioning. */
+function placementBlock(overlay: Overlay, selector: string): string {
+  const across = overlay.side.startsWith("block") ? "inline" : "block";
+  const align = { start: ` span-${across}-end`, center: "", end: ` span-${across}-start` };
+  const placement: Declarations = [
+    ["margin", "0"],
+    ["inset", "auto"],
+    ["position-area", `${overlay.side}${align[overlay.align]}`],
+  ];
+  if (overlay.offset !== undefined) {
+    placement.push([OVERLAY_MARGIN[overlay.side], length(overlay.offset)]);
+  }
+  if (overlay.matchAnchorWidth) placement.push(["min-inline-size", "anchor-size(inline)"]);
+  if (overlay.flip) placement.push(["position-try-fallbacks", `flip-${overlay.flip}`]);
+  return `@supports (position-area: block-end) {\n${indented(block(`${selector}[popover]`, placement))}\n}`;
 }
 
 /**
@@ -510,26 +533,11 @@ function overlayBlocks(
   closedSelector: string,
   inPlace: Declarations | undefined,
 ): string[] {
-  const placement: Declarations = [
-    ["margin", "0"],
-    ["inset", "auto"],
-    ["position-area", `${overlay.side}${POSITION_AREA_ALIGN[overlay.align]}`],
-  ];
-  if (overlay.offset !== undefined) {
-    const margin = overlay.side === "block-end" ? "margin-block-start" : "margin-block-end";
-    placement.push([margin, length(overlay.offset)]);
-  }
-  if (overlay.matchAnchorWidth) placement.push(["min-inline-size", "anchor-size(inline)"]);
-  if (overlay.flip) placement.push(["position-try-fallbacks", `flip-${overlay.flip}`]);
-  const supported = block(`${selector}[popover]`, placement)
-    .split("\n")
-    .map((line) => `  ${line}`)
-    .join("\n");
   return [
     block(`${selector}[popover]:not(:popover-open)`, [["display", "none"]]),
     block(`${closedSelector}:not([popover])`, [["display", "none"]]),
     ...(inPlace ? [block(`${selector}:not([popover])`, inPlace)] : []),
-    `@supports (position-area: block-end) {\n${supported}\n}`,
+    placementBlock(overlay, selector),
   ];
 }
 
@@ -647,8 +655,20 @@ export function emitCSS(
         expand,
         shadowed.has(partId),
       );
-      if (declarations.length === 0) continue;
-      blocks.push(`/* ${rule.id} */\n${block(partSelector(rootSelector, partId), declarations)}`);
+      const selector = partSelector(rootSelector, partId);
+      if (declarations.length > 0) {
+        blocks.push(`/* ${rule.id} */\n${block(selector, declarations)}`);
+      }
+      if (node.kind === "frame" && node.overlay && override.overlay) {
+        const overlay = { ...node.overlay, ...override.overlay };
+        const parent = parents.get(partId);
+        const direction = parent && rule.set[parent.id]?.layout?.direction;
+        const inPlace = inPlaceDeclarations(overlay, partId, parent, direction);
+        blocks.push(
+          `/* ${rule.id} */\n${block(`${selector}:not([popover])`, [["margin", "0"], ...(inPlace ?? [])])}`,
+          placementBlock(overlay, selector),
+        );
+      }
     }
   }
 

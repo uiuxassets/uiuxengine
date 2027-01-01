@@ -141,7 +141,8 @@ export const COMPONENT_GROUPS: readonly { title: string; names: readonly string[
     ],
   },
   { title: "Content", names: ["heading", "text", "badge", "code-block", "disclosure"] },
-  { title: "Overlays", names: ["dialog", "tooltip"] },
+  { title: "Search", names: ["search-field", "search-list", "search-item"] },
+  { title: "Overlays", names: ["dialog", "popover", "tooltip"] },
   { title: "Layout", names: ["stack", "panel", "bar", "splitter"] },
 ];
 

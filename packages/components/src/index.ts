@@ -58,6 +58,14 @@ import { optionContract } from "./option/option.contract.ts";
 import { optionDesign } from "./option/option.design.ts";
 import { panelContract } from "./panel/panel.contract.ts";
 import { panelDesign } from "./panel/panel.design.ts";
+import { popoverContract } from "./popover/popover.contract.ts";
+import { popoverDesign } from "./popover/popover.design.ts";
+import { searchFieldContract } from "./search-field/search-field.contract.ts";
+import { searchFieldDesign } from "./search-field/search-field.design.ts";
+import { searchItemContract } from "./search-item/search-item.contract.ts";
+import { searchItemDesign } from "./search-item/search-item.design.ts";
+import { searchListContract } from "./search-list/search-list.contract.ts";
+import { searchListDesign } from "./search-list/search-list.design.ts";
 import { segmentContract } from "./segment/segment.contract.ts";
 import { segmentDesign } from "./segment/segment.design.ts";
 import { segmentedControlContract } from "./segmented-control/segmented-control.contract.ts";
@@ -126,6 +134,14 @@ export { optionContract } from "./option/option.contract.ts";
 export { optionDesign } from "./option/option.design.ts";
 export { panelContract } from "./panel/panel.contract.ts";
 export { panelDesign } from "./panel/panel.design.ts";
+export { popoverContract } from "./popover/popover.contract.ts";
+export { popoverDesign } from "./popover/popover.design.ts";
+export { searchFieldContract } from "./search-field/search-field.contract.ts";
+export { searchFieldDesign } from "./search-field/search-field.design.ts";
+export { searchItemContract } from "./search-item/search-item.contract.ts";
+export { searchItemDesign } from "./search-item/search-item.design.ts";
+export { searchListContract } from "./search-list/search-list.contract.ts";
+export { searchListDesign } from "./search-list/search-list.design.ts";
 export { segmentContract } from "./segment/segment.contract.ts";
 export { segmentDesign } from "./segment/segment.design.ts";
 export { segmentedControlContract } from "./segmented-control/segmented-control.contract.ts";
@@ -163,8 +179,6 @@ export const components = [
   { contract: checkboxContract, design: checkboxDesign },
   { contract: segmentContract, design: segmentDesign },
   { contract: segmentedControlContract, design: segmentedControlDesign },
-  { contract: documentTabContract, design: documentTabDesign },
-  { contract: documentTabListContract, design: documentTabListDesign },
   { contract: tabContract, design: tabDesign },
   { contract: tabListContract, design: tabListDesign },
   { contract: fieldContract, design: fieldDesign },
@@ -186,6 +200,12 @@ export const components = [
   { contract: navContract, design: navDesign },
   { contract: barContract, design: barDesign },
   { contract: panelContract, design: panelDesign },
+  { contract: popoverContract, design: popoverDesign },
+  { contract: searchFieldContract, design: searchFieldDesign },
+  { contract: searchItemContract, design: searchItemDesign },
+  { contract: searchListContract, design: searchListDesign },
+  { contract: documentTabContract, design: documentTabDesign },
+  { contract: documentTabListContract, design: documentTabListDesign },
 ] as const;
 
 /**

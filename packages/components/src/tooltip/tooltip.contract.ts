@@ -10,12 +10,18 @@ export const tooltipContract = defineContract({
     "Don't put in it what people need to do their task. It can't be opened on a touch screen.",
     "Keep it to a few words, without a period. Anything longer belongs in the page.",
     "Don't use it on a control that already shows its name.",
+    "Set side to beside where the controls stand in a column, so the name covers none of them.",
   ],
   props: {
     label: prop.text({
       required: true,
       maxLength: 120,
       description: "The control's name, which is also its accessible name.",
+    }),
+    side: prop.enum(["below", "beside"], {
+      default: "below",
+      description:
+        "Where the name shows: under the control, or after it, for controls in a column.",
     }),
   },
   slots: {

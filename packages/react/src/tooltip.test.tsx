@@ -65,7 +65,28 @@ describe("Tooltip", () => {
     expect(onOpenChange.mock.calls).toEqual([[{ open: true }], [{ open: false }]]);
   });
 
-  it("shows after the pointer rests on it, stays while it's on the name, and hides after", async () => {
+  it("shows as the pointer enters, one at a time", async () => {
+    const screen = await render(
+      <IconCatalogProvider resolve={() => <svg viewBox="0 0 16 16" aria-hidden="true" />}>
+        <Tooltip label="Add">
+          <Button icon="plus" />
+        </Tooltip>
+        <Tooltip label="Search">
+          <Button icon="search" />
+        </Tooltip>
+      </IconCatalogProvider>,
+    );
+    const [add, search] = [...screen.container.querySelectorAll(".uiux-tooltip")];
+    if (!add || !search) throw new Error("Two tooltips were expected.");
+    const enter = (element: Element) =>
+      element.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    enter(add);
+    await expect.poll(() => shown(add), { timeout: 100 }).toBe(true);
+    enter(search);
+    await expect.poll(() => [shown(add), shown(search)], { timeout: 100 }).toEqual([false, true]);
+  });
+
+  it("stays while it's on the name, and hides after", async () => {
     const screen = await render(<Example />);
     await userEvent.hover(screen.getByRole("button", { name: "Toggle sidebar" }));
     await expect.poll(() => shown(screen.container)).toBe(true);

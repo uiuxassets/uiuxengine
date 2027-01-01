@@ -4,10 +4,11 @@
   display: flex;
   box-sizing: border-box;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   width: 100%;
   min-width: 160px;
   background-color: var(--uiux-color-bg-canvas);
+  color: var(--uiux-color-fg-default);
 }
 
 :where(.uiux-document-tab-list) {
@@ -15,17 +16,32 @@
   flex: var(--_uiux-row, 0 1 auto);
 }
 
-.uiux-document-tab-list {
+.uiux-document-tab-list > [data-uiux-part="list"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.uiux-document-tab-list > [data-uiux-part="list"] {
   min-inline-size: 0;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
 }
 
-.uiux-document-tab-list > [data-uiux-part="tabs"] {
+.uiux-document-tab-list > [data-uiux-part="list"] > [data-uiux-part="tabs"] {
   display: flex;
   box-sizing: border-box;
   flex-direction: row;
   align-items: flex-start;
   gap: var(--uiux-stroke-control);
+}
+
+.uiux-document-tab-list > [data-uiux-part="action"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  padding-inline: 4px;
 }

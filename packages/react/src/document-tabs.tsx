@@ -4,7 +4,7 @@ import {
   documentTabListContract,
   documentTabListDesign,
 } from "@uiuxengine/components";
-import { type InferProps, rootRelationAttributes } from "@uiuxengine/core";
+import { type InferProps, partAriaAttributes, rootRelationAttributes } from "@uiuxengine/core";
 import {
   type ComponentPropsWithRef,
   createContext,
@@ -32,7 +32,7 @@ const DocumentTabActionsContext = createContext<DocumentTabActions | null>(null)
 type ListContractProps = InferProps<typeof documentTabListContract>;
 
 export interface DocumentTabListProps
-  extends Omit<ListContractProps, "tabs">,
+  extends Omit<ListContractProps, "tabs" | "action">,
     Omit<
       ComponentPropsWithRef<"div">,
       keyof ListContractProps | "children" | "defaultValue" | "onChange"
@@ -50,6 +50,8 @@ export interface DocumentTabListProps
   children?: ReactNode;
   /** The tabs, as a renderer gives them. `children` take precedence. */
   tabs?: ReactNode;
+  /** What opens another document, after the last tab: an icon `<Button>`, `<Menu>` or `<Popover>`. */
+  action?: ReactNode;
 }
 
 /**
@@ -66,8 +68,8 @@ export function DocumentTabList({
   "aria-labelledby": labelledBy,
   children,
   tabs,
+  action,
   className,
-  ref,
   onKeyDown,
   ...rest
 }: DocumentTabListProps) {
@@ -121,7 +123,7 @@ export function DocumentTabList({
   const { props, rootProps } = useComponent(
     documentTabListContract,
     documentTabListDesign,
-    { accessibleLabel, tabs: items.children.map(({ node }) => node) },
+    { accessibleLabel, tabs: items.children.map(({ node }) => node), action },
     className,
     { value: selected },
   );
@@ -131,15 +133,7 @@ export function DocumentTabList({
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the role is tablist, from the contract
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is tablist, from the contract
-    <div
-      {...rest}
-      {...rootProps}
-      ref={(div: HTMLDivElement | null) => setRefs(div, element, ref)}
-      aria-labelledby={labelledBy}
-      onKeyDown={keyDown}
-    >
+    <div {...rest} {...rootProps}>
       <DocumentTabActionsContext.Provider value={actions}>
         <TabListContext.Provider value={binding}>
           {renderParts(
@@ -149,6 +143,19 @@ export function DocumentTabList({
               text: () => null,
               icon: () => null,
               itemKey: (_, index) => items.children[index]?.key,
+            },
+            {
+              list: {
+                props: {
+                  ...partAriaAttributes(documentTabListContract, "list", {
+                    props: props as Record<string, unknown>,
+                    id: () => "",
+                  }),
+                  ref: element,
+                  "aria-labelledby": labelledBy,
+                  onKeyDown: keyDown,
+                },
+              },
             },
           )}
         </TabListContext.Provider>

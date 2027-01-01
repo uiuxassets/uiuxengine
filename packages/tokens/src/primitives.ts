@@ -65,6 +65,7 @@ export const primitiveTokens = {
     },
   },
   duration: {
+    none: ms(0),
     fast: ms(100),
     normal: ms(160),
   },

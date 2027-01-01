@@ -32,7 +32,8 @@ list: {
 ```
 
 - `anchor` names the part it is placed against. `open` names the boolean state that shows it ([ADR 0024](0024-component-state-and-events.md)).
-- `side` and `align` are logical: `block-end` is below in horizontal writing modes. `flip: "block"` lets it move to the opposite side when there isn't room.
+- `side` and `align` are logical. In horizontal writing modes `block-start` and `block-end` are above and below, and `inline-start` and `inline-end` beside it, before and after it in reading order. `flip` lets it move to the opposite side when there isn't room, and names the axis of its side, `block` or `inline`.
+- A rule may change `side`, `align` and `flip`, as Tooltip's `side` prop does.
 - `offset` is the gap between the anchor and the overlay: a size token or a number of pixels, like any length in a design.
 - `matchAnchorWidth` makes it at least as wide as the anchor.
 - `scroll` lets a part scroll on one axis up to a length, so a long list scrolls inside the overlay instead of growing past the viewport.
@@ -78,14 +79,14 @@ No anchor name is needed: the popover's invoker is its implicit anchor. Both eng
 
 ### Other projections
 
-- **Previews and forced state.** A forced open state renders the overlay in place, in the page flow below its anchor, without `popover`, so a preview or a screenshot shows it next to the closed state.
-- **Figma** draws the overlay as a layer below its anchor in variants where `open` is on ([ADR 0029](0029-figma-variant-budget.md)).
+- **Previews and forced state.** A forced open state renders the overlay in place, in the page flow below its anchor or after it, without `popover`, so a preview or a screenshot shows it next to the closed state.
+- **Figma** draws the overlay as a layer on its side of its anchor, as on a page that reads left to right, in variants where `open` is on ([ADR 0029](0029-figma-variant-budget.md)).
 - **Specs and agents** see only the `open` state. An agent opens a Select through its actions, never by placing an overlay.
 
 ### Not in 0.3.0
 
 - Entry and exit animations, which can come later with `@starting-style` and `transition-behavior` without changing the model.
-- Placement on other sides and arrows, which Tooltip and Popover will need. The model has room for them.
+- An arrow that points from the overlay to its anchor. The model has room for one.
 
 ## Compatibility
 
@@ -97,11 +98,11 @@ No anchor name is needed: the popover's invoker is its implicit anchor. Both eng
 | `position-try-fallbacks: flip-block`   | Flipping                      | Chromium 159 and WebKit 27.2 pass |
 
 - The Popover API has been Baseline since 2024 and anchor positioning since January 2026. `showPopover({ source })` is newer. The spike couldn't verify Firefox, because Playwright's Firefox build wouldn't start in its environment. The browser test suite has since run in Firefox in CI, including the overlay tests, and passed before 0.3.0 was released ([ADR 0023](0023-interaction-architecture.md)). In a browser without anchor positioning, the list opens centred.
-- The overlay model is new and only Select uses it. Designs without `overlay` or `scroll` are unchanged, and both shapes are covered by the manifest version change in ADR 0024.
+- Designs without `overlay` or `scroll` are unchanged, and both shapes are covered by the manifest version change in ADR 0024.
 
 ## Consequences
 
 - Overlays need almost no script: no portal, no position measurement, no scroll or resize listeners and no dismissal layer. Script handles focus and state only.
 - Stacking can't go wrong, because the top layer replaces z-index for every overlay.
-- Tooltip, Popover, Menu and Dialog reuse the model and the projection, adding sides and modality.
+- Select, Menu, Tooltip and Popover share the model and the projection.
 - Older browsers get a centred list rather than an attached one, which is the cost of not shipping a fallback.

@@ -359,6 +359,7 @@ describe("component set", () => {
       { id: "envelope", variant: "line", weight: "regular" },
       { id: "file", variant: "line", weight: "regular" },
       { id: "plus", variant: "line", weight: "regular" },
+      { id: "search", variant: "line", weight: "regular" },
       { id: "spinner", variant: "line", weight: "regular" },
       { id: "x", variant: "line", weight: "regular" },
     ]);
@@ -580,9 +581,30 @@ describe("Document tabs in Figma", () => {
       const ring = root.children.find(({ props }) => props.kind === "ring")?.props;
       expect(ring, name).toMatchObject({ offset: -2, radius: 0, visible: { property: "focus" } });
     }
-    const list = set("uiux.document-tab-list").variants[0]?.root.props;
+    const strip = set("uiux.document-tab-list").variants[0]?.root;
+    expect(strip?.children.map(({ props }) => props.name)).toEqual(["list", "action"]);
+    const list = strip?.children[0]?.props;
     expect(list).toMatchObject({ scroll: "horizontal" });
     expect(list).not.toHaveProperty("maxHeight");
+  });
+});
+
+describe("Tooltip in Figma", () => {
+  it("stands below its control, or after it", () => {
+    const tooltip = plan.componentSets.find(({ id }) => id === "uiux.tooltip");
+    const open = tooltip?.variants.filter(({ values }) => values.open === "true") ?? [];
+    expect(
+      open.map(({ values, root }) => [
+        values.side,
+        root.props.kind === "frame" && root.props.direction,
+        root.children.map(({ props }) =>
+          props.kind === "frame" ? props.overlay?.side : undefined,
+        ),
+      ]),
+    ).toEqual([
+      ["below", "VERTICAL", [undefined, "below"]],
+      ["beside", "HORIZONTAL", [undefined, "after"]],
+    ]);
   });
 });
 

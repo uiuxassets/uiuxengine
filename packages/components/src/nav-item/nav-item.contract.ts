@@ -19,6 +19,11 @@ export const navItemContract = defineContract({
     }),
     label: prop.text({ required: true, maxLength: 120, description: "The name of the place." }),
     current: prop.boolean({ default: false, description: "The page that is shown." }),
+    iconOnly: prop.boolean({
+      default: false,
+      setBy: "owner",
+      description: "Whether the nav shows its items as icons.",
+    }),
   },
   slots: {
     icon: slot.icon({ description: "Icon before the label." }),

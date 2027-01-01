@@ -105,14 +105,15 @@ export function validateContract(contract: ComponentContract): Issue[] {
       if (reserved) problem(path, reserved);
       if (names.has(name)) problem(path, `"${name}" is declared as both a prop and a slot.`);
       names.add(name);
+      if ((def.kind === "enum" || def.kind === "boolean") && def.setBy !== undefined) {
+        if (def.setBy !== "owner") problem(path, 'setBy is "owner". Leave it out otherwise.');
+        if (def.default === undefined) problem(path, "A prop its owner sets needs a default.");
+        if (def.default === true) problem(path, "A boolean its owner sets is off by default.");
+      }
       if (def.kind === "enum") {
         if (def.values.length === 0) problem(path, "An enum needs at least one value.");
         if (def.default !== undefined && !def.values.includes(def.default)) {
           problem(path, `Default "${def.default}" is not one of its values.`);
-        }
-        if (def.setBy !== undefined) {
-          if (def.setBy !== "owner") problem(path, 'setBy is "owner". Leave it out otherwise.');
-          if (def.default === undefined) problem(path, "A prop its owner sets needs a default.");
         }
         for (const value of Object.keys(def.valueKeys ?? {})) {
           if (!def.values.includes(value))

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { Button } from "./button.tsx";
 import { DocumentTab, DocumentTabList } from "./document-tabs.tsx";
 import { TabPanel, Tabs } from "./tabs.tsx";
 
@@ -215,5 +216,33 @@ describe("DocumentTabList", () => {
     expect(strip.scrollLeft).toBe(100);
     strip.scrollLeft = strip.scrollWidth;
     expect(wheel(100)).toBe(false);
+  });
+
+  it("keeps the action after the tabs, outside the tab list and in view", async () => {
+    const pages = Array.from({ length: 12 }, (_, index) => `Page ${index}`);
+    const onPress = vi.fn();
+    const screen = await render(
+      <div data-uiux-color-mode="light" data-uiux-density="standard" style={{ width: 400 }}>
+        <DocumentTabList
+          accessibleLabel="Open pages"
+          action={<Button variant="ghost" size="sm" label="Open" onPress={onPress} />}
+        >
+          {pages.map((page) => (
+            <DocumentTab key={page} value={page} label={page} />
+          ))}
+        </DocumentTabList>
+      </div>,
+    );
+    const list = screen.getByRole("tablist", { name: "Open pages" }).element();
+    const action = screen.getByRole("button", { name: "Open", exact: true });
+    expect(list.contains(action.element())).toBe(false);
+    const strip = screen.container.querySelector(".uiux-document-tab-list") as HTMLElement;
+    expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    expect(action.element().getBoundingClientRect().right).toBeLessThanOrEqual(
+      strip.getBoundingClientRect().right,
+    );
+    (action.element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(action).toHaveFocus();
   });
 });

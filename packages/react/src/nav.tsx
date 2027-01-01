@@ -10,8 +10,10 @@ import { type InferProps, partAriaAttributes } from "@uiuxengine/core";
 import {
   Children,
   type ComponentPropsWithRef,
+  createContext,
   isValidElement,
   type ReactNode,
+  useContext,
   useEffect,
 } from "react";
 import { useControllableState } from "./behavior/controllable.ts";
@@ -19,10 +21,14 @@ import { useDetails } from "./behavior/details.ts";
 import { isDev } from "./dev.ts";
 import { type IconSource, toIconRef, useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
+import { Tooltip } from "./tooltip.tsx";
 import { useComponent } from "./use-component.ts";
 
 const itemKey = (item: unknown) =>
   isValidElement(item) && item.key !== null ? String(item.key) : undefined;
+
+/** Whether the nav around an item shows icons only. Undefined outside a nav. */
+const IconOnlyContext = createContext<boolean | undefined>(undefined);
 
 type NavContractProps = InferProps<typeof navContract>;
 
@@ -36,12 +42,15 @@ export interface NavProps
   items?: ReactNode;
 }
 
-/** The places in an application or a site, as real links (ADR 0068). Tab goes through them. */
-export function Nav({ accessibleLabel, children, items, className, ...rest }: NavProps) {
+/**
+ * The places in an application or a site, as real links (ADR 0068). Tab goes through them. With
+ * `iconOnly` each is an icon, and its name is in a tooltip beside it.
+ */
+export function Nav({ accessibleLabel, iconOnly, children, items, className, ...rest }: NavProps) {
   const { props, rootProps } = useComponent(
     navContract,
     navDesign,
-    { accessibleLabel, items: Children.toArray(children ?? items) },
+    { accessibleLabel, iconOnly, items: Children.toArray(children ?? items) },
     className,
   );
   const unnamed = accessibleLabel === undefined && rest["aria-labelledby"] === undefined;
@@ -54,12 +63,14 @@ export function Nav({ accessibleLabel, children, items, className, ...rest }: Na
   }, [unnamed]);
   return (
     <nav {...rest} {...rootProps}>
-      {renderParts(
-        navDesign,
-        { props: props as Record<string, unknown> },
-        { text: () => null, icon: () => null, itemKey },
-        { items: { element: "div" } },
-      )}
+      <IconOnlyContext.Provider value={iconOnly === true}>
+        {renderParts(
+          navDesign,
+          { props: props as Record<string, unknown> },
+          { text: () => null, icon: () => null, itemKey },
+          { items: { element: "div" } },
+        )}
+      </IconOnlyContext.Provider>
     </nav>
   );
 }
@@ -106,6 +117,14 @@ export function NavGroup({
   });
   const forced = (rest as Record<string, unknown>)["data-uiux-open"] !== undefined;
   const open = forced || value;
+  const inIcons = useContext(IconOnlyContext) === true;
+  useEffect(() => {
+    if (isDev && inIcons) {
+      console.error(
+        `[uiuxengine] <NavGroup> "${label}" is in a <Nav iconOnly>, which takes items only.`,
+      );
+    }
+  }, [inIcons, label]);
   const { detailsProps, onTriggerClick } = useDetails({ open, forced, request, ref });
   const { props, rootProps } = useComponent(
     navGroupContract,
@@ -145,7 +164,7 @@ export function NavGroup({
 type NavItemContractProps = InferProps<typeof navItemContract>;
 
 export interface NavItemProps
-  extends Omit<NavItemContractProps, "href" | "icon">,
+  extends Omit<NavItemContractProps, "href" | "icon" | "iconOnly">,
     Omit<ComponentPropsWithRef<"a">, keyof NavItemContractProps | "children"> {
   /** The URL. A spec names a destination instead, which `SpecRenderer` turns into one. */
   href?: string;
@@ -154,17 +173,41 @@ export interface NavItemProps
 }
 
 /** A native link, so it opens in a new tab and works before scripts run. */
-export function NavItem({ href, label, current, icon, className, ...rest }: NavItemProps) {
+export function NavItem(props: NavItemProps): ReactNode;
+export function NavItem({
+  href,
+  label,
+  current,
+  // The nav's. Only a preview of an item on its own passes one.
+  iconOnly: previewIconOnly,
+  icon,
+  className,
+  ...rest
+}: NavItemProps & Partial<Pick<NavItemContractProps, "iconOnly">>) {
   const renderIcon = useIconRenderer();
+  const iconOnly = useContext(IconOnlyContext) ?? previewIconOnly === true;
+  const bare = iconOnly && icon === undefined;
+  useEffect(() => {
+    if (isDev && bare) {
+      console.error(`[uiuxengine] <NavItem> "${label}" needs an icon in a <Nav iconOnly>.`);
+    }
+  }, [bare, label]);
   const { props, rootProps } = useComponent(
     navItemContract,
     navItemDesign,
-    { href, label, current, icon: icon === undefined ? undefined : toIconRef(icon) },
+    { href, label, current, iconOnly, icon: icon === undefined ? undefined : toIconRef(icon) },
     className,
   );
-  return (
-    <a {...rest} {...rootProps} href={href}>
+  const link = (
+    <a {...rest} {...rootProps} {...(iconOnly ? { "aria-label": label } : {})} href={href}>
       {renderParts(navItemDesign, { props }, { text: () => label, icon: () => renderIcon(icon) })}
     </a>
+  );
+  return iconOnly && previewIconOnly === undefined ? (
+    <Tooltip label={label} side="beside">
+      {link}
+    </Tooltip>
+  ) : (
+    link
   );
 }

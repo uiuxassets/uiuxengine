@@ -26,10 +26,11 @@ describe("LinkButton", () => {
   it("looks like a Button of the same variant and size", async () => {
     for (const variant of ["primary", "secondary", "ghost", "danger"] as const) {
       const screen = await render(
-        <>
+        // The pointer may rest where an earlier test left it, and hover one of the two.
+        <div style={{ pointerEvents: "none" }}>
           <LinkButton href="/" label="Get started" variant={variant} size="lg" />
           <Button label="Get started" variant={variant} size="lg" />
-        </>,
+        </div>,
       );
       const link = screen.container.querySelector("a");
       const button = screen.container.querySelector("button");

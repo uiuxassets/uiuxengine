@@ -8,6 +8,7 @@ import {
   menuKeyAction,
   menuTriggerKeyAction,
   type SelectKeyAction,
+  searchKeyAction,
   selectKeyAction,
   type TabsKeyAction,
   type ToolbarKeyAction,
@@ -193,5 +194,36 @@ describe("the menu button trigger keyboard contract", () => {
 describe("the menu keyboard contract", () => {
   it.each(menuContract)("%o while typing is %s", (key, typing, action) => {
     expect(menuKeyAction({ typing }, key)).toEqual(action);
+  });
+});
+
+describe("searchKeyAction", () => {
+  it.each([
+    ["ArrowDown", { type: "move", move: "next" }],
+    ["ArrowUp", { type: "move", move: "previous" }],
+    ["PageDown", { type: "move", move: "pageNext" }],
+    ["PageUp", { type: "move", move: "pagePrevious" }],
+    ["Enter", { type: "open" }],
+    ["Escape", { type: "clear" }],
+    ["Home", { type: "none" }],
+    ["End", { type: "none" }],
+    ["Tab", { type: "none" }],
+    ["a", { type: "none" }],
+    [" ", { type: "none" }],
+  ])("%s", (key, action) => {
+    expect(searchKeyAction({ filled: true }, { key })).toEqual(action);
+  });
+
+  it("leaves Escape in an empty field to what it is in", () => {
+    expect(searchKeyAction({ filled: false }, { key: "Escape" })).toEqual({ type: "none" });
+  });
+
+  it("opens with a modifier too, and leaves other keys with one to the field", () => {
+    expect(searchKeyAction({ filled: true }, { key: "Enter", metaKey: true })).toEqual({
+      type: "open",
+    });
+    expect(searchKeyAction({ filled: true }, { key: "ArrowUp", metaKey: true })).toEqual({
+      type: "none",
+    });
   });
 });

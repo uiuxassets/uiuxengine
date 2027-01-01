@@ -20,10 +20,6 @@
 @import "../src/segment/segment.platform.css";
 @import "./segmented-control.css";
 @import "../src/segmented-control/segmented-control.platform.css";
-@import "./document-tab.css";
-@import "../src/document-tab/document-tab.platform.css";
-@import "./document-tab-list.css";
-@import "../src/document-tab-list/document-tab-list.platform.css";
 @import "./tab.css";
 @import "../src/tab/tab.platform.css";
 @import "./tab-list.css";
@@ -66,3 +62,15 @@
 @import "../src/bar/bar.platform.css";
 @import "./panel.css";
 @import "../src/panel/panel.platform.css";
+@import "./popover.css";
+@import "../src/popover/popover.platform.css";
+@import "./search-field.css";
+@import "../src/search-field/search-field.platform.css";
+@import "./search-item.css";
+@import "../src/search-item/search-item.platform.css";
+@import "./search-list.css";
+@import "../src/search-list/search-list.platform.css";
+@import "./document-tab.css";
+@import "../src/document-tab/document-tab.platform.css";
+@import "./document-tab-list.css";
+@import "../src/document-tab-list/document-tab-list.platform.css";

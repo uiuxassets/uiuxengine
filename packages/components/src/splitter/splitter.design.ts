@@ -7,7 +7,8 @@ import { token } from "@uiuxengine/tokens";
  */
 const HIT_AREA = 24;
 
-// The root is the hit area, and the line is all it draws. A host lays the root over the panes'
+// The root is the hit area, and the line is all it draws. At rest it's the canvas's color, as the line
+// between two panels that can't be resized is (ADR 0068). A host lays the root over the panes'
 // shared edge.
 export const splitterDesign = defineDesign({
   component: "uiux.splitter",
@@ -37,7 +38,7 @@ export const splitterDesign = defineDesign({
           width: { fixed: token("stroke.control") },
           height: "fill",
         },
-        style: { fill: token("color.border.default") },
+        style: { fill: token("color.bg.canvas") },
         children: [],
       },
     ],

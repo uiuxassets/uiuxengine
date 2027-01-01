@@ -91,7 +91,7 @@ A Splitter isn't an item of any composite: Toolbar doesn't take it, and it's its
 ### Parts
 
 - **The hit area** is the root, the element with the role. It's 24 px thick in every density, the WCAG 2.2 target size, and as long as the panes. It lies over their edges, next to their own targets, so it can't count on spacing as a 20 px control can. It draws nothing.
-- **The line** is a part inside it, centered, `stroke.control` thick, in `color.border.default`. On hover it's `color.border.strong`, while pressed `color.item.indicator`. Focus rings the hit area in `color.focus.ring`.
+- **The line** is a part inside it, centered, `stroke.control` thick, in `color.bg.canvas`. That is the color of the line between two panels ([ADR 0068](0068-application-parts.md#panel-and-bar)), so an edge that can be dragged looks like one that can't. The pointer's cursor and the hover tell them apart. On hover it's `color.border.strong`, while pressed `color.item.indicator`. Focus rings the hit area in `color.focus.ring`.
 
 A consumer places the hit area over the panes' shared edge, so it overlaps both by half and adds nothing to the layout. Figma draws the line in the hit area.
 
@@ -111,7 +111,7 @@ The site's alternative is a "Sizes" Menu in the title bar, beside the panel togg
 
 ### Compatibility with ADR 0045
 
-Every binding is to a semantic token: `control.height.sm`, `stroke.control`, `color.border.default`, `color.border.strong`, `color.item.indicator`, `color.focus.ring`, `stroke.focus` and `stroke.focus-offset`. Every case is addressable by part (`root`, `line`), prop (`orientation`) and state (pointer, focus). No case depends on the number state.
+Every binding is to a semantic token: `control.height.sm`, `stroke.control`, `color.bg.canvas`, `color.border.strong`, `color.item.indicator`, `color.focus.ring`, `stroke.focus` and `stroke.focus-offset`. Every case is addressable by part (`root`, `line`), prop (`orientation`) and state (pointer, focus). No case depends on the number state.
 
 ### Site
 

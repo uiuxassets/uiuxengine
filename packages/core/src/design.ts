@@ -108,16 +108,16 @@ export interface Overlay {
   anchor: string;
   /** The boolean state that shows it. A state dimension must follow the same state. */
   open: string;
-  /** Logical: `block-end` is below in horizontal writing modes. */
-  side: "block-start" | "block-end";
+  /** Logical: `block-end` is below and `inline-end` beside it, after it in reading order. */
+  side: "block-start" | "block-end" | "inline-start" | "inline-end";
   /** Where it lines up with the anchor along the other axis. */
   align: "start" | "center" | "end";
   /** The gap between the anchor and the overlay. */
   offset?: Dimension;
   /** At least as wide as the anchor. */
   matchAnchorWidth?: boolean;
-  /** Moves to the opposite side when there isn't room. */
-  flip?: "block";
+  /** Moves to the opposite side when there isn't room, along the axis of `side`. */
+  flip?: "block" | "inline";
 }
 
 /**
@@ -293,6 +293,8 @@ export interface PartOverride {
   /** For an owned instance, only its sizing. For a text, its text layout. */
   layout?: Partial<Layout> & TextLayout;
   style?: Partial<FrameStyle & TextStyle & IconStyle>;
+  /** For a frame with an overlay, where it stands. */
+  overlay?: Partial<Pick<Overlay, "side" | "align" | "flip">>;
 }
 
 export interface Rule {
