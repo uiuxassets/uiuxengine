@@ -17,10 +17,10 @@ const reduceMotion: BrowserCommand<[]> = async ({ page }) => {
 
 /**
  * Waits until the site's page in the frame of that name has hydrated and loaded its fonts, and
- * blanks the Engine version in the status bar, which every release changes. Then it sets the root
- * attributes of the view's settings, and opens what it `shows`: a search's results, the pages under
- * the + button, or the menu of one column. Views share URLs, and the previous view's frame may not
- * be detached yet, so the frame is found by its name.
+ * writes 0.0.0 over the Engine version in the title bar and the status bar, which every release
+ * changes. Then it sets the root attributes of the view's settings, and opens what it `shows`: a
+ * search's results, the pages under the + button, or the menu of one column. Views share URLs, and
+ * the previous view's frame may not be detached yet, so the frame is found by its name.
  */
 const siteReady: BrowserCommand<
   [name: string, settings: readonly string[], shows: string | undefined]
@@ -39,8 +39,18 @@ const siteReady: BrowserCommand<
     if (settings.includes("labels")) root.setAttribute("data-section-labels", "");
     if (settings.includes("dark")) root.dataset.uiuxColorMode = "dark";
     await document.fonts.ready;
-    const version = document.querySelector(".status-version strong");
-    if (version) version.textContent = "Early preview.";
+    let blanked = 0;
+    for (const bar of document.querySelectorAll(".title-bar, .status-version")) {
+      const texts = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) {
+        const text = texts.currentNode as Text;
+        const blank = text.data.replace(/\d+\.\d+\.\d+/, "0.0.0");
+        if (blank === text.data) continue;
+        text.data = blank;
+        blanked++;
+      }
+    }
+    if (blanked < 2) throw new Error("The title bar or the status bar doesn't show the version.");
   }, settings);
   if (shows === "results") {
     await frame.locator("#sidebar input[type='search']").fill("button");
