@@ -204,7 +204,13 @@ function scrollDeclarations(scroll: Scroll): Declarations {
     ];
   }
   return [
-    scroll.block === "fill" ? ["min-block-size", "0"] : ["max-block-size", length(scroll.block)],
+    // From its content's height, so that in a container without a height it is as tall as that.
+    ...((scroll.block === "fill"
+      ? [
+          ["flex-basis", "auto"],
+          ["min-block-size", "0"],
+        ]
+      : [["max-block-size", length(scroll.block)]]) as Declarations),
     ["overflow-y", "auto"],
     ["overscroll-behavior", "contain"],
   ];

@@ -47,7 +47,7 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0041](0041-icon-side-padding.md)                            | Icon-side padding, rules on present props, padding per side       | Accepted |
 | [0042](0042-type-ramp.md)                                    | One type ramp, shifted by density, and text styles by role        | Accepted |
 | [0043](0043-control-widths.md)                               | Controls take their container's width                             | Accepted |
-| [0044](0044-application-shell.md)                            | The reference application's shell: panels, tiers and state        | Accepted |
+| [0044](0044-application-shell.md)                            | The reference application's state, and the site without script    | Accepted |
 | [0045](0045-component-customization.md)                      | Component customization: entries in the token override file       | Accepted |
 | [0046](0046-visual-regression.md)                            | Visual regression: Chromium on Linux, references made on CI       | Accepted |
 | [0047](0047-checkbox.md)                                     | Checkbox: a native checkbox that covers the box the design draws  | Accepted |
@@ -72,5 +72,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0066](0066-control-sizes-and-defaults.md)                   | One size scale for controls, and smaller defaults                 | Accepted |
 | [0067](0067-document-tabs.md)                                | Document tabs: open, preview, keep and close                      | Accepted |
 | [0068](0068-application-parts.md)                            | The parts of an application: navigation, panels, bars, a tooltip  | Accepted |
+| [0069](0069-site-as-an-application.md)                       | uiuxengine.com as an application, with pages in tabs              | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

@@ -123,7 +123,13 @@ export type Panel = (typeof PANELS)[number];
 export const OUTPUT_VIEWS = ["react", "spec", "agent", "events", "source"] as const;
 export type OutputView = (typeof OUTPUT_VIEWS)[number];
 
-/** What the narrow tier shows below the stage, where the inspector and the output take turns. */
+/**
+ * Where the panels stand around the canvas, which is where they and the smallest stage fit. Anywhere
+ * else the page is one column (ADR 0069). `shell.css` has the same query.
+ */
+export const DOCKED = "(min-width: 60em) and (min-height: 30em)";
+
+/** What one column shows below the stage, where the inspector and the output take turns. */
 export const NARROW_VIEWS = ["inspector", "output"] as const;
 export type NarrowView = (typeof NARROW_VIEWS)[number];
 

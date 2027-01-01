@@ -167,7 +167,7 @@ function Files({ source, onVersion }: { source: Source; onVersion: (version: str
 
   return (
     <>
-      <Toolbar className="source-bar" accessibleLabel="Source">
+      <Toolbar accessibleLabel="Source">
         <Field label="File">
           <Select value={file?.path ?? null} onValueChange={({ value }) => setChosen(value)}>
             {source.files.map(({ path }) => (
@@ -183,7 +183,7 @@ function Files({ source, onVersion }: { source: Source; onVersion: (version: str
           </Select>
         </Field>
       </Toolbar>
-      <CodeBlock className="panel-code" code={content} accessibleLabel={file?.path ?? "Source"}>
+      <CodeBlock code={content} accessibleLabel={file?.path ?? "Source"}>
         {html?.content === content ? (
           // biome-ignore lint/security/noDangerouslySetInnerHtml: highlight.js output of escaped code.
           <span dangerouslySetInnerHTML={{ __html: html.html }} />

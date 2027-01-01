@@ -1,0 +1,312 @@
+/* Where the application's areas stand, and nothing of how they look: that is the Engine's
+   (ADR 0069). A test keeps the Engine's own classes and parts out of this file and site.css. */
+
+/* A panel's bounds. They're registered, so they compute to the pixels its Splitter reads. */
+@property --sidebar-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 200px;
+}
+
+@property --sidebar-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --inspector-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 200px;
+}
+
+@property --inspector-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --bottom-min {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 120px;
+}
+
+@property --bottom-max {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* One column, which the document scrolls: small screens, and large ones zoomed in. What needs more
+   room than that is in the docked layout below. */
+
+.shell {
+  min-height: 100dvh;
+  background: var(--uiux-color-bg-canvas);
+}
+
+/* A page's own part of the shell, and the islands in it, whose areas are the shell's */
+.contents {
+  display: contents;
+}
+
+/* The line between two areas is the canvas's color, as it is inside a Panel. Being a border, it
+   stays in forced colors. */
+.title-bar {
+  border-bottom: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  background: var(--uiux-color-bg-surface);
+}
+
+.status-version {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.status-text {
+  display: flex;
+  gap: var(--uiux-size-4);
+  min-width: 0;
+}
+
+.status-text > :first-child {
+  flex: none;
+}
+
+.status-links {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.status-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--uiux-size-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title-bar-group,
+.title-bar-modes {
+  display: flex;
+  align-items: center;
+  gap: var(--uiux-size-8);
+}
+
+.status-links li {
+  display: flex;
+}
+
+.title-bar-tokens {
+  margin: 0;
+  font-size: var(--uiux-font-size-sm);
+  white-space: nowrap;
+}
+
+/* Wide enough for "Sign in" and "Account", so the bar doesn't move when one replaces the other */
+.sign-in-link {
+  min-width: 5.5rem;
+}
+
+/* Controls that need script stay hidden until their island has hydrated, so none is ever dead */
+[data-island]:not([data-ready]) .needs-script {
+  display: none;
+}
+
+.panel-toggle,
+.panel-sizes,
+.title-bar-modes,
+.page-tabs {
+  display: none;
+}
+
+/* The navigation is a popover that the menu button opens, which needs no script */
+.navigation {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 18rem;
+  max-width: calc(100vw - var(--uiux-size-32));
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: var(--uiux-color-bg-canvas);
+  overflow: visible;
+}
+
+.navigation::backdrop {
+  background: var(--uiux-color-backdrop);
+}
+
+.sidebar-modes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uiux-size-8);
+  padding: 0 0 var(--uiux-size-12);
+}
+
+@media (scripting: none) {
+  .sidebar-modes {
+    display: none;
+  }
+}
+
+main {
+  padding: var(--site-gutter);
+}
+
+.stacked-panels {
+  margin-top: var(--site-gutter);
+}
+
+.inspector,
+.bottom-panel {
+  position: relative;
+  min-width: 0;
+}
+
+/* A panel's Splitter stands over the edge it shares with the canvas, half over each side. That edge
+   is a border, which lies beside it, so the Splitter's centered line moves by half its width. */
+.panel-splitter {
+  display: none;
+  position: absolute;
+  z-index: 3;
+}
+
+.panel-splitter-sidebar {
+  inset-block: 0;
+  inset-inline-end: calc((24px + var(--uiux-stroke-control)) / -2);
+}
+
+.panel-splitter-inspector {
+  inset-block: 0;
+  inset-inline-start: calc((24px + var(--uiux-stroke-control)) / -2);
+}
+
+.panel-splitter-bottom {
+  inset-inline: 0;
+  top: calc((24px + var(--uiux-stroke-control)) / -2);
+}
+
+/* Between its controls and the other side, there is no room for a title in the middle */
+@media (min-width: 60em) and (min-height: 30em) and (max-width: 80em) {
+  .title-bar-title {
+    display: none;
+  }
+}
+
+/* Docked: the areas stand around the canvas, and each scrolls on its own. It starts where the
+   sidebar, the inspector and a canvas of 480 px fit. `DOCKED` in store.ts is the same query. */
+@media (min-width: 60em) and (min-height: 30em) {
+  .shell {
+    --sidebar-width: clamp(200px, var(--sidebar-size, 240px), min(40rem, 100vw - 720px));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title title title"
+      "nav tabs inspector"
+      "nav canvas inspector"
+      "nav bottom inspector"
+      "status status status";
+    height: 100dvh;
+  }
+
+  .title-bar {
+    grid-area: title;
+    min-width: 0;
+  }
+
+  .navigation {
+    --sidebar-max: min(40rem, 100vw - 720px);
+    display: block;
+    grid-area: nav;
+    position: relative;
+    inset: auto;
+    width: var(--sidebar-width);
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    border-inline-end: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  }
+
+  .page-tabs {
+    display: block;
+    grid-area: tabs;
+    min-width: 0;
+  }
+
+  .canvas {
+    grid-area: canvas;
+  }
+
+  .bottom-panel {
+    --bottom-max: calc(100dvh - 22rem);
+    grid-area: bottom;
+    height: clamp(var(--bottom-min), var(--bottom-size, 240px), var(--bottom-max));
+    border-top: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  }
+
+  .inspector {
+    --inspector-max: calc(100vw - var(--sidebar-width) - 480px);
+    grid-area: inspector;
+    width: clamp(var(--inspector-min), var(--inspector-size, 240px), var(--inspector-max));
+    min-height: 0;
+    border-inline-start: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  }
+
+  .status-bar {
+    grid-area: status;
+    flex-wrap: nowrap;
+  }
+
+  .menu-button,
+  .sidebar-modes {
+    display: none;
+  }
+
+  .panel-toggle,
+  .panel-sizes {
+    display: block;
+  }
+
+  .title-bar-modes {
+    display: flex;
+  }
+
+  [data-ready] .panel-splitter {
+    display: flex;
+  }
+
+  [data-sidebar-closed] .shell {
+    --sidebar-width: 0px;
+  }
+
+  [data-sidebar-closed] .navigation,
+  [data-inspector-closed] .inspector,
+  [data-bottom-closed] .bottom-panel {
+    display: none;
+  }
+
+  /* The strip keeps its height while its tabs don't work yet */
+  .page-tabs > [data-island]:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  /* Without script nothing opens in a tab, and the switches do nothing */
+  @media (scripting: none) {
+    .page-tabs,
+    .title-bar-modes {
+      display: none;
+    }
+  }
+}

@@ -1,5 +1,6 @@
-/* The site's own layout. Colors, type and sizes come from Engine tokens, so the color mode and
-   density switches restyle the whole page. */
+/* The site's text and what its pages are made of. Colors, type and sizes come from Engine tokens, so
+   the color mode and density switches restyle the whole page. The application's areas are in
+   shell.css. */
 
 *,
 *::before,
@@ -32,15 +33,12 @@
   --site-string: var(--uiux-palette-blue-600);
   --site-number: var(--uiux-palette-red-700);
   --site-keyword: var(--uiux-palette-violet-500);
-  /* The current page's link stands out from the surface: darker in light, lighter in dark */
-  --site-current-bg: var(--uiux-color-bg-canvas);
 }
 
 [data-uiux-color-mode="dark"] {
   --site-string: var(--uiux-palette-blue-300);
   --site-number: var(--uiux-palette-red-400);
   --site-keyword: var(--uiux-palette-violet-400);
-  --site-current-bg: var(--uiux-color-item-bg-active);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,7 +46,6 @@
     --site-string: var(--uiux-palette-blue-300);
     --site-number: var(--uiux-palette-red-400);
     --site-keyword: var(--uiux-palette-violet-400);
-    --site-current-bg: var(--uiux-color-item-bg-active);
   }
 }
 
@@ -154,300 +151,6 @@ img {
   max-width: 46rem;
 }
 
-/* Panel sizes (ADR 0049). A person's preferred size, from the root element's custom properties,
-   is clamped to the panel's minimum and to what leaves the stage its room. The bounds are
-   registered, so they compute to pixels the panels' Splitters read. */
-@property --sidebar-min {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 220px;
-}
-
-@property --sidebar-max {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --inspector-min {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 300px;
-}
-
-@property --inspector-max {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --bottom-min {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 160px;
-}
-
-@property --bottom-max {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-/* The application shell (ADR 0044): the top bar, the rail and the sidebar, main, the outline and
-   the status bar. On wide and medium screens the shell fills the window and each region scrolls
-   on its own; on narrow ones it is one column and the document scrolls. */
-
-.shell {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "top top top"
-    "nav main outline"
-    "status status status";
-  height: 100dvh;
-}
-
-.top-bar {
-  grid-area: top;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--uiux-size-6) var(--uiux-size-16);
-  padding: var(--uiux-size-6) var(--uiux-size-6) var(--uiux-size-6) var(--site-gutter);
-  background: var(--uiux-color-bg-surface);
-  border-bottom: 1px solid var(--uiux-color-border-default);
-}
-
-.brand {
-  font-weight: var(--uiux-font-weight-semibold);
-  color: var(--uiux-color-fg-default);
-  text-decoration: none;
-}
-
-.top-bar-section {
-  padding-inline-start: var(--uiux-size-16);
-  border-inline-start: 1px solid var(--uiux-color-border-default);
-  color: var(--uiux-color-fg-muted);
-}
-
-.menu-button {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--uiux-control-height-md);
-  height: var(--uiux-control-height-md);
-  padding: 0;
-  border: 0;
-  border-radius: var(--uiux-radius-control);
-  color: var(--uiux-color-action-ghost-fg);
-  background: var(--uiux-color-action-ghost-bg);
-  cursor: pointer;
-}
-
-.menu-button:hover {
-  background: var(--uiux-color-action-ghost-bg-hover);
-}
-
-.menu-button svg {
-  width: var(--uiux-icon-size-md);
-  height: var(--uiux-icon-size-md);
-}
-
-.site-settings {
-  margin-inline-start: auto;
-}
-
-/* Wide enough for "Sign in" and "Account", so the bar doesn't move when one replaces the other */
-.sign-in-link {
-  min-width: 5.5rem;
-}
-
-/* The rail and the sidebar share one element, a popover that opens over the page where they don't
-   fit. Where they do, the popover's own styles are reset and it is laid out in the shell. */
-.navigation {
-  grid-area: nav;
-  display: flex;
-  min-height: 0;
-  position: static;
-  inset: auto;
-  width: auto;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-inline-end: 1px solid var(--uiux-color-border-default);
-  overflow: visible;
-  color: inherit;
-  background: var(--uiux-color-bg-surface);
-}
-
-.navigation::backdrop {
-  background: var(--uiux-color-backdrop);
-}
-
-.rail {
-  width: 5.5rem;
-  overflow-y: auto;
-  padding: var(--uiux-size-8) var(--uiux-size-4);
-}
-
-.rail ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--uiux-size-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rail a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--uiux-size-2);
-  padding: var(--uiux-size-6) var(--uiux-size-2);
-  border-radius: 8px;
-  color: var(--uiux-color-fg-muted);
-  font-size: 0.72rem;
-  line-height: 1.2;
-  text-align: center;
-  text-decoration: none;
-}
-
-.rail svg {
-  width: var(--uiux-icon-size-lg);
-  height: var(--uiux-icon-size-lg);
-}
-
-.rail a:where(:hover) {
-  color: var(--uiux-color-fg-default);
-  background: var(--uiux-color-action-ghost-bg-hover);
-}
-
-.rail a:where([aria-current]) {
-  color: var(--uiux-color-fg-default);
-  background: var(--site-current-bg);
-  font-weight: var(--uiux-font-weight-semibold);
-}
-
-.sidebar {
-  width: 15rem;
-  overflow-y: auto;
-  padding: var(--site-gutter) calc(var(--site-gutter) - var(--uiux-size-8));
-  border-inline-start: 1px solid var(--uiux-color-border-default);
-  font-size: 0.92rem;
-}
-
-.outline {
-  grid-area: outline;
-  width: 15rem;
-  overflow-y: auto;
-  padding: var(--site-gutter);
-  border-inline-start: 1px solid var(--uiux-color-border-default);
-  background: var(--uiux-color-bg-surface);
-  font-size: 0.88rem;
-}
-
-.outline-title {
-  margin: 0 0 var(--uiux-size-8);
-  font-size: 0.9rem;
-  font-weight: var(--uiux-font-weight-semibold);
-}
-
-.outline ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.outline li + li {
-  margin-top: var(--uiux-size-6);
-}
-
-.outline a {
-  color: var(--uiux-color-fg-muted);
-  text-decoration: none;
-}
-
-.outline a:where(:hover) {
-  color: var(--uiux-color-fg-default);
-  text-decoration: underline;
-}
-
-.status-bar {
-  grid-area: status;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--uiux-size-2) var(--uiux-size-16);
-  padding: var(--uiux-size-4) var(--site-gutter);
-  border-top: 1px solid var(--uiux-color-border-default);
-  color: var(--uiux-color-fg-muted);
-  background: var(--uiux-color-bg-surface);
-  font-size: 0.8rem;
-}
-
-.status-bar p {
-  margin: 0;
-}
-
-.status-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--uiux-size-2) var(--uiux-size-12);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.status-bar a {
-  color: inherit;
-}
-
-.status-bar a:where(:hover) {
-  color: var(--uiux-color-fg-default);
-}
-
-/* The controls keep the bar's own block padding between them */
-.settings {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--uiux-size-6);
-}
-
-.choice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--uiux-size-2);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.panel-toggles {
-  gap: var(--uiux-size-6);
-}
-
-.settings-tokens {
-  align-self: center;
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-main {
-  grid-area: main;
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-  padding: var(--site-gutter);
-  background: var(--uiux-color-bg-surface);
-}
-
 /* An anchor's target stops short of main's edge */
 main [id] {
   scroll-margin-top: var(--uiux-size-16);
@@ -541,88 +244,13 @@ main [id] {
   font-size: 1.1rem;
 }
 
-/* The sidebar's groups of links */
-
-.sidebar-group + .sidebar-group {
-  margin-top: var(--site-gutter);
-}
-
-.sidebar-heading {
-  margin: 0 0 var(--uiux-size-4);
-  padding: 0 var(--uiux-size-8);
-  color: var(--uiux-color-fg-muted);
-  font-size: 0.8rem;
-  font-weight: var(--uiux-font-weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.sidebar-heading a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.sidebar ul {
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uiux-size-6);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.sidebar :where(li) a {
-  display: block;
-  padding: var(--uiux-size-2) var(--uiux-size-8);
-  border-radius: 6px;
-  color: var(--uiux-color-fg-muted);
-  text-decoration: none;
-}
-
-.sidebar :where(li) a:where(:hover) {
-  color: var(--uiux-color-fg-default);
-}
-
-.sidebar :where(li) a:where([aria-current="page"]) {
-  color: var(--uiux-color-fg-default);
-  background: var(--site-current-bg);
-  font-weight: var(--uiux-font-weight-semibold);
-}
-
-/* A workbench page: main is a grid of the page, the stage and the bottom panel beside the
-   inspector. Main is a size container, so the inspector and the bottom panel stick to its edges
-   while the page scrolls, and each scrolls on its own. */
-main.with-inspector {
-  container-type: size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "intro inspector"
-    "stage inspector"
-    "reference inspector"
-    "bottom inspector";
-  grid-template-rows: auto auto 1fr auto;
-  column-gap: var(--site-gutter);
-  align-items: start;
-  padding: 0 0 0 var(--site-gutter);
-}
-
-/* The workbench island's wrapper, whose stage and panels are cells of main's grid */
-.workbench-island {
-  display: contents;
-}
-
-/* Controls that need script stay hidden until their island has hydrated, so none is ever dead */
-[data-island]:not([data-ready]) .needs-script {
-  display: none;
-}
-
-.with-inspector > .intro {
-  grid-area: intro;
-  padding-top: var(--site-gutter);
-}
-
-.with-inspector > .reference {
-  grid-area: reference;
-  min-width: 0;
-  padding-bottom: var(--site-gutter);
 }
 
 .docs-article,
@@ -723,15 +351,6 @@ thead th {
 
 .channel [data-island="code"] {
   margin: 0;
-}
-
-.channel .uiux-code-block > [data-uiux-part="scroll"] {
-  max-height: 320px;
-}
-
-/* Copying needs script, and the block keeps its room for the button */
-[data-island]:not([data-ready]) .uiux-code-block > [data-uiux-part="copy"] {
-  visibility: hidden;
 }
 
 .hljs-keyword,
@@ -912,7 +531,7 @@ code.block {
   margin: 0 0 var(--uiux-size-4);
 }
 
-.prices .uiux-link-button {
+.price-link {
   margin-top: auto;
   align-self: start;
 }
@@ -972,29 +591,11 @@ code.block {
   margin-top: var(--site-gutter);
 }
 
-.with-inspector .stage-area {
-  grid-area: stage;
-  min-width: 0;
-}
-
 /* Its controls need script, and a browser without it shows none of them */
 @media (scripting: none) {
   .stage-bar {
     display: none;
   }
-}
-
-.stage-bar > [data-uiux-part="items"] {
-  flex: 1;
-  gap: var(--uiux-size-8) var(--uiux-size-12);
-}
-
-.stage-bar > :where([data-uiux-part="items"]) > .uiux-field {
-  flex: 0 1 8.5rem;
-}
-
-.stage-bar > :where([data-uiux-part="items"]) > :last-child {
-  margin-inline-start: auto;
 }
 
 /* The preview's box, which a person can resize, whether the page renders the preview or frames it */
@@ -1035,12 +636,12 @@ code.block {
 
 .stage-resize-width {
   inset-block: 0;
-  inset-inline-end: calc(var(--uiux-control-height-sm) / -2);
+  inset-inline-end: -12px;
 }
 
 .stage-resize-height {
   inset-inline: 0;
-  bottom: calc(var(--uiux-control-height-sm) / -2);
+  bottom: -12px;
 }
 
 /* A grip on each edge, since the edge alone doesn't look like something to drag */
@@ -1087,7 +688,9 @@ code.block {
   max-width: 100%;
 }
 
-.stage > :is(.uiux-field, .uiux-input, .uiux-select) {
+/* A form control takes the width it's given, and a whole stage is more than one needs */
+.stage:where([data-form]) > *,
+.stage-field {
   width: 18rem;
 }
 
@@ -1097,88 +700,13 @@ code.block {
   font-size: 0.9rem;
 }
 
-/* The bottom panel: the stage's code and its events, docked to the bottom of main */
-.bottom-panel {
-  grid-area: bottom;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin-top: var(--site-gutter);
-  border: 1px solid var(--uiux-color-border-default);
-  border-radius: 12px;
-  background: var(--uiux-color-bg-surface);
-}
-
-.bottom-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--uiux-size-4) var(--uiux-size-16);
-  padding: 0 calc(var(--site-gutter) - var(--uiux-control-padding-x-sm));
-  border-bottom: 1px solid var(--uiux-color-border-default);
-}
-
-/* The inspector and the output take turns on the narrow tier, and are plain content elsewhere */
-.narrow-panel:not([hidden]) {
-  display: block;
-  min-width: 0;
-}
-
-.bottom-panel > .narrow-panel:not([hidden]),
-.output-panel:not([hidden]) {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
-}
-
-/* A tab panel's content part, which fills the panel without the Tab Panel's own gap */
-:is(.narrow-panel, .output-panel) > [data-uiux-part="content"] {
-  gap: 0;
-}
-
-:is(.bottom-panel > .narrow-panel, .output-panel) > [data-uiux-part="content"] {
-  flex: 1;
-  min-height: 0;
-}
-
-.narrow-tabs {
-  margin-top: var(--site-gutter);
-}
-
-.output-panel > :where([data-uiux-part="content"]) > .panel-code {
-  flex: 1;
-  width: auto;
-  min-height: 0;
-  margin: var(--site-gutter);
-}
-
-.output-panel > :where([data-uiux-part="content"]) > .panel-code > [data-uiux-part="scroll"] {
-  height: 100%;
-  max-height: 24rem;
-}
-
-.source-bar {
-  margin: var(--site-gutter) var(--site-gutter) 0;
-}
-
-.source-bar > :where([data-uiux-part="items"]) > .uiux-field {
-  flex: 0 1 14rem;
-}
-
 /* What stands where a block's code would be */
 .source-message {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
-  align-content: center;
   justify-content: center;
   gap: var(--uiux-size-12);
-  min-height: 0;
-  padding: var(--uiux-size-24) var(--site-gutter);
-  overflow: auto;
+  padding: var(--uiux-size-24) 0;
   text-align: center;
 }
 
@@ -1188,136 +716,19 @@ code.block {
 }
 
 .playground {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: var(--site-gap);
-  padding: var(--site-gutter);
 }
 
-.playground > .uiux-field {
+.playground-screen {
   max-width: 14rem;
 }
 
 .events {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: var(--uiux-size-12) var(--uiux-size-32);
-  padding: var(--site-gutter);
-}
-
-.inspector {
-  margin-top: var(--site-gutter);
-  padding: var(--site-gutter);
-  border: 1px solid var(--uiux-color-border-default);
-  border-radius: 12px;
-  background: var(--uiux-color-bg-surface);
-}
-
-.inspector:has(> .narrow-panel[hidden]),
-.bottom-panel:has(> .narrow-panel[hidden]) {
-  display: none;
-}
-
-/* On wide and medium screens the panels are flush with main's edges, and stick to them. The
-   workbench's inspector scrolls its content inside it, so its Splitter can stand over its edge.
-   The stage keeps
-   480px beside the inspector, and 16rem above the bottom panel. */
-@media (min-width: 56.0625em) {
-  .with-inspector .inspector {
-    --inspector-max: calc(100cqw - 480px - var(--site-gutter));
-    grid-area: inspector;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    align-self: stretch;
-    width: clamp(var(--inspector-min), var(--inspector-size, 22rem), var(--inspector-max));
-    height: 100cqh;
-    box-sizing: border-box;
-    margin: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-width: 0 0 0 1px;
-    border-radius: 0;
-  }
-
-  .with-inspector .inspector:has(> .narrow-panel) {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    overflow: visible;
-  }
-
-  .with-inspector .inspector > .narrow-panel {
-    flex: 1;
-    min-height: 0;
-    padding: var(--site-gutter);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .with-inspector .bottom-panel {
-    --bottom-max: calc(100cqh - 16rem);
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    height: clamp(
-      var(--bottom-min),
-      var(--bottom-size, clamp(10rem, 36cqh, 24rem)),
-      var(--bottom-max)
-    );
-    box-sizing: border-box;
-    margin: 0 calc(-1 * var(--site-gutter));
-    border-width: 1px 0 0;
-    border-radius: 0;
-  }
-
-  .with-inspector
-    .output-panel
-    > :where([data-uiux-part="content"])
-    > .panel-code
-    > [data-uiux-part="scroll"] {
-    max-height: none;
-  }
-}
-
-/* On short screens the bottom panel would leave too little room, so it follows the stage instead */
-@media (min-width: 56.0625em) and (max-height: 48em) {
-  main.with-inspector {
-    grid-template-areas:
-      "intro inspector"
-      "stage inspector"
-      "bottom inspector"
-      "reference inspector";
-    grid-template-rows: auto auto auto 1fr;
-  }
-
-  .with-inspector .bottom-panel {
-    position: static;
-    height: auto;
-    margin: var(--site-gutter) 0 0;
-    border-width: 1px;
-    border-radius: 12px;
-  }
-
-  .with-inspector
-    .output-panel
-    > :where([data-uiux-part="content"])
-    > .panel-code
-    > [data-uiux-part="scroll"] {
-    max-height: 20rem;
-  }
-}
-
-.inspector h2 {
-  margin: 0 0 var(--uiux-size-8);
-  font-size: 1.05rem;
 }
 
 .inspector-group {
@@ -1329,6 +740,11 @@ code.block {
   padding: var(--site-gap) 0;
   border: 0;
   box-shadow: inset 0 1px 0 var(--uiux-color-border-default);
+}
+
+.inspector-group:first-child {
+  padding-top: 0;
+  box-shadow: none;
 }
 
 .inspector-group > legend {
@@ -1451,12 +867,13 @@ code.block {
 
 .token-value {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   gap: var(--uiux-size-8);
 }
 
-.token-value > .uiux-field {
-  flex: 1;
+.token-field {
+  flex: 1 1 160px;
 }
 
 .token-actions {
@@ -1484,206 +901,9 @@ code.block {
   max-width: 100%;
 }
 
-/* Tiers. A tier collapses panels without changing what a person chose: the choices only apply
-   where their toggles show. Wide is the default above. */
-
-@media (min-width: 72.0625em) {
-  .navigation {
-    position: relative;
-  }
-
-  .sidebar {
-    --sidebar-max: min(40rem, 100vw - 5.5rem - 52rem);
-    width: clamp(var(--sidebar-min), var(--sidebar-size, 15rem), var(--sidebar-max));
-  }
-
-  [data-sidebar-closed] .sidebar {
-    display: none;
-  }
-}
-
-/* Each panel's Splitter stands over the edge it shares with the stage, half over each side, and
-   shows only where the panel is docked and its island has hydrated. */
-.sidebar-splitter {
-  display: contents;
-}
-
-.shell .panel-splitter {
-  display: none;
-  position: absolute;
-  z-index: 3;
-}
-
-/* A panel's border lies beside its edge, not centred on it, so the Splitter's centred line moves
-   by half its width to cover the border */
-.shell .panel-splitter-sidebar {
-  inset-block: 0;
-  inset-inline-end: calc((var(--uiux-control-height-sm) + var(--uiux-stroke-control)) / -2);
-}
-
-.shell .panel-splitter-inspector {
-  inset-block: 0;
-  inset-inline-start: calc((var(--uiux-control-height-sm) + var(--uiux-stroke-control)) / -2);
-}
-
-.shell .panel-splitter-bottom {
-  inset-inline: 0;
-  top: calc((var(--uiux-control-height-sm) + var(--uiux-stroke-control)) / -2);
-}
-
-@media (min-width: 72.0625em) {
-  [data-ready] .panel-splitter-sidebar {
-    display: flex;
-  }
-
-  [data-sidebar-closed] .panel-splitter-sidebar {
-    display: none;
-  }
-}
-
-@media (min-width: 56.0625em) {
-  [data-ready] .panel-splitter-inspector {
-    display: flex;
-  }
-}
-
-@media (min-width: 56.0625em) and (min-height: 48.0625em) {
-  [data-ready] .panel-splitter-bottom {
-    display: flex;
-  }
-}
-
-@media (min-width: 56.0625em) {
-  [data-inspector-closed] .outline,
-  [data-inspector-closed] .with-inspector .inspector,
-  [data-bottom-closed] .bottom-panel {
-    display: none;
-  }
-
-  [data-inspector-closed] main.with-inspector {
-    grid-template-columns: minmax(0, 1fr) 0;
-    column-gap: 0;
-    padding-inline-end: var(--site-gutter);
-  }
-}
-
-/* The navigation popover, wherever the sidebar doesn't fit beside main */
-@media (max-width: 72em) {
-  .navigation:popover-open {
-    position: fixed;
-    inset: 0 auto 0 0;
-    height: 100%;
-    max-width: calc(100vw - var(--uiux-size-32));
-    z-index: 2;
-  }
-
-  .navigation:not(:popover-open) .sidebar,
-  .panel-toggle-sidebar {
-    display: none;
-  }
-}
-
-/* Medium: the rail stays, and the menu opens the sidebar over the page */
-@media (max-width: 72em) and (min-width: 56.0625em) {
-  .shell {
-    grid-template-columns: calc(5.5rem + 1px) minmax(0, 1fr) auto;
-  }
-
-  .shell:not([data-sidebar="none"]) .menu-button {
-    display: inline-flex;
-  }
-}
-
-/* Narrow: one column that the document scrolls, with the panels stacked after the stage */
-@media (max-width: 56em) {
-  .shell {
-    display: block;
-    height: auto;
-  }
-
-  .menu-button {
-    display: inline-flex;
-  }
-
-  .navigation:not(:popover-open),
-  .panel-toggles,
-  .panel-sizes,
-  .outline {
-    display: none;
-  }
-
-  main {
-    overflow: visible;
-  }
-
-  main.with-inspector {
-    container-type: normal;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0 var(--site-gutter);
-  }
-}
-
-/* Navigating between pages cross-fades the page, while the shell's regions stay where they are.
-   Browsers without cross-document view transitions simply navigate. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
-  .top-bar {
-    view-transition-name: top-bar;
-  }
-
-  .rail {
-    view-transition-name: rail;
-  }
-
-  .sidebar {
-    view-transition-name: sidebar;
-  }
-
-  .status-bar {
-    view-transition-name: status-bar;
-  }
-
-  ::view-transition-group(top-bar),
-  ::view-transition-group(rail),
-  ::view-transition-group(sidebar),
-  ::view-transition-group(status-bar) {
-    animation: none;
-  }
-
-  ::view-transition-old(top-bar),
-  ::view-transition-old(rail),
-  ::view-transition-old(sidebar),
-  ::view-transition-old(status-bar) {
-    display: none;
-  }
-
-  ::view-transition-new(top-bar),
-  ::view-transition-new(rail),
-  ::view-transition-new(sidebar),
-  ::view-transition-new(status-bar) {
-    animation: none;
-  }
-}
-
-/* Forced colors drop backgrounds, so the current link keeps an outline */
-@media (forced-colors: active) {
-  .rail a:where([aria-current]),
-  .sidebar :where(li) a:where([aria-current="page"]) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-}
-
 /* Focus, last so that it wins over the rules above */
 
 a:focus-visible,
-.menu-button:focus-visible,
-.events:focus-visible,
 main:focus-visible,
 .matrix-scroll:focus-visible {
   outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);

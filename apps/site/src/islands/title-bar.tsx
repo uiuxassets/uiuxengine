@@ -1,11 +1,15 @@
 import {
+  Bar,
   Button,
   type IconComponent,
   Menu,
   MenuItem,
   Segment,
   SegmentedControl,
+  Text,
+  Tooltip,
 } from "@uiuxengine/react";
+import { IconMenu } from "@uiuxicons/react/icons/menu";
 import { IconPanelBottom } from "@uiuxicons/react/icons/panel-bottom";
 import { IconPanelRight } from "@uiuxicons/react/icons/panel-right";
 import { IconSidebar } from "@uiuxicons/react/icons/sidebar";
@@ -21,6 +25,7 @@ import {
   store,
   useSetting,
 } from "../store.ts";
+import { type ShellStart, useShell } from "../tabs/shell.ts";
 import {
   measurePanel,
   PANEL_IDS,
@@ -29,19 +34,13 @@ import {
   SIZE_STEP,
   setPanelSize,
 } from "./panel-sizes.tsx";
+import { SignIn } from "./sign-in.tsx";
 import { RESET_TOKENS, useStoredTokens } from "./token-store.ts";
 
-/** A panel in the top bar: its toggle, and whether the page lets a person resize it. */
-export interface PagePanel {
-  panel: Panel;
-  label: string;
-  resizable?: boolean;
-}
-
-const PANEL_ICONS: Readonly<Record<Panel, IconComponent>> = {
-  sidebar: IconSidebar,
-  inspector: IconPanelRight,
-  bottom: IconPanelBottom,
+const PANEL_LABELS: Readonly<Record<Panel, { label: string; icon: IconComponent }>> = {
+  sidebar: { label: "Sidebar", icon: IconSidebar },
+  inspector: { label: "Inspector", icon: IconPanelRight },
+  bottom: { label: "Output", icon: IconPanelBottom },
 };
 
 /** A setting with a few values, as a segmented control named by its label. */
@@ -53,6 +52,7 @@ function Choice<T extends string>(props: {
 }) {
   return (
     <SegmentedControl
+      size="sm"
       accessibleLabel={props.label}
       value={props.value}
       onValueChange={({ value }) => {
@@ -71,30 +71,54 @@ function Choice<T extends string>(props: {
   );
 }
 
-/** Buttons that collapse and expand the page's panels, and remember it. */
-function PanelToggles({ panels }: { panels: readonly PagePanel[] }) {
-  const { panels: open } = useSetting(layout);
-  if (panels.length === 0) return null;
+/**
+ * The color mode and density switches, which set attributes on the root element as an app would.
+ * They're in the title bar, and in the navigation where the title bar has no room for them.
+ */
+export function Modes() {
+  const chosenMode = useSetting(colorMode);
+  const chosenDensity = useSetting(density);
   return (
-    <fieldset className="choice panel-toggles needs-script">
-      <legend className="sr-only">Panels</legend>
-      {panels.map(({ panel, label }) => (
+    <>
+      <Choice
+        label="Color mode"
+        options={COLOR_MODES}
+        value={chosenMode}
+        onChange={(value) => store.set(colorMode, value)}
+      />
+      <Choice
+        label="Density"
+        options={DENSITIES}
+        value={chosenDensity}
+        onChange={(value) => store.set(density, value)}
+      />
+    </>
+  );
+}
+
+/** Closes and opens a panel, and remembers it. It's off on a page without that panel. */
+function PanelToggle({ panel, available }: { panel: Panel; available: boolean }) {
+  const { panels: open } = useSetting(layout);
+  const { label, icon } = PANEL_LABELS[panel];
+  return (
+    <div className="panel-toggle needs-script">
+      <Tooltip label={label}>
         <Button
-          key={panel}
-          className={`panel-toggle panel-toggle-${panel}`}
-          icon={PANEL_ICONS[panel]}
-          label={label}
-          aria-expanded={open[panel]}
-          aria-controls={PANEL_IDS[panel]}
-          onPress={() =>
+          size="sm"
+          icon={icon}
+          disabled={!available}
+          aria-expanded={available && open[panel]}
+          aria-controls={available ? PANEL_IDS[panel] : undefined}
+          onPress={() => {
+            const current = store.get(layout);
             store.set(layout, {
-              ...store.get(layout),
-              panels: { ...store.get(layout).panels, [panel]: !open[panel] },
-            })
-          }
+              ...current,
+              panels: { ...current.panels, [panel]: !current.panels[panel] },
+            });
+          }}
         />
-      ))}
-    </fieldset>
+      </Tooltip>
+    </div>
   );
 }
 
@@ -114,13 +138,10 @@ const RESET_SIZES = "reset";
  * 2.5.7, ADR 0049). Each item moves a panel by `SIZE_STEP` from the size it has, within its
  * bounds, and is disabled where the panel isn't shown or is already at that bound.
  */
-function SizesMenu({ panels }: { panels: readonly PagePanel[] }) {
+function SizesMenu({ panels }: { panels: readonly Panel[] }) {
   const { sizes } = useSetting(layout);
   const [extents, setExtents] = useState<Partial<Record<Panel, PanelExtent | null>>>({});
-  const items = SIZE_ITEMS.filter((item) =>
-    panels.some(({ panel, resizable }) => panel === item.panel && resizable),
-  );
-  if (items.length === 0) return null;
+  const items = SIZE_ITEMS.filter((item) => panels.includes(item.panel));
   const itemValue = (item: (typeof SIZE_ITEMS)[number]) =>
     `${item.panel}${item.by > 0 ? "+" : "-"}`;
   const atBound = (item: (typeof SIZE_ITEMS)[number], extent: PanelExtent) =>
@@ -131,6 +152,7 @@ function SizesMenu({ panels }: { panels: readonly PagePanel[] }) {
   return (
     <Menu
       className="panel-sizes needs-script"
+      size="sm"
       label="Sizes"
       onPointerDownCapture={measure}
       onKeyDownCapture={measure}
@@ -166,41 +188,66 @@ function SizesMenu({ panels }: { panels: readonly PagePanel[] }) {
   );
 }
 
-/**
- * The top bar's controls: the color mode and density switches, which set attributes on the root
- * element as an app would, and the toggles of the panels the page has, with their sizes.
- */
-export function Settings({ panels }: { panels: readonly PagePanel[] }) {
-  const chosenMode = useSetting(colorMode);
-  const chosenDensity = useSetting(density);
+/** Says that a person's own tokens are on, with the link that turns them off. */
+function TokensNotice() {
   const tokens = useStoredTokens();
-
+  if (!tokens.stored && !tokens.notice) return null;
   return (
-    <div className="settings">
-      <PanelToggles panels={panels} />
-      <SizesMenu panels={panels} />
-      <Choice
-        label="Color mode"
-        options={COLOR_MODES}
-        value={chosenMode}
-        onChange={(value) => store.set(colorMode, value)}
-      />
-      <Choice
-        label="Density"
-        options={DENSITIES}
-        value={chosenDensity}
-        onChange={(value) => store.set(density, value)}
-      />
-      {tokens.stored || tokens.notice ? (
-        <p className="settings-tokens" role="status">
-          {tokens.notice ? <span>{tokens.notice} </span> : null}
-          {tokens.stored ? (
-            <a href={RESET_TOKENS}>
-              {tokens.stored.scope === "site" ? "Reset site tokens" : "Reset preview tokens"}
-            </a>
-          ) : null}
-        </p>
+    <p className="title-bar-tokens" role="status">
+      {tokens.notice ? <span>{tokens.notice} </span> : null}
+      {tokens.stored ? (
+        <a href={RESET_TOKENS}>
+          {tokens.stored.scope === "site" ? "Reset site tokens" : "Reset preview tokens"}
+        </a>
       ) : null}
-    </div>
+    </p>
+  );
+}
+
+export interface TitleBarProps {
+  start: ShellStart;
+  title: string;
+  /** Whether it links to accounts (ADR 0056). */
+  accounts: boolean;
+}
+
+/** The title bar: what opens and closes the panels, and the settings of the whole application. */
+export function TitleBar({ start, title, accounts }: TitleBarProps) {
+  const { page } = useShell(start);
+  const has = (panel: Panel) => page.panels.includes(panel);
+  return (
+    <Bar
+      size="lg"
+      start={
+        <div className="title-bar-group">
+          <div className="menu-button">
+            <Button
+              size="sm"
+              icon={IconMenu}
+              accessibleLabel="Menu"
+              popoverTarget={PANEL_IDS.sidebar}
+            />
+          </div>
+          <PanelToggle panel="sidebar" available />
+        </div>
+      }
+      center={
+        <div className="title-bar-title">
+          <Text text={title} size="sm" tone="muted" truncate />
+        </div>
+      }
+      end={
+        <div className="title-bar-group">
+          <TokensNotice />
+          <SizesMenu panels={["sidebar", ...page.panels]} />
+          <PanelToggle panel="bottom" available={has("bottom")} />
+          <PanelToggle panel="inspector" available={has("inspector")} />
+          <div className="title-bar-modes">
+            <Modes />
+          </div>
+          {accounts ? <SignIn /> : null}
+        </div>
+      }
+    />
   );
 }

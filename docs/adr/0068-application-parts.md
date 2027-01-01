@@ -37,7 +37,7 @@ The Engine doesn't arrange them. Which areas there are, how large they are and w
 
 - **A panel has no border.** Its bar and its body are two surfaces on `color.bg.canvas`, one `stroke.control` apart, so the canvas is the line. An application puts its panels the same distance apart, and every line is one color and one width.
 - **A panel has no role.** It may be a `main`, an `aside` or neither, so the application puts it in one or passes a `role` and a name.
-- **The body scrolls, not the page.** When it scrolls and nothing in it takes the focus, it becomes a tab stop, so the keyboard reaches its end.
+- **The body scrolls, not the page,** in a panel that is given a height. Without one, as in the one column of a small screen, the panel is as tall as its content. When it scrolls and nothing in it takes the focus, it becomes a tab stop, so the keyboard reaches its end.
 - **A bar has three sizes:** 22 px for a status bar, 32 over a panel and 40 for a title bar, at least. They don't follow the density, as a control does, but a bar grows with what is in it.
 - **The center is the bar's center** when the sides differ, because the sides grow equally.
 

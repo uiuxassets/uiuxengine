@@ -28,8 +28,12 @@ export function guidePages(data: SiteData): Page[] {
     return {
       path: guide.path,
       title: guide.title,
+      // The sidebar's name for the introduction.
+      ...(guide.path === "/docs/" ? { tab: "Docs" } : {}),
       description: guide.description,
       section: "guides" as const,
+      // The introduction is what the sidebar's Docs opens.
+      sectionIndex: index === 0,
       outline: guide.headings,
       body: (
         <article className="docs-article">

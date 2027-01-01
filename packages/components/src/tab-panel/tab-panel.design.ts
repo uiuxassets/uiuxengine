@@ -11,7 +11,7 @@ export const tabPanelDesign = defineDesign({
   root: {
     id: "root",
     kind: "frame",
-    layout: { direction: "vertical", gap: 16, width: "fill", minWidth: 240 },
+    layout: { direction: "vertical", gap: 16, width: "fill", minWidth: 160 },
     style: { radius: token("radius.control"), foreground: token("color.fg.default") },
     children: [
       {

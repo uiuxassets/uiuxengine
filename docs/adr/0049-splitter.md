@@ -99,7 +99,7 @@ A consumer places the hit area over the panes' shared edge, so it overlaps both 
 
 Keys don't satisfy it, so a single pointer must be able to resize without dragging. **The Splitter stays only a separator, and the alternative is the host's job.** The component's guidelines say so.
 
-The site's alternative is a "Sizes" Menu in the top bar, beside the panel toggles: "Wider sidebar", "Narrower sidebar", "Wider inspector", "Narrower inspector", "Taller output", "Shorter output" and "Reset sizes". Each item changes that panel's preferred size by 48 px, from the size it has, within its bounds. An item is disabled when its panel isn't shown, or is already at that bound. One Menu keeps the top bar short, unlike a size control beside each toggle, and a Menu is what the shell's other commands use.
+The site's alternative is a "Sizes" Menu in the title bar, beside the panel toggles: "Wider sidebar", "Narrower sidebar", "Wider inspector", "Narrower inspector", "Taller output", "Shorter output" and "Reset sizes". Each item changes that panel's preferred size by 48 px, from the size it has, within its bounds. An item is disabled when its panel isn't shown, or is already at that bound. One Menu keeps the bar short, unlike a size control beside each toggle, and a Menu is what the shell's other commands use.
 
 ### Design and Figma
 
@@ -115,13 +115,12 @@ Every binding is to a semantic token: `control.height.sm`, `stroke.control`, `co
 
 ### Site
 
-- **Where:** a Splitter at the sidebar's inline-end edge on the wide tier, at the inspector's inline-start edge and at the bottom panel's top edge on workbench pages where they dock. Each is shown only while its panel is, and only once its island has hydrated.
+- **Where:** a Splitter at the sidebar's inline-end edge, at the inspector's inline-start edge and at the bottom panel's top edge, in the docked layout ([ADR 0069](0069-site-as-an-application.md)). Each is shown only while its panel is, and only once its island has hydrated.
 - **Layout version 3** stores each panel's preferred size in CSS pixels, or `null` for the default: `{ "version": 3, "panels": …, "tabs": …, "sizes": { "sidebar": 280, "inspector": null, "bottom": 320 } }`. Versions 1 and 2 keep what they have and get `null` sizes. The script in the head applies the sizes before paint, as custom properties on the root element.
-- **The effective size** is the preferred size clamped in CSS, to ADR 0044's minimums and to the viewport: the sidebar and the inspector leave the stage its 480 px, and the bottom panel leaves the stage area 16rem. The bounds are registered custom properties, so the Splitters read the same numbers the CSS uses. Widening the window restores what a person chose, and tiers still collapse panels.
-- **The bounds,** as implemented: the sidebar between 220 px and the smaller of 40rem and the window less the rail and 52rem; the inspector between 300 px and main's width less 480 px and the gutter; the bottom panel between 160 px and main's height less 16rem.
+- **The effective size** is the preferred size clamped in CSS, to each panel's minimum and to the window: the sidebar and the inspector leave the canvas its 480 px. The bounds are registered custom properties, so the Splitters read the same numbers the CSS uses. Widening the window restores what a person chose, and one column ignores the sizes.
+- **The bounds:** the sidebar between 200 px and the smaller of 40rem and the window less 720 px; the inspector between 200 px and the window less the sidebar and 480 px; the bottom panel between 120 px and the window's height less 22rem.
 - **The value** is the stored size, or the size the panel has when none is stored, and a key moves it by 8 px. `valueText` is the clamped value in pixels, such as "320 pixels".
-- **The sidebar's Splitter** is inside the sidebar's navigation landmark, so no content is outside a landmark, and is placed against the navigation element, so the sidebar's own scrolling neither moves nor clips it.
-- **The workbench's inspector** scrolls its content inside itself, so its Splitter can stand over its edge. The token editor is also the inspector: it takes the inspector's stored size and has no Splitter, and the Sizes Menu offers only the panels with one.
+- **Each Splitter is beside what its panel scrolls,** in the panel's landmark, so scrolling neither moves nor clips it and no content is outside a landmark.
 - **The alternative:** the "Sizes" Menu, with a browser test that a click alone changes each panel's size. Its items are measured as its trigger is pressed.
 
 ### Compositions to test
@@ -133,7 +132,7 @@ Every binding is to a semantic token: `control.height.sm`, `stroke.control`, `co
 
 ## Screen reader pass
 
-The browser tests check the role, the name, the orientation, the values and the controlled pane, and axe, in Chromium, Firefox and WebKit. The pass uses the site's Button workbench page at the wide tier, and checks that:
+The browser tests check the role, the name, the orientation, the values and the controlled pane, and axe, in Chromium, Firefox and WebKit. The pass uses the site's Button page in a wide window, and checks that:
 
 - Tabbing to "Resize sidebar" announces a separator, its name and its value as a size in pixels.
 - ArrowRight and ArrowLeft announce the new value. Home and End announce the minimum and the maximum.

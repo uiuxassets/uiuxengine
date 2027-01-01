@@ -1,4 +1,5 @@
 import { CodeBlock } from "@uiuxengine/react";
+import { useSyncExternalStore } from "react";
 
 export interface CodeProps {
   /** Names the code for assistive technology. */
@@ -8,10 +9,17 @@ export interface CodeProps {
   html: string;
 }
 
-/** A highlighted code block. */
+const never = () => () => {};
+
+/** A highlighted code block. Copying needs script, so its button comes with it. */
 export function Code({ label, code, html }: CodeProps) {
+  const scripted = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   return (
-    <CodeBlock code={code} accessibleLabel={label}>
+    <CodeBlock code={code} accessibleLabel={label} copyable={scripted}>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: highlight.js output of escaped code. */}
       <span dangerouslySetInnerHTML={{ __html: html }} />
     </CodeBlock>
