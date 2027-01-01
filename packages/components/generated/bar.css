@@ -1,0 +1,113 @@
+/* Generated from the uiux.bar design definition. Do not edit. */
+
+.uiux-bar {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--uiux-layout-gap-md);
+  padding-inline: 8px;
+  padding-block: 4px;
+  width: 100%;
+  min-height: 32px;
+  background-color: var(--uiux-color-bg-surface);
+  color: var(--uiux-color-fg-default);
+}
+
+:where(.uiux-bar) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-bar > [data-uiux-part="start"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--uiux-layout-gap-md);
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@property --_uiux-row {
+  syntax: "*";
+  inherits: false;
+}
+
+.uiux-bar > [data-uiux-part="start"] > * {
+  --_uiux-row: 1 1 var(--_uiux-minimum, 0px);
+}
+
+.uiux-bar > [data-uiux-part="center"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--uiux-layout-gap-md);
+}
+
+@property --_uiux-row {
+  syntax: "*";
+  inherits: false;
+}
+
+.uiux-bar > [data-uiux-part="center"] > * {
+  --_uiux-row: 1 1 var(--_uiux-minimum, 0px);
+}
+
+.uiux-bar > [data-uiux-part="end"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--uiux-layout-gap-md);
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@property --_uiux-row {
+  syntax: "*";
+  inherits: false;
+}
+
+.uiux-bar > [data-uiux-part="end"] > * {
+  --_uiux-row: 1 1 var(--_uiux-minimum, 0px);
+}
+
+/* size-sm */
+.uiux-bar:where([data-uiux-size="sm"]) {
+  gap: var(--uiux-layout-gap-sm);
+  padding-inline: 8px;
+  padding-block: 2px;
+  min-height: 22px;
+}
+
+/* size-sm */
+.uiux-bar:where([data-uiux-size="sm"]) > [data-uiux-part="start"] {
+  gap: var(--uiux-layout-gap-sm);
+}
+
+/* size-sm */
+.uiux-bar:where([data-uiux-size="sm"]) > [data-uiux-part="center"] {
+  gap: var(--uiux-layout-gap-sm);
+}
+
+/* size-sm */
+.uiux-bar:where([data-uiux-size="sm"]) > [data-uiux-part="end"] {
+  gap: var(--uiux-layout-gap-sm);
+}
+
+/* size-lg */
+.uiux-bar:where([data-uiux-size="lg"]) {
+  padding-inline: 8px;
+  padding-block: 8px;
+  min-height: 40px;
+}
+
+/* no-center */
+.uiux-bar:where(:not([data-uiux-has-center])) > [data-uiux-part="end"] {
+  flex: 0 1 auto;
+  min-width: auto;
+  flex: none;
+}

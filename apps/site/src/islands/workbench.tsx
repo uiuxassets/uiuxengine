@@ -39,7 +39,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { designs, siteComponents, words } from "../definitions.ts";
-import { destinations, destinationURL, withURLs } from "../destinations.ts";
+import { destinations, destinationURL, nodeWithURLs, withURLs } from "../destinations.ts";
 import { icons } from "../icons.ts";
 import { layout, type NarrowView, type OutputView, store, useSetting } from "../store.ts";
 import { reactExample } from "../workbench/code.ts";
@@ -64,6 +64,7 @@ import {
   type TokenIndex,
   tokenIndex,
 } from "../workbench/tokens.ts";
+import { withElements } from "./elements.tsx";
 import { PanelSplitter } from "./panel-sizes.tsx";
 import { Playground } from "./playground.tsx";
 import { type SourceLocation, SourceView } from "./source.tsx";
@@ -132,31 +133,6 @@ function chooseTab(tabs: Partial<{ output: OutputView; narrow: NarrowView }>) {
 
 /** The React prop of a contract event: `valueChange` is `onValueChange`. */
 const eventProp = (event: string) => `on${event.charAt(0).toUpperCase()}${event.slice(1)}`;
-
-/** Props with content slot items rendered as components, items within items included. */
-function withElements(
-  contract: ComponentContract,
-  props: Readonly<Record<string, unknown>>,
-): Record<string, unknown> {
-  const result: Record<string, unknown> = { ...props };
-  for (const [name, slot] of Object.entries(contract.slots ?? {})) {
-    if (slot.kind !== "content" || props[name] === undefined) continue;
-    const items = slotItems(props[name]).map((item, index) =>
-      isContentItem(item) ? element(item, index) : (item as ReactNode),
-    );
-    result[name] = slot.multiple ? items : items[0];
-  }
-  return result;
-}
-
-function element(item: ContentItem, index: number): ReactNode {
-  const entry = byId.get(item.component);
-  if (!entry) return null;
-  const Component = entry.component;
-  const props = item.props ?? {};
-  const key = entry.contract.item ? String(props[entry.contract.item.key]) : index;
-  return <Component key={key} {...withElements(entry.contract, props)} />;
-}
 
 /** The handlers for a contract's events: each logs its payload and updates the state it requests. */
 function handlers(
@@ -333,11 +309,10 @@ function Bench({
   const attributes = design
     ? forcedAttributes(contract, design, node.props, forced, node.state)
     : {};
+  const url = (name: string) => destinationURL(root, name);
   const own = {
-    ...withElements(contract, {
-      ...withURLs(contract, node.props, (name) => destinationURL(root, name)),
-      ...node.slots,
-    }),
+    ...node.props,
+    ...node.slots,
     ...node.state,
     ...handlers(contract, addLog, (name, value) => set("state", name, value)),
     ...attributes,
@@ -367,17 +342,23 @@ function Bench({
     );
     preview = (
       <Holder
-        {...withElements(holder.contract, {
-          ...base.props,
-          ...base.slots,
-          ...(slotName ? { [slotName]: [edited, ...others] } : {}),
-        })}
+        {...withElements(
+          holder.contract,
+          {
+            ...withURLs(holder.contract, base.props, url),
+            ...base.slots,
+            ...(slotName ? { [slotName]: [edited, ...others] } : {}),
+          },
+          url,
+        )}
         {...holderAttributes}
       />
     );
   } else {
     const Component = byId.get(contract.id)?.component;
-    preview = Component ? <Component {...own} /> : null;
+    preview = Component ? (
+      <Component {...withElements(contract, withURLs(contract, own, url), url)} />
+    ) : null;
     if (contract.id === "uiux.tab-panel") {
       const value = typeof own.value === "string" ? own.value : "";
       preview = (
@@ -542,14 +523,7 @@ function Bench({
                   className="panel-code"
                   accessibleLabel="React code"
                   code={reactExample(
-                    {
-                      ...spec,
-                      props: withURLs(
-                        contract,
-                        spec.props ?? {},
-                        (name) => destinations[name]?.path,
-                      ),
-                    },
+                    nodeWithURLs(spec, contracts, (name) => destinations[name]?.path),
                     importOf,
                   )}
                 />

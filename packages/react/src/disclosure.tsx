@@ -1,21 +1,11 @@
 import { disclosureContract, disclosureDesign } from "@uiuxengine/components";
 import { type InferProps, partAriaAttributes } from "@uiuxengine/core";
-import {
-  type ComponentPropsWithRef,
-  type MouseEvent,
-  type ReactNode,
-  type SyntheticEvent,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { useControllableState } from "./behavior/controllable.ts";
+import { useDetails } from "./behavior/details.ts";
 import { useIconRenderer } from "./icons.tsx";
 import { renderParts } from "./parts.tsx";
 import { useComponent } from "./use-component.ts";
-
-const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 type ContractProps = InferProps<typeof disclosureContract>;
 
@@ -63,25 +53,7 @@ export function Disclosure({
   const forced = (rest as Record<string, unknown>)["data-uiux-open"] !== undefined;
   const open = forced || value;
 
-  const details = useRef<HTMLDetailsElement | null>(null);
-  const mounted = useRef(false);
-  const [, renderAgain] = useState(0);
-  const report = (element: HTMLDetailsElement) => {
-    if (forced || element.open === value) return;
-    request(element.open);
-    renderAgain((count) => count + 1);
-  };
-
-  // A person may have opened it before it hydrated, which the first run reports. After that the
-  // element follows the state.
-  useIsomorphicLayoutEffect(() => {
-    const element = details.current;
-    if (!element) return;
-    if (!mounted.current) {
-      mounted.current = true;
-      report(element);
-    } else if (element.open !== open) element.open = open;
-  });
+  const { detailsProps, onTriggerClick } = useDetails({ open, forced, request, ref });
 
   const { props, rootProps } = useComponent(
     disclosureContract,
@@ -90,22 +62,8 @@ export function Disclosure({
     className,
   );
 
-  const setRef = (element: HTMLDetailsElement | null) => {
-    details.current = element;
-    if (typeof ref === "function") ref(element);
-    else if (ref) (ref as { current: HTMLDetailsElement | null }).current = element;
-  };
-
   return (
-    <details
-      {...rest}
-      {...rootProps}
-      ref={setRef}
-      open={open}
-      onToggle={(event: SyntheticEvent<HTMLDetailsElement>) => {
-        if (event.target === event.currentTarget) report(event.currentTarget);
-      }}
-    >
+    <details {...rest} {...rootProps} {...detailsProps}>
       {renderParts(
         disclosureDesign,
         { props },
@@ -122,10 +80,7 @@ export function Disclosure({
                 state: { open },
                 id: () => "",
               }),
-              onClick: (event: MouseEvent<HTMLElement>) => {
-                event.preventDefault();
-                if (!forced) request(!value);
-              },
+              onClick: onTriggerClick,
             },
           },
           content: { element: "div" },

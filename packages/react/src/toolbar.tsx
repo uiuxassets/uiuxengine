@@ -25,6 +25,7 @@ import { Field } from "./field.tsx";
 import { Menu } from "./menu.tsx";
 import { renderParts } from "./parts.tsx";
 import { Select } from "./select.tsx";
+import { Tooltip } from "./tooltip.tsx";
 import { useComponent } from "./use-component.ts";
 
 const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
@@ -36,7 +37,10 @@ export interface ToolbarProps
   extends Omit<ContractProps, "items">,
     Omit<ComponentPropsWithRef<"div">, keyof ContractProps | "children"> {
   "aria-labelledby"?: string;
-  /** The controls: `Button`, `Select` and `Menu` elements, and `Field`s around a `Select`. */
+  /**
+   * The controls: `Button`, `Select` and `Menu` elements, `Tooltip`s around a `Button` and `Field`s
+   * around a `Select`.
+   */
   children?: ReactNode;
   /** The controls, as a renderer gives them. `children` take precedence. */
   items?: ReactNode;
@@ -44,10 +48,18 @@ export interface ToolbarProps
 
 const FOCUSABLE = "button, input, select, textarea, a[href], [tabindex]";
 
-/** Whether a child is one a toolbar takes: a Button, a Select, a Menu, or a Field around a Select. */
+/**
+ * Whether a child is one a toolbar takes: a Button, a Select, a Menu, a Tooltip around a Button, or
+ * a Field around a Select.
+ */
 function isItem(node: ReactNode): boolean {
   if (!isValidElement(node)) return false;
   if (node.type === Button || node.type === Select || node.type === Menu) return true;
+  if (node.type === Tooltip) {
+    const { children, trigger } = node.props as { children?: ReactNode; trigger?: ReactNode };
+    const control = children ?? trigger;
+    return isValidElement(control) && control.type === Button;
+  }
   if (node.type !== Field) return false;
   const props = node.props as { children?: ReactNode; control?: ReactNode };
   const control = Children.toArray(props.children ?? props.control)[0];
@@ -158,7 +170,7 @@ export function Toolbar({
   useEffect(() => {
     if (!isDev || unread === 0) return;
     console.error(
-      `[uiuxengine] <Toolbar> ${unread} children aren't <Button>, <Select>, <Menu> or a <Field> around a <Select>.`,
+      `[uiuxengine] <Toolbar> ${unread} children aren't a <Button>, a <Select>, a <Menu>, a <Tooltip> around a <Button> or a <Field> around a <Select>.`,
     );
   }, [unread]);
   const unnamed = accessibleLabel === undefined && labelledBy === undefined;

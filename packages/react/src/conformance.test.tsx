@@ -258,7 +258,14 @@ function motionIn(root: Element): { part: string; kind: string; seconds: number 
 }
 
 /** Shipped components with nothing that moves, in them or in the components they contain. */
-const STILL = new Set(["uiux.badge", "uiux.heading", "uiux.menu-item", "uiux.option", "uiux.text"]);
+const STILL = new Set([
+  "uiux.panel",
+  "uiux.badge",
+  "uiux.heading",
+  "uiux.menu-item",
+  "uiux.option",
+  "uiux.text",
+]);
 
 /** What the browser computes for a declaration, for comparing literal values with tokens. */
 function computed(

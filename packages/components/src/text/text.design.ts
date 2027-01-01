@@ -4,7 +4,9 @@ import { token } from "@uiuxengine/tokens";
 export const textDesign = defineDesign({
   component: "uiux.text",
   axes: ["tone", "size", "weight"],
-  states: {},
+  states: {
+    truncate: { kind: "prop", prop: "truncate" },
+  },
   root: {
     id: "root",
     kind: "frame",
@@ -22,6 +24,14 @@ export const textDesign = defineDesign({
     ],
   },
   rules: [
+    {
+      id: "truncate",
+      when: { states: { truncate: true } },
+      set: {
+        root: { layout: { width: "hug", minWidth: 0 } },
+        text: { layout: { wrap: "none", truncate: "end" } },
+      },
+    },
     {
       id: "size-sm",
       when: { props: { size: "sm" } },

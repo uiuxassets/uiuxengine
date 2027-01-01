@@ -26,6 +26,21 @@
   font-weight: var(--uiux-font-weight-body);
 }
 
+/* truncate */
+.uiux-text:where([data-uiux-truncate]) {
+  width: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* truncate */
+.uiux-text:where([data-uiux-truncate]) > [data-uiux-part="text"] {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* size-sm */
 .uiux-text:where([data-uiux-size="sm"]) > [data-uiux-part="text"] {
   font-family: var(--uiux-font-family-ui);

@@ -86,6 +86,14 @@ Private, not published:
 | Textarea         | `uiux.textarea`          | Yes                                                                                      |
 | Disclosure       | `uiux.disclosure`        | Yes                                                                                      |
 | CodeBlock        | `uiux.code-block`        | Yes                                                                                      |
+| DocumentTab      | `uiux.document-tab`      | No: its contract sets `specs: false` ([ADR 0067](adr/0067-document-tabs.md))             |
+| DocumentTabList  | `uiux.document-tab-list` | No: its contract sets `specs: false` ([ADR 0067](adr/0067-document-tabs.md))             |
+| Nav              | `uiux.nav`               | Yes                                                                                      |
+| NavGroup         | `uiux.nav-group`         | Yes                                                                                      |
+| NavItem          | `uiux.nav-item`          | Yes, with destinations the host registers ([ADR 0068](adr/0068-application-parts.md))    |
+| Panel            | `uiux.panel`             | Yes                                                                                      |
+| Bar              | `uiux.bar`               | Yes                                                                                      |
+| Tooltip          | `uiux.tooltip`           | No: a control in a spec states its own name ([ADR 0068](adr/0068-application-parts.md))  |
 
 The registry's one block, the Empty State (`uiux.empty-state`), is a definition set of its own and isn't in this list ([ADR 0016](adr/0016-blocks.md)).
 

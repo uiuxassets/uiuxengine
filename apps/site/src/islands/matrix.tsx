@@ -1,37 +1,13 @@
-import {
-  type ComponentContract,
-  isContentItem,
-  type PreviewCase,
-  previewCases,
-  slotItems,
-} from "@uiuxengine/core";
+import { type PreviewCase, previewCases } from "@uiuxengine/core";
 import { IconCatalogProvider, Tabs } from "@uiuxengine/react";
-import type { ReactNode } from "react";
 import { designs, siteComponents } from "../definitions.ts";
 import { icons } from "../icons.ts";
+import { withElements } from "./elements.tsx";
 
 const byId = new Map(siteComponents.map((entry) => [entry.contract.id, entry]));
 
-/** Preview props with content slot items rendered as components, items within items included. */
-function withElements(
-  contract: ComponentContract,
-  props: Record<string, unknown>,
-): Record<string, unknown> {
-  const result = { ...props };
-  for (const [name, slot] of Object.entries(contract.slots ?? {})) {
-    if (slot.kind !== "content" || props[name] === undefined) continue;
-    const items = slotItems(props[name]).map((item, index) => {
-      if (!isContentItem(item)) return item as ReactNode;
-      const child = byId.get(item.component);
-      if (!child) return null;
-      const Child = child.component;
-      // biome-ignore lint/suspicious/noArrayIndexKey: placeholder items are static
-      return <Child key={index} {...withElements(child.contract, item.props ?? {})} />;
-    });
-    result[name] = slot.multiple ? items : items[0];
-  }
-  return result;
-}
+/** Links in a preview go nowhere, as the preview's own `href` does. */
+const nowhere = () => "#";
 
 /** Preview cases in rows of one axis combination each, with a cell per state. */
 function rows(cases: readonly PreviewCase[]): PreviewCase[][] {
@@ -51,7 +27,9 @@ function Case({ id, preview, label }: { id: string; preview: PreviewCase; label:
   const entry = byId.get(id);
   if (!entry) return null;
   const { contract, component: Component } = entry;
-  const rendered = <Component {...withElements(contract, preview.props)} {...preview.forced} />;
+  const rendered = (
+    <Component {...withElements(contract, preview.props, nowhere)} {...preview.forced} />
+  );
   switch (contract.semantics.role) {
     case "option":
       return (

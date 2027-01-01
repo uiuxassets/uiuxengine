@@ -15,7 +15,7 @@ import {
 import { collections, dataAttribute, type TokenOverrides } from "@uiuxengine/tokens";
 import { describe, expect, it } from "vitest";
 import { designs, siteComponents } from "./src/definitions.ts";
-import { destinations, destinationURL, withURLs } from "./src/destinations.ts";
+import { destinations, destinationURL, nodeWithURLs, withURLs } from "./src/destinations.ts";
 import { icons } from "./src/icons.ts";
 import { screenActions, screens } from "./src/screens.ts";
 import { reactExample } from "./src/workbench/code.ts";
@@ -154,6 +154,23 @@ describe("the workbench", () => {
       label: "Home",
     });
     expect(destinationURL("./", "home")).toBe("./");
+  });
+
+  it("gives the links inside a component's slots their URLs, groups included", () => {
+    const item = (href: string) => ({ component: "uiux.nav-item", props: { href, label: "Home" } });
+    const nav = (href: string): SpecNode => ({
+      component: "uiux.nav",
+      props: { accessibleLabel: "Main" },
+      slots: {
+        items: [
+          item(href),
+          { component: "uiux.nav-group", props: { label: "More" }, slots: { items: [item(href)] } },
+        ],
+      },
+    });
+    expect(nodeWithURLs(nav("home"), contracts, (name) => destinations[name]?.path)).toEqual(
+      nav("/"),
+    );
   });
 
   it("holds a previewed state on only while the component doesn't hold it", () => {

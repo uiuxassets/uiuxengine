@@ -1,0 +1,87 @@
+/* Generated from the uiux.panel design definition. Do not edit. */
+
+.uiux-panel {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uiux-stroke-control);
+  width: 100%;
+  height: 100%;
+  min-width: 160px;
+  min-height: 80px;
+  background-color: var(--uiux-color-bg-canvas);
+  color: var(--uiux-color-fg-default);
+}
+
+:where(.uiux-panel) {
+  --_uiux-minimum: 160px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-panel > [data-uiux-part="bar"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.uiux-panel > [data-uiux-part="bar"] > * {
+  align-self: stretch;
+}
+
+.uiux-panel > [data-uiux-part="body"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: var(--uiux-layout-gap-md);
+  padding-block: var(--uiux-layout-gap-md);
+  align-self: stretch;
+  flex: 1 1 0;
+  min-height: 0;
+  background-color: var(--uiux-color-bg-surface);
+}
+
+.uiux-panel > [data-uiux-part="body"] {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.uiux-panel > [data-uiux-part="body"] > [data-uiux-part="content"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+}
+
+.uiux-panel > [data-uiux-part="body"] > [data-uiux-part="content"] > * {
+  align-self: stretch;
+}
+
+/* padding-none */
+.uiux-panel:where([data-uiux-padding="none"]) > [data-uiux-part="body"] {
+  padding-inline: 0;
+  padding-block: 0;
+}
+
+/* padding-sm */
+.uiux-panel:where([data-uiux-padding="sm"]) > [data-uiux-part="body"] {
+  padding-inline: var(--uiux-layout-gap-sm);
+  padding-block: var(--uiux-layout-gap-sm);
+}
+
+/* padding-lg */
+.uiux-panel:where([data-uiux-padding="lg"]) > [data-uiux-part="body"] {
+  padding-inline: var(--uiux-layout-gap-lg);
+  padding-block: var(--uiux-layout-gap-lg);
+}
+
+/* focus */
+.uiux-panel:where(:is(:has(> [data-uiux-part="body"]:focus-visible), [data-uiux-focus])) > [data-uiux-part="body"] {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: -2px;
+}

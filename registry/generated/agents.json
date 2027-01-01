@@ -1771,6 +1771,161 @@
       "install": "npm install @uiuxengine/react"
     },
     {
+      "id": "uiux.link-button",
+      "alias": "link-button",
+      "name": "linkButton",
+      "version": "0.2.0",
+      "source": "npm",
+      "description": "A link that looks like a Button. Renders a native link.",
+      "guidelines": [
+        "Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.",
+        "It has a Button's variants and sizes. Pick its emphasis as for a Button.",
+        "A link in or beside text is a Link.",
+        "Labels say where the link goes, for example 'Read the installation guide'.",
+        "In a spec, href names a destination the host registers. An unknown destination is rejected."
+      ],
+      "className": "uiux-link-button",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.link-button@0.2.0",
+        "title": "linkButton",
+        "description": "A link that looks like a Button. Renders a native link.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "description": "Visual emphasis, as a Button's.",
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "ghost",
+              "danger"
+            ],
+            "default": "secondary"
+          },
+          "size": {
+            "description": "Size within the current density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "label": {
+            "description": "Visible text. Also the accessible name.",
+            "type": "string",
+            "maxLength": 80
+          },
+          "accessibleLabel": {
+            "description": "Accessible name when there is no visible label, or to make the visible label more specific.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "The primary icon: before the label, or on its own."
+          },
+          "iconEnd": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon after the label. Needs a label."
+          }
+        },
+        "required": [
+          "href"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "iconEnd": [
+            "label"
+          ]
+        },
+        "allOf": [
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "accessibleLabel"
+                ]
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "label"
+                ]
+              },
+              {
+                "required": [
+                  "icon"
+                ]
+              }
+            ]
+          }
+        ],
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.link-button",
+        "props": {
+          "label": "Link",
+          "href": "home"
+        },
+        "slots": {
+          "icon": {
+            "type": "icon",
+            "id": "plus"
+          },
+          "iconEnd": {
+            "type": "icon",
+            "id": "chevron-down"
+          }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
       "id": "uiux.toolbar",
       "alias": "toolbar",
       "name": "toolbar",
@@ -1780,7 +1935,7 @@
       "guidelines": [
         "Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.",
         "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
-        "It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
+        "It takes Buttons, Selects and Menus, a Field around a Select and a Tooltip around a Button. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
         "A tab list and a toolbar can share a bar. Put them side by side, never one in the other."
       ],
       "className": "uiux-toolbar",
@@ -1807,7 +1962,8 @@
                     "uiux.button",
                     "uiux.select",
                     "uiux.menu",
-                    "uiux.field"
+                    "uiux.field",
+                    "uiux.tooltip"
                   ]
                 },
                 "props": {
@@ -2092,161 +2248,6 @@
       "install": "npm install @uiuxengine/react"
     },
     {
-      "id": "uiux.link-button",
-      "alias": "link-button",
-      "name": "linkButton",
-      "version": "0.2.0",
-      "source": "npm",
-      "description": "A link that looks like a Button. Renders a native link.",
-      "guidelines": [
-        "Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.",
-        "It has a Button's variants and sizes. Pick its emphasis as for a Button.",
-        "A link in or beside text is a Link.",
-        "Labels say where the link goes, for example 'Read the installation guide'.",
-        "In a spec, href names a destination the host registers. An unknown destination is rejected."
-      ],
-      "className": "uiux-link-button",
-      "schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link-button@0.2.0",
-        "title": "linkButton",
-        "description": "A link that looks like a Button. Renders a native link.",
-        "type": "object",
-        "properties": {
-          "href": {
-            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
-            "type": "string",
-            "minLength": 1
-          },
-          "variant": {
-            "description": "Visual emphasis, as a Button's.",
-            "type": "string",
-            "enum": [
-              "primary",
-              "secondary",
-              "ghost",
-              "danger"
-            ],
-            "default": "secondary"
-          },
-          "size": {
-            "description": "Size within the current density.",
-            "type": "string",
-            "enum": [
-              "sm",
-              "md",
-              "lg"
-            ],
-            "default": "md"
-          },
-          "label": {
-            "description": "Visible text. Also the accessible name.",
-            "type": "string",
-            "maxLength": 80
-          },
-          "accessibleLabel": {
-            "description": "Accessible name when there is no visible label, or to make the visible label more specific.",
-            "type": "string",
-            "maxLength": 160
-          },
-          "icon": {
-            "$ref": "#/$defs/iconRef",
-            "description": "The primary icon: before the label, or on its own."
-          },
-          "iconEnd": {
-            "$ref": "#/$defs/iconRef",
-            "description": "Icon after the label. Needs a label."
-          }
-        },
-        "required": [
-          "href"
-        ],
-        "additionalProperties": false,
-        "dependentRequired": {
-          "iconEnd": [
-            "label"
-          ]
-        },
-        "allOf": [
-          {
-            "anyOf": [
-              {
-                "required": [
-                  "label"
-                ]
-              },
-              {
-                "required": [
-                  "accessibleLabel"
-                ]
-              }
-            ]
-          },
-          {
-            "anyOf": [
-              {
-                "required": [
-                  "label"
-                ]
-              },
-              {
-                "required": [
-                  "icon"
-                ]
-              }
-            ]
-          }
-        ],
-        "$defs": {
-          "iconRef": {
-            "type": "object",
-            "description": "A reference to an icon in the host's approved catalog.",
-            "properties": {
-              "type": {
-                "const": "icon"
-              },
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "variant": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              "weight": {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              }
-            },
-            "required": [
-              "type",
-              "id"
-            ],
-            "additionalProperties": false
-          }
-        }
-      },
-      "events": [],
-      "example": {
-        "component": "uiux.link-button",
-        "props": {
-          "label": "Link",
-          "href": "home"
-        },
-        "slots": {
-          "icon": {
-            "type": "icon",
-            "id": "plus"
-          },
-          "iconEnd": {
-            "type": "icon",
-            "id": "chevron-down"
-          }
-        }
-      },
-      "install": "npm install @uiuxengine/react"
-    },
-    {
       "id": "uiux.badge",
       "alias": "badge",
       "name": "badge",
@@ -2398,7 +2399,7 @@
       "name": "text",
       "version": "0.2.0",
       "source": "npm",
-      "description": "A paragraph of plain text.",
+      "description": "A paragraph of plain text, or one line of it.",
       "guidelines": [
         "Use for what a person needs to read to decide or to go on. Help for one control goes in its field.",
         "Write one short paragraph. Use a heading to name a part, never a text on its own.",
@@ -2410,7 +2411,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "urn:uiuxengine:component:uiux.text@0.2.0",
         "title": "text",
-        "description": "A paragraph of plain text.",
+        "description": "A paragraph of plain text, or one line of it.",
         "type": "object",
         "properties": {
           "text": {
@@ -2444,6 +2445,11 @@
               "strong"
             ],
             "default": "regular"
+          },
+          "truncate": {
+            "description": "One line, as wide as what it says and cut at its end when there's less room, such as a title in a bar.",
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -3027,6 +3033,684 @@
                 "open": {
                   "shared": "open"
                 }
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.nav-item",
+      "alias": "nav-item",
+      "name": "navItem",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A link to one place, in a nav.",
+      "guidelines": [
+        "Use only inside a nav or a nav group. A link anywhere else is a Link.",
+        "The label is the name of the page it goes to. Long ones are cut, so keep it short.",
+        "Set current on the item of the page that is shown, and on no other.",
+        "In a spec, href names a destination the host registers. An unknown destination is rejected."
+      ],
+      "className": "uiux-nav-item",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.nav-item@0.1.0",
+        "title": "navItem",
+        "description": "A link to one place, in a nav.",
+        "type": "object",
+        "properties": {
+          "href": {
+            "description": "Where the link goes. In React, a URL. In a spec, the name of a destination the host registers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "description": "The name of the place.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "current": {
+            "description": "The page that is shown.",
+            "type": "boolean",
+            "default": false
+          },
+          "icon": {
+            "$ref": "#/$defs/iconRef",
+            "description": "Icon before the label."
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.nav-item",
+        "props": {
+          "label": "Page",
+          "href": "home"
+        },
+        "slots": {
+          "icon": {
+            "type": "icon",
+            "id": "file"
+          }
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.nav-group",
+      "alias": "nav-group",
+      "name": "navGroup",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A named group of links in a nav, which a person can close. It starts open.",
+      "guidelines": [
+        "Use it when a nav has more links than people can scan at once.",
+        "The label names what the links have in common. It isn't a link: put the group's own page first in it, such as 'Overview'.",
+        "A group holds links, not other groups. Places that nest deeper need a tree.",
+        "Close the groups people need less, and keep the one with the current page open."
+      ],
+      "className": "uiux-nav-group",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.nav-group@0.1.0",
+        "title": "navGroup",
+        "description": "A named group of links in a nav, which a person can close. It starts open.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "description": "What the links share.",
+            "type": "string",
+            "maxLength": 120
+          },
+          "items": {
+            "description": "The links in it, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.nav-item"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "label",
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [
+        {
+          "name": "openChange",
+          "description": "A person opened or closed it, or the browser opened it to show text it found inside.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "description": "Whether it should now be open.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "open"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "state": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "description": "Whether its links are shown.",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "shared": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-zA-Z0-9]*$"
+                  }
+                },
+                "required": [
+                  "shared"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "example": {
+        "component": "uiux.nav-group",
+        "props": {
+          "label": "Group"
+        },
+        "slots": {
+          "items": [
+            {
+              "component": "uiux.nav-item",
+              "props": {
+                "href": "home",
+                "label": "Overview"
+              }
+            },
+            {
+              "component": "uiux.nav-item",
+              "props": {
+                "href": "home",
+                "label": "Button",
+                "current": true
+              }
+            },
+            {
+              "component": "uiux.nav-item",
+              "props": {
+                "href": "home",
+                "label": "Link"
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.nav",
+      "alias": "nav",
+      "name": "nav",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "The places in an application or a site, as a column of links that can be grouped.",
+      "guidelines": [
+        "Use it for moving between pages. For commands use a menu, and for views of one thing use tabs.",
+        "Name it with accessibleLabel, such as 'Main', so it's told from other navigation on the page.",
+        "Mark the page that is shown with the item's current, and open the groups it's in.",
+        "Give all the items beside each other an icon, or none of them."
+      ],
+      "className": "uiux-nav",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.nav@0.1.0",
+        "title": "nav",
+        "description": "The places in an application or a site, as a column of links that can be grouped.",
+        "type": "object",
+        "properties": {
+          "accessibleLabel": {
+            "description": "Accessible name, when no element names the navigation.",
+            "type": "string",
+            "maxLength": 160
+          },
+          "items": {
+            "description": "The links and groups of links, in order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "enum": [
+                    "uiux.nav-item",
+                    "uiux.nav-group"
+                  ]
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.nav",
+        "props": {
+          "accessibleLabel": "Nav"
+        },
+        "slots": {
+          "items": [
+            {
+              "component": "uiux.nav-item",
+              "props": {
+                "href": "home",
+                "label": "Home",
+                "current": true
+              },
+              "slots": {
+                "icon": {
+                  "type": "icon",
+                  "id": "house"
+                }
+              }
+            },
+            {
+              "component": "uiux.nav-item",
+              "props": {
+                "href": "home",
+                "label": "Docs"
+              },
+              "slots": {
+                "icon": {
+                  "type": "icon",
+                  "id": "book-open"
+                }
+              }
+            },
+            {
+              "component": "uiux.nav-item",
+              "props": {
+                "href": "home",
+                "label": "Components"
+              },
+              "slots": {
+                "icon": {
+                  "type": "icon",
+                  "id": "cube"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.bar",
+      "alias": "bar",
+      "name": "bar",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "A row along an edge of an application or a panel, with something at its start, center and end.",
+      "guidelines": [
+        "Use sm for a status bar, md over a panel and lg for an application's title bar.",
+        "The center stays in the middle of the bar when the two sides differ. Leave it empty when nothing belongs there.",
+        "Use small controls in it. Put three or more that act on one thing in a toolbar.",
+        "A bar is one row, which doesn't wrap. Set truncate on a text in it. On a narrow screen, show less in it."
+      ],
+      "className": "uiux-bar",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.bar@0.1.0",
+        "title": "bar",
+        "description": "A row along an edge of an application or a panel, with something at its start, center and end.",
+        "type": "object",
+        "properties": {
+          "size": {
+            "description": "How high it is: a status bar, a panel's bar or a title bar.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "start": {
+            "description": "What it starts with, such as a name.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "center": {
+            "description": "What is in the middle, such as a title.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "end": {
+            "description": "What it ends with, such as actions.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.bar",
+        "slots": {
+          "start": [
+            {
+              "component": "uiux.text",
+              "props": {
+                "text": "Output",
+                "weight": "strong",
+                "truncate": true
+              }
+            }
+          ],
+          "center": [
+            {
+              "component": "uiux.text",
+              "props": {
+                "text": "Title",
+                "tone": "muted",
+                "truncate": true
+              }
+            }
+          ],
+          "end": [
+            {
+              "component": "uiux.button",
+              "props": {
+                "size": "sm",
+                "variant": "secondary",
+                "label": "Run"
+              }
+            }
+          ]
+        }
+      },
+      "install": "npm install @uiuxengine/react"
+    },
+    {
+      "id": "uiux.panel",
+      "alias": "panel",
+      "name": "panel",
+      "version": "0.1.0",
+      "source": "npm",
+      "description": "One area of an application, such as a sidebar or an inspector: a surface that fills its place, with an optional bar over content that scrolls.",
+      "guidelines": [
+        "Use it for the areas an application is divided into, side by side with a thin gap. Content in a page needs no panel around it.",
+        "It fills the height it is given, so give its container one.",
+        "Use sm padding around a nav, md around controls, and none around what reaches the edges, such as a list or a canvas.",
+        "Put it in the element that says what it is, such as main or aside, or give it a role and a name."
+      ],
+      "className": "uiux-panel",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:uiuxengine:component:uiux.panel@0.1.0",
+        "title": "panel",
+        "description": "One area of an application, such as a sidebar or an inspector: a surface that fills its place, with an optional bar over content that scrolls.",
+        "type": "object",
+        "properties": {
+          "padding": {
+            "description": "The space around its content.",
+            "type": "string",
+            "enum": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ],
+            "default": "md"
+          },
+          "bar": {
+            "description": "A bar that stays over the content while it scrolls.",
+            "type": "object",
+            "properties": {
+              "component": {
+                "enum": [
+                  "uiux.bar"
+                ]
+              },
+              "props": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "component"
+            ],
+            "additionalProperties": false
+          },
+          "content": {
+            "description": "What the panel holds.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "props": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "component"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "iconRef": {
+            "type": "object",
+            "description": "A reference to an icon in the host's approved catalog.",
+            "properties": {
+              "type": {
+                "const": "icon"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "variant": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "weight": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "events": [],
+      "example": {
+        "component": "uiux.panel",
+        "slots": {
+          "bar": {
+            "component": "uiux.bar",
+            "slots": {
+              "start": [
+                {
+                  "component": "uiux.text",
+                  "props": {
+                    "text": "Output",
+                    "weight": "strong",
+                    "truncate": true
+                  }
+                }
+              ]
+            }
+          },
+          "content": [
+            {
+              "component": "uiux.text",
+              "props": {
+                "text": "Content"
               }
             }
           ]

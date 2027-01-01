@@ -9,7 +9,7 @@ export const toolbarContract = defineContract({
   guidelines: [
     "Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.",
     "Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.",
-    "It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
+    "It takes Buttons, Selects and Menus, a Field around a Select and a Tooltip around a Button. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.",
     "A tab list and a toolbar can share a bar. Put them side by side, never one in the other.",
   ],
   props: {
@@ -20,7 +20,7 @@ export const toolbarContract = defineContract({
   },
   slots: {
     items: slot.content({
-      accepts: ["uiux.button", "uiux.select", "uiux.menu", "uiux.field"],
+      accepts: ["uiux.button", "uiux.select", "uiux.menu", "uiux.field", "uiux.tooltip"],
       multiple: true,
       required: true,
       description: "The controls, in order.",

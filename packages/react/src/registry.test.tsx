@@ -12,7 +12,7 @@ describe("React registry", () => {
     }
   });
 
-  it("is what the spec runtime renders, and specs use all but Tabs and Splitter", () => {
+  it("is what the spec runtime renders, and specs use all but the tabs, Splitter and Tooltip", () => {
     expect([...componentsById().values()]).toEqual(reactComponents);
     expect(specComponents.map((contract) => contract.id)).toEqual([
       "uiux.button",
@@ -26,16 +26,21 @@ describe("React registry", () => {
       "uiux.segment",
       "uiux.segmented-control",
       "uiux.field",
+      "uiux.link-button",
       "uiux.toolbar",
       "uiux.code-block",
       "uiux.link",
-      "uiux.link-button",
       "uiux.badge",
       "uiux.heading",
       "uiux.text",
       "uiux.stack",
       "uiux.disclosure",
       "uiux.dialog",
+      "uiux.nav-item",
+      "uiux.nav-group",
+      "uiux.nav",
+      "uiux.bar",
+      "uiux.panel",
     ]);
   });
 

@@ -1,4 +1,5 @@
 import type { ComponentContract } from "@uiuxengine/core";
+import type { SpecNode } from "./workbench/node.ts";
 
 /** The places the site's specs may link to, by name, each a path from the site's root. */
 export const destinations: Readonly<
@@ -32,4 +33,30 @@ export function withURLs(
     else result[name] = resolved;
   }
   return result;
+}
+
+/** A spec with the destinations of every component in it replaced as `withURLs` does. */
+export function nodeWithURLs(
+  node: SpecNode,
+  contracts: ReadonlyMap<string, ComponentContract>,
+  url: (name: string) => string | undefined,
+): SpecNode {
+  const inSlot = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(inSlot);
+    return typeof value === "object" && value !== null && "component" in value
+      ? nodeWithURLs(value as SpecNode, contracts, url)
+      : value;
+  };
+  const contract = contracts.get(node.component);
+  return {
+    ...node,
+    ...(contract && node.props ? { props: withURLs(contract, node.props, url) } : {}),
+    ...(node.slots
+      ? {
+          slots: Object.fromEntries(
+            Object.entries(node.slots).map(([name, value]) => [name, inSlot(value)]),
+          ),
+        }
+      : {}),
+  };
 }

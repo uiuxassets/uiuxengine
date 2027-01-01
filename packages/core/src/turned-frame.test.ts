@@ -123,3 +123,35 @@ describe("children that fill a frame a rule turns", () => {
     );
   });
 });
+
+describe("a root that fills and a rule that makes it hug", () => {
+  it("has its content's width, and no longer grows in a row", () => {
+    const source = emitCSS(
+      contract,
+      defineDesign({
+        component: "test.bar",
+        axes: ["stacked"],
+        states: {},
+        root: {
+          id: "root",
+          kind: "frame",
+          layout: { direction: "horizontal", width: "fill" },
+          style: {},
+          children: [],
+        },
+        rules: [
+          {
+            id: "hug",
+            when: { props: { stacked: "true" } },
+            set: { root: { layout: { width: "hug" } } },
+          },
+        ],
+      }) as DesignDefinition,
+      collections,
+    );
+    expect(source).toContain("width: 100%;");
+    expect(source.slice(source.indexOf("/* hug */"))).toContain(
+      "  width: auto;\n  flex: 0 1 auto;\n",
+    );
+  });
+});

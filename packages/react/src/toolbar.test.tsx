@@ -223,7 +223,7 @@ describe("Toolbar", () => {
       "[uiuxengine] <Toolbar> has no accessible name. Set accessibleLabel or aria-labelledby.",
     );
     expect(messages).toContain(
-      "[uiuxengine] <Toolbar> 1 children aren't <Button>, <Select>, <Menu> or a <Field> around a <Select>.",
+      "[uiuxengine] <Toolbar> 1 children aren't a <Button>, a <Select>, a <Menu>, a <Tooltip> around a <Button> or a <Field> around a <Select>.",
     );
   });
 });

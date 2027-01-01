@@ -1,0 +1,78 @@
+/* Generated from the uiux.nav-group design definition. Do not edit. */
+
+.uiux-nav-group {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  color: var(--uiux-color-fg-default);
+}
+
+:where(.uiux-nav-group) {
+  --_uiux-minimum: 0px;
+  flex: var(--_uiux-row, 0 1 auto);
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--uiux-control-gap-md);
+  padding-inline: var(--uiux-control-padding-x-sm);
+  align-self: stretch;
+  min-height: var(--uiux-control-height-md);
+  border-radius: var(--uiux-radius-control);
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  display: inline-flex;
+  flex: none;
+  width: var(--uiux-icon-size-sm);
+  height: var(--uiux-icon-size-sm);
+  color: var(--uiux-color-fg-muted);
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.uiux-nav-group > [data-uiux-part="trigger"] > [data-uiux-part="label"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-md);
+  line-height: var(--uiux-font-line-height-md);
+  font-weight: var(--uiux-font-weight-control);
+}
+
+.uiux-nav-group > [data-uiux-part="items"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uiux-stroke-control);
+  padding-inline-start: var(--uiux-layout-gap-lg);
+  align-self: stretch;
+}
+
+.uiux-nav-group > [data-uiux-part="items"] > * {
+  align-self: stretch;
+}
+
+/* hover */
+.uiux-nav-group:where(:is(:has(> [data-uiux-part="trigger"]:hover), [data-uiux-pointer="hover"])) > [data-uiux-part="trigger"] > [data-uiux-part="chevron"] {
+  color: var(--uiux-color-fg-default);
+}
+
+/* focus */
+.uiux-nav-group:where(:is(:has(> [data-uiux-part="trigger"]:focus-visible), [data-uiux-focus])) > [data-uiux-part="trigger"] {
+  outline: var(--uiux-stroke-focus) solid var(--uiux-color-focus-ring);
+  outline-offset: -2px;
+}

@@ -1,4 +1,5 @@
 export { Badge, type BadgeProps } from "./badge.tsx";
+export { Bar, type BarProps } from "./bar.tsx";
 export { Button, type ButtonProps } from "./button.tsx";
 export { Checkbox, type CheckboxProps } from "./checkbox.tsx";
 export { CodeBlock, type CodeBlockProps } from "./code-block.tsx";
@@ -32,7 +33,16 @@ export { Link, type LinkProps } from "./link.tsx";
 export { LinkButton, type LinkButtonProps } from "./link-button.tsx";
 export { Menu, type MenuProps } from "./menu.tsx";
 export { MenuItem, type MenuItemProps } from "./menu-item.tsx";
+export {
+  Nav,
+  NavGroup,
+  type NavGroupProps,
+  NavItem,
+  type NavItemProps,
+  type NavProps,
+} from "./nav.tsx";
 export { Option, type OptionProps } from "./option.tsx";
+export { Panel, type PanelProps } from "./panel.tsx";
 export { type PartBinding, type PartBindings, type PartContent, renderParts } from "./parts.tsx";
 export {
   componentsById,
@@ -59,4 +69,5 @@ export {
 export { Text, type TextProps } from "./text.tsx";
 export { Textarea, type TextareaProps } from "./textarea.tsx";
 export { Toolbar, type ToolbarProps } from "./toolbar.tsx";
+export { Tooltip, type TooltipProps } from "./tooltip.tsx";
 export { type ComponentRoot, useComponent } from "./use-component.ts";

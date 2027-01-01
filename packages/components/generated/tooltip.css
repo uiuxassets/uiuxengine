@@ -1,0 +1,68 @@
+/* Generated from the uiux.tooltip design definition. Do not edit. */
+
+.uiux-tooltip {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.uiux-tooltip > [data-uiux-part="trigger"] {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.uiux-tooltip > [data-uiux-part="popup"] {
+  display: flex;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: var(--uiux-control-padding-x-md);
+  padding-block: 4px;
+  max-width: 240px;
+  background-color: var(--uiux-color-bg-surface);
+  --_uiux-shadow: var(--uiux-size-0) var(--uiux-size-2) var(--uiux-size-4) var(--uiux-size-0) var(--uiux-color-shadow-ambient), var(--uiux-size-0) var(--uiux-size-8) var(--uiux-size-24) var(--uiux-size-0) var(--uiux-color-shadow-key);
+  --_uiux-stroke: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-default);
+  box-shadow: var(--_uiux-shadow), var(--_uiux-stroke);
+  border-radius: var(--uiux-radius-control);
+  color: var(--uiux-color-fg-default);
+}
+
+.uiux-tooltip > [data-uiux-part="popup"][popover]:not(:popover-open) {
+  display: none;
+}
+
+.uiux-tooltip:where(:not([data-uiux-open])) > [data-uiux-part="popup"]:not([popover]) {
+  display: none;
+}
+
+.uiux-tooltip > [data-uiux-part="popup"]:not([popover]) {
+  align-self: center;
+  margin-block-start: 4px;
+}
+
+@supports (position-area: block-end) {
+  .uiux-tooltip > [data-uiux-part="popup"][popover] {
+    margin: 0;
+    inset: auto;
+    position-area: block-end;
+    margin-block-start: 4px;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.uiux-tooltip > [data-uiux-part="popup"] > [data-uiux-part="label"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  align-self: stretch;
+  font-family: var(--uiux-font-family-ui);
+  font-size: var(--uiux-font-size-sm);
+  line-height: var(--uiux-font-line-height-sm);
+  font-weight: var(--uiux-font-weight-control);
+}

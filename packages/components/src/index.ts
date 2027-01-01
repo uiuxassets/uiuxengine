@@ -17,6 +17,8 @@ import {
 } from "@uiuxengine/tokens";
 import { badgeContract } from "./badge/badge.contract.ts";
 import { badgeDesign } from "./badge/badge.design.ts";
+import { barContract } from "./bar/bar.contract.ts";
+import { barDesign } from "./bar/bar.design.ts";
 import { buttonContract } from "./button/button.contract.ts";
 import { buttonDesign } from "./button/button.design.ts";
 import { checkboxContract } from "./checkbox/checkbox.contract.ts";
@@ -46,8 +48,16 @@ import { menuContract } from "./menu/menu.contract.ts";
 import { menuDesign } from "./menu/menu.design.ts";
 import { menuItemContract } from "./menu-item/menu-item.contract.ts";
 import { menuItemDesign } from "./menu-item/menu-item.design.ts";
+import { navContract } from "./nav/nav.contract.ts";
+import { navDesign } from "./nav/nav.design.ts";
+import { navGroupContract } from "./nav-group/nav-group.contract.ts";
+import { navGroupDesign } from "./nav-group/nav-group.design.ts";
+import { navItemContract } from "./nav-item/nav-item.contract.ts";
+import { navItemDesign } from "./nav-item/nav-item.design.ts";
 import { optionContract } from "./option/option.contract.ts";
 import { optionDesign } from "./option/option.design.ts";
+import { panelContract } from "./panel/panel.contract.ts";
+import { panelDesign } from "./panel/panel.design.ts";
 import { segmentContract } from "./segment/segment.contract.ts";
 import { segmentDesign } from "./segment/segment.design.ts";
 import { segmentedControlContract } from "./segmented-control/segmented-control.contract.ts";
@@ -70,9 +80,13 @@ import { textareaContract } from "./textarea/textarea.contract.ts";
 import { textareaDesign } from "./textarea/textarea.design.ts";
 import { toolbarContract } from "./toolbar/toolbar.contract.ts";
 import { toolbarDesign } from "./toolbar/toolbar.design.ts";
+import { tooltipContract } from "./tooltip/tooltip.contract.ts";
+import { tooltipDesign } from "./tooltip/tooltip.design.ts";
 
 export { badgeContract } from "./badge/badge.contract.ts";
 export { badgeDesign } from "./badge/badge.design.ts";
+export { barContract } from "./bar/bar.contract.ts";
+export { barDesign } from "./bar/bar.design.ts";
 export { buttonContract } from "./button/button.contract.ts";
 export { buttonDesign } from "./button/button.design.ts";
 export { checkboxContract } from "./checkbox/checkbox.contract.ts";
@@ -102,8 +116,16 @@ export { menuContract } from "./menu/menu.contract.ts";
 export { menuDesign } from "./menu/menu.design.ts";
 export { menuItemContract } from "./menu-item/menu-item.contract.ts";
 export { menuItemDesign } from "./menu-item/menu-item.design.ts";
+export { navContract } from "./nav/nav.contract.ts";
+export { navDesign } from "./nav/nav.design.ts";
+export { navGroupContract } from "./nav-group/nav-group.contract.ts";
+export { navGroupDesign } from "./nav-group/nav-group.design.ts";
+export { navItemContract } from "./nav-item/nav-item.contract.ts";
+export { navItemDesign } from "./nav-item/nav-item.design.ts";
 export { optionContract } from "./option/option.contract.ts";
 export { optionDesign } from "./option/option.design.ts";
+export { panelContract } from "./panel/panel.contract.ts";
+export { panelDesign } from "./panel/panel.design.ts";
 export { segmentContract } from "./segment/segment.contract.ts";
 export { segmentDesign } from "./segment/segment.design.ts";
 export { segmentedControlContract } from "./segmented-control/segmented-control.contract.ts";
@@ -126,6 +148,8 @@ export { textareaContract } from "./textarea/textarea.contract.ts";
 export { textareaDesign } from "./textarea/textarea.design.ts";
 export { toolbarContract } from "./toolbar/toolbar.contract.ts";
 export { toolbarDesign } from "./toolbar/toolbar.design.ts";
+export { tooltipContract } from "./tooltip/tooltip.contract.ts";
+export { tooltipDesign } from "./tooltip/tooltip.design.ts";
 
 /** Every Engine component, as contract and design pairs. */
 export const components = [
@@ -144,10 +168,11 @@ export const components = [
   { contract: tabContract, design: tabDesign },
   { contract: tabListContract, design: tabListDesign },
   { contract: fieldContract, design: fieldDesign },
+  { contract: linkButtonContract, design: linkButtonDesign },
+  { contract: tooltipContract, design: tooltipDesign },
   { contract: toolbarContract, design: toolbarDesign },
   { contract: codeBlockContract, design: codeBlockDesign },
   { contract: linkContract, design: linkDesign },
-  { contract: linkButtonContract, design: linkButtonDesign },
   { contract: badgeContract, design: badgeDesign },
   { contract: headingContract, design: headingDesign },
   { contract: textContract, design: textDesign },
@@ -156,6 +181,11 @@ export const components = [
   { contract: tabPanelContract, design: tabPanelDesign },
   { contract: dialogContract, design: dialogDesign },
   { contract: splitterContract, design: splitterDesign },
+  { contract: navItemContract, design: navItemDesign },
+  { contract: navGroupContract, design: navGroupDesign },
+  { contract: navContract, design: navDesign },
+  { contract: barContract, design: barDesign },
+  { contract: panelContract, design: panelDesign },
 ] as const;
 
 /**

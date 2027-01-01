@@ -264,18 +264,40 @@ Example spec:
 {"component":"uiux.field","props":{"label":"Label","description":"Description","error":"Error message"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}
 ```
 
+### uiux.link-button (alias `link-button`)
+
+A link that looks like a Button. Renders a native link.
+
+- Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.
+- It has a Button's variants and sizes. Pick its emphasis as for a Button.
+- A link in or beside text is a Link.
+- Labels say where the link goes, for example 'Read the installation guide'.
+- In a spec, href names a destination the host registers. An unknown destination is rejected.
+
+Props: `href` (string, required), `variant` (`primary` or `secondary` or `ghost` or `danger`), `size` (`sm` or `md` or `lg`), `label` (string), `accessibleLabel` (string).
+
+Slots: `icon` (an icon), `iconEnd` (an icon).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
+```
+
 ### uiux.toolbar (alias `toolbar`)
 
 A row of controls that is one tab stop. ArrowLeft and ArrowRight move between them.
 
 - Use for three or more controls that act on the same thing, such as a preview's color mode, density and reset.
 - Name it with accessibleLabel, or an element its aria-labelledby points at, for example 'Stage'.
-- It takes Buttons, Selects and Menus, and a Field around a Select. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.
+- It takes Buttons, Selects and Menus, a Field around a Select and a Tooltip around a Button. Segmented controls, tabs and other toolbars use the arrow keys themselves, so they aren't items.
 - A tab list and a toolbar can share a bar. Put them side by side, never one in the other.
 
 Props: `accessibleLabel` (string).
 
-Slots: `items` (`uiux.button` or `uiux.select` or `uiux.menu` or `uiux.field`, several, required).
+Slots: `items` (`uiux.button` or `uiux.select` or `uiux.menu` or `uiux.field` or `uiux.tooltip`, several, required).
 
 Install: `npm install @uiuxengine/react`
 
@@ -327,28 +349,6 @@ Example spec:
 {"component":"uiux.link","props":{"label":"Link","href":"home"},"slots":{"iconEnd":{"type":"icon","id":"arrow-right"}}}
 ```
 
-### uiux.link-button (alias `link-button`)
-
-A link that looks like a Button. Renders a native link.
-
-- Use a LinkButton for a call to action that goes somewhere, such as 'Get started'. Something that acts on the page is a Button.
-- It has a Button's variants and sizes. Pick its emphasis as for a Button.
-- A link in or beside text is a Link.
-- Labels say where the link goes, for example 'Read the installation guide'.
-- In a spec, href names a destination the host registers. An unknown destination is rejected.
-
-Props: `href` (string, required), `variant` (`primary` or `secondary` or `ghost` or `danger`), `size` (`sm` or `md` or `lg`), `label` (string), `accessibleLabel` (string).
-
-Slots: `icon` (an icon), `iconEnd` (an icon).
-
-Install: `npm install @uiuxengine/react`
-
-Example spec:
-
-```json
-{"component":"uiux.link-button","props":{"label":"Link","href":"home"},"slots":{"icon":{"type":"icon","id":"plus"},"iconEnd":{"type":"icon","id":"chevron-down"}}}
-```
-
 ### uiux.badge (alias `badge`)
 
 A short word next to something that says what kind it is, such as Pro or Draft.
@@ -387,14 +387,14 @@ Example spec:
 
 ### uiux.text (alias `text`)
 
-A paragraph of plain text.
+A paragraph of plain text, or one line of it.
 
 - Use for what a person needs to read to decide or to go on. Help for one control goes in its field.
 - Write one short paragraph. Use a heading to name a part, never a text on its own.
 - Use muted for what someone can skip.
 - Use strong for a few words. A paragraph in strong has nothing that stands out.
 
-Props: `text` (string, required), `tone` (`default` or `muted`), `size` (`sm` or `md`), `weight` (`regular` or `strong`).
+Props: `text` (string, required), `tone` (`default` or `muted`), `size` (`sm` or `md`), `weight` (`regular` or `strong`), `truncate` (boolean).
 
 Install: `npm install @uiuxengine/react`
 
@@ -474,6 +474,115 @@ Example spec:
 
 ```json
 {"component":"uiux.stack","shared":{"open":false},"slots":{"items":[{"component":"uiux.button","props":{"label":"Open"},"events":{"press":{"set":{"open":true}}}},{"component":"uiux.dialog","props":{"title":"Title","description":"Description"},"slots":{"content":[{"component":"uiux.field","props":{"label":"Name"},"slots":{"control":{"component":"uiux.input","props":{"placeholder":"Placeholder"}}}}],"actions":[{"component":"uiux.button","props":{"variant":"secondary","label":"Cancel"},"events":{"press":{"set":{"open":false}}}},{"component":"uiux.button","props":{"variant":"primary","label":"Confirm"},"events":{"press":{"set":{"open":false}}}}]},"state":{"open":{"shared":"open"}}}]}}
+```
+
+### uiux.nav-item (alias `nav-item`)
+
+A link to one place, in a nav.
+
+- Use only inside a nav or a nav group. A link anywhere else is a Link.
+- The label is the name of the page it goes to. Long ones are cut, so keep it short.
+- Set current on the item of the page that is shown, and on no other.
+- In a spec, href names a destination the host registers. An unknown destination is rejected.
+
+Props: `href` (string, required), `label` (string, required), `current` (boolean).
+
+Slots: `icon` (an icon).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.nav-item","props":{"label":"Page","href":"home"},"slots":{"icon":{"type":"icon","id":"file"}}}
+```
+
+### uiux.nav-group (alias `nav-group`)
+
+A named group of links in a nav, which a person can close. It starts open.
+
+- Use it when a nav has more links than people can scan at once.
+- The label names what the links have in common. It isn't a link: put the group's own page first in it, such as 'Overview'.
+- A group holds links, not other groups. Places that nest deeper need a tree.
+- Close the groups people need less, and keep the one with the current page open.
+
+Props: `label` (string, required).
+
+Slots: `items` (`uiux.nav-item`, several, required).
+
+Events: `openChange` (open).
+
+State a spec may set or follow: `open`.
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.nav-group","props":{"label":"Group"},"slots":{"items":[{"component":"uiux.nav-item","props":{"href":"home","label":"Overview"}},{"component":"uiux.nav-item","props":{"href":"home","label":"Button","current":true}},{"component":"uiux.nav-item","props":{"href":"home","label":"Link"}}]}}
+```
+
+### uiux.nav (alias `nav`)
+
+The places in an application or a site, as a column of links that can be grouped.
+
+- Use it for moving between pages. For commands use a menu, and for views of one thing use tabs.
+- Name it with accessibleLabel, such as 'Main', so it's told from other navigation on the page.
+- Mark the page that is shown with the item's current, and open the groups it's in.
+- Give all the items beside each other an icon, or none of them.
+
+Props: `accessibleLabel` (string).
+
+Slots: `items` (`uiux.nav-item` or `uiux.nav-group`, several, required).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.nav","props":{"accessibleLabel":"Nav"},"slots":{"items":[{"component":"uiux.nav-item","props":{"href":"home","label":"Home","current":true},"slots":{"icon":{"type":"icon","id":"house"}}},{"component":"uiux.nav-item","props":{"href":"home","label":"Docs"},"slots":{"icon":{"type":"icon","id":"book-open"}}},{"component":"uiux.nav-item","props":{"href":"home","label":"Components"},"slots":{"icon":{"type":"icon","id":"cube"}}}]}}
+```
+
+### uiux.bar (alias `bar`)
+
+A row along an edge of an application or a panel, with something at its start, center and end.
+
+- Use sm for a status bar, md over a panel and lg for an application's title bar.
+- The center stays in the middle of the bar when the two sides differ. Leave it empty when nothing belongs there.
+- Use small controls in it. Put three or more that act on one thing in a toolbar.
+- A bar is one row, which doesn't wrap. Set truncate on a text in it. On a narrow screen, show less in it.
+
+Props: `size` (`sm` or `md` or `lg`).
+
+Slots: `start` (any component, several), `center` (any component, several), `end` (any component, several).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.bar","slots":{"start":[{"component":"uiux.text","props":{"text":"Output","weight":"strong","truncate":true}}],"center":[{"component":"uiux.text","props":{"text":"Title","tone":"muted","truncate":true}}],"end":[{"component":"uiux.button","props":{"size":"sm","variant":"secondary","label":"Run"}}]}}
+```
+
+### uiux.panel (alias `panel`)
+
+One area of an application, such as a sidebar or an inspector: a surface that fills its place, with an optional bar over content that scrolls.
+
+- Use it for the areas an application is divided into, side by side with a thin gap. Content in a page needs no panel around it.
+- It fills the height it is given, so give its container one.
+- Use sm padding around a nav, md around controls, and none around what reaches the edges, such as a list or a canvas.
+- Put it in the element that says what it is, such as main or aside, or give it a role and a name.
+
+Props: `padding` (`none` or `sm` or `md` or `lg`).
+
+Slots: `bar` (`uiux.bar`), `content` (any component, several).
+
+Install: `npm install @uiuxengine/react`
+
+Example spec:
+
+```json
+{"component":"uiux.panel","slots":{"bar":{"component":"uiux.bar","slots":{"start":[{"component":"uiux.text","props":{"text":"Output","weight":"strong","truncate":true}}]}},"content":[{"component":"uiux.text","props":{"text":"Content"}}]}}
 ```
 
 ## Blocks

@@ -1,5 +1,6 @@
 import {
   badgeContract,
+  barContract,
   buttonContract,
   checkboxContract,
   codeBlockContract,
@@ -14,7 +15,11 @@ import {
   linkContract,
   menuContract,
   menuItemContract,
+  navContract,
+  navGroupContract,
+  navItemContract,
   optionContract,
+  panelContract,
   segmentContract,
   segmentedControlContract,
   selectContract,
@@ -26,6 +31,7 @@ import {
   textareaContract,
   textContract,
   toolbarContract,
+  tooltipContract,
 } from "@uiuxengine/components";
 import type {
   ComponentContract,
@@ -37,6 +43,7 @@ import type {
 } from "@uiuxengine/core";
 import type { ComponentType, ReactNode } from "react";
 import { Badge } from "./badge.tsx";
+import { Bar } from "./bar.tsx";
 import { Button } from "./button.tsx";
 import { Checkbox } from "./checkbox.tsx";
 import { CodeBlock } from "./code-block.tsx";
@@ -50,7 +57,9 @@ import { Link } from "./link.tsx";
 import { LinkButton } from "./link-button.tsx";
 import { Menu } from "./menu.tsx";
 import { MenuItem } from "./menu-item.tsx";
+import { Nav, NavGroup, NavItem } from "./nav.tsx";
 import { Option } from "./option.tsx";
+import { Panel } from "./panel.tsx";
 import { Segment } from "./segment.tsx";
 import { SegmentedControl } from "./segmented-control.tsx";
 import { Select } from "./select.tsx";
@@ -60,6 +69,7 @@ import { Tab, TabList, TabPanel } from "./tabs.tsx";
 import { Text } from "./text.tsx";
 import { Textarea } from "./textarea.tsx";
 import { Toolbar } from "./toolbar.tsx";
+import { Tooltip } from "./tooltip.tsx";
 
 /** The React prop that receives a contract event: `press` is `onPress`. */
 export function eventProp(event: string): string {
@@ -124,10 +134,11 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: tabContract, component: Tab }),
   defineReactComponent({ contract: tabListContract, component: TabList }),
   defineReactComponent({ contract: fieldContract, component: Field }),
+  defineReactComponent({ contract: linkButtonContract, component: LinkButton }),
+  defineReactComponent({ contract: tooltipContract, component: Tooltip }),
   defineReactComponent({ contract: toolbarContract, component: Toolbar }),
   defineReactComponent({ contract: codeBlockContract, component: CodeBlock }),
   defineReactComponent({ contract: linkContract, component: Link }),
-  defineReactComponent({ contract: linkButtonContract, component: LinkButton }),
   defineReactComponent({ contract: badgeContract, component: Badge }),
   defineReactComponent({ contract: headingContract, component: Heading }),
   defineReactComponent({ contract: textContract, component: Text }),
@@ -136,6 +147,11 @@ export const reactComponents: readonly RegisteredComponent[] = [
   defineReactComponent({ contract: tabPanelContract, component: TabPanel }),
   defineReactComponent({ contract: dialogContract, component: Dialog }),
   defineReactComponent({ contract: splitterContract, component: Splitter }),
+  defineReactComponent({ contract: navItemContract, component: NavItem }),
+  defineReactComponent({ contract: navGroupContract, component: NavGroup }),
+  defineReactComponent({ contract: navContract, component: Nav }),
+  defineReactComponent({ contract: barContract, component: Bar }),
+  defineReactComponent({ contract: panelContract, component: Panel }),
 ];
 
 /**
