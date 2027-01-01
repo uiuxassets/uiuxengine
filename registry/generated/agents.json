@@ -3579,7 +3579,7 @@
               "props": {
                 "size": "sm",
                 "variant": "secondary",
-                "label": "Run"
+                "label": "Copy all"
               }
             }
           ]
