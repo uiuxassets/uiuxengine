@@ -92,7 +92,7 @@ The API, the CLI and the site's editor use the same words:
 The rules:
 
 - **The installed Engine decides.** References and paths are checked against the installed Engine's tokens. A renamed path or reference is followed through the Engine's rename records (`renamedTokens`), and the check warns. A removed or unknown path is an issue, and `uiuxengine generate` fails. It fails closed rather than dropping an override.
-- **Density.** Every `control.height.*` resolves to at least 24 px in every density, the WCAG 2.2 minimum target size. The Engine's own tokens get the same test.
+- **Density.** Every `control.height.*` resolves to at least 20 px in every density, `MIN_CONTROL_HEIGHT` ([ADR 0066](0066-control-sizes-and-defaults.md)). The Engine's own tokens get the same test.
 - **Contrast is a warning.** `contrastPairs` and `contrastRatio` are public, moved from the tokens tests. The check warns for each pair the overrides take below its minimum, 4.5 for text and 3 for strokes and indicators, in each color mode. Contrast depends on use, so it doesn't fail a build; the site's whole-site preview requires it.
 - **Deterministic.** The merge order is fixed: Engine collections, then the sets' collections, then the project's primitives, then the overrides. The canonical form sorts every group, so two files that differ only in key order generate byte-identical CSS and manifests.
 

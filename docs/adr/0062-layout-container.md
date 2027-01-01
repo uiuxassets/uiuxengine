@@ -30,7 +30,7 @@ The gap log's Card and page header wait for the second.
 It has one slot, `items`, which is required and takes any component. It has no state and no events, and its role is `generic`.
 
 - **Every value is a name, never a number.** An agent chooses between three gaps, and can't write a pixel.
-- **Three new tokens,** `layout.gap.sm`, `md` and `lg`, in the density collection: 8, 16 and 24 pixels in the standard density. `control.gap.*` is the space inside a control, and stops at 8.
+- **Three new tokens,** `layout.gap.sm`, `md` and `lg`, in the density collection: 8, 12 and 16 pixels in the standard density. `control.gap.*` is the space inside a control, and stops at 7.
 - **A row always wraps.** Whoever writes a spec doesn't know how wide it will be shown, and a row that can't wrap overflows. There is no prop to turn it off until something needs one.
 - **No padding, fill, border or width.** Those make a surface, which is Card's decision.
 - **No grid and no breakpoints.** Wrapping covers the screens this milestone is for. A grid waits for the data reference application (Milestone 13).

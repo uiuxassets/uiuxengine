@@ -2,11 +2,11 @@
   "radius": {
     "control": {
       "$type": "dimension",
-      "$value": "{size.6}"
+      "$value": "{size.3}"
     },
     "control-inner": {
       "$type": "dimension",
-      "$value": "{size.4}"
+      "$value": "{size.1}"
     }
   },
   "stroke": {

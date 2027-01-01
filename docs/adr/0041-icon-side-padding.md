@@ -6,7 +6,7 @@ Accepted. It builds on the presence dimensions of [ADR 0040](0040-absence-in-fig
 
 ## Context
 
-An icon-only Button is square, so its icon sits `(control.height - icon.size) / 2` from each edge: 8 px at standard `md`. A labelled Button used `control.padding-x` on both sides, whether or not a side had an icon, so an icon at either end sat 12 px in. Next to each other, a toolbar's icon-only and labelled Buttons put their icons at different distances from the edge.
+An icon-only Button is square, so its icon sits `(control.height - icon.size) / 2` from each edge: 6 px at standard `md`. A labelled Button used `control.padding-x` on both sides, whether or not a side had an icon, so an icon at either end sat 8 px in. Next to each other, a toolbar's icon-only and labelled Buttons put their icons at different distances from the edge.
 
 The design model couldn't say otherwise:
 
@@ -16,7 +16,7 @@ The design model couldn't say otherwise:
 
 ## Decision
 
-- **A density token for the inset.** `control.padding-icon.{sm,md,lg}` is `(control.height - icon.size) / 2` in every density: 6, 8 and 10 px in standard, 5, 6 and 8 px in compact, and 8, 10 and 14 px in comfortable. Compact `sm` needs a new primitive, `size.5`. Tokens are data and can't compute, so the value is written out, and a test checks that twice the inset plus the icon size is the height in every density and size. ADR 0040 rejected a derived padding token because only Figma needed it. This one is the padding code uses too.
+- **A density token for the inset.** `control.padding-icon.{sm,md,lg}` is `(control.height - icon.size) / 2` in every density: 5, 6 and 7 px in standard, 4, 5 and 6 px in compact, and 6, 7 and 8 px in comfortable. They need the primitives `size.5` and `size.7`. Tokens are data and can't compute, so the value is written out, and a test checks that twice the inset plus the icon size is the height in every density and size. ADR 0040 rejected a derived padding token because only Figma needed it. This one is the padding code uses too.
 - **Padding per side.** `padding` gains `start` and `end`, which override `x` on their side. In CSS they are `padding-inline-start` and `padding-inline-end`, and in Figma `paddingLeft` and `paddingRight`. A rule that sets `x` resets both sides, as the CSS `padding-inline` shorthand does, so `resolveDesign` and the cascade agree: the icon-only rule's `padding: { x: 0 }` still wins over earlier per-side rules.
 - **Rules on present props.** A rule's `when` gains `present`, the props or slots that must be present, next to `absent`. In CSS it's `[data-uiux-has-<prop>]`, and `dataAttributes` sets the attribute for every prop either list names. Validation rejects a prop listed in both.
 - **Button's rules.** For each size, `icon-<size>` sets `start` to the inset when `icon` is present, `loading-<size>` does the same while loading, because the spinner takes the `icon`'s place, and `icon-end-<size>` sets `end` when `iconEnd` is present. They come before the icon-only rules. The base, the size rules and the icon-only rules are unchanged, so a labelled Button without icons has the same CSS as before.

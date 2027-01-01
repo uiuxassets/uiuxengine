@@ -35,7 +35,7 @@ Without `data-uiux-density`, density is `standard`. Like the color mode, it appl
 
 Text sizes come from one type ramp that each density shifts by a step: body and control text at `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable. Components use text styles by role, such as `text.body.md`, `text.control.md` and `text.heading.md`, rather than font sizes.
 
-A component's `size` (`sm`, `md`, `lg`) stays local and combines with density: a medium Button is 24 px high in compact, 32 px in standard and 40 px in comfortable. Compact controls are at least 24 px high, the WCAG 2.2 target size minimum.
+A component's `size` (`sm`, `md`, `lg`) stays local and combines with density: a medium Button is 24 px high in compact, 28 px in standard and 32 px in comfortable. A small control is 20 px high in compact, the least any control may be, and every other one is at least 24 px. WCAG 2.2 asks for targets of 24 px, or smaller ones spaced so that a 24 px circle on each touches no other target ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)), so leave at least 4 px around small controls in compact.
 
 ## Tokens
 
@@ -124,7 +124,7 @@ What the file can say:
 
 - **Overrides** point a `color-mode`, `theme` or `density` token, in one mode, at a primitive of the same type: one of the Engine's, such as `palette.blue.700` or `size.32`, or one of yours. They never hold a value of their own, so every value has a name designers can find in Figma.
 - **Your primitives** are colors (`#rrggbb` or `#rrggbbaa`), pixel dimensions and durations in milliseconds, under your namespace. The Engine's primitives can't be changed, because every Engine token that points at one would change with it.
-- **Checks.** `generate` refuses a token or primitive that doesn't exist, a value of the wrong type, and a control height below 24 px, the WCAG 2.2 target size. It follows a token the Engine renamed and says so. It warns when text or an indicator drops below AA contrast.
+- **Checks.** `generate` refuses a token or primitive that doesn't exist, a value of the wrong type, and a control height below 20 px. It follows a token the Engine renamed and says so. It warns when text or an indicator drops below AA contrast.
 
 Your primitives become the variables `--acme-brand-600` and so on, and the overrides follow the Engine's CSS in the generated file, in every mode they name, including the system's dark mode. In Figma, the plugin updates the Engine's variables in place and adds your primitives as an "Acme primitives" collection, hidden from publishing like the Engine's. Remove an override and the next sync puts the Engine's value back.
 

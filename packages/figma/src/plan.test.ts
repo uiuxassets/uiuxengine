@@ -93,9 +93,9 @@ describe("variables", () => {
     expect(density?.variables.find((v) => v.path === "control.height.md")).toMatchObject({
       type: "FLOAT",
       values: {
-        compact: { alias: "size.28" },
-        standard: { alias: "size.32" },
-        comfortable: { alias: "size.40" },
+        compact: { alias: "size.24" },
+        standard: { alias: "size.28" },
+        comfortable: { alias: "size.32" },
       },
       scopes: ["WIDTH_HEIGHT"],
     });
@@ -387,7 +387,7 @@ describe("component set", () => {
         color: "color.focus.ring",
         width: { variable: "stroke.focus" },
         offset: 2,
-        radius: 8,
+        radius: 5,
       },
       children: [],
     });

@@ -34,9 +34,11 @@
   --uiux-size-0: 0px;
   --uiux-size-1: 1px;
   --uiux-size-2: 2px;
+  --uiux-size-3: 3px;
   --uiux-size-4: 4px;
   --uiux-size-5: 5px;
   --uiux-size-6: 6px;
+  --uiux-size-7: 7px;
   --uiux-size-8: 8px;
   --uiux-size-10: 10px;
   --uiux-size-11: 11px;
@@ -193,8 +195,8 @@
 }
 
 :root {
-  --uiux-radius-control: var(--uiux-size-6);
-  --uiux-radius-control-inner: var(--uiux-size-4);
+  --uiux-radius-control: var(--uiux-size-3);
+  --uiux-radius-control-inner: var(--uiux-size-1);
   --uiux-stroke-control: var(--uiux-size-1);
   --uiux-stroke-focus: var(--uiux-size-2);
   --uiux-stroke-focus-offset: var(--uiux-size-2);
@@ -210,18 +212,18 @@
 }
 
 [data-uiux-density="compact"] {
-  --uiux-control-height-sm: var(--uiux-size-24);
-  --uiux-control-height-md: var(--uiux-size-28);
-  --uiux-control-height-lg: var(--uiux-size-32);
-  --uiux-control-padding-x-sm: var(--uiux-size-6);
-  --uiux-control-padding-x-md: var(--uiux-size-8);
-  --uiux-control-padding-x-lg: var(--uiux-size-10);
-  --uiux-control-padding-icon-sm: var(--uiux-size-5);
-  --uiux-control-padding-icon-md: var(--uiux-size-6);
-  --uiux-control-padding-icon-lg: var(--uiux-size-8);
-  --uiux-control-gap-sm: var(--uiux-size-4);
-  --uiux-control-gap-md: var(--uiux-size-4);
-  --uiux-control-gap-lg: var(--uiux-size-6);
+  --uiux-control-height-sm: var(--uiux-size-20);
+  --uiux-control-height-md: var(--uiux-size-24);
+  --uiux-control-height-lg: var(--uiux-size-28);
+  --uiux-control-padding-x-sm: var(--uiux-size-4);
+  --uiux-control-padding-x-md: var(--uiux-size-6);
+  --uiux-control-padding-x-lg: var(--uiux-size-8);
+  --uiux-control-padding-icon-sm: var(--uiux-size-4);
+  --uiux-control-padding-icon-md: var(--uiux-size-5);
+  --uiux-control-padding-icon-lg: var(--uiux-size-6);
+  --uiux-control-gap-sm: var(--uiux-size-2);
+  --uiux-control-gap-md: var(--uiux-size-3);
+  --uiux-control-gap-lg: var(--uiux-size-4);
   --uiux-font-size-xs: var(--uiux-size-11);
   --uiux-font-size-sm: var(--uiux-size-12);
   --uiux-font-size-md: var(--uiux-size-13);
@@ -236,27 +238,27 @@
   --uiux-font-line-height-xl: var(--uiux-size-24);
   --uiux-font-line-height-2xl: var(--uiux-size-24);
   --uiux-font-line-height-3xl: var(--uiux-size-28);
-  --uiux-icon-size-sm: var(--uiux-size-14);
-  --uiux-icon-size-md: var(--uiux-size-16);
+  --uiux-icon-size-sm: var(--uiux-size-12);
+  --uiux-icon-size-md: var(--uiux-size-14);
   --uiux-icon-size-lg: var(--uiux-size-16);
-  --uiux-layout-gap-sm: var(--uiux-size-6);
-  --uiux-layout-gap-md: var(--uiux-size-12);
-  --uiux-layout-gap-lg: var(--uiux-size-20);
+  --uiux-layout-gap-sm: var(--uiux-size-4);
+  --uiux-layout-gap-md: var(--uiux-size-8);
+  --uiux-layout-gap-lg: var(--uiux-size-12);
 }
 
 :where(:root), [data-uiux-density="standard"] {
-  --uiux-control-height-sm: var(--uiux-size-28);
-  --uiux-control-height-md: var(--uiux-size-32);
-  --uiux-control-height-lg: var(--uiux-size-40);
-  --uiux-control-padding-x-sm: var(--uiux-size-10);
-  --uiux-control-padding-x-md: var(--uiux-size-12);
-  --uiux-control-padding-x-lg: var(--uiux-size-16);
-  --uiux-control-padding-icon-sm: var(--uiux-size-6);
-  --uiux-control-padding-icon-md: var(--uiux-size-8);
-  --uiux-control-padding-icon-lg: var(--uiux-size-10);
-  --uiux-control-gap-sm: var(--uiux-size-6);
-  --uiux-control-gap-md: var(--uiux-size-6);
-  --uiux-control-gap-lg: var(--uiux-size-8);
+  --uiux-control-height-sm: var(--uiux-size-24);
+  --uiux-control-height-md: var(--uiux-size-28);
+  --uiux-control-height-lg: var(--uiux-size-32);
+  --uiux-control-padding-x-sm: var(--uiux-size-6);
+  --uiux-control-padding-x-md: var(--uiux-size-8);
+  --uiux-control-padding-x-lg: var(--uiux-size-10);
+  --uiux-control-padding-icon-sm: var(--uiux-size-5);
+  --uiux-control-padding-icon-md: var(--uiux-size-6);
+  --uiux-control-padding-icon-lg: var(--uiux-size-7);
+  --uiux-control-gap-sm: var(--uiux-size-4);
+  --uiux-control-gap-md: var(--uiux-size-5);
+  --uiux-control-gap-lg: var(--uiux-size-6);
   --uiux-font-size-xs: var(--uiux-size-12);
   --uiux-font-size-sm: var(--uiux-size-13);
   --uiux-font-size-md: var(--uiux-size-14);
@@ -271,27 +273,27 @@
   --uiux-font-line-height-xl: var(--uiux-size-24);
   --uiux-font-line-height-2xl: var(--uiux-size-28);
   --uiux-font-line-height-3xl: var(--uiux-size-32);
-  --uiux-icon-size-sm: var(--uiux-size-16);
+  --uiux-icon-size-sm: var(--uiux-size-14);
   --uiux-icon-size-md: var(--uiux-size-16);
-  --uiux-icon-size-lg: var(--uiux-size-20);
+  --uiux-icon-size-lg: var(--uiux-size-18);
   --uiux-layout-gap-sm: var(--uiux-size-8);
-  --uiux-layout-gap-md: var(--uiux-size-16);
-  --uiux-layout-gap-lg: var(--uiux-size-24);
+  --uiux-layout-gap-md: var(--uiux-size-12);
+  --uiux-layout-gap-lg: var(--uiux-size-16);
 }
 
 [data-uiux-density="comfortable"] {
-  --uiux-control-height-sm: var(--uiux-size-32);
-  --uiux-control-height-md: var(--uiux-size-40);
-  --uiux-control-height-lg: var(--uiux-size-48);
-  --uiux-control-padding-x-sm: var(--uiux-size-12);
-  --uiux-control-padding-x-md: var(--uiux-size-16);
-  --uiux-control-padding-x-lg: var(--uiux-size-20);
-  --uiux-control-padding-icon-sm: var(--uiux-size-8);
-  --uiux-control-padding-icon-md: var(--uiux-size-10);
-  --uiux-control-padding-icon-lg: var(--uiux-size-14);
-  --uiux-control-gap-sm: var(--uiux-size-6);
-  --uiux-control-gap-md: var(--uiux-size-8);
-  --uiux-control-gap-lg: var(--uiux-size-8);
+  --uiux-control-height-sm: var(--uiux-size-28);
+  --uiux-control-height-md: var(--uiux-size-32);
+  --uiux-control-height-lg: var(--uiux-size-36);
+  --uiux-control-padding-x-sm: var(--uiux-size-8);
+  --uiux-control-padding-x-md: var(--uiux-size-10);
+  --uiux-control-padding-x-lg: var(--uiux-size-12);
+  --uiux-control-padding-icon-sm: var(--uiux-size-6);
+  --uiux-control-padding-icon-md: var(--uiux-size-7);
+  --uiux-control-padding-icon-lg: var(--uiux-size-8);
+  --uiux-control-gap-sm: var(--uiux-size-5);
+  --uiux-control-gap-md: var(--uiux-size-6);
+  --uiux-control-gap-lg: var(--uiux-size-7);
   --uiux-font-size-xs: var(--uiux-size-13);
   --uiux-font-size-sm: var(--uiux-size-14);
   --uiux-font-size-md: var(--uiux-size-16);
@@ -307,9 +309,9 @@
   --uiux-font-line-height-2xl: var(--uiux-size-32);
   --uiux-font-line-height-3xl: var(--uiux-size-36);
   --uiux-icon-size-sm: var(--uiux-size-16);
-  --uiux-icon-size-md: var(--uiux-size-20);
+  --uiux-icon-size-md: var(--uiux-size-18);
   --uiux-icon-size-lg: var(--uiux-size-20);
-  --uiux-layout-gap-sm: var(--uiux-size-10);
-  --uiux-layout-gap-md: var(--uiux-size-20);
-  --uiux-layout-gap-lg: var(--uiux-size-32);
+  --uiux-layout-gap-sm: var(--uiux-size-12);
+  --uiux-layout-gap-md: var(--uiux-size-16);
+  --uiux-layout-gap-lg: var(--uiux-size-20);
 }

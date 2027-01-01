@@ -54,15 +54,15 @@ Without `data-uiux-color-mode`, colors follow `prefers-color-scheme`. Without `d
 
 ## Density
 
-Density is a property of the application context, never a per-component prop. It changes control heights, padding, gaps, font sizes, line heights and icon sizes through semantic tokens. Component `size` (`sm`, `md`, `lg`) stays local and is resolved together with density, so `size=md` is 24 px in compact, 32 px in standard and 40 px in comfortable.
+Density is a property of the application context, never a per-component prop. It changes control heights, padding, gaps, font sizes, line heights and icon sizes through semantic tokens. Component `size` (`sm`, `md`, `lg`) stays local and is resolved together with density, so `size=md` is 24 px in compact, 28 px in standard and 32 px in comfortable.
 
-Compact controls are at least 24 px high, which meets the WCAG 2.2 target size minimum.
+A small control is 20 px high in compact, the least any control may be, and every other one is at least 24 px. WCAG 2.2 asks for targets of 24 px, or smaller ones spaced so that a 24 px circle on each touches no other target ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)), so leave at least 4 px around small controls in compact.
 
 Type follows one ramp of font size and line height pairs: 11/16, 12/16, 13/18, 14/20, 16/24, 18/24, 20/28, 24/32 and 28/36. Each density names seven steps in a row, `font.size.{xs,sm,md,lg,xl,2xl,3xl}` with matching `font.line-height.*`, starting one step further up the ramp than the density below it. `md` is 13/18 in compact, 14/20 in standard and 16/24 in comfortable ([ADR 0042](adr/0042-type-ramp.md)).
 
-`control.padding-icon.*` is the padding on a side of a control that starts or ends with an icon: `(control.height - icon.size) / 2`, the same distance an icon-only control centers its icon at. It is 6, 8 and 10 px for `sm`, `md` and `lg` in standard, 5, 6 and 8 px in compact, and 8, 10 and 14 px in comfortable. A side with a label keeps `control.padding-x.*`. Button uses both ([ADR 0041](adr/0041-icon-side-padding.md)).
+`control.padding-icon.*` is the padding on a side of a control that starts or ends with an icon: `(control.height - icon.size) / 2`, the same distance an icon-only control centers its icon at. It is 5, 6 and 7 px for `sm`, `md` and `lg` in standard, 4, 5 and 6 px in compact, and 6, 7 and 8 px in comfortable. A side with a label keeps `control.padding-x.*`. Button uses both ([ADR 0041](adr/0041-icon-side-padding.md)).
 
-`radius.control-inner` is the radius of a control inside a track, such as a segment in a segmented control: `max(0, radius.control - CONTROL_TRACK_INSET)`, where `CONTROL_TRACK_INSET` is the track's 2 px padding, exported from `@uiuxengine/tokens`. Its corners then follow the track's: 4 px inside 6 px ([ADR 0048](adr/0048-composite-navigation.md#sliding-indicators)).
+`radius.control-inner` is the radius of a control inside a track, such as a segment in a segmented control: `max(0, radius.control - CONTROL_TRACK_INSET)`, where `CONTROL_TRACK_INSET` is the track's 2 px padding, exported from `@uiuxengine/tokens`. Its corners then follow the track's: 1 px inside 3 px ([ADR 0048](adr/0048-composite-navigation.md#sliding-indicators)).
 
 ## Text styles
 
@@ -93,7 +93,7 @@ A project points them at other duration primitives, its own included, in its tok
 
 Direction, align, justify, gap, padding, sizing (`hug`, `fill`, fixed), min and max dimensions, and `wraps`, which lets a row continue on another line with its gap between lines. Each concept maps to flexbox and to Figma auto layout. Arbitrary CSS layout is intentionally not part of the shared model.
 
-`layout.gap.sm`, `md` and `lg` are the spaces between components on a screen, 8, 16 and 24 px at standard density, and follow density. Stack uses them ([ADR 0062](adr/0062-layout-container.md)). `control.gap` is the space inside a control.
+`layout.gap.sm`, `md` and `lg` are the spaces between components on a screen, 8, 12 and 16 px at standard density, and follow density. Stack uses them ([ADR 0062](adr/0062-layout-container.md)). `control.gap` is the space inside a control.
 
 ## Composite tokens in CSS
 
@@ -116,7 +116,7 @@ A project overrides tokens in one JSON file, named by `tokens` in `uiuxengine.co
 
 - The file has its `tokenOverridesVersion`, the `engineVersion` it was written for, the project's `namespace`, its `primitives` and its `overrides`, keyed by collection and mode. Each section is a DTCG group, and a published JSON Schema describes the file.
 - Overrides alias primitives of the same type and never hold literals. Project primitives are colors, pixel dimensions and durations in milliseconds under the namespace, which can't be an Engine token root, and their paths can't exist in another collection. A rename keeps a primitive's `$extensions.uiuxengine.key`.
-- `checkTokenOverrides` checks a file against the installed Engine's collections and rename records, and returns its canonical form, issues and warnings. Unknown or removed paths are issues, so generation fails closed. Every `control.height.*` must stay at least 24 px. Overrides that change `control.height.*` or `icon.size.*` without `control.padding-icon.*` get a warning, because icons next to a label would stop lining up with icon-only controls. So do overrides that change `radius.control` without `radius.control-inner`, because a track's controls would stop following its corners.
+- `checkTokenOverrides` checks a file against the installed Engine's collections and rename records, and returns its canonical form, issues and warnings. Unknown or removed paths are issues, so generation fails closed. Every `control.height.*` must stay at least 20 px. Overrides that change `control.height.*` or `icon.size.*` without `control.padding-icon.*` get a warning, because icons next to a label would stop lining up with icon-only controls. So do overrides that change `radius.control` without `radius.control-inner`, because a track's controls would stop following its corners.
 - `applyTokenOverrides` returns the collections with the overrides and the project's single-mode `<namespace>.primitives` collection, and `emitTokenOverridesCSS` writes the CSS that follows the Engine's, in every mode the file names. The manifest records each overridden token's Engine values in `defaults`.
 
 ## System preferences

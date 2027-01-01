@@ -1,8 +1,14 @@
 import { defineDesign } from "@uiuxengine/core";
 import { token } from "@uiuxengine/tokens";
 
-// The root is the hit area, at least 24 px across in every density (WCAG 2.5.8), and the line is
-// all it draws. A host lays the root over the panes' shared edge.
+/**
+ * How thick the hit area is, in every density: the WCAG 2.2 target size (2.5.8). It lies over the
+ * panes' edges, next to their own targets, so it can't count on spacing as a smaller control can.
+ */
+const HIT_AREA = 24;
+
+// The root is the hit area, and the line is all it draws. A host lays the root over the panes'
+// shared edge.
 export const splitterDesign = defineDesign({
   component: "uiux.splitter",
   axes: ["orientation"],
@@ -17,7 +23,7 @@ export const splitterDesign = defineDesign({
       direction: "horizontal",
       align: "center",
       justify: "center",
-      width: { fixed: token("control.height.sm") },
+      width: { fixed: HIT_AREA },
       height: "fill",
       minHeight: 96,
     },
@@ -44,9 +50,9 @@ export const splitterDesign = defineDesign({
         root: {
           layout: {
             width: "fill",
-            height: { fixed: token("control.height.sm") },
+            height: { fixed: HIT_AREA },
             minWidth: 96,
-            minHeight: token("control.height.sm"),
+            minHeight: HIT_AREA,
           },
         },
         line: { layout: { width: "fill", height: { fixed: token("stroke.control") } } },

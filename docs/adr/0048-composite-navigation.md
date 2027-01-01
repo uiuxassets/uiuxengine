@@ -195,7 +195,7 @@ Figma has no motion between variants of an item in a frame. The segment's and th
 
 #### Corners and spacing inside the track
 
-A theme token, `radius.control-inner`, is the radius of a control inside a track: `max(0, radius.control - CONTROL_TRACK_INSET)`. `CONTROL_TRACK_INSET` is 2 px, exported from `@uiuxengine/tokens`. The track's padding uses the constant, and a segment's root uses the token, which aliases `size.4`, so the corners are 4 px inside a 6 px track. Curves are concentric only when the inner radius is the outer radius minus the distance between them; with `radius.control` on both, the gap at each corner was wider than along the sides.
+A theme token, `radius.control-inner`, is the radius of a control inside a track: `max(0, radius.control - CONTROL_TRACK_INSET)`. `CONTROL_TRACK_INSET` is 2 px, exported from `@uiuxengine/tokens`. The track's padding uses the constant, and a segment's root uses the token, which aliases `size.1`, so the corners are 1 px inside a 3 px track. Curves are concentric only when the inner radius is the outer radius minus the distance between them; with `radius.control` on both, the gap at each corner was wider than along the sides.
 
 Semantic tokens alias primitives, so the token can't be computed from `radius.control`. As for `control.padding-icon`, a test checks the relation, and `checkTokenOverrides` warns when an override changes `radius.control` without `radius.control-inner`.
 
