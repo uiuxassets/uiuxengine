@@ -205,6 +205,7 @@
   --uiux-font-weight-control: var(--uiux-font-weight-medium);
   --uiux-font-weight-body: var(--uiux-font-weight-regular);
   --uiux-font-weight-heading: var(--uiux-font-weight-semibold);
+  --uiux-font-weight-strong: var(--uiux-font-weight-semibold);
   --uiux-icon-variant: line;
   --uiux-icon-weight: regular;
   --uiux-duration-feedback: var(--uiux-duration-fast);

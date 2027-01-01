@@ -1983,12 +1983,14 @@
       "id": "uiux.link",
       "alias": "link",
       "name": "link",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "source": "npm",
-      "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+      "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
       "guidelines": [
         "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
         "Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.",
+        "Use the muted tone where many links stand together and none is the point, such as a footer.",
+        "A link on its own is as high as its text. Leave at least 24 px from the middle of one to the next, the WCAG 2.2 target size.",
         "A call to action that looks like a button is a LinkButton.",
         "Labels say where the link goes, for example 'Read the installation guide'.",
         "In a spec, href names a destination the host registers. An unknown destination is rejected."
@@ -1996,9 +1998,9 @@
       "className": "uiux-link",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link@0.2.0",
+        "$id": "urn:uiuxengine:component:uiux.link@0.3.0",
         "title": "link",
-        "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
         "type": "object",
         "properties": {
           "href": {
@@ -2010,6 +2012,24 @@
             "description": "Visible text. Also the accessible name.",
             "type": "string",
             "maxLength": 120
+          },
+          "tone": {
+            "description": "The link color, or muted text that turns to the default text color on hover.",
+            "type": "string",
+            "enum": [
+              "accent",
+              "muted"
+            ],
+            "default": "accent"
+          },
+          "size": {
+            "description": "The body text size of a link on its own. An inline link keeps its sentence's.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md"
+            ],
+            "default": "md"
           },
           "inline": {
             "description": "In a sentence or paragraph: always underlined, and without an icon.",
@@ -2376,18 +2396,19 @@
       "id": "uiux.text",
       "alias": "text",
       "name": "text",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "npm",
       "description": "A paragraph of plain text.",
       "guidelines": [
         "Use for what a person needs to read to decide or to go on. Help for one control goes in its field.",
         "Write one short paragraph. Use a heading to name a part, never a text on its own.",
-        "Use muted for what someone can skip."
+        "Use muted for what someone can skip.",
+        "Use strong for a few words. A paragraph in strong has nothing that stands out."
       ],
       "className": "uiux-text",
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.text@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.text@0.2.0",
         "title": "text",
         "description": "A paragraph of plain text.",
         "type": "object",
@@ -2405,6 +2426,24 @@
               "muted"
             ],
             "default": "default"
+          },
+          "size": {
+            "description": "Size within the density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md"
+            ],
+            "default": "md"
+          },
+          "weight": {
+            "description": "Strong for a short text that stands out, such as a name or a status.",
+            "type": "string",
+            "enum": [
+              "regular",
+              "strong"
+            ],
+            "default": "regular"
           }
         },
         "required": [

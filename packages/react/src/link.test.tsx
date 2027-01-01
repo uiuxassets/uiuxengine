@@ -49,6 +49,21 @@ describe("Link", () => {
     await screen.unmount();
   });
 
+  it("is as high as its body text on its own, whatever the font around it", async () => {
+    const screen = await render(
+      <div data-uiux-density="standard" style={{ font: "19px serif" }}>
+        <Link href="/a/" label="Medium" />
+        <Link href="/b/" label="Small" size="sm" tone="muted" />
+      </div>,
+    );
+    const box = (name: string) => screen.getByRole("link", { name }).element();
+    expect(box("Medium").getBoundingClientRect().height).toBe(20);
+    expect(box("Small").getBoundingClientRect().height).toBe(18);
+    const label = box("Small").querySelector('[data-uiux-part="label"]') as Element;
+    expect(getComputedStyle(label).fontSize).toBe("13px");
+    await screen.unmount();
+  });
+
   it("shows its end icon on a link on its own", async () => {
     const screen = await render(<Link href="/all/" label="View all" iconEnd={IconArrowRight} />);
     const link = screen.getByRole("link", { name: "View all" }).element();

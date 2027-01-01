@@ -3,21 +3,28 @@ import { token } from "@uiuxengine/tokens";
 
 const underline = { label: { style: { decoration: "underline" } } } as const;
 
-const pointerRule = (pointer: "hover" | "pressed"): Rule => ({
-  id: pointer,
-  when: { states: { pointer } },
-  set: { root: { style: { foreground: token("color.fg.link-hover") } }, ...underline },
-});
+const pointerRules = (pointer: "hover" | "pressed"): Rule[] => [
+  {
+    id: pointer,
+    when: { states: { pointer } },
+    set: { root: { style: { foreground: token("color.fg.link-hover") } }, ...underline },
+  },
+  {
+    id: `muted-${pointer}`,
+    when: { props: { tone: "muted" }, states: { pointer } },
+    set: { root: { style: { foreground: token("color.fg.default") } } },
+  },
+];
 
 /**
- * A text link, sized by its text. One on its own is at least a small control high, the WCAG 2.2
- * target size, and an inline link takes its sentence's line. An inline link is always underlined,
- * and one on its own is underlined on hover and while pressed. Focus is the ring alone, so Figma
+ * A text link, as high as its text: one on its own has a body text style, and an inline link takes
+ * its sentence's line (ADR 0066). An inline link is always underlined, and one on its own is
+ * underlined on hover and while pressed. Focus is the ring alone, so Figma
  * can toggle it (ADR 0050).
  */
 export const linkDesign = defineDesign({
   component: "uiux.link",
-  axes: [],
+  axes: ["tone", "size"],
   states: {
     pointer: { kind: "pointer", values: ["rest", "hover", "pressed"] },
     focus: { kind: "focus" },
@@ -34,7 +41,6 @@ export const linkDesign = defineDesign({
       padding: { x: 0, y: 0 },
       width: "hug",
       height: "hug",
-      minHeight: token("control.height.sm"),
     },
     style: { radius: token("radius.control"), foreground: token("color.fg.link") },
     children: [
@@ -62,10 +68,20 @@ export const linkDesign = defineDesign({
     {
       id: "inline",
       when: { states: { inline: true } },
-      set: { root: { layout: { minHeight: 0 } }, ...underline },
+      set: underline,
     },
-    pointerRule("hover"),
-    pointerRule("pressed"),
+    {
+      id: "size-sm",
+      when: { props: { size: "sm" } },
+      set: { label: { style: { typography: token("text.body.sm") } } },
+    },
+    {
+      id: "muted",
+      when: { props: { tone: "muted" } },
+      set: { root: { style: { foreground: token("color.fg.muted") } } },
+    },
+    ...pointerRules("hover"),
+    ...pointerRules("pressed"),
     {
       id: "focus",
       when: { states: { focus: true } },

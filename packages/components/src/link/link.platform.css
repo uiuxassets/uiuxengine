@@ -12,18 +12,14 @@
   transition: color var(--uiux-duration-feedback) ease-out;
 }
 
-/* In the browser, a link takes the font of the text around it. */
-.uiux-link > [data-uiux-part="label"] {
-  font: inherit;
-}
-
-/* An inline link flows with its sentence and wraps across lines. */
+/* An inline link takes its sentence's font, flows with it and wraps across lines. */
 .uiux-link:where([data-uiux-inline]) {
   display: inline;
 }
 
 .uiux-link:where([data-uiux-inline]) > [data-uiux-part="label"] {
   display: inline;
+  font: inherit;
   white-space: normal;
 }
 

@@ -11,8 +11,13 @@ export interface TextProps
     Omit<ComponentPropsWithRef<"p">, keyof ContractProps | "children"> {}
 
 /** A paragraph of plain text. */
-export function Text({ text, tone, className, ...rest }: TextProps) {
-  const { props, rootProps } = useComponent(textContract, textDesign, { text, tone }, className);
+export function Text({ text, tone, size, weight, className, ...rest }: TextProps) {
+  const { props, rootProps } = useComponent(
+    textContract,
+    textDesign,
+    { text, tone, size, weight },
+    className,
+  );
   return (
     <p {...rest} {...rootProps}>
       {renderParts(textDesign, { props }, { text: () => text, icon: () => null })}

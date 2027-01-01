@@ -69,5 +69,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0063](0063-shared-state.md)                                 | State shared between nodes in a spec                              | Accepted |
 | [0064](0064-heading-and-text.md)                             | Heading and Text                                                  | Accepted |
 | [0065](0065-short-notation.md)                               | A short notation for specs                                        | Accepted |
+| [0066](0066-control-sizes-and-defaults.md)                   | One size scale for controls, and smaller defaults                 | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

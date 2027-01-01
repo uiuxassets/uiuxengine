@@ -2,7 +2,7 @@
   "manifestVersion": 7,
   "engineVersion": "0.13.0",
   "tokens": {
-    "hash": "0b71b661052076",
+    "hash": "19b5c9147a06c6",
     "collections": [
       {
         "id": "primitives",
@@ -1477,6 +1477,16 @@
             }
           },
           {
+            "path": "font.weight.strong",
+            "type": "fontWeight",
+            "cssVar": "--uiux-font-weight-strong",
+            "values": {
+              "default": {
+                "alias": "font.weight.semibold"
+              }
+            }
+          },
+          {
             "path": "icon.variant",
             "type": "string",
             "cssVar": "--uiux-icon-variant",
@@ -2136,6 +2146,72 @@
               }
             },
             "description": "Text that reads as prose and may wrap, such as a description."
+          },
+          {
+            "path": "text.body-strong.sm",
+            "type": "typography",
+            "cssVar": "--uiux-text-body-strong-sm",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.sm"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.sm"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.strong"
+                }
+              }
+            },
+            "description": "Body text that stands out, such as a name or a status in a line of text."
+          },
+          {
+            "path": "text.body-strong.md",
+            "type": "typography",
+            "cssVar": "--uiux-text-body-strong-md",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.md"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.md"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.strong"
+                }
+              }
+            },
+            "description": "Body text that stands out, such as a name or a status in a line of text."
+          },
+          {
+            "path": "text.body-strong.lg",
+            "type": "typography",
+            "cssVar": "--uiux-text-body-strong-lg",
+            "values": {
+              "value": {
+                "fontFamily": {
+                  "alias": "font.family.ui"
+                },
+                "fontSize": {
+                  "alias": "font.size.lg"
+                },
+                "lineHeight": {
+                  "alias": "font.line-height.lg"
+                },
+                "fontWeight": {
+                  "alias": "font.weight.strong"
+                }
+              }
+            },
+            "description": "Body text that stands out, such as a name or a status in a line of text."
           },
           {
             "path": "text.control.sm",
@@ -8637,17 +8713,19 @@
       "id": "uiux.link",
       "namespace": "uiux",
       "name": "link",
-      "version": "0.2.0",
-      "hash": "0e2ec0b220206c",
+      "version": "0.3.0",
+      "hash": "00ebe048d8b2eb",
       "className": "uiux-link",
       "contract": {
         "id": "uiux.link",
         "name": "link",
-        "version": "0.2.0",
-        "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+        "version": "0.3.0",
+        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
         "guidelines": [
           "A link goes somewhere and a button does something. Use a Button for an action, even one that looks like a link.",
           "Set inline for a link in a sentence or paragraph: it's underlined, takes the text's font and has no icon. Leave it off for a link on its own, such as 'View all'.",
+          "Use the muted tone where many links stand together and none is the point, such as a footer.",
+          "A link on its own is as high as its text. Leave at least 24 px from the middle of one to the next, the WCAG 2.2 target size.",
           "A call to action that looks like a button is a LinkButton.",
           "Labels say where the link goes, for example 'Read the installation guide'.",
           "In a spec, href names a destination the host registers. An unknown destination is rejected."
@@ -8663,6 +8741,24 @@
             "required": true,
             "maxLength": 120,
             "description": "Visible text. Also the accessible name."
+          },
+          "tone": {
+            "kind": "enum",
+            "values": [
+              "accent",
+              "muted"
+            ],
+            "default": "accent",
+            "description": "The link color, or muted text that turns to the default text color on hover."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md"
+            ],
+            "default": "md",
+            "description": "The body text size of a link on its own. An inline link keeps its sentence's."
           },
           "inline": {
             "kind": "boolean",
@@ -8683,7 +8779,10 @@
       },
       "design": {
         "component": "uiux.link",
-        "axes": [],
+        "axes": [
+          "tone",
+          "size"
+        ],
         "states": {
           "pointer": {
             "kind": "pointer",
@@ -8716,10 +8815,7 @@
               "y": 0
             },
             "width": "hug",
-            "height": "hug",
-            "minHeight": {
-              "token": "control.height.sm"
-            }
+            "height": "hug"
           },
           "style": {
             "radius": {
@@ -8780,14 +8876,43 @@
               }
             },
             "set": {
-              "root": {
-                "layout": {
-                  "minHeight": 0
-                }
-              },
               "label": {
                 "style": {
                   "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "label": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "muted",
+            "when": {
+              "props": {
+                "tone": "muted"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.muted"
+                  }
                 }
               }
             }
@@ -8815,6 +8940,26 @@
             }
           },
           {
+            "id": "muted-hover",
+            "when": {
+              "props": {
+                "tone": "muted"
+              },
+              "states": {
+                "pointer": "hover"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
+                }
+              }
+            }
+          },
+          {
             "id": "pressed",
             "when": {
               "states": {
@@ -8832,6 +8977,26 @@
               "label": {
                 "style": {
                   "decoration": "underline"
+                }
+              }
+            }
+          },
+          {
+            "id": "muted-pressed",
+            "when": {
+              "props": {
+                "tone": "muted"
+              },
+              "states": {
+                "pointer": "pressed"
+              }
+            },
+            "set": {
+              "root": {
+                "style": {
+                  "foreground": {
+                    "token": "color.fg.default"
+                  }
                 }
               }
             }
@@ -8865,9 +9030,9 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.link@0.2.0",
+        "$id": "urn:uiuxengine:component:uiux.link@0.3.0",
         "title": "link",
-        "description": "A text link to another page or place. Renders a native link in the font of the text around it, which Figma shows as body text.",
+        "description": "A text link to another page or place. Renders a native link, in body text on its own and in the font of its sentence when it's inline.",
         "type": "object",
         "properties": {
           "href": {
@@ -8879,6 +9044,24 @@
             "description": "Visible text. Also the accessible name.",
             "type": "string",
             "maxLength": 120
+          },
+          "tone": {
+            "description": "The link color, or muted text that turns to the default text color on hover.",
+            "type": "string",
+            "enum": [
+              "accent",
+              "muted"
+            ],
+            "default": "accent"
+          },
+          "size": {
+            "description": "The body text size of a link on its own. An inline link keeps its sentence's.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md"
+            ],
+            "default": "md"
           },
           "inline": {
             "description": "In a sentence or paragraph: always underlined, and without an icon.",
@@ -10159,18 +10342,19 @@
       "id": "uiux.text",
       "namespace": "uiux",
       "name": "text",
-      "version": "0.1.0",
-      "hash": "1e46baacc998d7",
+      "version": "0.2.0",
+      "hash": "03c4428144078d",
       "className": "uiux-text",
       "contract": {
         "id": "uiux.text",
         "name": "text",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "description": "A paragraph of plain text.",
         "guidelines": [
           "Use for what a person needs to read to decide or to go on. Help for one control goes in its field.",
           "Write one short paragraph. Use a heading to name a part, never a text on its own.",
-          "Use muted for what someone can skip."
+          "Use muted for what someone can skip.",
+          "Use strong for a few words. A paragraph in strong has nothing that stands out."
         ],
         "props": {
           "text": {
@@ -10187,6 +10371,24 @@
             ],
             "default": "default",
             "description": "How much it stands out."
+          },
+          "size": {
+            "kind": "enum",
+            "values": [
+              "sm",
+              "md"
+            ],
+            "default": "md",
+            "description": "Size within the density."
+          },
+          "weight": {
+            "kind": "enum",
+            "values": [
+              "regular",
+              "strong"
+            ],
+            "default": "regular",
+            "description": "Strong for a short text that stands out, such as a name or a status."
           }
         },
         "semantics": {
@@ -10197,7 +10399,9 @@
       "design": {
         "component": "uiux.text",
         "axes": [
-          "tone"
+          "tone",
+          "size",
+          "weight"
         ],
         "states": {},
         "root": {
@@ -10235,6 +10439,58 @@
         },
         "rules": [
           {
+            "id": "size-sm",
+            "when": {
+              "props": {
+                "size": "sm"
+              }
+            },
+            "set": {
+              "text": {
+                "style": {
+                  "typography": {
+                    "token": "text.body.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "strong",
+            "when": {
+              "props": {
+                "weight": "strong"
+              }
+            },
+            "set": {
+              "text": {
+                "style": {
+                  "typography": {
+                    "token": "text.body-strong.md"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "strong-sm",
+            "when": {
+              "props": {
+                "size": "sm",
+                "weight": "strong"
+              }
+            },
+            "set": {
+              "text": {
+                "style": {
+                  "typography": {
+                    "token": "text.body-strong.sm"
+                  }
+                }
+              }
+            }
+          },
+          {
             "id": "tone-muted",
             "when": {
               "props": {
@@ -10255,7 +10511,7 @@
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:uiuxengine:component:uiux.text@0.1.0",
+        "$id": "urn:uiuxengine:component:uiux.text@0.2.0",
         "title": "text",
         "description": "A paragraph of plain text.",
         "type": "object",
@@ -10273,6 +10529,24 @@
               "muted"
             ],
             "default": "default"
+          },
+          "size": {
+            "description": "Size within the density.",
+            "type": "string",
+            "enum": [
+              "sm",
+              "md"
+            ],
+            "default": "md"
+          },
+          "weight": {
+            "description": "Strong for a short text that stands out, such as a name or a status.",
+            "type": "string",
+            "enum": [
+              "regular",
+              "strong"
+            ],
+            "default": "regular"
           }
         },
         "required": [

@@ -24,7 +24,17 @@ function hasContent(node: ReactNode): boolean {
   return node !== undefined && node !== null && node !== false && node !== "";
 }
 
-export function Link({ href, label, inline, iconEnd, children, className, ...rest }: LinkProps) {
+export function Link({
+  href,
+  label,
+  tone,
+  size,
+  inline,
+  iconEnd,
+  children,
+  className,
+  ...rest
+}: LinkProps) {
   const renderIcon = useIconRenderer();
   const content = hasContent(children) ? children : label;
 
@@ -34,6 +44,8 @@ export function Link({ href, label, inline, iconEnd, children, className, ...res
     {
       href,
       label: hasContent(content) ? (typeof content === "string" ? content : "label") : undefined,
+      tone,
+      size,
       inline,
       iconEnd: iconEnd === undefined ? undefined : toIconRef(iconEnd),
     },

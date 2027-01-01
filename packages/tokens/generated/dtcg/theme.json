@@ -46,6 +46,10 @@
       "heading": {
         "$type": "fontWeight",
         "$value": "{font.weight.semibold}"
+      },
+      "strong": {
+        "$type": "fontWeight",
+        "$value": "{font.weight.semibold}"
       }
     }
   },

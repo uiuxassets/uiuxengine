@@ -2,6 +2,24 @@
 
 The published packages share one version ([ADR 0009](docs/adr/0009-version-policy.md)). Before 1.0, a minor version may break things and a patch doesn't. Each release has a registry snapshot at `https://uiuxengine.com/r/v/<version>/` that never changes ([ADR 0020](docs/adr/0020-registry-snapshots.md)).
 
+## 0.14.0
+
+Defaults for a dense application, and one size scale for every control ([ADR 0066](docs/adr/0066-control-sizes-and-defaults.md)).
+
+Breaking changes:
+
+- **Every control is smaller.** A medium one is 24, 28 or 32 px high in compact, standard and comfortable, and a small one in compact is 20. Paddings, gaps, icons, `layout.gap` and `radius.control` are smaller too. A token override file can set other values.
+- **Manifest version 7.** A slot may set props of its items, which a reader of version 6 would ignore.
+- **Link has no minimum height,** and one on its own has body text's font, not the font around it. Use `inline` for a link in a sentence or a heading.
+
+New:
+
+- **`size` on Input, Select, Segmented Control and Textarea,** `sm`, `md` or `lg`. Controls of one size are equally high.
+- **Link's `tone`,** `accent` or `muted`, and its `size`, `sm` or `md`.
+- **Text's `size` and `weight`,** and the text styles `text.body-strong.sm`, `md` and `lg`, on the theme token `font.weight.strong`.
+- **`setBy: "owner"`** on an enum prop and **`itemProps`** on a slot, for components whose items follow a prop of theirs.
+- **`size.3` and `size.7`** among the primitives.
+
 ## 0.13.0
 
 A spec can be a whole screen: laid out, with fields, a submit and a dialog ([ADR 0062](docs/adr/0062-layout-container.md), [ADR 0063](docs/adr/0063-shared-state.md), [ADR 0064](docs/adr/0064-heading-and-text.md)).

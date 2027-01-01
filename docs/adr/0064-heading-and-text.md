@@ -23,10 +23,11 @@ A heading has a problem of its own. Its level is part of a page's outline, and a
 
 ### Text
 
-`uiux.text`, a paragraph, with two props:
+`uiux.text`, a paragraph, with four props:
 
 - **`text`,** which is required, and is plain. No markup, no line breaks and no links: a Link is a component of its own.
 - **`tone`:** `default` or `muted`.
+- **`size`:** `sm` or `md`, and **`weight`:** `regular` or `strong`, for a few words that stand out ([ADR 0066](0066-control-sizes-and-defaults.md)).
 
 Both fill their container and wrap between words, with a minimum width of 160 in a row, as a Field has.
 

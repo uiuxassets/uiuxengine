@@ -68,17 +68,18 @@ Density stays the Engine's UI scale, as Linear's font size setting and Radix's `
 
 ### Roles
 
-| Style                        | Steps                    | Weight                | Use                                    |
-| ---------------------------- | ------------------------ | --------------------- | -------------------------------------- |
-| `text.caption`               | `xs`                     | `font.weight.body`    | Meta and helper text                   |
-| `text.body.{sm,md,lg}`       | `sm`, `md`, `lg`         | `font.weight.body`    | Text that may wrap                     |
-| `text.control.{sm,md,lg}`    | `sm`, `md`, `lg`         | `font.weight.control` | Text in a control                      |
-| `text.heading.{sm,md,lg,xl}` | `md`, `lg`, `2xl`, `3xl` | `font.weight.heading` | Titles of dialogs, panels and sections |
-| `text.code`                  | `sm`, `font.family.code` | `font.weight.body`    | Code and copyable values               |
+| Style                         | Steps                    | Weight                | Use                                    |
+| ----------------------------- | ------------------------ | --------------------- | -------------------------------------- |
+| `text.caption`                | `xs`                     | `font.weight.body`    | Meta and helper text                   |
+| `text.body.{sm,md,lg}`        | `sm`, `md`, `lg`         | `font.weight.body`    | Text that may wrap                     |
+| `text.body-strong.{sm,md,lg}` | `sm`, `md`, `lg`         | `font.weight.strong`  | Body text that stands out              |
+| `text.control.{sm,md,lg}`     | `sm`, `md`, `lg`         | `font.weight.control` | Text in a control                      |
+| `text.heading.{sm,md,lg,xl}`  | `md`, `lg`, `2xl`, `3xl` | `font.weight.heading` | Titles of dialogs, panels and sections |
+| `text.code`                   | `sm`, `font.family.code` | `font.weight.body`    | Code and copyable values               |
 
 In standard, headings are 14, 16, 20 and 24 px. A heading is always a step larger than body text at the same suffix, and semibold, so a title stands out from its body in every density.
 
-The theme gains `font.weight.heading` (semibold) and `font.family.code` (the mono family).
+The theme gains `font.weight.heading` and `font.weight.strong` (semibold) and `font.family.code` (the mono family).
 
 ### Components
 
