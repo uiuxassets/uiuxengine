@@ -54,7 +54,7 @@ describe("Button", () => {
       heights[density] = screen.getByRole("button").element().getBoundingClientRect().height;
       await screen.unmount();
     }
-    expect(heights).toEqual({ compact: 28, standard: 32, comfortable: 40 });
+    expect(heights).toEqual({ compact: 24, standard: 28, comfortable: 32 });
   });
 
   it("follows the density and color mode attributes on the root element", async () => {
@@ -63,9 +63,9 @@ describe("Button", () => {
     const button = screen.getByRole("button").element();
     try {
       root.dataset.uiuxDensity = "compact";
-      expect(button.getBoundingClientRect().height).toBe(28);
+      expect(button.getBoundingClientRect().height).toBe(24);
       root.dataset.uiuxDensity = "comfortable";
-      expect(button.getBoundingClientRect().height).toBe(40);
+      expect(button.getBoundingClientRect().height).toBe(32);
       const background = () =>
         computed(button).getPropertyValue("--uiux-color-action-secondary-bg");
       root.dataset.uiuxColorMode = "light";
@@ -157,7 +157,7 @@ describe("Button icons", () => {
     const button = screen.getByRole("button", { name: "Settings" });
     await expect.element(button).not.toHaveAttribute("data-uiux-has-label");
     const box = button.element().getBoundingClientRect();
-    expect([box.width, box.height]).toEqual([32, 32]);
+    expect([box.width, box.height]).toEqual([28, 28]);
   });
 
   it("puts an icon as far from the edge as an icon-only button does, in every size and density", async () => {
@@ -211,15 +211,15 @@ describe("Button icons", () => {
       }
     }
     expect(insets).toEqual({
-      "sm in compact": 5,
-      "md in compact": 6,
-      "lg in compact": 8,
-      "sm in standard": 6,
-      "md in standard": 8,
-      "lg in standard": 10,
-      "sm in comfortable": 8,
-      "md in comfortable": 10,
-      "lg in comfortable": 14,
+      "sm in compact": 4,
+      "md in compact": 5,
+      "lg in compact": 6,
+      "sm in standard": 5,
+      "md in standard": 6,
+      "lg in standard": 7,
+      "sm in comfortable": 6,
+      "md in comfortable": 7,
+      "lg in comfortable": 8,
     });
   });
 

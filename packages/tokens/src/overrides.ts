@@ -37,8 +37,12 @@ const SEGMENT = /^[a-z0-9][a-z0-9-]*$/;
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
-/** The smallest control height in any density: the WCAG 2.2 target size minimum. */
-export const MIN_CONTROL_HEIGHT = 24;
+/**
+ * The smallest control height in any density. WCAG 2.2 asks for targets of 24 px, or smaller ones
+ * that are spaced so a 24 px circle on each touches no other target (2.5.8), which a host's layout
+ * gives a 20 px control.
+ */
+export const MIN_CONTROL_HEIGHT = 20;
 
 /**
  * How far a track, such as a segmented control's, insets the controls it holds. Their corners
@@ -414,7 +418,7 @@ export function checkTokenOverrides(
       if (value < MIN_CONTROL_HEIGHT) {
         issue(
           `overrides.density.${mode}.${path}`,
-          `Controls must be at least ${MIN_CONTROL_HEIGHT} px high, the WCAG 2.2 target size, but "${path}" is ${value} px in ${mode}.`,
+          `Controls must be at least ${MIN_CONTROL_HEIGHT} px high, but "${path}" is ${value} px in ${mode}.`,
         );
       }
       const size = path.slice("control.height.".length);

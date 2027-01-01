@@ -3,57 +3,57 @@
     "height": {
       "sm": {
         "$type": "dimension",
-        "$value": "{size.24}"
+        "$value": "{size.20}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.28}"
+        "$value": "{size.24}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.32}"
+        "$value": "{size.28}"
       }
     },
     "padding-x": {
       "sm": {
         "$type": "dimension",
-        "$value": "{size.6}"
+        "$value": "{size.4}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.8}"
+        "$value": "{size.6}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.10}"
+        "$value": "{size.8}"
       }
     },
     "padding-icon": {
       "sm": {
         "$type": "dimension",
-        "$value": "{size.5}"
+        "$value": "{size.4}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.6}"
+        "$value": "{size.5}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.8}"
+        "$value": "{size.6}"
       }
     },
     "gap": {
       "sm": {
         "$type": "dimension",
-        "$value": "{size.4}"
+        "$value": "{size.2}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.4}"
+        "$value": "{size.3}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.6}"
+        "$value": "{size.4}"
       }
     }
   },
@@ -123,11 +123,11 @@
     "size": {
       "sm": {
         "$type": "dimension",
-        "$value": "{size.14}"
+        "$value": "{size.12}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.16}"
+        "$value": "{size.14}"
       },
       "lg": {
         "$type": "dimension",
@@ -139,15 +139,15 @@
     "gap": {
       "sm": {
         "$type": "dimension",
-        "$value": "{size.6}"
+        "$value": "{size.4}"
       },
       "md": {
         "$type": "dimension",
-        "$value": "{size.12}"
+        "$value": "{size.8}"
       },
       "lg": {
         "$type": "dimension",
-        "$value": "{size.20}"
+        "$value": "{size.12}"
       }
     }
   }

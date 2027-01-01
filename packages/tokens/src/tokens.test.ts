@@ -219,7 +219,7 @@ describe("contrast", () => {
 });
 
 describe("density", () => {
-  it(`keeps every control at least ${MIN_CONTROL_HEIGHT} px high, the WCAG 2.2 target size`, () => {
+  it(`keeps every control at least ${MIN_CONTROL_HEIGHT} px high`, () => {
     const density = collections.find(({ id }) => id === "density");
     for (const mode of density?.modes ?? []) {
       const heights = flattenTokens(density?.tokens[mode] ?? {}).filter(({ path }) =>

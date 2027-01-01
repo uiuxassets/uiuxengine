@@ -423,6 +423,13 @@
         "unit": "px"
       }
     },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
     "4": {
       "$type": "dimension",
       "$value": {
@@ -441,6 +448,13 @@
       "$type": "dimension",
       "$value": {
         "value": 6,
+        "unit": "px"
+      }
+    },
+    "7": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
         "unit": "px"
       }
     },

@@ -38,7 +38,7 @@ describe("Stack", () => {
       <Button key="save" label="Save" />,
     ]);
     expect(button?.width).toBeCloseTo(own, 0);
-    expect(first?.width).toBeCloseTo((800 - 32 - own) / 2, 0);
+    expect(first?.width).toBeCloseTo((800 - 24 - own) / 2, 0);
     expect(second?.width).toBeCloseTo(first?.width ?? 0, 0);
     expect(second?.top).toBe(first?.top);
   });
@@ -47,7 +47,7 @@ describe("Stack", () => {
     const [first, second] = await row(300, [field("One"), field("Two")]);
     expect(first?.width).toBeCloseTo(300, 0);
     expect(second?.width).toBeCloseTo(300, 0);
-    expect((second?.top ?? 0) - (first?.bottom ?? 0)).toBeCloseTo(16, 0);
+    expect((second?.top ?? 0) - (first?.bottom ?? 0)).toBeCloseTo(12, 0);
   });
 
   it("gives an item that fills the width of a column, and keeps one that hugs", async () => {
@@ -72,11 +72,11 @@ describe("Stack", () => {
       </Stack>,
       <Stack key="right">{field("Three")}</Stack>,
     ]);
-    expect(left?.width).toBeCloseTo(292, 0);
+    expect(left?.width).toBeCloseTo(294, 0);
     const inner = [...document.querySelectorAll(".uiux-stack .uiux-stack .uiux-field")].map(
       (item) => item.getBoundingClientRect(),
     );
-    expect(inner[0]?.width).toBeCloseTo(292, 0);
+    expect(inner[0]?.width).toBeCloseTo(294, 0);
     expect(inner[1]?.top).toBeGreaterThan(inner[0]?.bottom ?? 0);
   });
 

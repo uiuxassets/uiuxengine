@@ -74,32 +74,32 @@ function density(scale: Scale) {
 }
 
 export const standardDensity = density({
-  height: ["size.28", "size.32", "size.40"],
-  paddingX: ["size.10", "size.12", "size.16"],
-  paddingIcon: ["size.6", "size.8", "size.10"],
-  gap: ["size.6", "size.6", "size.8"],
-  iconSize: ["size.16", "size.16", "size.20"],
-  layoutGap: ["size.8", "size.16", "size.24"],
+  height: ["size.24", "size.28", "size.32"],
+  paddingX: ["size.6", "size.8", "size.10"],
+  paddingIcon: ["size.5", "size.6", "size.7"],
+  gap: ["size.4", "size.5", "size.6"],
+  iconSize: ["size.14", "size.16", "size.18"],
+  layoutGap: ["size.8", "size.12", "size.16"],
   typeOffset: 1,
 });
 
-/** Compact controls stay at least 24 px high to meet the WCAG 2.2 target size minimum. */
+/** A small compact control is 20 px high, the least any control may be (`MIN_CONTROL_HEIGHT`). */
 export const compactDensity = density({
-  height: ["size.24", "size.28", "size.32"],
-  paddingX: ["size.6", "size.8", "size.10"],
-  paddingIcon: ["size.5", "size.6", "size.8"],
-  gap: ["size.4", "size.4", "size.6"],
-  iconSize: ["size.14", "size.16", "size.16"],
-  layoutGap: ["size.6", "size.12", "size.20"],
+  height: ["size.20", "size.24", "size.28"],
+  paddingX: ["size.4", "size.6", "size.8"],
+  paddingIcon: ["size.4", "size.5", "size.6"],
+  gap: ["size.2", "size.3", "size.4"],
+  iconSize: ["size.12", "size.14", "size.16"],
+  layoutGap: ["size.4", "size.8", "size.12"],
   typeOffset: 0,
 }) satisfies SameShape<typeof standardDensity>;
 
 export const comfortableDensity = density({
-  height: ["size.32", "size.40", "size.48"],
-  paddingX: ["size.12", "size.16", "size.20"],
-  paddingIcon: ["size.8", "size.10", "size.14"],
-  gap: ["size.6", "size.8", "size.8"],
-  iconSize: ["size.16", "size.20", "size.20"],
-  layoutGap: ["size.10", "size.20", "size.32"],
+  height: ["size.28", "size.32", "size.36"],
+  paddingX: ["size.8", "size.10", "size.12"],
+  paddingIcon: ["size.6", "size.7", "size.8"],
+  gap: ["size.5", "size.6", "size.7"],
+  iconSize: ["size.16", "size.18", "size.20"],
+  layoutGap: ["size.12", "size.16", "size.20"],
   typeOffset: 2,
 }) satisfies SameShape<typeof standardDensity>;

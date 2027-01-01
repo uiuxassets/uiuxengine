@@ -90,7 +90,7 @@ A Splitter isn't an item of any composite: Toolbar doesn't take it, and it's its
 
 ### Parts
 
-- **The hit area** is the root, the element with the role. It's `control.height.sm` thick, 24 px in compact and more in the other densities, and as long as the panes. It draws nothing.
+- **The hit area** is the root, the element with the role. It's 24 px thick in every density, the WCAG 2.2 target size, and as long as the panes. It lies over their edges, next to their own targets, so it can't count on spacing as a 20 px control can. It draws nothing.
 - **The line** is a part inside it, centered, `stroke.control` thick, in `color.border.default`. On hover it's `color.border.strong`, while pressed `color.item.indicator`. Focus rings the hit area in `color.focus.ring`.
 
 A consumer places the hit area over the panes' shared edge, so it overlaps both by half and adds nothing to the layout. Figma draws the line in the hit area.

@@ -316,7 +316,7 @@ describe("SegmentedControl's sliding indicator", () => {
     expect(style.backgroundColor).toBe(
       colorOf(screen.container, "var(--uiux-color-action-secondary-bg)"),
     );
-    expect(style.borderTopLeftRadius).toBe("4px");
+    expect(style.borderTopLeftRadius).toBe("1px");
     expect(style.transitionProperty).not.toContain("left");
     await vi.waitFor(() => {
       expect(getComputedStyle(light).backgroundColor).toBe("rgba(0, 0, 0, 0)");

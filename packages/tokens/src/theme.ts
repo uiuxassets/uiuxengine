@@ -7,8 +7,8 @@ const d = (path: PrimitiveTokenPath) => alias("dimension", path);
 /** The look that doesn't depend on the color mode: corners, strokes, fonts, icons and motion. */
 export const defaultTheme = {
   radius: {
-    control: d("size.6"),
-    "control-inner": d("size.4"),
+    control: d("size.3"),
+    "control-inner": d("size.1"),
   },
   stroke: {
     control: d("size.1"),

@@ -28,7 +28,7 @@ const sample = (): Json => ({
   primitives: {
     acme: {
       brand: { "600": { $type: "color", $value: { ...brand } } },
-      "tap-target": { $type: "dimension", $value: { value: 32, unit: "px" } },
+      "tap-target": { $type: "dimension", $value: { value: 30, unit: "px" } },
     },
   },
   overrides: {
@@ -308,9 +308,9 @@ describe("checkTokenOverrides", () => {
     expect(messages(twice, { records })[0]).toMatch(/already overridden/);
   });
 
-  it("keeps every control at least 24 px high", () => {
-    expect(messages(file({ "primitives.acme.tap-target.$value.value": 20 }))).toEqual([
-      'Controls must be at least 24 px high, the WCAG 2.2 target size, but "control.height.md" is 20 px in compact.',
+  it("keeps every control at least 20 px high", () => {
+    expect(messages(file({ "primitives.acme.tap-target.$value.value": 18 }))).toEqual([
+      'Controls must be at least 20 px high, but "control.height.md" is 18 px in compact.',
     ]);
   });
 
@@ -321,7 +321,7 @@ describe("checkTokenOverrides", () => {
       {
         path: "overrides.density.compact.control.padding-icon.md",
         message:
-          '"control.padding-icon.md" is 6 px in compact, but an icon-only control centers its icon 8 px in, half of "control.height.md" (32 px) minus "icon.size.md" (16 px). Icons next to a label won\'t line up with icon-only controls.',
+          '"control.padding-icon.md" is 5 px in compact, but an icon-only control centers its icon 8 px in, half of "control.height.md" (30 px) minus "icon.size.md" (14 px). Icons next to a label won\'t line up with icon-only controls.',
       },
     ]);
   });
@@ -354,7 +354,7 @@ describe("checkTokenOverrides", () => {
       {
         path: "overrides.theme.default.radius.control-inner",
         message:
-          '"radius.control-inner" is 4 px, but a control 2 px inside a track follows its corners at 8 px, "radius.control" (10 px) minus the inset. A segmented control\'s segments won\'t follow its corners.',
+          '"radius.control-inner" is 1 px, but a control 2 px inside a track follows its corners at 8 px, "radius.control" (10 px) minus the inset. A segmented control\'s segments won\'t follow its corners.',
       },
     ]);
     const both = file({
@@ -403,7 +403,7 @@ describe("applyTokenOverrides", () => {
       parseHex("#1d4fc4"),
     );
     expect(resolver.resolve("control.height.md", { density: "compact" }).value).toEqual({
-      value: 32,
+      value: 30,
       unit: "px",
     });
     for (const collection of collections) {
@@ -444,7 +444,7 @@ describe("emitTokenOverridesCSS", () => {
       [
         ":root {",
         "  --acme-brand-600: #5b3df5;",
-        "  --acme-tap-target: 32px;",
+        "  --acme-tap-target: 30px;",
         "}",
         "",
         ':where(:root), [data-uiux-color-mode="light"] {',
@@ -489,14 +489,14 @@ describe("tokenOverrideProperties", () => {
     const overrides = checked();
     expect(tokenOverrideProperties(collections, overrides)).toEqual({
       "--acme-brand-600": "#5b3df5",
-      "--acme-tap-target": "32px",
+      "--acme-tap-target": "30px",
       "--uiux-color-action-primary-bg": "var(--acme-brand-600)",
     });
     expect(
       tokenOverrideProperties(collections, overrides, { "color-mode": "dark", density: "compact" }),
     ).toEqual({
       "--acme-brand-600": "#5b3df5",
-      "--acme-tap-target": "32px",
+      "--acme-tap-target": "30px",
       "--uiux-color-action-primary-bg": "var(--uiux-palette-blue-700)",
       "--uiux-control-height-md": "var(--acme-tap-target)",
       "--uiux-control-padding-icon-md": "var(--uiux-size-8)",

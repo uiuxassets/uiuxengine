@@ -2,7 +2,7 @@
   "manifestVersion": 6,
   "engineVersion": "0.13.0",
   "tokens": {
-    "hash": "1877f33854ffcc",
+    "hash": "0b71b661052076",
     "collections": [
       {
         "id": "primitives",
@@ -556,6 +556,17 @@
             }
           },
           {
+            "path": "size.3",
+            "type": "dimension",
+            "cssVar": "--uiux-size-3",
+            "values": {
+              "value": {
+                "value": 3,
+                "unit": "px"
+              }
+            }
+          },
+          {
             "path": "size.4",
             "type": "dimension",
             "cssVar": "--uiux-size-4",
@@ -584,6 +595,17 @@
             "values": {
               "value": {
                 "value": 6,
+                "unit": "px"
+              }
+            }
+          },
+          {
+            "path": "size.7",
+            "type": "dimension",
+            "cssVar": "--uiux-size-7",
+            "values": {
+              "value": {
+                "value": 7,
                 "unit": "px"
               }
             }
@@ -1360,7 +1382,7 @@
             "cssVar": "--uiux-radius-control",
             "values": {
               "default": {
-                "alias": "size.6"
+                "alias": "size.3"
               }
             }
           },
@@ -1370,7 +1392,7 @@
             "cssVar": "--uiux-radius-control-inner",
             "values": {
               "default": {
-                "alias": "size.4"
+                "alias": "size.1"
               }
             }
           },
@@ -1510,6 +1532,22 @@
             "cssVar": "--uiux-control-height-sm",
             "values": {
               "compact": {
+                "alias": "size.20"
+              },
+              "standard": {
+                "alias": "size.24"
+              },
+              "comfortable": {
+                "alias": "size.28"
+              }
+            }
+          },
+          {
+            "path": "control.height.md",
+            "type": "dimension",
+            "cssVar": "--uiux-control-height-md",
+            "values": {
+              "compact": {
                 "alias": "size.24"
               },
               "standard": {
@@ -1521,9 +1559,9 @@
             }
           },
           {
-            "path": "control.height.md",
+            "path": "control.height.lg",
             "type": "dimension",
-            "cssVar": "--uiux-control-height-md",
+            "cssVar": "--uiux-control-height-lg",
             "values": {
               "compact": {
                 "alias": "size.28"
@@ -1532,23 +1570,7 @@
                 "alias": "size.32"
               },
               "comfortable": {
-                "alias": "size.40"
-              }
-            }
-          },
-          {
-            "path": "control.height.lg",
-            "type": "dimension",
-            "cssVar": "--uiux-control-height-lg",
-            "values": {
-              "compact": {
-                "alias": "size.32"
-              },
-              "standard": {
-                "alias": "size.40"
-              },
-              "comfortable": {
-                "alias": "size.48"
+                "alias": "size.36"
               }
             }
           },
@@ -1558,13 +1580,13 @@
             "cssVar": "--uiux-control-padding-x-sm",
             "values": {
               "compact": {
-                "alias": "size.6"
+                "alias": "size.4"
               },
               "standard": {
-                "alias": "size.10"
+                "alias": "size.6"
               },
               "comfortable": {
-                "alias": "size.12"
+                "alias": "size.8"
               }
             }
           },
@@ -1574,13 +1596,13 @@
             "cssVar": "--uiux-control-padding-x-md",
             "values": {
               "compact": {
-                "alias": "size.8"
+                "alias": "size.6"
               },
               "standard": {
-                "alias": "size.12"
+                "alias": "size.8"
               },
               "comfortable": {
-                "alias": "size.16"
+                "alias": "size.10"
               }
             }
           },
@@ -1590,13 +1612,13 @@
             "cssVar": "--uiux-control-padding-x-lg",
             "values": {
               "compact": {
-                "alias": "size.10"
+                "alias": "size.8"
               },
               "standard": {
-                "alias": "size.16"
+                "alias": "size.10"
               },
               "comfortable": {
-                "alias": "size.20"
+                "alias": "size.12"
               }
             }
           },
@@ -1606,13 +1628,13 @@
             "cssVar": "--uiux-control-padding-icon-sm",
             "values": {
               "compact": {
-                "alias": "size.5"
+                "alias": "size.4"
               },
               "standard": {
-                "alias": "size.6"
+                "alias": "size.5"
               },
               "comfortable": {
-                "alias": "size.8"
+                "alias": "size.6"
               }
             }
           },
@@ -1622,13 +1644,13 @@
             "cssVar": "--uiux-control-padding-icon-md",
             "values": {
               "compact": {
-                "alias": "size.6"
+                "alias": "size.5"
               },
               "standard": {
-                "alias": "size.8"
+                "alias": "size.6"
               },
               "comfortable": {
-                "alias": "size.10"
+                "alias": "size.7"
               }
             }
           },
@@ -1638,13 +1660,13 @@
             "cssVar": "--uiux-control-padding-icon-lg",
             "values": {
               "compact": {
-                "alias": "size.8"
+                "alias": "size.6"
               },
               "standard": {
-                "alias": "size.10"
+                "alias": "size.7"
               },
               "comfortable": {
-                "alias": "size.14"
+                "alias": "size.8"
               }
             }
           },
@@ -1654,13 +1676,13 @@
             "cssVar": "--uiux-control-gap-sm",
             "values": {
               "compact": {
-                "alias": "size.4"
+                "alias": "size.2"
               },
               "standard": {
-                "alias": "size.6"
+                "alias": "size.4"
               },
               "comfortable": {
-                "alias": "size.6"
+                "alias": "size.5"
               }
             }
           },
@@ -1670,13 +1692,13 @@
             "cssVar": "--uiux-control-gap-md",
             "values": {
               "compact": {
-                "alias": "size.4"
+                "alias": "size.3"
               },
               "standard": {
-                "alias": "size.6"
+                "alias": "size.5"
               },
               "comfortable": {
-                "alias": "size.8"
+                "alias": "size.6"
               }
             }
           },
@@ -1686,13 +1708,13 @@
             "cssVar": "--uiux-control-gap-lg",
             "values": {
               "compact": {
-                "alias": "size.6"
+                "alias": "size.4"
               },
               "standard": {
-                "alias": "size.8"
+                "alias": "size.6"
               },
               "comfortable": {
-                "alias": "size.8"
+                "alias": "size.7"
               }
             }
           },
@@ -1926,10 +1948,10 @@
             "cssVar": "--uiux-icon-size-sm",
             "values": {
               "compact": {
-                "alias": "size.14"
+                "alias": "size.12"
               },
               "standard": {
-                "alias": "size.16"
+                "alias": "size.14"
               },
               "comfortable": {
                 "alias": "size.16"
@@ -1942,13 +1964,13 @@
             "cssVar": "--uiux-icon-size-md",
             "values": {
               "compact": {
-                "alias": "size.16"
+                "alias": "size.14"
               },
               "standard": {
                 "alias": "size.16"
               },
               "comfortable": {
-                "alias": "size.20"
+                "alias": "size.18"
               }
             }
           },
@@ -1961,7 +1983,7 @@
                 "alias": "size.16"
               },
               "standard": {
-                "alias": "size.20"
+                "alias": "size.18"
               },
               "comfortable": {
                 "alias": "size.20"
@@ -1974,13 +1996,13 @@
             "cssVar": "--uiux-layout-gap-sm",
             "values": {
               "compact": {
-                "alias": "size.6"
+                "alias": "size.4"
               },
               "standard": {
                 "alias": "size.8"
               },
               "comfortable": {
-                "alias": "size.10"
+                "alias": "size.12"
               }
             }
           },
@@ -1990,13 +2012,13 @@
             "cssVar": "--uiux-layout-gap-md",
             "values": {
               "compact": {
-                "alias": "size.12"
+                "alias": "size.8"
               },
               "standard": {
-                "alias": "size.16"
+                "alias": "size.12"
               },
               "comfortable": {
-                "alias": "size.20"
+                "alias": "size.16"
               }
             }
           },
@@ -2006,13 +2028,13 @@
             "cssVar": "--uiux-layout-gap-lg",
             "values": {
               "compact": {
-                "alias": "size.20"
+                "alias": "size.12"
               },
               "standard": {
-                "alias": "size.24"
+                "alias": "size.16"
               },
               "comfortable": {
-                "alias": "size.32"
+                "alias": "size.20"
               }
             }
           }
@@ -11069,7 +11091,7 @@
       "namespace": "uiux",
       "name": "splitter",
       "version": "0.1.0",
-      "hash": "0e4f57b290a871",
+      "hash": "04be76f87baed4",
       "className": "uiux-splitter",
       "contract": {
         "id": "uiux.splitter",
@@ -11191,9 +11213,7 @@
             "align": "center",
             "justify": "center",
             "width": {
-              "fixed": {
-                "token": "control.height.sm"
-              }
+              "fixed": 24
             },
             "height": "fill",
             "minHeight": 96
@@ -11238,14 +11258,10 @@
                 "layout": {
                   "width": "fill",
                   "height": {
-                    "fixed": {
-                      "token": "control.height.sm"
-                    }
+                    "fixed": 24
                   },
                   "minWidth": 96,
-                  "minHeight": {
-                    "token": "control.height.sm"
-                  }
+                  "minHeight": 24
                 }
               },
               "line": {
