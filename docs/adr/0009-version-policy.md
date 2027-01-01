@@ -20,13 +20,13 @@ Seven packages are published: `tokens`, `core`, `components`, `react`, `cli`, `m
 - **`SPEC_VERSION` is an integer.** It goes up when a spec that was valid could become invalid or mean something else. New components, props and values don't change it, since `describeRuntime` lists what exists.
 - **A contract's `version` is semver for that component's API.** A major change is one that makes a valid set of props invalid or changes its meaning: removing or renaming a prop, value, slot or event, changing a default, or adding a required prop. Adding props, values, slots or events is minor. Changes to descriptions and guidelines are patch changes. Design changes don't touch the contract version; the content hash in the manifest covers them.
 - The public API is recorded in `scripts/api-surface.txt`, which a test compares with every entry point, so each change to it is visible in review.
-- **Until the first outside users, a release may break anything it names.** A name, id, format or schema that is wrong is renamed or removed, with no alias, compatibility reader or migration tool, and identities may be reset ([ADR 0012](0012-rename-identity.md)). Such a change ships in a minor release, and the changelog names it.
+- **Until 1.0, a release may break anything it names.** A name, id, format or schema that is wrong is renamed or removed, with no alias, compatibility reader or migration tool, and identities may be reset ([ADR 0012](0012-rename-identity.md)). Such a change ships in a minor release, and the changelog names it.
 - **Published releases never change, even then.** npm versions and registry snapshots stay as released, because each published CLI installs blocks from its own version's snapshot ([ADR 0020](0020-registry-snapshots.md)).
 - **A schema's life depends on what names it.** A released schema is never edited.
   - Named by a snapshot: kept forever.
-  - Named only by published packages: it may be removed with a release until the first outside users, and is kept forever after that.
+  - Named only by published packages: it may be removed with a release until 1.0, and is kept forever after that.
   - Never released: free to change.
-- **Compatibility starts with the first outside users,** whether that is before 1.0 or not. They are people outside Basic Atom whose projects or Figma files depend on the Engine, paying Pro customers among them. From then on, a rename has a record and a deprecation window, and a format change comes with an upgrade path. This record changes to say so when it happens.
+- **Compatibility starts with 1.0,** not with the first outside users. The fundamentals are still being settled, and the site and the docs say that APIs may change in any minor version before 1.0. Who uses the Engine before then, Pro customers among them, can stay on a released version, which keeps working and installing. From 1.0 on, a rename has a record and a deprecation window, and a format change comes with an upgrade path.
 - Releases follow [ADR 0019](0019-releases.md). With one version for everything, no Changesets-style tooling is needed.
 
 ## Consequences

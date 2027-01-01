@@ -49,8 +49,8 @@ Option 3 is chosen.
 
 - **The baseline** is `packages/components/identity.baseline.json`. `pnpm release version` writes it from `identityEntries` for each release.
 - **`pnpm generate` compares the current identities with the baseline** and fails when a key disappears without a removal record, or a name changes without a rename record (`checkIdentity`). Things inside a removed component or prop are covered by that removal. So an identity never changes by accident.
-- **Until there are outside users, a rename needs no key and no record** ([ADR 0009](0009-version-policy.md)). Delete the baseline, and the next release writes a new one, in which every key equals its name. Figma files are created again.
-- **From the first outside users on, keys never change,** and a record stays for a deprecation window of at least one minor release.
+- **Until 1.0, a rename needs no key and no record** ([ADR 0009](0009-version-policy.md)). Delete the baseline, and the next release writes a new one, in which every key equals its name. Figma files are created again.
+- **From 1.0 on, keys never change,** and a record stays for a deprecation window of at least one minor release.
 - The guard is tested with fixture revisions as baselines, so its cases don't depend on real renames.
 
 ## Consequences

@@ -23,4 +23,4 @@ Runtime, Figma, agent, registry and CLI code lives inside these packages or apps
 
 - A test asserts that `tokens`, `core` and `components` have no React, DOM or icon-library dependency.
 - Future renderers (Vue, Web Components) depend on `components` and reuse the generated CSS.
-- Moving code into new packages later is cheap until there are outside users ([ADR 0009](0009-version-policy.md)).
+- Moving code into new packages later is cheap until 1.0 ([ADR 0009](0009-version-policy.md)).

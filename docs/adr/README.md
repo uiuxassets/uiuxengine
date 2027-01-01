@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Each record states a decision, its context and its consequences. Status is **Proposed** until the decision is reviewed and implemented for a release, then **Accepted**, noting the release when it hasn't shipped yet. When a decision changes, its record is rewritten in place to say what is true now; Git has the earlier text. From the first outside users ([ADR 0009](0009-version-policy.md)), a shipped record is superseded instead: it stays in place with a link to its replacement.
+Each record states a decision, its context and its consequences. Status is **Proposed** until the decision is reviewed and implemented for a release, then **Accepted**, noting the release when it hasn't shipped yet. When a decision changes, its record is rewritten in place to say what is true now; Git has the earlier text. From 1.0 ([ADR 0009](0009-version-policy.md)), a shipped record is superseded instead: it stays in place with a link to its replacement.
 
 | ADR                                                          | Decision                                                          | Status   |
 | ------------------------------------------------------------ | ----------------------------------------------------------------- | -------- |

@@ -38,11 +38,10 @@ jobs:
       - run: pnpm release gate
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm lint
-      - run: pnpm typecheck
+      # The gate requires that CI linted, typechecked and tested this commit, so none of it runs again.
+      # The package check renders the packed packages in Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm generate:check
-      - run: pnpm test
       - run: pnpm release publish
 
   # Waits up to ten minutes for the site. If it was deployed later, run this job again.
