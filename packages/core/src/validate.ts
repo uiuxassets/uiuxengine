@@ -45,12 +45,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Attributes the Engine sets itself, which no prop, slot, state or dimension may take. */
-const RESERVED_NAMES: readonly string[] = ["part", "indicator", "theme", "colorMode", "density"];
+const RESERVED_NAMES: readonly string[] = [
+  "part",
+  "indicator",
+  "node",
+  "theme",
+  "colorMode",
+  "density",
+];
 
 /**
  * Why a prop, slot, state or dimension can't have a name, or undefined when it can. Its attribute
- * would be one the Engine sets for parts, indicators, modes or presence (`hasLabel` would be
- * `data-uiux-has-label`).
+ * would be one the Engine sets for parts, indicators, spec nodes, modes or presence (`hasLabel`
+ * would be `data-uiux-has-label`).
  */
 export function reservedNameProblem(name: string): string | undefined {
   if (RESERVED_NAMES.includes(name)) {

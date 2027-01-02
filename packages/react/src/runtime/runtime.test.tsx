@@ -13,6 +13,7 @@ import {
   type DestinationRegistry,
   describeRuntime,
   SpecRenderer,
+  specComponents,
 } from "./index.ts";
 
 const noticeContract = defineContract({
@@ -828,6 +829,127 @@ describe("SpecRenderer", () => {
     expect(onIssues).toHaveBeenCalledWith([
       expect.objectContaining({ code: "unknown_icon", path: "slots.icon.id" }),
     ]);
+  });
+});
+
+describe("node markers (ADR 0071)", () => {
+  /** A node whose key is its component's name. */
+  const node = (component: string, props: object, slots: object = {}) => ({
+    component,
+    key: component,
+    props,
+    slots,
+  });
+  const choice = { value: "a", label: "A" };
+  /** Every component a spec may use, each once. */
+  const everything = [
+    node(
+      "panel",
+      {},
+      {
+        bar: node("bar", {}, { start: [node("heading", { text: "Orders" })] }),
+        content: [
+          {
+            ...node("stack", {}),
+            shared: { open: false },
+            slots: {
+              items: [
+                {
+                  component: "button",
+                  props: { label: "Delete" },
+                  events: { press: { set: { open: true } } },
+                },
+                { ...node("dialog", { title: "Sure?" }), state: { open: { shared: "open" } } },
+                node("text", { text: "Today" }),
+                node("badge", { label: "New" }),
+                node("code-block", { code: "a = 1", accessibleLabel: "Code" }),
+                node("checkbox", { label: "Paid" }),
+                node("textarea", { accessibleLabel: "Note" }),
+                node("link", { label: "Docs", href: "docs" }),
+                node("link-button", { label: "Open docs", href: "docs" }),
+              ],
+            },
+          },
+        ],
+      },
+    ),
+    node(
+      "toolbar",
+      { accessibleLabel: "Order" },
+      {
+        items: [
+          node("button", { label: "Send" }),
+          node("menu", { label: "More" }, { items: [node("menu-item", choice)] }),
+          node("select", { accessibleLabel: "Size" }, { options: [node("option", choice)] }),
+        ],
+      },
+    ),
+    node("field", { label: "Name" }, { control: node("input", {}) }),
+    node("segmented-control", { accessibleLabel: "View" }, { segments: [node("segment", choice)] }),
+    node("disclosure", { label: "Details" }),
+    node(
+      "nav",
+      { accessibleLabel: "Places" },
+      {
+        items: [
+          node(
+            "nav-group",
+            { label: "Guides" },
+            { items: [node("nav-item", { label: "Docs", href: "docs" })] },
+          ),
+        ],
+      },
+    ),
+  ];
+  const destinations = createDestinationRegistry({
+    docs: { href: "/docs/", description: "The docs.", allowAgent: true },
+  });
+
+  it("put each node's key on the root element of its component, for every one a spec may use", async () => {
+    const { actions } = setup();
+    const onIssues = vi.fn();
+    const screen = await render(
+      <SpecRenderer
+        spec={everything}
+        actions={actions}
+        destinations={destinations}
+        markNodes
+        onIssues={onIssues}
+      />,
+    );
+    expect(onIssues).not.toHaveBeenCalled();
+    const marked = [...screen.container.querySelectorAll("[data-uiux-node]")];
+    const names = marked.map((element) => element.getAttribute("data-uiux-node"));
+    expect(names.sort()).toEqual(specComponents.map(({ id }) => id.replace("uiux.", "")).sort());
+    for (const element of marked) {
+      expect(element).toHaveClass(`uiux-${element.getAttribute("data-uiux-node")}`);
+    }
+  });
+
+  it("follow a keyed node that moves, and leave out a node without a key", async () => {
+    const { actions } = setup();
+    const button = (label: string, key?: string) => ({
+      component: "button",
+      props: { label },
+      ...(key === undefined ? {} : { key }),
+    });
+    const view = (spec: unknown) => <SpecRenderer spec={spec} actions={actions} markNodes />;
+    const screen = await render(view([button("Send", "send"), button("Undo")]));
+    const marked = () => [...screen.container.querySelectorAll("[data-uiux-node]")];
+    const [send] = marked();
+    expect(marked()).toHaveLength(1);
+    expect(send).toHaveTextContent("Send");
+    await screen.rerender(view([button("Undo"), button("Send", "send")]));
+    expect(marked()).toEqual([send]);
+  });
+
+  it("are off unless the host asks for them", async () => {
+    const { actions } = setup();
+    const screen = await render(
+      <SpecRenderer spec={everything} actions={actions} destinations={destinations} />,
+    );
+    await expect.element(screen.getByRole("button", { name: "Send" })).toBeVisible();
+    expect(screen.container.querySelector("[data-uiux-node]")).toBeNull();
   });
 });
 
