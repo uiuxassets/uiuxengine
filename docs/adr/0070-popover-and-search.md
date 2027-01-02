@@ -28,6 +28,8 @@ Four components and one root, all free.
 - **Opening focuses the first control in the surface,** or the surface when it has none. Closing returns the focus to the trigger, unless the person moved it somewhere else.
 - **Escape, a click outside and moving the focus away close it.** The browser does the first two ([ADR 0027](0027-overlays.md)).
 - **It is 320 px wide and at most 400 high.** One width keeps it still while what it holds changes, as results do.
+- **`align` says which edge of the trigger it lines up with,** `start` or `end`. At the end of a bar, a surface aligned to the start would be pushed against the window's edge. With `end` it opens over the page. Where there is no room, it stops 8 px before the edge.
+- **In a group of radios, the chosen one is the first control,** as it is for Tab.
 - **It keeps plain keys from a composite around it,** such as a toolbar. A key with Control or Meta is an application's shortcut, and goes through.
 
 ### The field and the list are apart

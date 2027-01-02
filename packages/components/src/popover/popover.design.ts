@@ -3,7 +3,7 @@ import { token } from "@uiuxengine/tokens";
 
 export const popoverDesign = defineDesign({
   component: "uiux.popover",
-  axes: [],
+  axes: ["align"],
   // The trigger draws its own pointer, focus and disabled states.
   states: {
     open: { kind: "state", state: "open" },
@@ -64,5 +64,11 @@ export const popoverDesign = defineDesign({
       },
     ],
   },
-  rules: [],
+  rules: [
+    {
+      id: "end",
+      when: { props: { align: "end" } },
+      set: { surface: { overlay: { align: "end" } } },
+    },
+  ],
 });

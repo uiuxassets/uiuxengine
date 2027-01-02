@@ -13,6 +13,9 @@ const text: [foreground: string, background: string][] = [
   ["color.fg.default", "color.bg.canvas"],
   ["color.fg.default", "color.bg.surface"],
   ["color.fg.muted", "color.bg.surface"],
+  ["color.fg.default", "color.field.bg"],
+  // A field's placeholder.
+  ["color.fg.muted", "color.field.bg"],
   ["color.fg.default", "color.item.bg-active"],
   ["color.invalid.fg", "color.bg.canvas"],
   ["color.invalid.fg", "color.bg.surface"],

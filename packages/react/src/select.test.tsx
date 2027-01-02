@@ -649,6 +649,7 @@ describe("Select values", () => {
 declare module "vitest/browser" {
   interface BrowserCommands {
     emulateMedia: (media: {
+      contrast?: "more" | null;
       forcedColors?: "active" | null;
       reducedMotion?: "reduce" | null;
     }) => Promise<void>;

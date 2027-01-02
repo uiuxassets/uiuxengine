@@ -51,6 +51,21 @@ const FOCUSABLE = [
   .map((selector) => `${selector}:not(:disabled, [tabindex="-1"], [aria-hidden="true"])`)
   .join(",");
 
+/** The first control of a surface. Of a group of radios, that is the checked one, as for Tab. */
+function firstControl(surface: HTMLElement): HTMLElement | undefined {
+  const controls = [...surface.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  const [first] = controls;
+  if (!(first instanceof HTMLInputElement) || first.type !== "radio" || !first.name) return first;
+  const chosen = controls.find(
+    (control) =>
+      control instanceof HTMLInputElement &&
+      control.type === "radio" &&
+      control.name === first.name &&
+      control.checked,
+  );
+  return chosen ?? first;
+}
+
 /**
  * A button that opens a surface with any content in the top layer (ADR 0070). The trigger is an
  * owned `Button`. Opening focuses the first control in the surface, or the surface when it has
@@ -62,6 +77,7 @@ export function Popover({
   size,
   label,
   accessibleLabel,
+  align,
   disabled,
   icon,
   open: controlledOpen,
@@ -109,7 +125,7 @@ export function Popover({
     if (!open || forced) return;
     const surface = document.getElementById(surfaceId);
     if (!surface || surface.contains(document.activeElement)) return;
-    (surface.querySelector<HTMLElement>(FOCUSABLE) ?? surface).focus({ preventScroll: true });
+    (firstControl(surface) ?? surface).focus({ preventScroll: true });
   }, [open, forced, surfaceId]);
 
   // The surface keeps its keys from a composite around it, such as a toolbar (ADR 0048). Those
@@ -131,6 +147,7 @@ export function Popover({
       size,
       label,
       accessibleLabel,
+      align,
       disabled: disabled === true,
       icon: icon === undefined ? undefined : toIconRef(icon),
       content: Children.toArray(children ?? content),

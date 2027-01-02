@@ -6,7 +6,13 @@ import type { BrowserCommand } from "vitest/node";
 
 /** Emulates media features a page can't set itself, such as forced colors. */
 const emulateMedia: BrowserCommand<
-  [media: { forcedColors?: "active" | null; reducedMotion?: "reduce" | null }]
+  [
+    media: {
+      contrast?: "more" | null;
+      forcedColors?: "active" | null;
+      reducedMotion?: "reduce" | null;
+    },
+  ]
 > = async ({ page }, media) => {
   await page.emulateMedia(media);
 };

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "@uiuxengine/react/styles.css";
 import { Popover, type PopoverProps } from "./popover.tsx";
+import { Segment } from "./segment.tsx";
+import { SegmentedControl } from "./segmented-control.tsx";
 
 const shown = () => document.querySelector<HTMLElement>(":popover-open");
 
@@ -98,6 +100,50 @@ describe("Popover", () => {
     await screen.getByRole("button", { name: "Save" }).click();
     await expect.poll(shown).toBeNull();
     await expect.element(trigger).toHaveFocus();
+  });
+
+  it("lines up with the trigger's start or end, and stays in the window", async () => {
+    const at = async (align: "start" | "end", style: CSSProperties) => {
+      const screen = await render(
+        <div style={{ position: "fixed", insetBlockStart: 0, ...style }}>
+          <Popover label="View" align={align}>
+            <input aria-label="Name" />
+          </Popover>
+        </div>,
+      );
+      const button = screen.getByRole("button", { name: "View" });
+      await button.click();
+      await expect.poll(shown).not.toBeNull();
+      const surface = (shown() as HTMLElement).getBoundingClientRect();
+      const trigger = button.element().getBoundingClientRect();
+      await screen.unmount();
+      return { surface, trigger };
+    };
+    const start = await at("start", { insetInlineStart: 20 });
+    expect(start.surface.left).toBeCloseTo(start.trigger.left, 0);
+    const end = await at("end", { insetInlineEnd: 20 });
+    expect(end.surface.right).toBeCloseTo(end.trigger.right, 0);
+    for (const [align, style] of [
+      ["start", { insetInlineEnd: 20 }],
+      ["end", { insetInlineStart: 20 }],
+    ] as const) {
+      const { surface } = await at(align, style);
+      expect(surface.left, align).toBeGreaterThanOrEqual(0);
+      expect(surface.right, align).toBeLessThanOrEqual(innerWidth);
+    }
+  });
+
+  it("focuses the chosen option when it starts with a radio group, as Tab does", async () => {
+    const screen = await render(
+      <Popover label="View">
+        <SegmentedControl accessibleLabel="Color mode" defaultValue="dark">
+          <Segment value="light" label="Light" />
+          <Segment value="dark" label="Dark" />
+        </SegmentedControl>
+      </Popover>,
+    );
+    await screen.getByRole("button", { name: "View" }).click();
+    await expect.element(screen.getByRole("radio", { name: "Dark" })).toHaveFocus();
   });
 
   it("keeps a plain key from what it is in, and lets a shortcut through", async () => {
