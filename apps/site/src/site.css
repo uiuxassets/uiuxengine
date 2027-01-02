@@ -163,7 +163,7 @@ main [id] {
 }
 
 .hero {
-  padding: var(--uiux-size-24) 0 var(--uiux-size-16);
+  padding-bottom: var(--uiux-size-16);
   max-width: 52rem;
 }
 

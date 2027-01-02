@@ -100,8 +100,7 @@
   list-style: none;
 }
 
-.title-bar-group,
-.title-bar-modes {
+.title-bar-group {
   display: flex;
   align-items: center;
   gap: var(--uiux-size-8);
@@ -117,9 +116,36 @@
   white-space: nowrap;
 }
 
-/* Wide enough for "Sign in" and "Account", so the bar doesn't move when one replaces the other */
-.sign-in-link {
-  min-width: 5.5rem;
+/* What View holds: each setting under its name, and a row for each panel's size */
+.view-setting {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--uiux-size-4);
+}
+
+/* One column has no sections to name and no panels to size */
+.view-docked {
+  display: none;
+}
+
+.view-sizes {
+  display: grid;
+  gap: var(--uiux-size-4);
+}
+
+.view-size {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--uiux-size-4);
+}
+
+.view-size > output {
+  margin-inline-end: var(--uiux-size-4);
+  color: var(--uiux-color-fg-muted);
+  font-size: var(--uiux-font-size-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Controls that need script stay hidden until their island has hydrated, so none is ever dead */
@@ -128,8 +154,6 @@
 }
 
 .panel-toggle,
-.view-menu,
-.title-bar-modes,
 .page-tabs {
   display: none;
 }
@@ -154,39 +178,26 @@
 }
 
 /* The search over the sections, and beside those the pages of one, which fill the last row also where
-   the first one's modes are hidden. The lines are borders, as between the areas. */
+   the search is hidden. The lines are borders, as between the areas. */
 .sidebar {
   display: grid;
-  grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
   height: 100%;
-}
-
-.sidebar-modes,
-.sidebar-search {
-  grid-column: 1 / -1;
-  border-bottom: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
-  background: var(--uiux-color-bg-surface);
-}
-
-.sidebar-modes {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--uiux-size-8);
-  padding: var(--uiux-size-12) var(--uiux-size-8);
 }
 
 /* As high as the strip of tabs, which it continues */
 .sidebar-search {
   display: flex;
-  grid-row: 2;
+  grid-area: 1 / 1 / auto / -1;
   align-items: center;
+  border-bottom: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
+  background: var(--uiux-color-bg-surface);
   height: var(--uiux-control-height-lg);
   padding-inline: var(--uiux-size-6);
 }
 
 .sidebar-sections {
-  grid-row: 3;
+  grid-row: 2;
   padding: var(--uiux-size-8) var(--uiux-size-6);
   border-inline-end: var(--uiux-stroke-control) solid var(--uiux-color-bg-canvas);
   background: var(--uiux-color-bg-surface);
@@ -199,7 +210,7 @@
 }
 
 .sidebar-list {
-  grid-row: 3;
+  grid-row: 2;
   min-width: 0;
   min-height: 0;
 }
@@ -227,7 +238,6 @@
 }
 
 @media (scripting: none) {
-  .sidebar-modes,
   .sidebar-search {
     display: none;
   }
@@ -271,7 +281,7 @@ main {
 }
 
 /* Between its controls and the other side, there is no room for a title in the middle */
-@media (min-width: 60em) and (min-height: 30em) and (max-width: 80em) {
+@media ((min-width: 60em) and (min-height: 30em) and (max-width: 80em)) or (max-width: 28em) {
   .title-bar-title {
     display: none;
   }
@@ -349,8 +359,7 @@ main {
     flex-wrap: nowrap;
   }
 
-  .menu-button,
-  .sidebar-modes {
+  .menu-button {
     display: none;
   }
 
@@ -362,10 +371,13 @@ main {
     display: none;
   }
 
-  .panel-toggle,
-  .view-menu,
-  .title-bar-modes {
+  .panel-toggle {
     display: flex;
+  }
+
+  .view-docked {
+    display: grid;
+    gap: var(--uiux-size-12);
   }
 
   [data-ready] .panel-splitter {
@@ -387,10 +399,9 @@ main {
     visibility: hidden;
   }
 
-  /* Without script nothing opens in a tab, and the switches do nothing */
+  /* Without script nothing opens in a tab */
   @media (scripting: none) {
-    .page-tabs,
-    .title-bar-modes {
+    .page-tabs {
       display: none;
     }
   }

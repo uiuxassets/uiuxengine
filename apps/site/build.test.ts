@@ -220,6 +220,16 @@ describe("the built site", () => {
     }
   });
 
+  it("lists Home and Pro under Home, and leaves the legal pages to the footer", () => {
+    for (const path of ["/", "/legal/"]) {
+      const list = html(path).match(/<div [^>]*data-section="\/".*?<\/nav>/s)?.[0] ?? "";
+      const labels = [...list.matchAll(/<a [^>]*>(.*?)<\/a>/gs)].map(([, label = ""]) =>
+        label.replaceAll(/<[^>]*>/g, ""),
+      );
+      expect(labels, path).toEqual(["Home", "Pro"]);
+    }
+  });
+
   it("puts every component in a group of the sidebar", () => {
     const sidebar = html("/components/").match(/<div [^>]*data-section=.*?<\/nav>/s)?.[0] ?? "";
     expect(sidebar).not.toContain(`>${UNGROUPED}<`);
@@ -240,14 +250,18 @@ describe("the built site", () => {
     };
     expect(listed("/pro/")).toEqual({
       section: "/",
-      links: ["/", "/pro/", ...LEGAL.map(({ path }) => path)],
+      links: ["/", "/pro/"],
     });
     expect(listed("/docs/theming/").links).toEqual(
       site.pages.map(({ path }) => path).filter((path) => path.startsWith("/docs/")),
     );
     expect(listed("/tokens/").links).toContain("/tokens/#collection-density");
     expect(listed("/changelog/").links[0]).toMatch(/^\/changelog\/#\d/);
-    const all = SECTIONS.flatMap(({ path }) => [path, ...listed(path).links]);
+    // The legal pages are in the footer only.
+    const all = [
+      ...SECTIONS.flatMap(({ path }) => [path, ...listed(path).links]),
+      ...LEGAL.map(({ path }) => path),
+    ];
     for (const { path, hidden } of site.pages) {
       if (!hidden) expect(all, path).toContain(path);
     }
@@ -826,28 +840,29 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       return { page, errors, close: () => own.close() };
     }
 
-    async function axeViolations(page: Page): Promise<string[]> {
+    /** What axe finds in the page, or in the one element `within` selects. */
+    async function axeViolations(page: Page, within?: string): Promise<string[]> {
       const axe = join(dirname(createRequire(import.meta.url).resolve("axe-core")), "axe.min.js");
       // Evaluated rather than added as a script tag, which the site's policy would refuse.
       await page.evaluate(readFileSync(axe, "utf8"));
-      return page.evaluate(async () => {
+      return page.evaluate(async (within) => {
         const axe = (
           window as unknown as {
             axe: {
               run: (
-                context: Document,
+                context: Document | string,
                 options: object,
               ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
             };
           }
         ).axe;
-        const results = await axe.run(document, {
+        const results = await axe.run(within ?? document, {
           runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
         });
         return results.violations.flatMap((violation) =>
           violation.nodes.map((node) => `${violation.id}: ${node.target.join(" ")}`),
         );
-      });
+      }, within);
     }
 
     it("hydrates every page without errors or accessibility violations", async () => {
@@ -883,6 +898,8 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       const root = page.locator("html");
       const choice = (group: string, name: string) =>
         page.getByRole("radiogroup", { name: group }).getByRole("radio", { name, exact: true });
+      const view = page.getByRole("button", { name: "View", exact: true });
+      await view.click();
       await choice("Color mode", "Dark").click();
       await choice("Density", "Compact").click();
       await expect.poll(() => root.getAttribute("data-uiux-color-mode")).toBe("dark");
@@ -891,6 +908,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       await page.goto(`${origin}/docs/`);
       await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
       expect(await root.getAttribute("data-uiux-color-mode")).toBe("dark");
+      await view.click();
       expect(await choice("Color mode", "Dark").isChecked()).toBe(true);
 
       await choice("Color mode", "System").click();
@@ -898,6 +916,20 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
       await expect.poll(() => root.getAttribute("data-uiux-color-mode")).toBeNull();
       expect(await root.getAttribute("data-uiux-density")).toBeNull();
       await page.close();
+    });
+
+    it("starts every page's heading as far from the top", async () => {
+      const top = async (path: string) => {
+        const { page } = await open(path);
+        const distance = await page.evaluate(() => {
+          const top = (selector: string) =>
+            document.querySelector(selector)?.getBoundingClientRect().top ?? 0;
+          return Math.round(top("#main h1") - top("#main"));
+        });
+        await page.close();
+        return distance;
+      };
+      expect(await top("/")).toBe(await top("/pro/"));
     });
 
     it("copies code", async () => {
@@ -1367,6 +1399,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         const toggle = page.getByRole("button", { name: "Inspector", exact: true });
         await toggle.click();
         await expect.poll(() => page.locator("#inspector").isVisible()).toBe(false);
+        await page.getByRole("button", { name: "View", exact: true }).click();
         await page
           .getByRole("radiogroup", { name: "Color mode" })
           .getByRole("radio", { name: "Dark", exact: true })
@@ -1401,7 +1434,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await page.setViewportSize({ width: 1440, height: 900 });
         expect(await page.locator("#inspector").isVisible()).toBe(true);
         expect(await page.locator(".page-tabs").isVisible()).toBe(false);
-        expect(await page.getByRole("radiogroup", { name: "Color mode" }).count()).toBe(0);
+        expect(await page.locator(".view-settings").isVisible()).toBe(false);
         await page.locator("#sidebar").getByRole("link", { name: "Select", exact: true }).click();
         await page.waitForURL("**/components/select/");
         await page.locator("#sidebar").getByRole("link", { name: "Docs", exact: true }).click();
@@ -1546,43 +1579,84 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await close();
       });
 
-      it("resizes each panel with single clicks from the View menu, within its bounds", async () => {
+      it("resizes each panel with single clicks under View, which stays open, within its bounds", async () => {
         const { page, errors, close } = await isolated("/components/button/");
-        const sizes = page.getByRole("button", { name: "View" });
-        const item = (name: string) => page.getByRole("menuitem", { name });
-        const press = async (name: string) => {
-          await sizes.click();
-          await item(name).click();
-        };
+        const view = page.getByRole("button", { name: "View", exact: true });
+        const button = (name: string) => page.getByRole("button", { name, exact: true });
         const sidebar = await sizeOf(page, "sidebar");
         const bottom = await sizeOf(page, "bottom-panel");
+        await view.click();
+        expect(await button("Reset sizes").isDisabled()).toBe(true);
 
-        await press("Wider sidebar");
+        await button("Wider sidebar").click();
         await expect.poll(() => sizeOf(page, "sidebar")).toBe(sidebar + 48);
-        await press("Shorter output");
+        await button("Shorter output").click();
         await expect.poll(() => sizeOf(page, "bottom-panel")).toBe(bottom - 48);
-        await press("Taller output");
+        await button("Taller output").click();
         await expect.poll(() => sizeOf(page, "bottom-panel")).toBe(bottom);
-        // Narrower stops at the inspector's minimum, and then can't be pressed.
-        await press("Narrower inspector");
+        // Narrower stops at the inspector's minimum, can't be pressed there, and passes the focus on.
+        await button("Narrower inspector").focus();
+        await page.keyboard.press("Enter");
         await expect.poll(() => sizeOf(page, "inspector")).toBe(200);
-        await sizes.click();
-        expect(await item("Narrower inspector").getAttribute("aria-disabled")).toBe("true");
-        expect(await item("Wider inspector").getAttribute("aria-disabled")).toBeNull();
-        await page.keyboard.press("Escape");
+        await expect.poll(() => button("Narrower inspector").isDisabled()).toBe(true);
+        await expect
+          .poll(() => button("Wider inspector").evaluate((el) => el === document.activeElement))
+          .toBe(true);
+        expect(await view.getAttribute("aria-expanded")).toBe("true");
+        // Not with Escape, which closes the focused button's Tooltip first where that shows.
+        await view.click();
+        await expect.poll(() => button("Wider sidebar").count()).toBe(0);
 
         // A closed panel can't be resized, and keeps its size for when it opens.
-        await page.getByRole("button", { name: "Output", exact: true }).click();
-        await sizes.click();
-        expect(await item("Taller output").getAttribute("aria-disabled")).toBe("true");
-        await item("Reset sizes").click();
+        await button("Output").click();
+        await view.click();
+        expect(await button("Taller output").isDisabled()).toBe(true);
+        await button("Reset sizes").click();
         await expect.poll(() => sizeOf(page, "sidebar")).toBe(sidebar);
         expect(await storedSizes(page)).toEqual({ sidebar: null, inspector: null, bottom: null });
-        await sizes.click();
-        expect(await item("Reset sizes").getAttribute("aria-disabled")).toBe("true");
-        await page.keyboard.press("Escape");
+        await expect.poll(() => button("Reset sizes").isDisabled()).toBe(true);
         expect(errors).toEqual([]);
         await close();
+      });
+
+      it("has color mode and density under View in one column too, and nothing outside the window", async () => {
+        for (const width of [320, 390, 1440]) {
+          const { page, errors, close } = await isolated("/components/button/", {
+            options: { viewport: { width, height: 800 } },
+          });
+          const view = page.getByRole("button", { name: "View", exact: true });
+          await view.focus();
+          await page.keyboard.press("Enter");
+          // By selector: Firefox crashes in axe after `getByRole` has named a surface with inputs.
+          const settings = page.locator(".view-settings [role='dialog']");
+          await expect.poll(() => settings.isVisible()).toBe(true);
+          // Opening it focuses the chosen color mode, and the arrows change it.
+          const mode = (value: string) => settings.locator(`input[type=radio][value=${value}]`);
+          await expect
+            .poll(() => mode("system").evaluate((el) => el === document.activeElement))
+            .toBe(true);
+          await page.keyboard.press("ArrowRight");
+          await expect.poll(() => mode("light").isChecked()).toBe(true);
+          await page.keyboard.press("ArrowRight");
+          await expect
+            .poll(() => page.locator("html").getAttribute("data-uiux-color-mode"), {
+              message: String(width),
+            })
+            .toBe("dark");
+          const box = await settings.boundingBox();
+          expect(box?.x, String(width)).toBeGreaterThanOrEqual(0);
+          expect((box?.x ?? 0) + (box?.width ?? 9999)).toBeLessThanOrEqual(width);
+          const docked = width >= 960;
+          expect(await settings.getByText("Panel sizes").isVisible()).toBe(docked);
+          expect(await settings.getByText("Section labels").isVisible()).toBe(docked);
+          // Only View: it covers parts of the links behind it, which axe takes for small targets.
+          expect(await axeViolations(page, ".view-settings"), String(width)).toEqual([]);
+          await page.keyboard.press("Escape");
+          await expect.poll(() => settings.isVisible()).toBe(false);
+          expect(await view.evaluate((el) => el === document.activeElement)).toBe(true);
+          expect(errors).toEqual([]);
+          await close();
+        }
       });
 
       it("clamps a stored size to what fits, and gives it back when the window widens or the panel opens", async () => {
@@ -1633,7 +1707,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         for (const splitter of await blocked.page.locator(".panel-splitter").all()) {
           expect(await splitter.isHidden()).toBe(true);
         }
-        expect(await blocked.page.locator(".view-menu").isHidden()).toBe(true);
+        expect(await blocked.page.locator(".view-settings").isHidden()).toBe(true);
         await blocked.close();
 
         const { page, close } = await isolated("/components/button/");
@@ -1652,7 +1726,6 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await expect.poll(shown).toEqual(["Resize inspector", "Resize sidebar"]);
         await page.setViewportSize({ width: 600, height: 800 });
         expect(await shown()).toEqual([]);
-        expect(await page.locator(".view-menu").isVisible()).toBe(false);
         await close();
       });
 
@@ -1974,7 +2047,8 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
 
       it("shows the sections' names when asked, from the first paint, and beside the same list", async () => {
         const { page, errors, close } = await isolated("/components/button/");
-        const view = page.getByRole("button", { name: "View" });
+        const view = page.getByRole("button", { name: "View", exact: true });
+        const labels = page.getByRole("checkbox", { name: "Section labels" });
         const names = page.locator(".sidebar-labels");
         const width = async (selector: string) =>
           Math.round((await page.locator(selector).boundingBox())?.width ?? 0);
@@ -1983,11 +2057,12 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         expect(await names.isVisible()).toBe(false);
 
         await view.click();
-        await page.getByRole("menuitem", { name: "Show section labels" }).click();
+        await labels.click();
         await expect.poll(() => names.isVisible()).toBe(true);
         expect(await page.locator(".sidebar-icons").isVisible()).toBe(false);
         expect(await width("#sidebar")).toBe(before.sidebar + 96);
         expect(await width(".sidebar-list")).toBe(before.list);
+        await page.keyboard.press("Escape");
         const splitter = page.getByRole("separator", { name: "Resize sidebar" });
         await expect.poll(() => splitter.getAttribute("aria-valuenow")).toBe("336");
         await splitter.focus();
@@ -2007,12 +2082,11 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         await page.setViewportSize({ width: 1087, height: 800 });
         expect(await names.isVisible()).toBe(false);
         await view.click();
-        const hide = page.getByRole("menuitem", { name: "Hide section labels" });
-        expect(await hide.getAttribute("aria-disabled")).toBe("true");
+        expect(await labels.isDisabled()).toBe(true);
         await page.keyboard.press("Escape");
         await page.setViewportSize({ width: 1440, height: 900 });
         await view.click();
-        await hide.click();
+        await labels.click();
         await expect.poll(() => names.isVisible()).toBe(false);
         expect(await width("#sidebar")).toBe(248);
         expect(errors.filter((error) => !/Failed to load|ERR_FAILED/.test(error))).toEqual([]);
@@ -2586,7 +2660,7 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         return { page, link, asked, errors, close: () => own.close() };
       }
 
-      it("says Account to someone signed in, without moving the bar", async () => {
+      it("says Account to someone signed in, with the padding of a button either way", async () => {
         let answer = () => {};
         const held = new Promise<void>((resolve) => {
           answer = resolve;
@@ -2595,12 +2669,24 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
           await held;
           await route.continue();
         });
-        const settings = page.locator(".title-bar-modes");
+        /** What is free between the link's edges and its icon and label. */
+        const sides = () =>
+          link.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const parts = [...element.children].map((part) => part.getBoundingClientRect());
+            return [(parts[0]?.left ?? 0) - box.left, box.right - (parts.at(-1)?.right ?? 0)];
+          });
+        // A side with an icon has 5 px and one with a label 6 (ADR 0041).
+        const near = async () => {
+          const [start = 0, end = 0] = await sides();
+          expect(start).toBeCloseTo(5, 0);
+          expect(end).toBeCloseTo(6, 0);
+        };
         expect(await link.textContent()).toBe("Sign in");
-        const before = await settings.boundingBox();
+        await near();
         answer();
         await expect.poll(() => link.textContent()).toBe("Account");
-        expect(await settings.boundingBox()).toEqual(before);
+        await near();
         expect(await axeViolations(page)).toEqual([]);
         expect(errors).toEqual([]);
         await close();

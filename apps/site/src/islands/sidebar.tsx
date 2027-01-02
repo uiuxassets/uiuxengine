@@ -6,7 +6,6 @@ import { DOCKED, layout, store } from "../store.ts";
 import { type ShellStart, shellLink, useShell } from "../tabs/shell.ts";
 import { PANEL_IDS, PanelSplitter } from "./panel-sizes.tsx";
 import { loadSearch, Results, sections, useSearchIndex } from "./search.tsx";
-import { Modes } from "./title-bar.tsx";
 
 /** The event that asks the script in `document.tsx` to restore where the list was scrolled to. */
 export const RESTORE_LIST = "restore-list";
@@ -98,9 +97,6 @@ export function Sidebar({ start, lists }: { start: ShellStart; lists: SectionLis
         }}
       >
         <div className="sidebar" {...(searching ? { "data-searching": "" } : {})}>
-          <div className="sidebar-modes">
-            <Modes />
-          </div>
           <div className="sidebar-search">
             <SearchField
               ref={field}
