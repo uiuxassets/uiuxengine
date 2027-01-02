@@ -9,7 +9,7 @@ export const panelContract = defineContract({
   guidelines: [
     "Use it for the areas an application is divided into, side by side with a thin gap. Content in a page needs no panel around it.",
     "It fills the height it is given, and scrolls. In a container without one it is as tall as its content.",
-    "Use sm padding around a nav, md around controls, and none around what reaches the edges, such as a list or a canvas.",
+    "Use md padding around text, controls and rows of them, and sm around a nav. Use none only for what is meant to touch the edges, such as a canvas: a stack or a text has no space of its own.",
     "Put it in the element that says what it is, such as main or aside, or give it a role and a name.",
   ],
   props: {

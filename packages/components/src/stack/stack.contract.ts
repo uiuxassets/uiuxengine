@@ -8,6 +8,7 @@ export const stackContract = defineContract({
   guidelines: [
     "Use a column for a form or a screen, and a row for actions or short controls that belong together.",
     "Use sm between things that belong together, md between fields, and lg between the parts of a screen.",
+    "Align a row of fields to the start, so their labels and controls line up when one has a description and another doesn't.",
     "A row wraps when it runs out of room, so it needs no other layout for a narrow screen.",
     "Use as few as the layout needs. A stack in a stack in a stack is often one column with headings.",
   ],

@@ -10925,7 +10925,7 @@
       "namespace": "uiux",
       "name": "stack",
       "version": "0.1.0",
-      "hash": "02ee6907bd0763",
+      "hash": "0e283e01a4e713",
       "className": "uiux-stack",
       "contract": {
         "id": "uiux.stack",
@@ -10935,6 +10935,7 @@
         "guidelines": [
           "Use a column for a form or a screen, and a row for actions or short controls that belong together.",
           "Use sm between things that belong together, md between fields, and lg between the parts of a screen.",
+          "Align a row of fields to the start, so their labels and controls line up when one has a description and another doesn't.",
           "A row wraps when it runs out of room, so it needs no other layout for a narrow screen.",
           "Use as few as the layout needs. A stack in a stack in a stack is often one column with headings."
         ],
@@ -13753,7 +13754,7 @@
       "namespace": "uiux",
       "name": "panel",
       "version": "0.1.0",
-      "hash": "004bca5dbbd803",
+      "hash": "1c4d3db287572a",
       "className": "uiux-panel",
       "contract": {
         "id": "uiux.panel",
@@ -13763,7 +13764,7 @@
         "guidelines": [
           "Use it for the areas an application is divided into, side by side with a thin gap. Content in a page needs no panel around it.",
           "It fills the height it is given, and scrolls. In a container without one it is as tall as its content.",
-          "Use sm padding around a nav, md around controls, and none around what reaches the edges, such as a list or a canvas.",
+          "Use md padding around text, controls and rows of them, and sm around a nav. Use none only for what is meant to touch the edges, such as a canvas: a stack or a text has no space of its own.",
           "Put it in the element that says what it is, such as main or aside, or give it a role and a name."
         ],
         "props": {
