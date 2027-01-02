@@ -31,6 +31,7 @@ New:
 - **Search Field, Search List and Search Item,** with a `Search` root that connects them: arrow keys move through the results while the focus stays in the field, and a result can be a link. The host decides what matches.
 - **Overlays beside their anchor,** with `side: "inline-start"` or `"inline-end"` in a design, which a rule may set.
 - **`markNodes` on `SpecRenderer`,** which puts each keyed node's `key` on its root element as `data-uiux-node`, so a host can find what a node rendered ([ADR 0071](docs/adr/0071-node-markers.md)).
+- **A guide for whole screens,** with guidelines and two example specs: in `llms.txt`, from the MCP server's new tool `get_screen_guide`, and as `screenGuide` in `@uiuxengine/components` ([ADR 0072](docs/adr/0072-screen-guide.md)).
 - **Text's `truncate`,** for one line that is cut when there is less room.
 - **`aria-current`** in a contract's `semantics.states`.
 - **Italic text, and frames that scroll sideways or in the height they are given,** in a design.
@@ -38,6 +39,7 @@ New:
 Changed:
 
 - **Tab Panel's minimum width is 160 px,** not 240, as every other component's that fills the width it is given.
+- **Panel's and Stack's guidelines** say when a panel has no padding, and how a row of fields lines up. An agent that followed the old one put a list's text against the panel's edge.
 - **A Select in a Toolbar is 160 px wide,** or as narrow as the row makes it. It took a whole row before.
 
 Fixed:

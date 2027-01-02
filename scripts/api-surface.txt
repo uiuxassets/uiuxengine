@@ -132,6 +132,8 @@
   popoverContract
   popoverDesign
   records
+  screenGuide
+  type ScreenGuide
   searchFieldContract
   searchFieldDesign
   searchItemContract

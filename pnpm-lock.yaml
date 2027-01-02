@@ -410,6 +410,9 @@ importers:
       '@uiuxengine/cli':
         specifier: workspace:*
         version: link:../cli
+      '@uiuxengine/components':
+        specifier: workspace:*
+        version: link:../components
       '@uiuxengine/core':
         specifier: workspace:*
         version: link:../core

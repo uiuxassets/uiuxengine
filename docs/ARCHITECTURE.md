@@ -35,14 +35,14 @@ The definitions are the source of truth. Generated artifacts (`generated/` folde
 
 ## Packages (Implemented)
 
-| Package                  | Responsibility                                                                                                                | May depend on                                                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `@uiuxengine/tokens`     | Token sources (DTCG shape), color modes, the theme, densities, CSS and DTCG emitters, contrast pairs, project token overrides | nothing                                                       |
-| `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references, behavior logic                         | `tokens` (types and data)                                     |
-| `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build                                    | `core`, `tokens`                                              |
-| `@uiuxengine/react`      | React components and behavior bindings, icon resolution (UI/UX Icons by default), spec renderer, action registry              | `components`, `core`, `tokens`, `@uiuxicons/react`, `react`   |
-| `@uiuxengine/cli`        | `uiuxengine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index                                    | `components`, `core`, `tokens`, `@uiuxicons/core`             |
-| `@uiuxengine/mcp`        | Read-only MCP server over a project's definitions, lockfile and registry                                                      | `cli`, `core`, `@uiuxicons/core`, `@modelcontextprotocol/sdk` |
+| Package                  | Responsibility                                                                                                                | May depend on                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `@uiuxengine/tokens`     | Token sources (DTCG shape), color modes, the theme, densities, CSS and DTCG emitters, contrast pairs, project token overrides | nothing                                                                     |
+| `@uiuxengine/core`       | Contract model, design model, CSS emitter, manifest, spec validation, icon references, behavior logic                         | `tokens` (types and data)                                                   |
+| `@uiuxengine/components` | Component definitions (contract + design), generated CSS, platform CSS, the manifest build                                    | `core`, `tokens`                                                            |
+| `@uiuxengine/react`      | React components and behavior bindings, icon resolution (UI/UX Icons by default), spec renderer, action registry              | `components`, `core`, `tokens`, `@uiuxicons/react`, `react`                 |
+| `@uiuxengine/cli`        | `uiuxengine add`, `upgrade`, `generate` and `figma`; registry items, lockfile, agent index                                    | `components`, `core`, `tokens`, `@uiuxicons/core`                           |
+| `@uiuxengine/mcp`        | Read-only MCP server over a project's definitions, lockfile and registry                                                      | `cli`, `components`, `core`, `@uiuxicons/core`, `@modelcontextprotocol/sdk` |
 
 Published but unstable:
 
@@ -168,4 +168,4 @@ A release is a commit tagged `v<version>` ([ADR 0019](adr/0019-releases.md), [RE
 
 ## Agents (Implemented)
 
-The agent index and `llms.txt` are derived from the manifest and registry items: ids, schemas, events and their payloads, controllable state, guidelines, example specs and install commands, and uiuxengine.com serves them with each snapshot. `@uiuxengine/mcp` serves the same over stdio, read-only, and tells installed definitions from those only the registry has. See [ADR 0018](adr/0018-agent-access.md).
+The agent index and `llms.txt` are derived from the manifest and registry items: ids, schemas, events and their payloads, controllable state, guidelines, example specs and install commands. `llms.txt` and the MCP server add the guide for whole screens, which is data in `@uiuxengine/components` ([ADR 0072](adr/0072-screen-guide.md)). uiuxengine.com serves the index with each snapshot. `@uiuxengine/mcp` serves the same over stdio, read-only, and tells installed definitions from those only the registry has. See [ADR 0018](adr/0018-agent-access.md).

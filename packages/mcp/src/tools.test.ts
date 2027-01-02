@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { add, itemHash, loadConfig, type RegistryItem, registryIndex } from "@uiuxengine/cli";
+import { screenGuide } from "@uiuxengine/components";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readProject } from "./project.ts";
 import { createServer } from "./server.ts";
@@ -515,6 +516,17 @@ describe("the server", () => {
     expect(result.structuredContent).toEqual({ ok: true, components: ["uiux.button"] });
     const missing = await client.callTool({ name: "get_registry_item", arguments: { name: "x" } });
     expect(missing.isError).toBe(true);
+    await client.close();
+  });
+
+  it("gives a screen guide whose examples are valid, with icons that exist", async () => {
+    const client = await connect(installed);
+    const guide = await client.callTool({ name: "get_screen_guide", arguments: {} });
+    expect(guide.structuredContent).toEqual(screenGuide);
+    for (const { spec } of screenGuide.examples) {
+      const result = await client.callTool({ name: "validate_spec", arguments: { spec } });
+      expect(result.structuredContent).toMatchObject({ ok: true });
+    }
     await client.close();
   });
 

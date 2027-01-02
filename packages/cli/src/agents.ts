@@ -1,4 +1,4 @@
-import { components as engineComponents } from "@uiuxengine/components";
+import { components as engineComponents, screenGuide } from "@uiuxengine/components";
 import {
   acceptedIds,
   type ComponentContract,
@@ -366,7 +366,7 @@ type Fields = Readonly<Record<string, Field>>;
 const accepted = (item: Field) =>
   item.properties?.component?.enum?.map((id) => `\`${id}\``).join(" or ") ?? "any component";
 
-/** The index as an `llms.txt`: a summary, then each definition with its guidelines and example. */
+/** The index as an `llms.txt`: a summary, how to put a screen together, then each definition with its guidelines and example. */
 export function llmsTxt(index: AgentIndex): string {
   const lines = [
     "# UI/UX Engine",
@@ -384,6 +384,18 @@ export function llmsTxt(index: AgentIndex): string {
     "- A dialog opens only when a person activates something, such as a Button's press, that sets the shared boolean its `open` follows to `true`. That boolean starts as `false`.",
     "- There are no expressions, conditions or templates.",
     "- Write the JSON without indentation or line breaks: the same spec then takes half the tokens.",
+    "",
+    "## Screens",
+    "",
+    ...screenGuide.guidelines.map((guideline) => `- ${guideline}`),
+    ...screenGuide.examples.flatMap(({ title, spec }) => [
+      "",
+      `${title}:`,
+      "",
+      "```json",
+      JSON.stringify(spec),
+      "```",
+    ]),
   ];
   for (const source of ["npm", "registry", "project"] as const) {
     const definitions = index.definitions.filter((definition) => definition.source === source);

@@ -208,6 +208,8 @@ export const components = [
   { contract: documentTabListContract, design: documentTabListDesign },
 ] as const;
 
+export { type ScreenGuide, screenGuide } from "./screens.ts";
+
 /**
  * Renamed and removed components, parts, props, values and slots, oldest first (ADR 0012).
  */
