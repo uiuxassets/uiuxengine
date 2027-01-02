@@ -87,7 +87,7 @@ Native only: Tab reaches it, Space toggles it. It has no keyboard table. Inside 
 
 - **Parts:** the root, a `box` frame with a fixed `check` icon, and the `label` text, shown while `label` is present.
 - **States:** `pointer` (rest and hover) on the whole root, because a press on the label toggles the box; `focus` on the input; `checked`; `invalid`; and `disabled`, which suppresses pointer and focus.
-- **Tokens:** semantic only. The box is `color.bg.surface` with a `color.border.strong` stroke, and checked it is `color.action.primary.bg` with a `color.action.primary.fg` check. Its size is `icon.size.md` and its radius `radius.control`. Hover uses the `-hover` actions, focus `color.focus.ring`, invalid `color.invalid.border` and disabled the `color.action.disabled.*` tokens.
+- **Tokens:** semantic only. The box is `color.field.bg` with a `color.border.strong` stroke ([ADR 0073](0073-field-colors.md)), and checked it is `color.action.primary.bg` with a `color.action.primary.fg` check. Its size is `icon.size.md` and its radius `radius.control`. Hover uses `color.action.ghost.bg-hover`, and checked `color.action.primary.bg-hover`, focus `color.focus.ring`, invalid `color.invalid.border` and disabled the `color.action.disabled.*` tokens.
 - **The check while unchecked** takes the box's fill, because rules change styles, not visibility. Platform CSS also hides it, so forced colors don't show it.
 - **Target size.** The box is 16 px at standard density, as the site's stand-in is. The whole root is the press target, and rows of checkboxes keep the 24 px spacing WCAG 2.5.8 allows.
 

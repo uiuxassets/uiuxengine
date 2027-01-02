@@ -35,11 +35,12 @@ export const selectDesign = defineDesign({
           width: "fill",
           height: { fixed: token("control.height.md") },
         },
+        // It is pressed, not typed into, so it looks like a secondary Button (ADR 0073).
         style: {
           radius: token("radius.control"),
-          fill: token("color.bg.surface"),
-          foreground: token("color.fg.default"),
-          stroke: { color: token("color.border.strong"), width: token("stroke.control") },
+          fill: token("color.action.secondary.bg"),
+          foreground: token("color.action.secondary.fg"),
+          stroke: { color: token("color.action.secondary.border"), width: token("stroke.control") },
         },
         children: [
           {

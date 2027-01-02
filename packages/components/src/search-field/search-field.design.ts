@@ -28,9 +28,9 @@ export const searchFieldDesign = defineDesign({
     },
     style: {
       radius: token("radius.control"),
-      fill: token("color.bg.surface"),
+      fill: token("color.field.bg"),
       foreground: token("color.fg.default"),
-      stroke: { color: token("color.border.strong"), width: token("stroke.control") },
+      stroke: { color: token("color.field.border"), width: token("stroke.control") },
     },
     children: [
       {

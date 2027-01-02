@@ -2,7 +2,7 @@
   "manifestVersion": 7,
   "engineVersion": "0.13.0",
   "tokens": {
-    "hash": "11934a21db8ed1",
+    "hash": "17193bd31b2660",
     "collections": [
       {
         "id": "primitives",
@@ -132,6 +132,23 @@
             }
           },
           {
+            "path": "palette.neutral.450",
+            "type": "color",
+            "cssVar": "--uiux-palette-neutral-450",
+            "values": {
+              "value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.5294,
+                  0.5647,
+                  0.6078
+                ],
+                "alpha": 1,
+                "hex": "#87909b"
+              }
+            }
+          },
+          {
             "path": "palette.neutral.500",
             "type": "color",
             "cssVar": "--uiux-palette-neutral-500",
@@ -145,6 +162,23 @@
                 ],
                 "alpha": 1,
                 "hex": "#77818d"
+              }
+            }
+          },
+          {
+            "path": "palette.neutral.550",
+            "type": "color",
+            "cssVar": "--uiux-palette-neutral-550",
+            "values": {
+              "value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3961,
+                  0.4314,
+                  0.4745
+                ],
+                "alpha": 1,
+                "hex": "#656e79"
               }
             }
           },
@@ -196,6 +230,23 @@
                 ],
                 "alpha": 1,
                 "hex": "#2c323a"
+              }
+            }
+          },
+          {
+            "path": "palette.neutral.850",
+            "type": "color",
+            "cssVar": "--uiux-palette-neutral-850",
+            "values": {
+              "value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1412,
+                  0.1608,
+                  0.1882
+                ],
+                "alpha": 1,
+                "hex": "#242930"
               }
             }
           },
@@ -992,10 +1043,36 @@
             "cssVar": "--uiux-color-border-strong",
             "values": {
               "light": {
-                "alias": "palette.neutral.500"
+                "alias": "palette.neutral.450"
               },
               "dark": {
-                "alias": "palette.neutral.500"
+                "alias": "palette.neutral.550"
+              }
+            }
+          },
+          {
+            "path": "color.field.bg",
+            "type": "color",
+            "cssVar": "--uiux-color-field-bg",
+            "values": {
+              "light": {
+                "alias": "palette.neutral.50"
+              },
+              "dark": {
+                "alias": "palette.neutral.950"
+              }
+            }
+          },
+          {
+            "path": "color.field.border",
+            "type": "color",
+            "cssVar": "--uiux-color-field-border",
+            "values": {
+              "light": {
+                "alias": "palette.neutral.300"
+              },
+              "dark": {
+                "alias": "palette.neutral.700"
               }
             }
           },
@@ -1177,7 +1254,7 @@
                 "alias": "palette.neutral.0"
               },
               "dark": {
-                "alias": "palette.neutral.900"
+                "alias": "palette.neutral.850"
               }
             }
           },
@@ -1346,7 +1423,7 @@
                 "alias": "palette.neutral.100"
               },
               "dark": {
-                "alias": "palette.neutral.800"
+                "alias": "palette.neutral.900"
               }
             }
           },
@@ -3628,7 +3705,7 @@
       "namespace": "uiux",
       "name": "input",
       "version": "0.5.0",
-      "hash": "09173f3566a50f",
+      "hash": "061db53451616c",
       "className": "uiux-input",
       "contract": {
         "id": "uiux.input",
@@ -3834,14 +3911,14 @@
               "token": "radius.control"
             },
             "fill": {
-              "token": "color.bg.surface"
+              "token": "color.field.bg"
             },
             "foreground": {
               "token": "color.fg.default"
             },
             "stroke": {
               "color": {
-                "token": "color.border.strong"
+                "token": "color.field.border"
               },
               "width": {
                 "token": "stroke.control"
@@ -4078,7 +4155,7 @@
               "root": {
                 "style": {
                   "fill": {
-                    "token": "color.bg.canvas"
+                    "token": "color.bg.surface"
                   },
                   "stroke": {
                     "color": {
@@ -4284,7 +4361,7 @@
       "namespace": "uiux",
       "name": "textarea",
       "version": "0.3.0",
-      "hash": "0a16094ab89abe",
+      "hash": "0428fd46d10d11",
       "className": "uiux-textarea",
       "contract": {
         "id": "uiux.textarea",
@@ -4473,14 +4550,14 @@
               "token": "radius.control"
             },
             "fill": {
-              "token": "color.bg.surface"
+              "token": "color.field.bg"
             },
             "foreground": {
               "token": "color.fg.default"
             },
             "stroke": {
               "color": {
-                "token": "color.border.strong"
+                "token": "color.field.border"
               },
               "width": {
                 "token": "stroke.control"
@@ -4621,7 +4698,7 @@
               "root": {
                 "style": {
                   "fill": {
-                    "token": "color.bg.canvas"
+                    "token": "color.bg.surface"
                   },
                   "stroke": {
                     "color": {
@@ -5696,7 +5773,7 @@
       "namespace": "uiux",
       "name": "select",
       "version": "0.5.0",
-      "hash": "10f92e09271405",
+      "hash": "141b18cf6fdb31",
       "className": "uiux-select",
       "contract": {
         "id": "uiux.select",
@@ -5903,14 +5980,14 @@
                   "token": "radius.control"
                 },
                 "fill": {
-                  "token": "color.bg.surface"
+                  "token": "color.action.secondary.bg"
                 },
                 "foreground": {
-                  "token": "color.fg.default"
+                  "token": "color.action.secondary.fg"
                 },
                 "stroke": {
                   "color": {
-                    "token": "color.border.strong"
+                    "token": "color.action.secondary.border"
                   },
                   "width": {
                     "token": "stroke.control"
@@ -6344,7 +6421,7 @@
       "namespace": "uiux",
       "name": "checkbox",
       "version": "0.2.0",
-      "hash": "072e0402f2b520",
+      "hash": "080f001ad0b7ab",
       "className": "uiux-checkbox",
       "contract": {
         "id": "uiux.checkbox",
@@ -6504,7 +6581,7 @@
                   "token": "radius.control"
                 },
                 "fill": {
-                  "token": "color.bg.surface"
+                  "token": "color.field.bg"
                 },
                 "stroke": {
                   "color": {
@@ -6530,7 +6607,7 @@
                       "token": "icon.size.sm"
                     },
                     "color": {
-                      "token": "color.bg.surface"
+                      "token": "color.field.bg"
                     }
                   }
                 }
@@ -6569,14 +6646,14 @@
               "box": {
                 "style": {
                   "fill": {
-                    "token": "color.action.secondary.bg-hover"
+                    "token": "color.action.ghost.bg-hover"
                   }
                 }
               },
               "check": {
                 "style": {
                   "color": {
-                    "token": "color.action.secondary.bg-hover"
+                    "token": "color.action.ghost.bg-hover"
                   }
                 }
               }
@@ -14102,7 +14179,7 @@
       "namespace": "uiux",
       "name": "popover",
       "version": "0.1.0",
-      "hash": "17e56216fa95ba",
+      "hash": "19b184eb70c7fd",
       "className": "uiux-popover",
       "contract": {
         "id": "uiux.popover",
@@ -14113,6 +14190,7 @@
           "Use it for a short task beside the thing it is about. A list of commands is a menu, one choice from a list is a select, and a decision that must come first is a dialog.",
           "The trigger names the surface, so say what it holds, for example 'Open a page'. An icon-only trigger needs an accessibleLabel.",
           "Opening it focuses its first control. Put the one people need first at the top.",
+          "Set align to end where the trigger stands at the end of a bar, so the surface opens over the page and not against the window's edge.",
           "Close it when the task is done. Escape, a click outside and moving focus away close it too.",
           "Don't put anything in it that is lost when it closes."
         ],
@@ -14147,6 +14225,15 @@
             "kind": "text",
             "maxLength": 160,
             "description": "The trigger's accessible name when it has no visible label."
+          },
+          "align": {
+            "kind": "enum",
+            "values": [
+              "start",
+              "end"
+            ],
+            "default": "start",
+            "description": "The edge of the trigger that the surface lines up with."
           },
           "disabled": {
             "kind": "boolean",
@@ -14225,7 +14312,9 @@
       },
       "design": {
         "component": "uiux.popover",
-        "axes": [],
+        "axes": [
+          "align"
+        ],
         "states": {
           "open": {
             "kind": "state",
@@ -14346,7 +14435,23 @@
             }
           ]
         },
-        "rules": []
+        "rules": [
+          {
+            "id": "end",
+            "when": {
+              "props": {
+                "align": "end"
+              }
+            },
+            "set": {
+              "surface": {
+                "overlay": {
+                  "align": "end"
+                }
+              }
+            }
+          }
+        ]
       },
       "schema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -14385,6 +14490,15 @@
             "description": "The trigger's accessible name when it has no visible label.",
             "type": "string",
             "maxLength": 160
+          },
+          "align": {
+            "description": "The edge of the trigger that the surface lines up with.",
+            "type": "string",
+            "enum": [
+              "start",
+              "end"
+            ],
+            "default": "start"
           },
           "disabled": {
             "description": "Prevents opening the popover.",
@@ -14485,7 +14599,7 @@
       "namespace": "uiux",
       "name": "searchField",
       "version": "0.1.0",
-      "hash": "17e36a4533cd92",
+      "hash": "01e6b661635989",
       "className": "uiux-search-field",
       "contract": {
         "id": "uiux.search-field",
@@ -14623,14 +14737,14 @@
               "token": "radius.control"
             },
             "fill": {
-              "token": "color.bg.surface"
+              "token": "color.field.bg"
             },
             "foreground": {
               "token": "color.fg.default"
             },
             "stroke": {
               "color": {
-                "token": "color.border.strong"
+                "token": "color.field.border"
               },
               "width": {
                 "token": "stroke.control"

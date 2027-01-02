@@ -43,7 +43,17 @@
       },
       "strong": {
         "$type": "color",
-        "$value": "{palette.neutral.500}"
+        "$value": "{palette.neutral.550}"
+      }
+    },
+    "field": {
+      "bg": {
+        "$type": "color",
+        "$value": "{palette.neutral.950}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{palette.neutral.700}"
       }
     },
     "focus": {
@@ -114,7 +124,7 @@
       "secondary": {
         "bg": {
           "$type": "color",
-          "$value": "{palette.neutral.900}"
+          "$value": "{palette.neutral.850}"
         },
         "bg-hover": {
           "$type": "color",
@@ -172,7 +182,7 @@
       "disabled": {
         "bg": {
           "$type": "color",
-          "$value": "{palette.neutral.800}"
+          "$value": "{palette.neutral.900}"
         },
         "fg": {
           "$type": "color",

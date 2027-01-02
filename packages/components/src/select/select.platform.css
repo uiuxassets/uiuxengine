@@ -48,6 +48,13 @@
   }
 }
 
+/* People who ask for more contrast get a boundary of 3:1 (ADR 0073). */
+@media (prefers-contrast: more) {
+  .uiux-select > [data-uiux-part="trigger"] {
+    --uiux-color-action-secondary-border: var(--uiux-color-border-strong);
+  }
+}
+
 /* Forced colors remove box shadows, which draw the generated strokes. */
 @media (forced-colors: active) {
   .uiux-select > [data-uiux-part="trigger"] {

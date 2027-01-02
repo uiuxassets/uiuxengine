@@ -43,7 +43,17 @@
       },
       "strong": {
         "$type": "color",
-        "$value": "{palette.neutral.500}"
+        "$value": "{palette.neutral.450}"
+      }
+    },
+    "field": {
+      "bg": {
+        "$type": "color",
+        "$value": "{palette.neutral.50}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{palette.neutral.300}"
       }
     },
     "focus": {

@@ -11,6 +11,23 @@
   max-inline-size: calc(100vw - 16px);
 }
 
+/* Without room on the side it grows to, it stops short of the window's edge. */
+@supports (position-area: block-end) {
+  .uiux-popover > [data-uiux-part="surface"][popover] {
+    margin-inline-end: 8px;
+  }
+
+  .uiux-popover:where([data-uiux-align="end"]) > [data-uiux-part="surface"][popover] {
+    margin-inline: 8px 0;
+  }
+}
+
+/* Held open in place, as in a preview, the surface is the widest part, and the trigger stands at the
+   edge they share. */
+.uiux-popover:where([data-uiux-align="end"]):has(> [data-uiux-part="surface"]:not([popover])) {
+  align-items: flex-end;
+}
+
 /* A list that scrolls gives way first, so what stands over it, such as its field, stays in view. */
 .uiux-popover > [data-uiux-part="surface"] > [data-uiux-part="content"] {
   min-block-size: 0;

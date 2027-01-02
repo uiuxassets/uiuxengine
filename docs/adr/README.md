@@ -76,5 +76,6 @@ Each record states a decision, its context and its consequences. Status is **Pro
 | [0070](0070-popover-and-search.md)                           | Popover, and a search field with its results                      | Accepted |
 | [0071](0071-node-markers.md)                                 | Finding the element a spec's node rendered                        | Accepted |
 | [0072](0072-screen-guide.md)                                 | How agents learn to put a whole screen together                   | Accepted |
+| [0073](0073-field-colors.md)                                 | Colors of fields, and how strong their borders are                | Accepted |
 
 New records use the next number and the same headings: Status, Context, Decision, Compatibility when they change something published, Consequences.

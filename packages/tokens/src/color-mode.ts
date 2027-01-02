@@ -21,7 +21,12 @@ export const lightColors = {
     },
     border: {
       default: c("palette.neutral.200"),
-      strong: c("palette.neutral.500"),
+      strong: c("palette.neutral.450"),
+    },
+    // What a person types into (ADR 0073).
+    field: {
+      bg: c("palette.neutral.50"),
+      border: c("palette.neutral.300"),
     },
     focus: {
       ring: c("palette.blue.500"),
@@ -93,7 +98,11 @@ export const darkColors = {
     },
     border: {
       default: c("palette.neutral.800"),
-      strong: c("palette.neutral.500"),
+      strong: c("palette.neutral.550"),
+    },
+    field: {
+      bg: c("palette.neutral.950"),
+      border: c("palette.neutral.700"),
     },
     focus: {
       ring: c("palette.blue.400"),
@@ -122,7 +131,7 @@ export const darkColors = {
         fg: c("palette.neutral.0"),
       },
       secondary: {
-        bg: c("palette.neutral.900"),
+        bg: c("palette.neutral.850"),
         "bg-hover": c("palette.neutral.800"),
         "bg-pressed": c("palette.neutral.700"),
         fg: c("palette.neutral.50"),
@@ -141,7 +150,7 @@ export const darkColors = {
         fg: c("palette.neutral.0"),
       },
       disabled: {
-        bg: c("palette.neutral.800"),
+        bg: c("palette.neutral.900"),
         fg: c("palette.neutral.500"),
         border: c("palette.neutral.800"),
       },

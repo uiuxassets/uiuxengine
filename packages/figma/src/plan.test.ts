@@ -608,6 +608,24 @@ describe("Tooltip in Figma", () => {
   });
 });
 
+describe("Popover in Figma", () => {
+  it("lines its surface up with the trigger's start or end", () => {
+    const popover = plan.componentSets.find(({ id }) => id === "uiux.popover");
+    const open = popover?.variants.filter(({ values }) => values.open === "true") ?? [];
+    expect(
+      open.map(({ values, root }) => [
+        values.align,
+        root.children.flatMap(({ props }) =>
+          props.kind === "frame" && props.overlay ? [props.overlay.align] : [],
+        ),
+      ]),
+    ).toEqual([
+      ["start", ["MIN"]],
+      ["end", ["MAX"]],
+    ]);
+  });
+});
+
 describe("Link in Figma", () => {
   const link = plan.componentSets.find((set) => set.id === "uiux.link");
   if (!link) throw new Error("Expected a Link component set.");

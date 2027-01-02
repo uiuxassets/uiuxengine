@@ -35,7 +35,8 @@ export const checkboxDesign = defineDesign({
         },
         style: {
           radius: token("radius.control"),
-          fill: token("color.bg.surface"),
+          fill: token("color.field.bg"),
+          // Empty, nothing but its boundary shows it, so that one meets 3:1 (ADR 0073).
           stroke: { color: token("color.border.strong"), width: token("stroke.control") },
         },
         children: [
@@ -44,7 +45,7 @@ export const checkboxDesign = defineDesign({
             kind: "icon",
             source: { icon: icon("check") },
             // Unchecked, the check takes the box's fill: rules change styles, not visibility.
-            style: { size: token("icon.size.sm"), color: token("color.bg.surface") },
+            style: { size: token("icon.size.sm"), color: token("color.field.bg") },
           },
         ],
       },
@@ -63,8 +64,9 @@ export const checkboxDesign = defineDesign({
       id: "hover",
       when: { states: { pointer: "hover" } },
       set: {
-        box: { style: { fill: token("color.action.secondary.bg-hover") } },
-        check: { style: { color: token("color.action.secondary.bg-hover") } },
+        // A secondary Button's hover is the field's own fill in light.
+        box: { style: { fill: token("color.action.ghost.bg-hover") } },
+        check: { style: { color: token("color.action.ghost.bg-hover") } },
       },
     },
     {

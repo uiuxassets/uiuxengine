@@ -4,12 +4,14 @@ The published packages share one version ([ADR 0009](docs/adr/0009-version-polic
 
 ## 0.14.0
 
-Defaults for a dense application, one size scale for every control ([ADR 0066](docs/adr/0066-control-sizes-and-defaults.md)), the parts an application is made of ([ADR 0068](docs/adr/0068-application-parts.md)), and a popover and search ([ADR 0070](docs/adr/0070-popover-and-search.md)).
+Defaults for a dense application, one size scale for every control ([ADR 0066](docs/adr/0066-control-sizes-and-defaults.md)), the parts an application is made of ([ADR 0068](docs/adr/0068-application-parts.md)), a popover and search ([ADR 0070](docs/adr/0070-popover-and-search.md)), and softer fields ([ADR 0073](docs/adr/0073-field-colors.md)).
 
 Breaking changes:
 
 - **Every control is smaller.** A medium one is 24, 28 or 32 px high in compact, standard and comfortable, and a small one in compact is 20. Paddings, gaps, icons, `layout.gap` and `radius.control` are smaller too. A token override file can set other values.
 - **Nothing fades or slides.** `duration.feedback` and `duration.movement` are 0 ms. Point them at `{duration.fast}` and `{duration.normal}` in a token override file to have motion back. Button's spinner still turns.
+- **Fields have colors of their own.** Input, Textarea and Search Field use `color.field.bg`, slightly darker than the surface, and `color.field.border`. Select's trigger has a secondary Button's colors. Their borders are under 3:1 by default, and above it for people who ask their system for more contrast. [Field borders](docs/DESIGN-SYSTEM.md#field-borders) says how to have that for everyone. An override of `color.border.strong` no longer reaches them.
+- **`color.border.strong` is softer,** 3.2:1 on a surface. In dark, `color.action.secondary.bg` is slightly lighter than the surface, and `color.action.disabled.bg` is the surface's own color.
 - **Splitter's line is `color.bg.canvas`,** as the line between two panels is, until it is hovered, pressed or focused.
 - **Manifest version 7.** A slot may set props of its items, which a reader of version 6 would ignore.
 - **A Figma plan's `scroll` is `"vertical"` or `"horizontal"`,** not `true`, and a text style may have an italic copy.
@@ -22,12 +24,12 @@ New:
 - **Link's `tone`,** `accent` or `muted`, and its `size`, `sm` or `md`.
 - **Text's `size` and `weight`,** and the text styles `text.body-strong.sm`, `md` and `lg`, on the theme token `font.weight.strong`.
 - **`setBy: "owner"`** on an enum or a boolean prop and **`itemProps`** on a slot, for components whose items follow a prop of theirs.
-- **`size.3` and `size.7`** among the primitives.
+- **`size.3` and `size.7`, and `palette.neutral.450`, `550` and `850`,** among the primitives.
 - **Document Tab and Document Tab List,** for the pages, files or records a person has open: an icon, a name, a close button, an italic name for a preview, a strip that scrolls sideways, and an `action` after the last tab ([ADR 0067](docs/adr/0067-document-tabs.md)). They work in a Tabs root, with Tab Panels.
 - **Nav, Nav Group and Nav Item,** a sidebar of real links in groups that close, with an icon and a current item. `iconOnly` makes it a slim column of icons, each with its name in a tooltip.
 - **Panel and Bar,** for the areas of an application: a surface whose content scrolls under its bar, and a row with a start, a center and an end.
 - **Tooltip,** the name of an icon-only control, on hover and focus. It is the control's accessible name too, so it's written once. It shows at once, `below` the control or `beside` it.
-- **Popover,** a button that opens a surface with any content.
+- **Popover,** a button that opens a surface with any content, lined up with the button's start or end.
 - **Search Field, Search List and Search Item,** with a `Search` root that connects them: arrow keys move through the results while the focus stays in the field, and a result can be a link. The host decides what matches.
 - **Overlays beside their anchor,** with `side: "inline-start"` or `"inline-end"` in a design, which a rule may set.
 - **`markNodes` on `SpecRenderer`,** which puts each keyed node's `key` on its root element as `data-uiux-node`, so a host can find what a node rendered ([ADR 0071](docs/adr/0071-node-markers.md)).

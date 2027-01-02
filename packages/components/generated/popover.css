@@ -68,3 +68,20 @@
 .uiux-popover > [data-uiux-part="surface"] > [data-uiux-part="content"] > * {
   align-self: stretch;
 }
+
+/* end */
+.uiux-popover:where([data-uiux-align="end"]) > [data-uiux-part="surface"]:not([popover]) {
+  margin: 0;
+  align-self: flex-end;
+  margin-block-start: 4px;
+}
+
+@supports (position-area: block-end) {
+  .uiux-popover:where([data-uiux-align="end"]) > [data-uiux-part="surface"][popover] {
+    margin: 0;
+    inset: auto;
+    position-area: block-end span-inline-start;
+    margin-block-start: 4px;
+    position-try-fallbacks: flip-block;
+  }
+}

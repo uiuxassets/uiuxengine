@@ -10,8 +10,8 @@
   width: 100%;
   height: var(--uiux-control-height-md);
   min-width: 120px;
-  background-color: var(--uiux-color-bg-surface);
-  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-strong);
+  background-color: var(--uiux-color-field-bg);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-field-border);
   border-radius: var(--uiux-radius-control);
   color: var(--uiux-color-fg-default);
 }

@@ -10,6 +10,7 @@ export const popoverContract = defineContract({
     "Use it for a short task beside the thing it is about. A list of commands is a menu, one choice from a list is a select, and a decision that must come first is a dialog.",
     "The trigger names the surface, so say what it holds, for example 'Open a page'. An icon-only trigger needs an accessibleLabel.",
     "Opening it focuses its first control. Put the one people need first at the top.",
+    "Set align to end where the trigger stands at the end of a bar, so the surface opens over the page and not against the window's edge.",
     "Close it when the task is done. Escape, a click outside and moving focus away close it too.",
     "Don't put anything in it that is lost when it closes.",
   ],
@@ -26,6 +27,10 @@ export const popoverContract = defineContract({
     accessibleLabel: prop.text({
       maxLength: 160,
       description: "The trigger's accessible name when it has no visible label.",
+    }),
+    align: prop.enum(["start", "end"], {
+      default: "start",
+      description: "The edge of the trigger that the surface lines up with.",
     }),
     disabled: prop.boolean({ default: false, description: "Prevents opening the popover." }),
   },

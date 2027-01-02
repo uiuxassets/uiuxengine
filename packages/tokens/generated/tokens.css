@@ -8,10 +8,13 @@
   --uiux-palette-neutral-200: #e1e4e8;
   --uiux-palette-neutral-300: #cdd2d8;
   --uiux-palette-neutral-400: #a3abb5;
+  --uiux-palette-neutral-450: #87909b;
   --uiux-palette-neutral-500: #77818d;
+  --uiux-palette-neutral-550: #656e79;
   --uiux-palette-neutral-600: #5a636e;
   --uiux-palette-neutral-700: #424a54;
   --uiux-palette-neutral-800: #2c323a;
+  --uiux-palette-neutral-850: #242930;
   --uiux-palette-neutral-900: #1c2026;
   --uiux-palette-neutral-950: #121519;
   --uiux-palette-blue-300: #93b8ff;
@@ -75,7 +78,9 @@
   --uiux-color-fg-link: var(--uiux-palette-blue-600);
   --uiux-color-fg-link-hover: var(--uiux-palette-blue-800);
   --uiux-color-border-default: var(--uiux-palette-neutral-200);
-  --uiux-color-border-strong: var(--uiux-palette-neutral-500);
+  --uiux-color-border-strong: var(--uiux-palette-neutral-450);
+  --uiux-color-field-bg: var(--uiux-palette-neutral-50);
+  --uiux-color-field-border: var(--uiux-palette-neutral-300);
   --uiux-color-focus-ring: var(--uiux-palette-blue-500);
   --uiux-color-icon-accent: var(--uiux-palette-violet-500);
   --uiux-color-item-bg-active: var(--uiux-palette-neutral-100);
@@ -118,7 +123,9 @@
   --uiux-color-fg-link: var(--uiux-palette-blue-300);
   --uiux-color-fg-link-hover: var(--uiux-palette-blue-400);
   --uiux-color-border-default: var(--uiux-palette-neutral-800);
-  --uiux-color-border-strong: var(--uiux-palette-neutral-500);
+  --uiux-color-border-strong: var(--uiux-palette-neutral-550);
+  --uiux-color-field-bg: var(--uiux-palette-neutral-950);
+  --uiux-color-field-border: var(--uiux-palette-neutral-700);
   --uiux-color-focus-ring: var(--uiux-palette-blue-400);
   --uiux-color-icon-accent: var(--uiux-palette-violet-400);
   --uiux-color-item-bg-active: var(--uiux-palette-neutral-800);
@@ -132,7 +139,7 @@
   --uiux-color-action-primary-bg-hover: var(--uiux-palette-blue-700);
   --uiux-color-action-primary-bg-pressed: var(--uiux-palette-blue-800);
   --uiux-color-action-primary-fg: var(--uiux-palette-neutral-0);
-  --uiux-color-action-secondary-bg: var(--uiux-palette-neutral-900);
+  --uiux-color-action-secondary-bg: var(--uiux-palette-neutral-850);
   --uiux-color-action-secondary-bg-hover: var(--uiux-palette-neutral-800);
   --uiux-color-action-secondary-bg-pressed: var(--uiux-palette-neutral-700);
   --uiux-color-action-secondary-fg: var(--uiux-palette-neutral-50);
@@ -145,7 +152,7 @@
   --uiux-color-action-danger-bg-hover: var(--uiux-palette-red-700);
   --uiux-color-action-danger-bg-pressed: var(--uiux-palette-red-800);
   --uiux-color-action-danger-fg: var(--uiux-palette-neutral-0);
-  --uiux-color-action-disabled-bg: var(--uiux-palette-neutral-800);
+  --uiux-color-action-disabled-bg: var(--uiux-palette-neutral-900);
   --uiux-color-action-disabled-fg: var(--uiux-palette-neutral-500);
   --uiux-color-action-disabled-border: var(--uiux-palette-neutral-800);
 }
@@ -162,7 +169,9 @@
     --uiux-color-fg-link: var(--uiux-palette-blue-300);
     --uiux-color-fg-link-hover: var(--uiux-palette-blue-400);
     --uiux-color-border-default: var(--uiux-palette-neutral-800);
-    --uiux-color-border-strong: var(--uiux-palette-neutral-500);
+    --uiux-color-border-strong: var(--uiux-palette-neutral-550);
+    --uiux-color-field-bg: var(--uiux-palette-neutral-950);
+    --uiux-color-field-border: var(--uiux-palette-neutral-700);
     --uiux-color-focus-ring: var(--uiux-palette-blue-400);
     --uiux-color-icon-accent: var(--uiux-palette-violet-400);
     --uiux-color-item-bg-active: var(--uiux-palette-neutral-800);
@@ -176,7 +185,7 @@
     --uiux-color-action-primary-bg-hover: var(--uiux-palette-blue-700);
     --uiux-color-action-primary-bg-pressed: var(--uiux-palette-blue-800);
     --uiux-color-action-primary-fg: var(--uiux-palette-neutral-0);
-    --uiux-color-action-secondary-bg: var(--uiux-palette-neutral-900);
+    --uiux-color-action-secondary-bg: var(--uiux-palette-neutral-850);
     --uiux-color-action-secondary-bg-hover: var(--uiux-palette-neutral-800);
     --uiux-color-action-secondary-bg-pressed: var(--uiux-palette-neutral-700);
     --uiux-color-action-secondary-fg: var(--uiux-palette-neutral-50);
@@ -189,7 +198,7 @@
     --uiux-color-action-danger-bg-hover: var(--uiux-palette-red-700);
     --uiux-color-action-danger-bg-pressed: var(--uiux-palette-red-800);
     --uiux-color-action-danger-fg: var(--uiux-palette-neutral-0);
-    --uiux-color-action-disabled-bg: var(--uiux-palette-neutral-800);
+    --uiux-color-action-disabled-bg: var(--uiux-palette-neutral-900);
     --uiux-color-action-disabled-fg: var(--uiux-palette-neutral-500);
     --uiux-color-action-disabled-border: var(--uiux-palette-neutral-800);
   }

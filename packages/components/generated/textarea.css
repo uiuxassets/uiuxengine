@@ -10,8 +10,8 @@
   width: 100%;
   min-width: 160px;
   min-height: 66px;
-  background-color: var(--uiux-color-bg-surface);
-  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-strong);
+  background-color: var(--uiux-color-field-bg);
+  box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-field-border);
   border-radius: var(--uiux-radius-control);
   color: var(--uiux-color-fg-default);
 }
@@ -78,7 +78,7 @@
 
 /* read-only */
 .uiux-textarea:where([data-uiux-read-only]) {
-  background-color: var(--uiux-color-bg-canvas);
+  background-color: var(--uiux-color-bg-surface);
   box-shadow: inset 0 0 0 var(--uiux-stroke-control) var(--uiux-color-border-default);
 }
 
