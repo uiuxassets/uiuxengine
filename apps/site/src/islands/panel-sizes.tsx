@@ -1,5 +1,5 @@
 import { Splitter } from "@uiuxengine/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { layout, PANELS, type Panel, store, useSetting } from "../store.ts";
 
 /** The element each panel toggle controls, and each Splitter resizes. */
@@ -9,7 +9,7 @@ export const PANEL_IDS: Readonly<Record<Panel, string>> = {
   bottom: "bottom-panel",
 };
 
-/** How far one press in the View menu moves a panel, in CSS pixels. */
+/** How far one press under View moves a panel, in CSS pixels. */
 export const SIZE_STEP = 48;
 
 const SPLITTERS: Readonly<
@@ -81,10 +81,10 @@ export function resetPanelSizes(): void {
 }
 
 /** A panel's extent, measured again whenever it, main or the window changes size. */
-function useExtent(panel: Panel): PanelExtent | null {
+export function useExtent(panel: Panel): PanelExtent | null {
   const [extent, setExtent] = useState<PanelExtent | null>(null);
-  useEffect(() => {
-    const measure = () =>
+  const measure = useCallback(
+    () =>
       setExtent((current) => {
         const next = measurePanel(panel);
         const same =
@@ -95,7 +95,13 @@ function useExtent(panel: Panel): PanelExtent | null {
           current.max === next.max &&
           current.extra === next.extra;
         return same || current === next ? current : next;
-      });
+      }),
+    [panel],
+  );
+  // Before the paint, so that what opens with a panel's size shows it at once. The Splitters
+  // appear only when their island is ready, which is after this, so the effect measures again.
+  useLayoutEffect(measure, [measure]);
+  useEffect(() => {
     measure();
     const observer = new ResizeObserver(measure);
     for (const id of [PANEL_IDS[panel], "main"]) {
@@ -108,7 +114,7 @@ function useExtent(panel: Panel): PanelExtent | null {
       observer.disconnect();
       unsubscribe();
     };
-  }, [panel]);
+  }, [panel, measure]);
   return extent;
 }
 

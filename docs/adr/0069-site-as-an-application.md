@@ -17,15 +17,15 @@ Pages must still be files that read without JavaScript, have addresses of their 
 
 ### Areas
 
-| Area         | What it holds                                                                                      | Engine components                     |
-| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Title bar    | Panel toggles, the View menu, color mode, density and, when accounts are on, Account               | Bar, Tooltip, Menu, Segmented Control |
-| Sidebar      | The search, the six sections as icons, and the pages of the section that is shown                  | Search, Nav, Panel                    |
-| Tabs         | The open pages, and a + that opens another                                                         | Document Tab List, Popover, Search    |
-| Canvas       | The page                                                                                           | Panel                                 |
-| Bottom panel | On workbench pages, the React code, the spec, the agent's tab, the events and a block's source     | Panel, Tabs                           |
-| Inspector    | On workbench pages, the controls and tokens. On Tokens, the editor. On guides, the page's headings | Panel                                 |
-| Status bar   | The version, what it promises, and links                                                           | Bar, Link                             |
+| Area         | What it holds                                                                                      | Engine components                  |
+| ------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Title bar    | Panel toggles, View and, when accounts are on, Sign in                                             | Bar, Tooltip, Popover              |
+| Sidebar      | The search, the six sections as icons, and the pages of the section that is shown                  | Search, Nav, Panel                 |
+| Tabs         | The open pages, and a + that opens another                                                         | Document Tab List, Popover, Search |
+| Canvas       | The page                                                                                           | Panel                              |
+| Bottom panel | On workbench pages, the React code, the spec, the agent's tab, the events and a block's source     | Panel, Tabs                        |
+| Inspector    | On workbench pages, the controls and tokens. On Tokens, the editor. On guides, the page's headings | Panel                              |
+| Status bar   | The version, what it promises, and links                                                           | Bar, Link                          |
 
 ### The sidebar
 
@@ -33,7 +33,7 @@ The search is on top, level with the tabs. Below it are two columns: a slim one 
 
 | Section    | Its list                         |
 | ---------- | -------------------------------- |
-| Home       | Home, Pro and the legal pages    |
+| Home       | Home and Pro                     |
 | Docs       | The guides                       |
 | Components | The components, in groups        |
 | Blocks     | The blocks                       |
@@ -42,8 +42,17 @@ The search is on top, level with the tabs. Below it are two columns: a slim one 
 
 - **A section's icon opens its page,** as any link does, and the list follows the page that is shown. So going to another tab shows that page among its own, and nothing is open in the sidebar that isn't open in the canvas.
 - **Each list keeps its place** for the session, and a group that a person closed stays closed until the page is loaded again.
-- **The sections are icons,** each with its name in a tooltip beside it. "Show section labels" in the View menu shows the names instead. The sidebar is then wider by what they need, and its list is as wide as before. They need a window of 68em, which leaves the canvas its 480 px. One column always has the names, because touch has no hover.
+- **The sections are icons,** each with its name in a tooltip beside it. "Section labels" under View shows the names instead. The sidebar is then wider by what they need, and its list is as wide as before. They need a window of 68em, which leaves the canvas its 480 px. One column always has the names, because touch has no hover.
 - **Both forms are in the HTML** and CSS shows one, so the setting applies before the page paints.
+- **The legal pages are in no list.** They are in the status bar and in the search, where a person who needs them looks.
+
+### View
+
+One button, directly before Sign in, opens everything that changes how the application looks: color mode, density, whether the sections have labels, and the size of each panel. It is a Popover and not a Menu, because a person tries several settings in a row and it stays open meanwhile.
+
+- **A panel's size has a − and a + button,** which are the single-click alternative to dragging its Splitter ([ADR 0049](0049-splitter.md)). A closed panel's are disabled.
+- **In one column it holds color mode and density only.** Nothing is docked there, so nothing else applies.
+- **The toggles for the panels stay in the bar,** because people open and close panels while they work.
 
 ### Search
 
@@ -116,6 +125,7 @@ The pass uses a wide window at `/components/button/`, and checks that:
 - the sidebar's groups announce expanded and collapsed;
 - the sections' icons announce their names, and "Sections" and "Components" are two navigation landmarks;
 - typing in "Search the site" announces the active result as the arrow keys move, and "No results" when there are none;
+- View announces its name and the chosen color mode, arrow keys change that, and each size's buttons say which panel they change;
 - the + announces "Open a page", and a page chosen there announces as any does;
 - the landmarks are the ones above, and a panel that is closed leaves the reading order.
 

@@ -77,8 +77,8 @@ export function homePage(data: SiteData): Page {
             <figure className="channel">
               <figcaption>In React</figcaption>
               <p className="muted">
-                Live. The color mode and density switches at the top of the page change it, as they
-                would in your app.
+                Live. The color mode and density under View, at the top of the page, change it, as
+                they would in your app.
               </p>
               <Island name="showcase" props={{}} />
             </figure>

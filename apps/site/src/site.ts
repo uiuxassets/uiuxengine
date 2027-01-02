@@ -178,7 +178,8 @@ export function navigation(pages: readonly Page[]): SectionLists {
   const components = below("/components/");
   const grouped = new Set(COMPONENT_GROUPS.flatMap((group) => group.names));
   const lists: Record<(typeof SECTIONS)[number]["path"], NavGroup[]> = {
-    "/": [{ entries: entries("/") }],
+    // The legal pages are in the footer, and in the search.
+    "/": [{ entries: entries("/").filter(({ path }) => !path.startsWith("/legal/")) }],
     "/docs/": [{ entries: entries("/docs/") }],
     "/components/": [
       ...COMPONENT_GROUPS.map(({ title, names }) => ({

@@ -22,7 +22,7 @@ Three things limit how:
 - **The build renders "Sign in", a link to `/account/`.** Without script it stays that, and it is right for everyone: the account page shows the account to someone signed in, and the sign-in form to anyone else.
 - **Once hydrated, it asks `GET /api/session`,** on the same origin, without the cache and for 5 seconds at most. If the answer's `signedIn` is `true`, the label becomes "Account". Anything else leaves "Sign in": another status, a page instead of JSON, or no answer.
 - **It reads `signedIn` and nothing else,** and stores nothing. The page shows no name, address or membership.
-- **Its width fits both labels,** so the top bar doesn't move when one replaces the other.
+- **It is as wide as its label,** as any button is. Everything before it moves by a few pixels when "Account" replaces "Sign in". Room for both labels would show as uneven padding on every page, for everyone.
 
 ### The switch
 

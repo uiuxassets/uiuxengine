@@ -31,7 +31,6 @@ export function SignIn() {
   }, []);
   return (
     <LinkButton
-      className="sign-in-link"
       size="sm"
       icon={IconUser}
       href="/account/"
