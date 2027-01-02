@@ -1219,9 +1219,9 @@ describe.for(Object.keys(engines) as (keyof typeof engines)[])(
         expect(await inspector.isVisible()).toBe(false);
         // One column has no toggles and shows the panel, and widening restores the choice.
         await page.setViewportSize({ width: 600, height: 900 });
-        expect(await inspector.isVisible()).toBe(true);
+        await expect.poll(() => inspector.isVisible()).toBe(true);
         await page.setViewportSize({ width: 1440, height: 900 });
-        expect(await inspector.isVisible()).toBe(false);
+        await expect.poll(() => inspector.isVisible()).toBe(false);
 
         await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
         await toggle.click();
