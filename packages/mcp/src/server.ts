@@ -21,7 +21,7 @@ export function createServer({ root, version, ...options }: ServerOptions): Serv
     {
       capabilities: { tools: {} },
       instructions:
-        "Use these tools to see which UI/UX Engine components and blocks the project has, how to use them, and what its registry offers. Validate a spec with validate_spec before handing it to a renderer. The tools never change the project; install with the commands they return.",
+        "Use these tools to see which UI/UX Engine components and blocks the project has, how to use them, and what its registry offers. Read get_screen_guide before writing a whole screen. Validate a spec with validate_spec before handing it to a renderer. The tools never change the project; install with the commands they return.",
     },
   );
 

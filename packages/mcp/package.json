@@ -38,6 +38,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@uiuxengine/cli": "workspace:*",
+    "@uiuxengine/components": "workspace:*",
     "@uiuxengine/core": "workspace:*",
     "@uiuxicons/core": "^0.9.0"
   },

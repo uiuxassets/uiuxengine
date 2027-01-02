@@ -26,6 +26,7 @@ The same information as JSON, with each definition's JSON Schema, is in [`/r/age
 | `get_definition`      | One definition: guidelines, the JSON Schema of its props, an example spec, its class               |
 | `list_registry_items` | The registry's blocks, which ones the project has and whether a newer one exists                   |
 | `get_registry_item`   | One block: the files it copies, the packages they import, the Engine versions it fits              |
+| `get_screen_guide`    | How to put a whole screen together, with example specs to learn from                               |
 | `validate_spec`       | Whether a spec is valid for the project and the actions and destinations you name, with each issue |
 
 The server only reads. It never writes a file or installs anything: to add a block, the agent runs the CLI command the server returns, which you can review like any other command.
@@ -126,6 +127,8 @@ A `stack` holds any components, in a column or a row, and `heading` and `text` s
 - **An agent's dialog opens only when a person activates something,** such as a Button's press. It starts closed, and a person can always leave it.
 - **One press can send several fields.** So `allowAgent` on an action that takes personal data is a decision about everything a person may type on a screen the agent wrote. Leave it out when the agent shouldn't choose what is asked.
 - **Headings continue your page's.** A `title` is an `h2` unless you say otherwise: put `<HeadingLevelProvider level={3}>` from `@uiuxengine/react` around the renderer when the page already has an `h2` above it.
+
+How a good screen is put together, from its first bar to the rows of a list, is in the screen guide: `get_screen_guide` in the MCP server, and **Screens** in [llms.txt](/llms.txt). In your own prompt, use `screenGuide` from `@uiuxengine/components`, which is plain data.
 
 Every component and block page has an **Agent** tab in its bottom panel, with whole screens to edit and the instructions to give an agent.
 

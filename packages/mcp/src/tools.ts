@@ -8,6 +8,7 @@ import {
   type LockedItem,
   type RegistryIndex,
 } from "@uiuxengine/cli";
+import { screenGuide } from "@uiuxengine/components";
 import {
   type Issue,
   type JsonSchema,
@@ -320,6 +321,14 @@ export const tools: readonly Tool[] = [
           : { install: installCommand(state, item) }),
       };
     },
+  },
+  {
+    name: "get_screen_guide",
+    title: "Get the screen guide",
+    description:
+      "Gets how to put a whole screen together from Engine components: guidelines for its order, layout, lists and forms, and example specs that follow them. Read it before writing a screen, and learn the structure from the examples, not their subject.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    run: () => screenGuide,
   },
   {
     name: "validate_spec",

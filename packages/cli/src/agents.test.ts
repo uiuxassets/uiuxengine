@@ -1,4 +1,4 @@
-import { buildManifest } from "@uiuxengine/components";
+import { buildManifest, screenGuide } from "@uiuxengine/components";
 import { specRegistry, validateSpec } from "@uiuxengine/core";
 import { describe, expect, it } from "vitest";
 import { agentIndex, type IndexedItem, llmsTxt } from "./agents.ts";
@@ -142,6 +142,13 @@ describe("agentIndex", () => {
     expect(text).toContain("`actions` (`uiux.button`, several).");
     expect(text).toContain("Slots: `icon` (an icon), `iconEnd` (an icon).");
     expect(text).not.toContain("undefined");
+  });
+
+  it("says how to put a screen together before it lists the components", () => {
+    const text = llmsTxt(agentIndex(manifest));
+    expect(text.indexOf("## Screens")).toBeLessThan(text.indexOf("## Components"));
+    for (const guideline of screenGuide.guidelines) expect(text).toContain(`- ${guideline}`);
+    for (const { spec } of screenGuide.examples) expect(text).toContain(JSON.stringify(spec));
   });
 
   it("marks definitions with a registry item, with their install command and access", () => {

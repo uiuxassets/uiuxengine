@@ -12,10 +12,10 @@ Hand-written agent docs drift from both. An agent that confuses a block the regi
 
 ## Decision
 
-- **The agent index is derived.** `agentIndex(manifest, items)` in `@uiuxengine/cli` lists every definition of a manifest with its id, alias, version, description, guidelines, CSS class, the JSON Schema of its props, an example spec and how to install it. The example is built from the design's placeholders, so it is valid and realistic, and tests validate every example. `llmsTxt` renders the same index as an `llms.txt`. Nothing in either is written by hand: contracts, the manifest and registry items are the only inputs.
+- **The agent index is derived.** `agentIndex(manifest, items)` in `@uiuxengine/cli` lists every definition of a manifest with its id, alias, version, description, guidelines, CSS class, the JSON Schema of its props, an example spec and how to install it. The example is built from the design's placeholders, so it is valid and realistic, and tests validate every example. `llmsTxt` renders the same index as an `llms.txt`, after the guide for whole screens ([ADR 0072](0072-screen-guide.md)). Nothing about a definition is written by hand: contracts, the manifest and registry items are the only inputs.
 - **Each definition has a source:** `npm` for the Engine's own components, `registry` for a definition installed from a registry item, `project` for the project's own definition sets. Access appears only on registry definitions, copied from the item, and is never more than information ([ADR 0017](0017-registry-items.md)).
 - **The registry publishes its index.** `pnpm generate` writes `registry/generated/agents.json` and `llms.txt` next to the items, for a project with every block installed, so an agent can see an available block's schema and example before it is installed.
-- **`@uiuxengine/mcp` is a local, read-only MCP server** over stdio (`uiuxengine-mcp --cwd <project>`). Every call reads the project again: the manifest that `uiuxengine generate` would write, `uiuxengine.lock.json`, the installed files and the configured registry. It has five tools, all annotated `readOnlyHint`:
+- **`@uiuxengine/mcp` is a local, read-only MCP server** over stdio (`uiuxengine-mcp --cwd <project>`). Every call reads the project again: the manifest that `uiuxengine generate` would write, `uiuxengine.lock.json`, the installed files and the configured registry. It has six tools, all annotated `readOnlyHint`:
 
 | Tool                  | Returns                                                                                        |
 | --------------------- | ---------------------------------------------------------------------------------------------- |
@@ -23,6 +23,7 @@ Hand-written agent docs drift from both. An agent that confuses a block the regi
 | `get_definition`      | One definition by id or alias, with its schema and example, and files edited since install     |
 | `list_registry_items` | The registry's items, with the installed version and whether a newer revision exists           |
 | `get_registry_item`   | One item's files, targets, packages, Engine range, icons, license and access                   |
+| `get_screen_guide`    | How to put a screen together, with example specs ([ADR 0072](0072-screen-guide.md))            |
 | `validate_spec`       | The normalized ids of a valid spec, or its issues, with how to install a missing registry item |
 
 - **Specs decide what is listed.** `list_definitions` leaves out components whose contracts keep them out of specs ([ADR 0036](0036-spec-eligibility.md)). `validate_spec` takes the host's actions as objects with `allowAgent` and a payload, and an `author` ([ADR 0031](0031-action-provenance-and-binding.md)).

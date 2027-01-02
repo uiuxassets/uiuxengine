@@ -644,7 +644,7 @@ declare const process: { stdout: { write(text: string): void } };
     valid: { ok: boolean };
     unknown: { ok: boolean };
   };
-  check(answers.tools.length === 5 && answers.tools.every(({ readOnly }) => readOnly), "MCP tools");
+  check(answers.tools.length === 6 && answers.tools.every(({ readOnly }) => readOnly), "MCP tools");
   assertIncludes("MCP definitions", JSON.stringify(answers.definitions), [
     '{"id":"uiux.button","source":"npm","status":"installed"}',
     '{"id":"uiux.empty-state","source":"registry","status":"installed"}',
