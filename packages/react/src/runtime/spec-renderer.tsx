@@ -71,6 +71,12 @@ export interface SpecRendererProps {
   onActionOutcome?: (outcome: ActionOutcome) => void;
   /** Approved icon ids. Defaults to the ids in the nearest `IconCatalogProvider`. */
   hasIcon?: (id: string) => boolean;
+  /**
+   * Puts each keyed node's `key` on its root element as `data-uiux-node`, so a host can find the
+   * element a node rendered (ADR 0071). Off by default. A host's own component has to pass data
+   * attributes on to its root.
+   */
+  markNodes?: boolean;
   /** Rendered instead of the spec when it is invalid. Defaults to nothing. */
   fallback?: (issues: Issue[]) => ReactNode;
   onIssues?: (issues: Issue[]) => void;
@@ -241,6 +247,7 @@ interface RenderContext {
   destinations: DestinationRegistry | undefined;
   author: SpecAuthor;
   dispatch: Dispatch;
+  markNodes: boolean;
   byId: ComponentsById;
   held: HeldState;
   /** Changes held state. Changes made before React renders again build on each other. */
@@ -263,6 +270,7 @@ export function SpecRenderer({
   author = "agent",
   onActionOutcome,
   hasIcon,
+  markNodes = false,
   fallback,
   onIssues,
 }: SpecRendererProps) {
@@ -347,6 +355,7 @@ export function SpecRenderer({
     destinations,
     author,
     dispatch,
+    markNodes,
     byId,
     held,
     change,
@@ -445,6 +454,7 @@ function renderNode(
       {...followed}
       {...slots}
       {...handlers}
+      {...(context.markNodes && node.key !== undefined ? { "data-uiux-node": node.key } : {})}
     />
   );
 }

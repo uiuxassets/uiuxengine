@@ -13,6 +13,7 @@ Breaking changes:
 - **Splitter's line is `color.bg.canvas`,** as the line between two panels is, until it is hovered, pressed or focused.
 - **Manifest version 7.** A slot may set props of its items, which a reader of version 6 would ignore.
 - **A Figma plan's `scroll` is `"vertical"` or `"horizontal"`,** not `true`, and a text style may have an italic copy.
+- **`node` is a reserved name.** A prop, slot, state or dimension can't have it.
 - **Link has no minimum height,** and one on its own has body text's font, not the font around it. Use `inline` for a link in a sentence or a heading.
 
 New:
@@ -29,6 +30,7 @@ New:
 - **Popover,** a button that opens a surface with any content.
 - **Search Field, Search List and Search Item,** with a `Search` root that connects them: arrow keys move through the results while the focus stays in the field, and a result can be a link. The host decides what matches.
 - **Overlays beside their anchor,** with `side: "inline-start"` or `"inline-end"` in a design, which a rule may set.
+- **`markNodes` on `SpecRenderer`,** which puts each keyed node's `key` on its root element as `data-uiux-node`, so a host can find what a node rendered ([ADR 0071](docs/adr/0071-node-markers.md)).
 - **Text's `truncate`,** for one line that is cut when there is less room.
 - **`aria-current`** in a contract's `semantics.states`.
 - **Italic text, and frames that scroll sideways or in the height they are given,** in a design.

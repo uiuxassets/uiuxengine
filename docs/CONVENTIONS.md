@@ -26,6 +26,7 @@
 | Presence         | `data-uiux-has-{prop}`                                          | `data-uiux-has-label`                         |
 | Anatomy          | `data-uiux-part="{part}"`                                       | `data-uiux-part="label"`                      |
 | Modes            | `data-uiux-color-mode`, `data-uiux-density`                     | `data-uiux-color-mode="dark"`                 |
+| Spec node        | `data-uiux-node="{key}"`, only when the host asks               | `data-uiux-node="send"`                       |
 | Icon slot        | `icon`, the primary icon; `iconEnd`, after the primary content  | `icon`, `iconEnd`                             |
 | Icon id          | the UI/UX Icons name                                            | `chevron-down`                                |
 | Event            | camelCase, what happened                                        | `press`, `valueChange`                        |

@@ -38,7 +38,7 @@ UI/UX's prefix is `uiux`. A project's prefix is its namespace. Neither is config
 | Anatomy         | `data-uiux-part="{part}"`     | `data-uiux-part="label"`                    |
 | Modes           | `data-uiux-{mode}`            | `data-uiux-color-mode`, `data-uiux-density` |
 
-A component emits each attribute name once. `part`, `indicator`, `theme`, `colorMode` and `density`, and names starting with `has` followed by a capital, are reserved, so no prop, state or dimension can take them.
+A component emits each attribute name once. `part`, `indicator`, `node`, `theme`, `colorMode` and `density`, and names starting with `has` followed by a capital, are reserved, so no prop, state or dimension can take them.
 
 A shared attribute is read only together with an identity class, on the element or from its root: `.uiux-icon[data-uiux-weight="bold"]`, never `[data-uiux-weight="bold"] .uiux-icon`. Only the modes are read from ancestors. That is what lets two products share the vocabulary.
 
